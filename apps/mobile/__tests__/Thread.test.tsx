@@ -14,6 +14,7 @@ import {
   type Conversation,
 } from '../src/messages/api';
 import { Thread } from '../src/messages/Thread';
+import * as push from '../src/push/push';
 import { theme } from '../theme/alba';
 
 jest.mock('../src/messages/api', () => ({
@@ -212,6 +213,14 @@ describe('Thread', () => {
       screen.getByTestId('chat-keyboard').props.style
     ).paddingBottom;
     expect(bottom).toBe(STATUS_BAR + 56 + 732 - 520);
+  });
+
+  it('silences its own notice while it is on screen (29/11)', async () => {
+    const watched = jest.spyOn(push, 'setOpenChat');
+    await open();
+    expect(watched).toHaveBeenLastCalledWith('c-1');
+    await act(async () => screen.unmount());
+    expect(watched).toHaveBeenLastCalledWith(null);
   });
 
   it('goes back', async () => {

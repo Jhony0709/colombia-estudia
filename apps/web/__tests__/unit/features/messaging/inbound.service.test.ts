@@ -381,6 +381,7 @@ describe('handleWhatsAppMessage', () => {
     expect(mockSendList).not.toHaveBeenCalled();
     expect(mockAlertAgent).toHaveBeenCalledWith({
       conversation: expect.objectContaining({ id: 'conv-1', assignedToId: 'staff-2' }),
+      messageId: expect.any(String),
       body: 'Buenas tardes',
       phoneNumberId: 'pn-1',
       now: expect.any(Date),

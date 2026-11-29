@@ -8,6 +8,7 @@
 const mockPrisma = {
   conversation: { updateMany: jest.fn(), findMany: jest.fn() },
   person: { findMany: jest.fn() },
+  notification: { count: jest.fn(), updateMany: jest.fn() },
 };
 const mockNotifyMany = jest.fn();
 const mockStaff = jest.fn();
@@ -54,10 +55,36 @@ beforeEach(() => {
   mockPrisma.person.findMany.mockResolvedValue([{ phone: '3001112233' }]);
   mockStaff.mockResolvedValue(['ops-1', 'admin-1']);
   mockAdvisorsOpen.mockReturnValue(true);
+  mockPrisma.notification.count.mockResolvedValue(0);
+  mockPrisma.conversation.updateMany.mockResolvedValue({ count: 1 });
 });
 afterEach(() => delete process.env.WHATSAPP_TEMPLATE_PENDING_MESSAGE);
 
 describe('markAgentSeen', () => {
+  it('con el chat a la vista, sus avisos quedan leídos (29/11)', async () => {
+    await markAgentSeen({
+      institutionId: 'inst-1',
+      conversationId: 'c-1',
+      actorId: 's-1',
+      now: NOW,
+    });
+    expect(mockPrisma.notification.updateMany).toHaveBeenCalledWith({
+      where: { institutionId: 'inst-1', personId: 's-1', href: '/mensajes/c-1', readAt: null },
+      data: { readAt: NOW },
+    });
+  });
+
+  it('un chat ajeno no toca la campana', async () => {
+    mockPrisma.conversation.updateMany.mockResolvedValue({ count: 0 });
+    await markAgentSeen({
+      institutionId: 'inst-1',
+      conversationId: 'c-1',
+      actorId: 's-9',
+      now: NOW,
+    });
+    expect(mockPrisma.notification.updateMany).not.toHaveBeenCalled();
+  });
+
   it('solo marca el chat si es de quien lo mira', async () => {
     await markAgentSeen({
       institutionId: 'inst-1',
@@ -84,6 +111,7 @@ describe('alertAssignedAgent', () => {
   const run = (agentSeenAt: Date | null, assignedToId?: string | null) =>
     alertAssignedAgent({
       conversation: conversation(agentSeenAt, assignedToId),
+      messageId: 'wamid-1',
       body: 'Hola, ¿siguen ahí?',
       phoneNumberId: 'pn-1',
       now: NOW,
@@ -97,7 +125,7 @@ describe('alertAssignedAgent', () => {
       title: 'Mensaje de Laura',
       body: 'Hola, ¿siguen ahí?',
       href: '/mensajes/c-1',
-      dedupeKey: `conversation_message:c-1:${Math.floor(NOW.getTime() / (30 * MIN))}`,
+      dedupeKey: 'conversation_message:c-1:wamid-1',
     });
     // Solo a quien sigue en el equipo.
     expect(mockPrisma.person.findMany).toHaveBeenCalledWith({
@@ -119,6 +147,7 @@ describe('alertAssignedAgent', () => {
   it('un nombre de perfil con saltos de línea o muy largo se limpia para la plantilla', async () => {
     await alertAssignedAgent({
       conversation: { ...conversation(null), contactName: `  Laura\n\nGómez   ${'x'.repeat(80)}` },
+      messageId: 'wamid-2',
       body: 'Hola',
       phoneNumberId: 'pn-1',
       now: NOW,
@@ -141,6 +170,17 @@ describe('alertAssignedAgent', () => {
     expect(mockSendTemplate).not.toHaveBeenCalled();
   });
 
+  it('cada mensaje es su aviso; el WhatsApp, uno por media hora (29/11)', async () => {
+    mockPrisma.notification.count.mockResolvedValue(1);
+    await run(null);
+    expect(mockNotifyMany).toHaveBeenCalledWith(
+      'inst-1',
+      ['s-1'],
+      expect.objectContaining({ dedupeKey: 'conversation_message:c-1:wamid-1' })
+    );
+    expect(mockSendTemplate).not.toHaveBeenCalled();
+  });
+
   it('sin plantilla configurada, solo la campana', async () => {
     delete process.env.WHATSAPP_TEMPLATE_PENDING_MESSAGE;
     await run(null);
@@ -148,7 +188,7 @@ describe('alertAssignedAgent', () => {
     expect(mockSendTemplate).not.toHaveBeenCalled();
   });
 
-  it('de noche, solo la campana: el WhatsApp sale con el recordatorio al abrir', async () => {
+  it('de noche, el aviso sí y el WhatsApp no', async () => {
     mockAdvisorsOpen.mockReturnValue(false);
     await run(null);
     expect(mockNotifyMany).toHaveBeenCalled();

@@ -107,8 +107,13 @@ describe('pushCreated', () => {
     ]);
   });
 
-  it('sends nothing outside the hours of the advisors', async () => {
+  it('sends a chat message at any hour, like WhatsApp (29/11)', async () => {
     await pushCreated('inst-1', 'conversation_message', created, NIGHT);
+    expect(db.pushDelivery.createMany).toHaveBeenCalled();
+  });
+
+  it('keeps the other staff notices to the hours of the advisors', async () => {
+    await pushCreated('inst-1', 'conversation_waiting', created, NIGHT);
     expect(db.pushDelivery.createMany).not.toHaveBeenCalled();
     expect(global.fetch).not.toHaveBeenCalled();
   });

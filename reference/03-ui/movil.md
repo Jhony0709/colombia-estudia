@@ -195,6 +195,9 @@ biblioteca.
 Decisión: `PRODUCT_DECISIONS.md`, «Notificaciones push: sobre la campana, con Expo». Un push es la
 entrega de un aviso de la campana: nace en `notify` y nada más lo crea.
 
+- **Chat como WhatsApp (29/11):** cada mensaje de un chat tomado (`conversation_message`) a quien lo
+  atiende, a cualquier hora, si no tiene ese chat abierto; al abrirlo, sus avisos quedan leídos.
+  Con la app abierta, el aviso del chat a la vista no se muestra (`src/push/push.ts`).
 - **Qué avisa al equipo:** mensajes (`conversation_message`, `conversation_waiting`), solicitudes
   (`enrollment_requested`, `unlock_requested`, `attempt_requested`) y, desde el 29/11, entregas por
   revisar (`submission_received`, por el canal de solicitudes), en horario de asesores

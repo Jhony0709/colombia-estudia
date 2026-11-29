@@ -17,6 +17,7 @@ import {
 import { Screen } from '@fluxus-ui/native/screen';
 import { ApiError } from '../api';
 import { copy } from '../copy';
+import { setOpenChat } from '../push/push';
 import { useSession } from '../SessionProvider';
 import { WebLink } from '../ui/WebLink';
 import {
@@ -100,6 +101,13 @@ export function Thread({ id }: { id: string }) {
     useCallback(() => {
       void load();
     }, [load])
+  );
+  // Mientras está a la vista, su aviso no suena.
+  useFocusEffect(
+    useCallback(() => {
+      setOpenChat(id);
+      return () => setOpenChat(null);
+    }, [id])
   );
   usePulse(id, () => void load());
 

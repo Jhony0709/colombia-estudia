@@ -1,7 +1,7 @@
 /**
- * Avisos a quien atiende la bandeja (27/11): un mensaje nuevo en el chat que atiende, si no lo
- * tiene abierto, y recordatorios de lo que sigue esperando (sin tomar, o sin respuesta) a los
- * 10 y 30 minutos, en horario de asesores. Campana y, con `WHATSAPP_TEMPLATE_PENDING_MESSAGE`,
+ * Avisos a quien atiende la bandeja (27/11): cada mensaje nuevo en el chat que atiende, si no lo
+ * tiene abierto (29/11, como WhatsApp), y recordatorios de lo que sigue esperando (sin tomar, o
+ * sin respuesta) a los 10 y 30 minutos, en horario de asesores. Campana y, con `WHATSAPP_TEMPLATE_PENDING_MESSAGE`,
  * plantilla a su WhatsApp, que de noche no sale. La campana deduplica: sin aviso nuevo no sale
  * WhatsApp.
  */
@@ -18,7 +18,7 @@ import { advisorsOpen } from '../facts';
 /** La bandeja pregunta cada 10 s mientras el chat está a la vista. */
 export const SEEN_MS = 30_000;
 export const REMIND_AFTER_MIN = [10, 30] as const;
-/** Mensajes nuevos de un mismo chat: un aviso cada media hora. */
+/** La plantilla al WhatsApp del asesor: una cada media hora por chat. */
 const MESSAGE_ALERT_MS = 30 * 60_000;
 
 const latest = (a: Date | null, b: Date | null) => (a && b ? (a > b ? a : b) : (a ?? b));
@@ -38,10 +38,22 @@ export async function markAgentSeen({
   actorId: string;
   now?: Date;
 }): Promise<void> {
-  await prisma.conversation.updateMany({
+  const { count } = await prisma.conversation.updateMany({
     where: { id: conversationId, institutionId, assignedToId: actorId },
     data: { agentSeenAt: now },
   });
+  // Con el chat a la vista, sus avisos ya están leídos (29/11): la campana no se llena.
+  if (count > 0) {
+    await prisma.notification.updateMany({
+      where: {
+        institutionId,
+        personId: actorId,
+        href: `/mensajes/${conversationId}`,
+        readAt: null,
+      },
+      data: { readAt: now },
+    });
+  }
 }
 
 /** Solo quien sigue en el equipo: a alguien que ya salió no le llegan nombres de contactos. */
@@ -80,9 +92,10 @@ async function whatsappAgents(
   }
 }
 
-/** Un mensaje nuevo en un chat tomado: a quien lo atiende, si no lo tiene abierto. */
+/** Cada mensaje nuevo en un chat tomado: a quien lo atiende, si no lo tiene abierto. */
 export async function alertAssignedAgent({
   conversation,
+  messageId,
   body,
   phoneNumberId,
   now,
@@ -95,6 +108,8 @@ export async function alertAssignedAgent({
     assignedToId: string | null;
     agentSeenAt: Date | null;
   };
+  /** El id de WhatsApp del mensaje: un aviso por mensaje. */
+  messageId: string;
   body: string;
   phoneNumberId: string | null;
   now: Date;
@@ -102,15 +117,26 @@ export async function alertAssignedAgent({
   const { id, institutionId, assignedToId } = conversation;
   if (!assignedToId || seen(conversation.agentSeenAt, now)) return;
   const who = conversation.contactName ?? `+${conversation.contact}`;
+  const href = `/mensajes/${id}`;
+  // La plantilla de WhatsApp, solo si en esta media hora no hubo otro aviso de este chat.
+  const recent = await prisma.notification.count({
+    where: {
+      institutionId,
+      personId: assignedToId,
+      type: 'conversation_message',
+      href,
+      createdAt: { gte: new Date(now.getTime() - MESSAGE_ALERT_MS) },
+    },
+  });
   const { created } = await notifyMany(institutionId, [assignedToId], {
     type: 'conversation_message',
     title: `Mensaje de ${who}`,
     body: body.slice(0, 140),
-    href: `/mensajes/${id}`,
-    dedupeKey: `conversation_message:${id}:${Math.floor(now.getTime() / MESSAGE_ALERT_MS)}`,
+    href,
+    dedupeKey: `conversation_message:${id}:${messageId}`,
   });
-  // De noche, solo la campana: el bot ya le dio el horario y el recordatorio sale al abrir.
-  if (created === 0 || !advisorsOpen(now)) return;
+  // De noche, solo el push y la campana: el bot ya le dio el horario a la persona.
+  if (created === 0 || recent > 0 || !advisorsOpen(now)) return;
   await whatsappAgents(await phonesOf(institutionId, [assignedToId]), who, id, phoneNumberId);
 }
 

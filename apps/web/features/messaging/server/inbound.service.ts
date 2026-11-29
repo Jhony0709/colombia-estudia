@@ -331,6 +331,7 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
     if (conversation.status === 'OPEN') {
       await alertAssignedAgent({
         conversation,
+        messageId: message.id,
         body: media?.caption || message.text,
         phoneNumberId,
         now,

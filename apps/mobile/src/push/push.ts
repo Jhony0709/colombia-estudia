@@ -5,14 +5,24 @@ import { AndroidImportance } from 'expo-notifications';
 import { request } from '../api';
 import { copy } from '../copy';
 
-// Con la app abierta el aviso también se ve; el chat que se tiene a la vista no avisa (lo calla el servidor).
+/** El chat que se tiene a la vista: su aviso no se muestra, como en WhatsApp (29/11). */
+let openChat: string | null = null;
+export const setOpenChat = (id: string | null) => {
+  openChat = id;
+};
+
+// Con la app abierta el aviso de otro chat se ve arriba; el del chat a la vista, no.
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async (notification) => {
+    const href = notification.request.content.data?.href;
+    const here = openChat !== null && href === `/mensajes/${openChat}`;
+    return {
+      shouldShowBanner: !here,
+      shouldShowList: !here,
+      shouldPlaySound: !here,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 /** `on`: registrado. `ask`: se puede pedir el permiso. `off`: lo negó, o este teléfono no puede. */

@@ -6,7 +6,7 @@ import { ThemeProvider } from '@fluxus-ui/native';
 import { request } from '../src/api';
 import { copy } from '../src/copy';
 import { markRead } from '../src/notifications/api';
-import { enablePush, forgetPush, syncPush } from '../src/push/push';
+import { enablePush, forgetPush, setOpenChat, syncPush } from '../src/push/push';
 import { PushCard } from '../src/push/PushCard';
 import { PushTaps } from '../src/push/PushTaps';
 import { signOut } from '../src/session';
@@ -26,6 +26,9 @@ const last = Notifications.useLastNotificationResponse as jest.Mock;
 const TOKEN = 'ExponentPushToken[test]';
 const registers = { method: 'PUT', body: { token: TOKEN, platform: 'ios' } };
 const undecided = { granted: false, canAskAgain: true };
+// El manejador se registra al cargar el módulo, antes de que `clearAllMocks` borre la llamada.
+const { handleNotification } = (Notifications.setNotificationHandler as jest.Mock).mock.calls[0][0];
+const arrives = (href: string) => handleNotification({ request: { content: { data: { href } } } });
 
 const show = (node: React.ReactNode) =>
   render(
@@ -173,5 +176,29 @@ describe('PushTaps', () => {
   it('does nothing without a tap', async () => {
     await show(<PushTaps />);
     expect(router.push).not.toHaveBeenCalled();
+  });
+});
+
+describe('aviso con la app abierta (29/11)', () => {
+  afterEach(() => setOpenChat(null));
+
+  it('se ve y suena, como en WhatsApp', async () => {
+    expect(await arrives('/mensajes/c-1')).toEqual(
+      expect.objectContaining({ shouldShowBanner: true, shouldPlaySound: true })
+    );
+  });
+
+  it('el del chat a la vista no; el de otro chat sí', async () => {
+    setOpenChat('c-1');
+    expect(await arrives('/mensajes/c-1')).toEqual(
+      expect.objectContaining({
+        shouldShowBanner: false,
+        shouldShowList: false,
+        shouldPlaySound: false,
+      })
+    );
+    expect(await arrives('/mensajes/c-2')).toEqual(
+      expect.objectContaining({ shouldShowBanner: true })
+    );
   });
 });

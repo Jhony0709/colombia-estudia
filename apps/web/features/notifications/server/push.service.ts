@@ -40,6 +40,8 @@ export const PUSH_CHANNEL: Record<string, Channel> = {
 };
 
 const FOR_STUDENTS: ReadonlySet<Channel> = new Set(['pagos', 'aprendizaje']);
+/** Como WhatsApp (29/11): el mensaje de un chat tomado sale a cualquier hora. */
+const ANY_HOUR: ReadonlySet<string> = new Set(['conversation_message']);
 
 /** Al estudiante, de 7:00 a 21:00 de Bogotá (UTC−5 todo el año), cualquier día. */
 export function studentHours(now: Date): boolean {
@@ -129,7 +131,7 @@ async function enqueue(
   const channel = PUSH_CHANNEL[type];
   if (!channel || created.length === 0) return 0;
   const student = FOR_STUDENTS.has(channel);
-  if (!(student ? studentHours(now) : advisorsOpen(now))) return 0;
+  if (!(student ? studentHours(now) : ANY_HOUR.has(type) || advisorsOpen(now))) return 0;
   let notificationOf = new Map(created.map((row) => [row.personId, row.id]));
   if (student) {
     const students = await onlyStudents(institutionId, [...notificationOf.keys()]);

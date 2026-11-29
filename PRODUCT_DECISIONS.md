@@ -1348,6 +1348,21 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
 
+## 2026-11-29 — Push del chat como WhatsApp
+
+**Decisión** (Jhonny, 29/11): los mensajes de un chat avisan como en WhatsApp. Cambia, solo para
+`conversation_message`, «Fuera del horario de asesores no sale push» (27/11).
+
+- **Cada mensaje** de la persona en un chat tomado es un push a quien lo atiende, si no tiene ese
+  chat abierto. Antes, uno cada media hora por chat.
+- **A cualquier hora.** El «No molestar» del teléfono decide.
+- **Igual que antes:** el chat sin tomar avisa a todos al entrar en espera, y los recordatorios
+  de 10 y 30 min (sin tomar o sin respuesta) salen en horario de asesores. La plantilla al
+  WhatsApp del asesor sigue saliendo una vez por media hora y solo en horario.
+- **La campana no se llena:** al abrir el chat, sus avisos quedan leídos.
+- **Con la app abierta:** el aviso del chat que se está viendo no se muestra; el de otro chat
+  sí, arriba, como en WhatsApp.
+
 ## 2026-11-29 — Entregas: validar antes de subir, y revisarlas y hacerlas desde la app
 
 **Decisión** (Jhonny, 29/11), tras el caso del 28/11 (un tema de 23 enunciados que no se podía

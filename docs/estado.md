@@ -8533,3 +8533,19 @@ teclado de iOS.
 
 **Verificado (en la nube):** 206 pruebas (las nuevas de avisos fallan sin el cambio), `tsc` y
 ESLint; el 405 de producción, con una petición sin sesión desde el navegador.
+
+## 2026-11-29 — Push del chat como WhatsApp
+
+- **Cada mensaje es su aviso:** `alertAssignedAgent` usa `conversation_message:<chat>:<mensaje>`
+  como `dedupeKey`; antes, uno por media hora. La plantilla de WhatsApp sigue siendo una por media
+  hora y solo en horario.
+- **A cualquier hora:** `conversation_message` está en `ANY_HOUR` de `push.service.ts`. Los demás
+  avisos del equipo siguen en horario de asesores.
+- **Con la app abierta:** `setNotificationHandler` muestra el aviso, salvo el del chat a la vista
+  (`setOpenChat` desde `Thread`).
+- **Campana:** al tener el chat a la vista, `markAgentSeen` marca leídos sus avisos.
+- Los recordatorios de 10 y 30 min no cambian.
+
+**Verificado (en la nube):** 81 pruebas de mensajes y avisos en la web; 209 en la app. Cada
+cambio, quitado, hace fallar una prueba. ESLint de la web en el Mac.
+**Sin verificar:** el push en un teléfono real. Hace falta desplegar la web.
