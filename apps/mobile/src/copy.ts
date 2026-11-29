@@ -38,6 +38,7 @@ export const copy = {
   other: 'La app es para el equipo y los estudiantes.',
   openWeb: 'Abrir la web',
   signOut: 'Salir',
+  session: 'Sesión',
   inbox: 'Mensajes',
   views: { waiting: 'En espera', mine: 'Míos', open: 'Abiertos' },
   empty: {
@@ -77,6 +78,7 @@ export const copy = {
   tabs: {
     messages: 'Mensajes',
     requests: 'Solicitudes',
+    submissions: 'Entregas',
     staffAccount: 'Cuenta',
     route: 'Mi ruta',
     notifications: 'Avisos',
@@ -84,13 +86,48 @@ export const copy = {
     account: 'Mi cuenta',
   },
   staffAccount: { title: 'Cuenta', onWeb: 'Más opciones en la web' },
+  // Los de `submissions.*` de apps/web/messages/es-CO.json donde ya existen.
+  submissions: {
+    title: 'Entregas',
+    views: { SUBMITTED: 'Por revisar', RETURNED: 'Devueltas', APPROVED: 'Aprobadas' },
+    empty: {
+      SUBMITTED: 'No hay entregas por revisar',
+      RETURNED: 'No hay entregas devueltas',
+      APPROVED: 'No hay entregas aprobadas',
+    },
+    emptyHint: 'Te avisamos cuando un estudiante envíe una actividad que necesite revisión.',
+    withFile: 'Con archivo',
+    rowLabel: (student: string, context: string, when: string, file: boolean) =>
+      `${student}, ${context}, ${when}${file ? ', con archivo' : ''}`,
+    back: 'Volver',
+    sentAgo: (module: string, when: string) => `${module} · enviada ${when}`,
+    instructions: 'Lo que pide la actividad',
+    noAnswer: 'Sin respuesta',
+    openFile: (name: string) => `Abrir ${name}`,
+    approve: 'Aprobar',
+    return: 'Devolver',
+    returnTitle: 'Devolver la actividad',
+    feedbackLabel: 'Qué falta',
+    feedbackHint: 'El estudiante lo lee junto a su entrega para corregirla.',
+    confirmReturn: 'Devolver al estudiante',
+    approved: 'Actividad aprobada',
+    returned: 'Actividad devuelta',
+    approvedOnSend: 'Aprobada al enviar',
+    approvedBy: (name: string, when: string) => `Aprobada ${when} por ${name}`,
+    returnedBy: (name: string, when: string) => `Devuelta ${when} por ${name}`,
+  },
   push: {
     title: 'Activa los avisos',
     body: 'Te avisamos de los mensajes y las solicitudes cuando no tengas la app abierta.',
+    grader: 'Te avisamos de las entregas por revisar cuando no tengas la app abierta.',
     student:
       'Te avisamos cuando te habiliten un componente, califiquen un examen o confirmen un pago, entre 7 a. m. y 9 p. m.',
     enable: 'Activar avisos',
     failed: 'No pudimos activar los avisos.',
+    on: 'Los avisos están activos en este teléfono.',
+    offTitle: 'Los avisos están apagados',
+    offBody: 'Los apagaste en este teléfono. Para recibirlos, actívalos en los ajustes de ALBA.',
+    openSettings: 'Abrir ajustes',
     channels: {
       mensajes: 'Mensajes',
       solicitudes: 'Solicitudes',
@@ -243,6 +280,18 @@ export const copy = {
     progress: (completed: number, total: number) => `${completed} de ${total} completados`,
     progressLabel: (program: string) => `Avance en ${program}`,
     resume: (title: string) => `Seguir con “${title}”`,
+    resumeAction: 'Seguir',
+    stageProgress: (done: number, total: number) => `${done} de ${total}`,
+    showSteps: (count: number) => (count === 1 ? 'Ver el tema' : `Ver los ${count} pasos`),
+    // Lo que dice el lector de cada paso, tras su nombre (Fluxus `Steps`).
+    stepStates: {
+      todo: 'sin empezar',
+      done: 'completado',
+      locked: 'bloqueado',
+      review: 'en revisión',
+      error: 'devuelto',
+      current: 'el siguiente',
+    },
     free: 'Gratis',
     partnerFunded: 'Tu cohorte la financia una entidad aliada.',
     noPlan: 'Aún no tienes plan de pagos',
@@ -297,6 +346,71 @@ export const copy = {
     account: 'Mi cuenta',
     calendar: 'Calendario',
     certificates: 'Constancias',
+    // Los de `learn.submission.*` de apps/web/messages/es-CO.json donde ya existen (29/11).
+    activity: {
+      title: 'Tu actividad',
+      instructions: 'Lo que pide la actividad',
+      modes: { write: 'Escribir las respuestas', upload: 'Subir mi hoja resuelta' },
+      modesLabel: 'Cómo quieres entregar',
+      answered: (done: number, total: number) => `${done} de ${total} respondidas`,
+      textLabel: 'Texto de la actividad',
+      answerLabel: (n: number, prompt: string) => `${n}. ${prompt}`,
+      takePhoto: 'Tomar foto',
+      choosePhotos: 'Elegir fotos',
+      choosePdf: 'Archivo PDF',
+      fileHint: 'Una foto por hoja, hasta 10: las juntamos en un PDF. O un PDF de hasta 50 MB.',
+      photoLabel: (n: number) => `Foto ${n}`,
+      addTitle: 'Agregar tu hoja',
+      // Los nombres de las casillas de adjuntos (`AttachmentGrid` de Fluxus 0.4.0).
+      slots: {
+        add: 'Agregar hoja',
+        remove: 'Quitar',
+        retry: 'Reintentar',
+        uploading: 'Subiendo',
+        image: 'Foto',
+        count: (n: number, max: number) => `${n}/${max}`,
+      },
+      noCamera: 'Sin permiso para la cámara. Puedes darlo en los ajustes del teléfono.',
+      tooBig: (mb: number) =>
+        `El archivo pesa ${mb} MB y el máximo es 50 MB. Sube fotos de la hoja o un PDF más liviano.`,
+      missing: {
+        file: 'Elige tu hoja para enviar',
+        text: 'Escribe tu respuesta para enviar',
+        empty: 'Escribe algo o elige tu hoja',
+        answers: (count: number) =>
+          count === 1 ? 'Falta 1 respuesta' : `Faltan ${count} respuestas`,
+      },
+      send: 'Enviar actividad',
+      resend: 'Enviar de nuevo',
+      phase: {
+        checking: 'Revisando tu entrega…',
+        preparing: 'Preparando tus fotos…',
+        uploading: 'Subiendo el archivo…',
+        sending: 'Enviando…',
+      },
+      errors: {
+        upload: 'No se pudo subir el archivo. Inténtalo de nuevo.',
+        send: 'No se pudo enviar la actividad. Inténtalo de nuevo.',
+        prepare: 'No pudimos preparar las fotos. Prueba con menos fotos o con un PDF.',
+      },
+      submitted: {
+        title: 'Actividad en revisión',
+        body: (date: string) =>
+          `La enviaste el ${date}. Cuando un instructor la revise te avisaremos.`,
+        replace: 'Corregir antes de la revisión',
+      },
+      approved: {
+        title: 'Actividad aprobada',
+        body: (date: string) => `Aprobada el ${date}. Este tema quedó completado.`,
+      },
+      returned: {
+        title: 'Tu actividad fue devuelta',
+        body: 'Corrige lo que pide el instructor y envíala de nuevo.',
+      },
+      sentReview: 'Actividad enviada. Te avisamos cuando la revisen.',
+      sentApproved: 'Actividad enviada y aprobada: tema completado.',
+      cancel: 'Dejarla como está',
+    },
     lesson: {
       back: 'Volver a la ruta',
       minutes: (count: number) => `${count} min de estudio`,
@@ -304,8 +418,11 @@ export const copy = {
       next: (title: string) => `Siguiente: ${title}`,
       nextExam: (title: string) => `Ir al examen: ${title}`,
       completeToContinue: (title: string) => `Completa este tema para seguir con “${title}”.`,
+      // Los de `learn.lesson.*` de apps/web/messages/es-CO.json:1797-1799.
+      nextIn: (time: string) => `Siguiente en ${time}`,
+      readToEnd: 'Lee hasta el final',
+      nextSaving: 'Guardando tu avance',
       nextLocked: 'La siguiente etapa se habilita cuando el equipo la active.',
-      needsSubmission: 'Este tema se completa con una actividad que revisa un instructor.',
       missingAssets: (count: number) =>
         count === 1
           ? 'Un recurso de este tema no está disponible. Ya avisamos a quien lo escribió.'

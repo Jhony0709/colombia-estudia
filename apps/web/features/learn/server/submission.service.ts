@@ -163,15 +163,7 @@ export async function getSubmissionForStudent({
   };
 }
 
-export async function submitLesson({
-  institutionId,
-  personId,
-  assignmentId,
-  text,
-  answers,
-  fileAssetId,
-  now = new Date(),
-}: {
+interface SubmitInput {
   institutionId: string;
   personId: string;
   assignmentId: string;
@@ -180,8 +172,23 @@ export async function submitLesson({
   answers: string[] | null;
   fileAssetId: string | null;
   now?: Date;
-}): Promise<SubmissionView> {
-  if (!text && !answers?.length && !fileAssetId) {
+}
+
+/** Con `dryRun` (29/11) valida y no guarda: `withFile` dice si después vendrá un archivo. */
+export function submitLesson(input: SubmitInput & { dryRun: { withFile: boolean } }): Promise<null>;
+export function submitLesson(input: SubmitInput): Promise<SubmissionView>;
+export async function submitLesson({
+  institutionId,
+  personId,
+  assignmentId,
+  text,
+  answers,
+  fileAssetId,
+  dryRun,
+  now = new Date(),
+}: SubmitInput & { dryRun?: { withFile: boolean } }): Promise<SubmissionView | null> {
+  const hasFile = dryRun ? dryRun.withFile : Boolean(fileAssetId);
+  if (!text && !answers?.length && !hasFile) {
     throw new APIError('La actividad necesita un texto o un archivo', 'VALIDATION_ERROR');
   }
 
@@ -221,10 +228,10 @@ export async function submitLesson({
   // vive aquí. Un texto donde se pidió un archivo no es una entrega a medias, es otra cosa.
   const accepts = assignment.lesson.activityAccepts;
   const prompts = accepts === 'FILE' ? [] : promptsOf(assignment.lesson.activityPrompts);
-  if (accepts === 'FILE' && !fileAssetId) {
+  if (accepts === 'FILE' && !hasFile) {
     throw new APIError('Esta actividad se entrega con un archivo', 'VALIDATION_ERROR');
   }
-  if (accepts === 'TEXT' && fileAssetId) {
+  if (accepts === 'TEXT' && hasFile) {
     throw new APIError('Esta actividad no admite archivos', 'VALIDATION_ERROR');
   }
   // Con enunciados (24/9), lo escrito va pregunta por pregunta: todas respondidas, y el
@@ -234,7 +241,7 @@ export async function submitLesson({
   if (prompts.length > 0) {
     const given = (answers ?? []).map((a) => a.trim());
     const complete = given.length === prompts.length && given.every((a) => a !== '');
-    if (!complete && !fileAssetId) {
+    if (!complete && !hasFile) {
       throw new APIError('Responde todas las preguntas de la actividad', 'VALIDATION_ERROR');
     }
     answerRows = given.some((a) => a !== '')
@@ -272,6 +279,7 @@ export async function submitLesson({
   if (existing?.status === 'APPROVED') {
     throw new APIError('Esta actividad ya fue aprobada', 'CONFLICT');
   }
+  if (dryRun) return null;
 
   // Aprobación automática (27/9): la entrega nace `APPROVED`, sin revisor, y el tema se
   // completa en la misma transacción. Nadie recibe «actividad por revisar».
@@ -376,7 +384,7 @@ export async function submitLesson({
         type: 'submission_received',
         title: existing ? 'Actividad reenviada' : 'Actividad nueva por revisar',
         body: `${assignment.lesson.title} · ${outline.cohort.code}`,
-        href: `/cohortes/${outline.cohort.id}/actividades?estado=SUBMITTED`,
+        href: `/cohortes/${outline.cohort.id}/actividades?estado=SUBMITTED&actividad=${id}`,
         dedupeKey: `submission_received:${id}:${now.toISOString().slice(0, 10)}`,
       });
     } catch {

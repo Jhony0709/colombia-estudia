@@ -275,11 +275,29 @@ export function SubmissionForm({
     // Un fallo de servidor (respuesta con error) se dice con su texto; un `fetch` que
     // lanza (sin respuesta) lo recoge `wait` como `failed` con «Reintentar». En los dos
     // casos el texto y el archivo siguen en su sitio.
+    const post = (body: object) =>
+      fetch(`/api/learn/lessons/${assignmentId}/submission`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const content = {
+      text: trimmed || undefined,
+      answers: hasPrompts ? trimmedAnswers : undefined,
+    };
+
     const sent = await wait.run(async () => {
       let fileAssetId: string | null = null;
 
       if (file) {
         setPhase('uploading');
+        // Se valida antes de subir (29/11): el archivo de una entrega rechazada quedaba huérfano.
+        const checked = await post({ ...content, dryRun: true, withFile: true });
+        if (!checked.ok) {
+          setError(apiErrorText(await readJson(checked), t('errors.send')));
+          return false;
+        }
+
         const ticketRes = await fetch('/api/media/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -317,15 +335,7 @@ export function SubmissionForm({
       }
 
       setPhase('sending');
-      const res = await fetch(`/api/learn/lessons/${assignmentId}/submission`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: trimmed || undefined,
-          answers: hasPrompts ? trimmedAnswers : undefined,
-          fileAssetId,
-        }),
-      });
+      const res = await post({ ...content, fileAssetId });
       const payload = await readJson(res);
       if (!res.ok) {
         setError(apiErrorText(payload, t('errors.send')));

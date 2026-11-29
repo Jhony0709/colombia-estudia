@@ -1,16 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ListItem,
-  Message,
-  Skeleton,
-  Stack,
-  Swap,
-  Text,
-} from '@fluxus-ui/native';
+import { Badge, Button, EmptyState, List, ListItem, Message, Stack, Text } from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
 import { follow } from '../links';
@@ -21,28 +11,13 @@ const t = copy.notifications;
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
-/** Por día, en el orden en que llegan, como NotificationList.tsx de la web (`groupByDay`). */
-function byDay(items: Notice[], now = new Date()) {
-  const today = dayKey(now);
-  const yesterday = dayKey(new Date(now.getTime() - 86_400_000));
-  const groups: { key: string; label: string; items: Notice[] }[] = [];
-  for (const item of items) {
-    const created = new Date(item.createdAt);
-    const key = dayKey(created);
-    const last = groups[groups.length - 1];
-    if (last && last.key === key) {
-      last.items.push(item);
-      continue;
-    }
-    const label =
-      key === today
-        ? t.today
-        : key === yesterday
-          ? t.yesterday
-          : created.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
-    groups.push({ key, label, items: [item] });
-  }
-  return groups;
+/** «Hoy», «Ayer» o la fecha, como NotificationList.tsx de la web (`groupByDay`). */
+export function dayLabel(iso: string, now = new Date()): string {
+  const created = new Date(iso);
+  const key = dayKey(created);
+  if (key === dayKey(now)) return t.today;
+  if (key === dayKey(new Date(now.getTime() - 86_400_000))) return t.yesterday;
+  return created.toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
 }
 
 /** Notificaciones (reference/03-ui/movil.md, M2). */
@@ -90,53 +65,47 @@ export function Notifications() {
   };
 
   return (
-    <Screen scroll>
-      <Text variant="heading">{t.title}</Text>
-      {failed && (
-        <>
-          <Message tone="danger">{copy.loadFailed}</Message>
-          <Button variant="secondary" onPress={load}>
-            {copy.retry}
-          </Button>
-        </>
-      )}
-      {markFailed && <Message tone="danger">{t.markError}</Message>}
-      <Swap id={data === null ? 'loading' : data.items.length === 0 ? 'empty' : 'list'}>
-        {data === null ? (
-          <Stack>
-            <Skeleton height={56} />
-            <Skeleton height={56} />
-            <Skeleton height={56} />
-          </Stack>
-        ) : data.items.length === 0 ? (
-          <EmptyState title={t.emptyTitle}>{t.emptyHint}</EmptyState>
-        ) : (
-          <Stack gap="4">
-            <Text tone="muted">{data.unread > 0 ? t.unreadCount(data.unread) : t.allRead}</Text>
-            {data.unread > 0 && (
-              <Button variant="secondary" onPress={() => mark(markAllRead)}>
-                {t.markAllRead}
-              </Button>
-            )}
-            {byDay(data.items).map((group) => (
-              <Stack key={group.key} gap="1">
-                <Text variant="title">{group.label}</Text>
-                {group.items.map((item) => (
-                  <ListItem
-                    key={item.id}
-                    title={item.title}
-                    description={item.body}
-                    trailing={
-                      item.readAt === null ? <Badge tone="accent">{t.unreadTag}</Badge> : undefined
-                    }
-                    onPress={() => open(item)}
-                  />
-                ))}
-              </Stack>
-            ))}
-          </Stack>
+    <Screen>
+      <List
+        data={data?.items ?? []}
+        loading={data === null && !failed ? 3 : false}
+        keyExtractor={(item) => item.id}
+        sections={(item) => dayLabel(item.createdAt)}
+        onRefresh={load}
+        renderItem={(item) => (
+          <ListItem
+            title={item.title}
+            description={item.body}
+            trailing={item.readAt === null ? <Badge tone="accent">{t.unreadTag}</Badge> : undefined}
+            onPress={() => open(item)}
+          />
         )}
-      </Swap>
+        header={
+          <Stack gap="3">
+            <Text variant="heading">{t.title}</Text>
+            {failed && (
+              <>
+                <Message tone="danger">{copy.loadFailed}</Message>
+                <Button variant="secondary" onPress={load}>
+                  {copy.retry}
+                </Button>
+              </>
+            )}
+            {markFailed && <Message tone="danger">{t.markError}</Message>}
+            {data && data.items.length > 0 && (
+              <>
+                <Text tone="muted">{data.unread > 0 ? t.unreadCount(data.unread) : t.allRead}</Text>
+                {data.unread > 0 && (
+                  <Button variant="secondary" onPress={() => mark(markAllRead)}>
+                    {t.markAllRead}
+                  </Button>
+                )}
+              </>
+            )}
+          </Stack>
+        }
+        empty={failed ? null : <EmptyState title={t.emptyTitle}>{t.emptyHint}</EmptyState>}
+      />
     </Screen>
   );
 }

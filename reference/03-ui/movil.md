@@ -9,7 +9,7 @@ la app; se escribe aquí antes que en `apps/mobile`.
 | Paquete                                  | Qué es                                                                                                                                                                              | Regla                                                                   |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `apps/mobile`                            | La app, con Expo 58 (`expo ~58.1.0`). React, React Native, Reanimated y worklets van en las versiones que fija `expo/bundledNativeModules.json`, no en las últimas de npm           | Nueva dependencia, con aprobación (`CLAUDE.md`)                         |
-| `@fluxus-ui/native` y `@fluxus-ui/icons` | De npm desde el 28/11, versión exacta (`0.3.0`). Las entradas `icon` (`react-native-svg`) y `haptics` (`expo-haptics`) tienen sus librerías en la app; la principal no las necesita | No se parchea: lo que falte se pide en Fluxus, que publica otra versión |
+| `@fluxus-ui/native` y `@fluxus-ui/icons` | De npm desde el 28/11, versión exacta (`0.4.0`). Las entradas `icon` (`react-native-svg`) y `haptics` (`expo-haptics`) tienen sus librerías en la app; la principal no las necesita | No se parchea: lo que falte se pide en Fluxus, que publica otra versión |
 
 En el monorepo conviven React 18.3 (web) y el de Expo (app): `apps/mobile/metro.config.js` hace
 que React, React Native, Reanimated, worklets, `react-native-svg` y `expo-haptics` se resuelvan
@@ -76,8 +76,8 @@ Una pantalla, con `Text`, `TextField`, `Button` y `Message` de `@fluxus-ui/nativ
 | Código del segundo factor        | «Código de verificación» (6 dígitos, el de la app de autenticación) y «Verificar»                                             | `POST /api/auth/token` → `{ mfa }`; luego `POST /api/auth/token/mfa` |
 | Código incorrecto                | Error bajo el campo                                                                                                           | 400 de `POST /api/auth/token/mfa`                                    |
 | Segundo factor sin activar       | «Activa el segundo factor en la web», con enlace                                                                              | 403 de `POST /api/auth/token`                                        |
-| Otro rol                         | «La app es para el equipo y los estudiantes. Usa la web», con enlace; la sesión se cierra                                     | `GET /api/me` sin `ADMIN`, `OPERATIONS` ni `STUDENT`                 |
-| Sesión iniciada                  | ADMIN u OPERATIONS → «Mensajes» (M1); STUDENT → «Mi ruta» (M2)                                                                | `GET /api/me`                                                        |
+| Otro rol                         | «La app es para el equipo y los estudiantes. Usa la web», con enlace; la sesión se cierra                                     | `GET /api/me` sin `ADMIN`, `OPERATIONS`, `INSTRUCTOR` ni `STUDENT`   |
+| Sesión iniciada                  | ADMIN u OPERATIONS → «Mensajes» (M1); INSTRUCTOR → «Entregas» (29/11); STUDENT → «Mi ruta» (M2)                               | `GET /api/me`                                                        |
 
 ### M1 — Equipo: Mensajes
 
@@ -97,6 +97,27 @@ respuesta y citar un mensaje; de las solicitudes, matricular (la hoja de matríc
 con fechas y la cartera. **Fuera de M1:** notificaciones push y que el «Abrir chat» del
 aviso por WhatsApp abra la app (M4).
 
+### M1b — Equipo: Entregas (29/11)
+
+Para ADMIN e INSTRUCTOR, los roles que califican (`assessment.grade`): lo mismo que
+`/cohortes/[id]/actividades` en la web, con las entregas de todas las cohortes juntas. Decisión:
+`PRODUCT_DECISIONS.md`, «Entregas: validar antes de subir, y revisarlas y hacerlas desde la app».
+
+- **Pestañas por rol:** ADMIN, «Mensajes», «Solicitudes», «Entregas» y «Cuenta»; OPERATIONS, sin
+  «Entregas»; INSTRUCTOR, «Entregas» y «Cuenta» (sin chat ni solicitudes, que no son de su rol).
+- **Bandeja:** `GET /api/cohorts/submissions?estado=`, con «Por revisar», «Devueltas» y
+  «Aprobadas»; la más antigua primero. Cada fila: estudiante, tema, cohorte y cuánto hace.
+- **Detalle:** `GET /api/cohorts/[cohortId]/submissions/[id]`. Instrucciones plegadas, las
+  respuestas pregunta por pregunta y el archivo, que abre el visor del teléfono.
+- **Decidir:** `PATCH` del mismo recurso. «Aprobar» en un toque; «Devolver» abre una hoja con el
+  comentario, que es obligatorio. Después pasa sola a la siguiente por revisar, o vuelve a la
+  bandeja si no queda ninguna. Lo ya decidido se lee con su estado y sin botones.
+- **Aviso:** el push `submission_received` abre la entrega; su `href` lleva `?actividad=<id>`, que
+  la web también abre.
+
+Con Fluxus 0.4.0 (29/11): `Segmented` con las que esperan en «Por revisar», `List` con tirar
+para actualizar, y «Devolver» y «Aprobar» en el pie de `Screen`. Pendiente: el número en la pestaña.
+
 ### M2 — Estudiante
 
 Reglas de todas las pantallas (Jhonny, 27/11): lo pulsado que llama al servidor devuelve su
@@ -114,13 +135,23 @@ abrir, lo dice un aviso (`Toast`) desde un solo sitio.
 
 | Pantalla             | Endpoint                                                                                                                                            | Piezas                                                                                                                                                                                             | Estados propios                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mi ruta              | `GET /api/learn/enrollments` (el selector, si hay más de una) y `GET /api/learn/cohort?enrollmentId=` (`apps/web/app/api/learn/cohort/route.ts:15`) | `Select`, `Card`, `Progress`, `Accordion` por etapa, `ListItem` por paso, `Badge`, `EmptyState`                                                                                                    | Cada `gate` (`cohort.service.ts:35`) con el texto de `learn.gate.*`; etapa bloqueada, por fecha o por cuota (`learn.moduleAccess.*`); paso bloqueado por otro (`learn.blockedBy`); `awaitingPlan` y `partnerFunded` en un `Message`; examen o actividad → abre la web                                                                                                                                                                                                                             |
-| Tema                 | `GET /api/learn/lessons/[assignmentId]` (`…/route.ts:15`) y `POST …/evidence` (`…/evidence/route.ts:26`)                                            | WebView a la altura de su contenido, `Accordion` de transcripciones, `Button` anterior y siguiente                                                                                                 | Cada `gate` del tema (`lesson.service.ts:42`, `learn.lesson.gate.*`); `justCompleted` → `Message` de éxito; entrega → la web                                                                                                                                                                                                                                                                                                                                                                      |
+| Mi ruta              | `GET /api/learn/enrollments` (el selector, si hay más de una) y `GET /api/learn/cohort?enrollmentId=` (`apps/web/app/api/learn/cohort/route.ts:15`) | `Select`, `Card`, `Progress`, `Accordion` por etapa, `ListItem` por paso, `Badge`, `EmptyState`                                                                                                    | Cada `gate` (`cohort.service.ts:35`) con el texto de `learn.gate.*`; etapa bloqueada, por fecha o por cuota (`learn.moduleAccess.*`); paso bloqueado por otro (`learn.blockedBy`); `awaitingPlan` y `partnerFunded` en un `Message`; examen → abre la web; actividad → el tema (29/11)                                                                                                                                                                                                            |
+| Tema                 | `GET /api/learn/lessons/[assignmentId]` (`…/route.ts:15`) y `POST …/evidence` (`…/evidence/route.ts:26`)                                            | WebView a la altura de su contenido, `Accordion` de transcripciones, `Button` anterior y siguiente                                                                                                 | Cada `gate` del tema (`lesson.service.ts:42`, `learn.lesson.gate.*`); `justCompleted` → `Message` de éxito; entrega → la actividad, en el tema (29/11)                                                                                                                                                                                                                                                                                                                                            |
 | Notificaciones       | `GET /api/notifications` (`route.ts:19`), `PATCH …/[id]/read` (`[notificationId]/read/route.ts:15`), `PATCH …/read-all` (`read-all/route.ts:13`)    | `ListItem` agrupado por día (Hoy, Ayer, fecha), `Badge` «Sin leer», `Button` «Marcar todas como leídas», `EmptyState`                                                                              | Pulsar un aviso lo marca leído y abre su `href` (en la web son dos controles, «Ver» y «Marcar leída»: `components/organisms/notification-list/NotificationList.tsx`); el `href` que la app tiene (`src/links.ts`) se abre en la app, el resto en la web                                                                                                                                                                                                                                           |
 | Mi cuenta y pagar    | `GET /api/learn/account` (`route.ts:8`, `{ accounts, onlinePayment }`), `POST /api/learn/account/pay` (`pay/route.ts:21`)                           | `Card` por matrícula, `Badge` del estado, `ListItem` por cuota, `Disclosure` de pagos, `Button` «Pagar en línea» (abre Bold en el navegador de la app) y «Enviarme el link al correo»              | Solo la cuota que da `summary.next`, y solo con `onlinePayment`; al cerrar el navegador se vuelve a pedir la cuenta. 404 → «No tienes cuentas por pagar». «Datos para transferencia», en la web (el correo de soporte no viene en la respuesta). Tras pagar, Bold vuelve a `/aprender/mi-cuenta` de la web dentro del navegador de la app, que no tiene la sesión: la persona lo cierra y la app vuelve a pedir la cuenta (el pago puede seguir «En proceso» hasta que llegue el webhook de Bold) |
 | Calendario           | `GET /api/learn/calendar` (`route.ts:11`)                                                                                                           | `ListItem` en «Hoy», «Próximos 7 días» y «Después» (los mismos cortes que `aprender/calendario/page.tsx:86-100`, por día en Bogotá), `Disclosure` de lo pasado, `Badge` «Hecho», `Button` «Unirse» | «Unirse» solo con `joinable` y `href` del servidor; si no, «El enlace se activa 15 minutos antes»; el fin de acceso, una vez arriba; un cuestionario abre la web; vacío                                                                                                                                                                                                                                                                                                                           |
 | Constancias          | `GET /api/learn/certificates` (`route.ts:11`)                                                                                                       | `ListItem` por constancia, `Badge` del tipo y «Revocada»                                                                                                                                           | Pulsar abre `/certificado/[code]` de la web (verificar, compartir, PDF); vacío. «Certificado de estudios» (pedirlo) queda en la web                                                                                                                                                                                                                                                                                                                                                               |
 | Olvidé mi contraseña | `POST /api/auth/recover` (`recover/route.ts:19`)                                                                                                    | `TextField`, `Button`, `Message`                                                                                                                                                                   | Desde la pantalla de acceso; responde siempre lo mismo (`:34`) y el enlace del correo vuelve a la web (`:28-29`); 429 con su texto                                                                                                                                                                                                                                                                                                                                                                |
+
+**Con Fluxus 0.4.0** (29/11; `ALBA móvil — diseño de flujos`):
+
+- **Mi ruta:** el avance del programa y, debajo, el azulejo «Seguir con ‹tema›» (`Tile`, `lg`).
+  Cada etapa es un `StepsStage` («3 de 12», candado y el motivo si está cerrada) con sus pasos
+  en `Steps` (hecho, el siguiente, bloqueado). Solo la etapa en curso llega abierta; las demás,
+  con «Ver los N pasos»: cada paso anima tres vistas (Fluxus `SPEC.md` §15.15). Tirar actualiza.
+- **Avisos:** una `List` con una sección por día y tirar para actualizar.
+- **Mi cuenta:** debajo de los pagos, `Section` «Más» (Constancias) y «Sesión» (Salir). «Salir»
+  deja la cabecera de Mi ruta.
 
 **El tema** (`app/aprender/(ruta)/tema/[id].tsx`):
 
@@ -136,10 +167,27 @@ abrir, lo dice un aviso (`Toast`) desde un solo sitio.
   la transcripción abierta y leída hasta el final. Se manda cada 20 s si algo cambió, al
   instante al encenderse una bandera o al cruzar el video el 90 %, y al salir o pasar a segundo
   plano; lo que no llegó se manda en el siguiente envío. `justCompleted` → «Tema completado».
-- Un tema con actividad, o un examen: «Hazlo en la web».
+- Un examen: «Hazlo en la web». Un tema con actividad la tiene debajo del contenido (29/11, abajo).
 - Anterior y siguiente: los de `navigation`; uno bloqueado dice por qué.
 
-**Fuera de M2:** exámenes y actividades (M3); publicar en las tiendas (M4); registro, catálogo, pedir habilitación, opinión, pedir certificado, reportar un problema y
+**La actividad** (29/11; `src/learn/Activity.tsx`). Decisión: `PRODUCT_DECISIONS.md`, «Entregas:
+validar antes de subir, y revisarlas y hacerlas desde la app».
+
+- Lo que pide el autor (`activity.html`, en texto) y, según `activity.accepts`: con enunciados y
+  archivo, «Escribir las respuestas» o «Subir mi hoja resuelta»; si solo admite una forma, esa.
+- **Escribir:** un campo por enunciado y «12 de 23 respondidas». Sin enunciados, un texto.
+- **Subir:** «Tomar foto», «Elegir fotos» (hasta 10) o «Archivo PDF» (`expo-image-picker`,
+  `expo-document-picker`). Cada foto pasa a JPEG de 2000 px (`expo-image-manipulator`); varias se
+  juntan en un PDF (`pdf-lib`, como la web). Hasta 50 MB.
+- **Enviar:** el botón dice qué falta. Al pulsar: `POST …/submission` con `dryRun` (nada se sube si
+  la entrega no pasa), luego `POST /api/media/upload`, la subida a la URL firmada,
+  `POST /api/media/[id]/confirm` y la entrega. El motivo de un rechazo, en español, sobre el botón.
+- **Estado:** en revisión (se puede corregir mientras nadie la revise), devuelta (el comentario
+  arriba y lo enviado para corregir) o aprobada. Al enviar con aprobación automática, «Tema
+  completado» y el siguiente tema.
+- **No se guarda** el borrador al cerrar la app (no hay almacenamiento local aprobado); en la web, sí.
+
+**Fuera de M2:** exámenes (M3); publicar en las tiendas (M4); registro, catálogo, pedir habilitación, opinión, pedir certificado, reportar un problema y
 biblioteca.
 
 ### Push (27/11; estudiante, 28/11)
@@ -147,8 +195,9 @@ biblioteca.
 Decisión: `PRODUCT_DECISIONS.md`, «Notificaciones push: sobre la campana, con Expo». Un push es la
 entrega de un aviso de la campana: nace en `notify` y nada más lo crea.
 
-- **Qué avisa al equipo:** mensajes (`conversation_message`, `conversation_waiting`) y solicitudes
-  (`enrollment_requested`, `unlock_requested`, `attempt_requested`), en horario de asesores
+- **Qué avisa al equipo:** mensajes (`conversation_message`, `conversation_waiting`), solicitudes
+  (`enrollment_requested`, `unlock_requested`, `attempt_requested`) y, desde el 29/11, entregas por
+  revisar (`submission_received`, por el canal de solicitudes), en horario de asesores
   (`advisorsOpen`).
 - **Qué avisa al estudiante:** pagos (`payment_confirmed`, `payment_failed`, `overdue_reminder`,
   `agreement_signed`) y aprendizaje (`enrollment_created`, `module_unlocked`, `lesson_reopened`,

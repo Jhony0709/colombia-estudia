@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { ThemeProvider } from '@fluxus-ui/native';
@@ -128,6 +129,29 @@ describe('PushCard', () => {
     await show(<PushCard />);
     await fireEvent.press(await screen.findByRole('button', { name: copy.push.enable }));
     expect(await screen.findByText(copy.push.failed)).toBeTruthy();
+  });
+});
+
+describe('PushCard in the account (29/11)', () => {
+  it('says the notices are on', async () => {
+    await show(<PushCard always />);
+    expect(await screen.findByText(copy.push.on)).toBeTruthy();
+  });
+
+  it('sends to the settings of the phone when they were turned off', async () => {
+    const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    permission.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+    await show(<PushCard always />);
+    expect(await screen.findByText(copy.push.offTitle)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: copy.push.openSettings }));
+    expect(settings).toHaveBeenCalled();
+  });
+
+  it('keeps quiet about it outside the account', async () => {
+    permission.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+    await show(<PushCard />);
+    await waitFor(() => expect(permission).toHaveBeenCalled());
+    expect(screen.queryByText(copy.push.offTitle)).toBeNull();
   });
 });
 

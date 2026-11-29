@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Accordion,
   Badge,
   Button,
   Card,
@@ -15,12 +14,13 @@ import {
   Stack,
   Swap,
   Text,
+  Tile,
 } from '@fluxus-ui/native';
+import { Steps, StepsStage, type Step as RouteStep } from '@fluxus-ui/native/icon';
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
 import { setUnread } from '../notifications/unread';
 import { PushCard } from '../push/PushCard';
-import { useSession } from '../SessionProvider';
 import { openWeb } from '../ui/WebLink';
 import {
   getOutline,
@@ -70,57 +70,65 @@ function itemDescription(item: RouteItem): string {
   return [what, why].filter(Boolean).join('. ');
 }
 
-const TONE = { NOT_STARTED: 'neutral', IN_PROGRESS: 'info', COMPLETED: 'success' } as const;
+/** El estado del paso, como lo dice el servidor; «actual» lo marca `resume`. */
+const stateOf = (item: RouteItem): RouteStep['state'] =>
+  item.status === 'COMPLETED' ? 'done' : !item.enabled ? 'locked' : 'todo';
 
-function Step({ item }: { item: RouteItem }) {
+function useOpen() {
   const router = useRouter();
-  const open = !item.enabled
-    ? undefined
-    : onWeb(item)
-      ? () => openWeb(webPathOf(item))
-      : () => router.push(`/aprender/tema/${item.assignmentId}`);
-  return (
-    <ListItem
-      title={item.title}
-      description={itemDescription(item)}
-      trailing={
-        <Badge tone={TONE[item.status]} look="dot">
-          {t.status[item.status]}
-        </Badge>
-      }
-      onPress={open}
-    />
-  );
+  return (item: RouteItem): void | Promise<unknown> =>
+    onWeb(item) ? openWeb(webPathOf(item)) : router.push(`/aprender/tema/${item.assignmentId}`);
 }
 
-function Modules({ modules, resume }: { modules: RouteModule[]; resume: RouteItem | null }) {
-  const current = modules.find((m) => m.items.some((i) => i.assignmentId === resume?.assignmentId));
+/**
+ * Una etapa con su línea de pasos (Fluxus `StepsStage` y `Steps`). Solo la actual llega abierta:
+ * cada paso anima tres vistas y una ruta entera pasaría del presupuesto (Fluxus SPEC §15.15).
+ */
+function Stage({ module, current }: { module: RouteModule; current: string | null }) {
+  const open = useOpen();
+  const holdsCurrent = module.items.some((i) => i.assignmentId === current);
+  const [shown, setShown] = useState(holdsCurrent);
+  const why = accessText(module);
+  const done = module.items.filter((i) => i.status === 'COMPLETED').length;
   return (
-    <Accordion
-      defaultOpen={current ? [current.id] : []}
-      items={modules.map((module) => {
-        const why = accessText(module);
-        return {
-          key: module.id,
-          title: why ? `${module.name} · ${t.moduleLocked}` : module.name,
-          content: (
-            <Stack>
-              {why && <Message tone="info">{why}</Message>}
-              {module.items.length === 0 ? (
-                <Text tone="muted">{t.moduleEmpty}</Text>
-              ) : (
-                module.items.map((item) => <Step key={item.assignmentId} item={item} />)
-              )}
-            </Stack>
-          ),
-        };
-      })}
-    />
+    <Stack gap="2">
+      <StepsStage
+        title={module.name}
+        progress={module.items.length > 0 ? t.stageProgress(done, module.items.length) : undefined}
+        locked={why !== null}
+        lockedLabel={t.moduleLocked}
+      >
+        {module.items.length === 0 ? (
+          <Text tone="muted">{t.moduleEmpty}</Text>
+        ) : shown ? (
+          <Steps
+            label={module.name}
+            current={current}
+            items={module.items.map((item) => ({
+              key: item.assignmentId,
+              label: item.title,
+              meta: itemDescription(item),
+              state: stateOf(item),
+            }))}
+            stateLabels={t.stepStates}
+            onPress={(key) => {
+              const item = module.items.find((i) => i.assignmentId === key);
+              if (item) void open(item);
+            }}
+          />
+        ) : (
+          <Button variant="ghost" onPress={() => setShown(true)}>
+            {t.showSteps(module.items.length)}
+          </Button>
+        )}
+      </StepsStage>
+      {why && <Text tone="muted">{why}</Text>}
+    </Stack>
   );
 }
 
 function Outline({ outline }: { outline: CohortOutline }) {
-  const router = useRouter();
+  const open = useOpen();
   if (outline.gate) {
     const { title, body } = gateText(outline.gate);
     return <EmptyState title={title}>{body}</EmptyState>;
@@ -144,20 +152,17 @@ function Outline({ outline }: { outline: CohortOutline }) {
             <Text variant="caption" tone="muted">
               {t.progress(progress.completed, progress.total)}
             </Text>
-            {resume?.enabled && (
-              <Button
-                variant="primary"
-                onPress={() =>
-                  onWeb(resume)
-                    ? openWeb(webPathOf(resume))
-                    : router.push(`/aprender/tema/${resume.assignmentId}`)
-                }
-              >
-                {t.resume(resume.title)}
-              </Button>
-            )}
           </Stack>
         </Card>
+      )}
+      {resume?.enabled && (
+        <Tile
+          size="lg"
+          title={t.resume(resume.title)}
+          description={itemDescription(resume) || undefined}
+          action={onWeb(resume) ? t.onWeb : t.resumeAction}
+          onPress={() => open(resume)}
+        />
       )}
       {outline.partnerFunded && <Message tone="info">{t.partnerFunded}</Message>}
       {outline.awaitingPlan && (
@@ -165,7 +170,9 @@ function Outline({ outline }: { outline: CohortOutline }) {
           {t.noPlanBody}
         </Message>
       )}
-      <Modules modules={outline.modules} resume={resume} />
+      {outline.modules.map((module) => (
+        <Stage key={module.id} module={module} current={resume?.assignmentId ?? null} />
+      ))}
     </Stack>
   );
 }
@@ -183,7 +190,6 @@ function More() {
 
 /** Mi ruta, el inicio del estudiante (reference/03-ui/movil.md, M2). */
 export function Route() {
-  const { signOut } = useSession();
   const [enrollments, setEnrollments] = useState<MyEnrollment[]>([]);
   // La matrícula elegida no es estado: cambiarla no debe volver a disparar la carga del foco.
   const picked = useRef<string | null>(null);
@@ -210,13 +216,8 @@ export function Route() {
   );
 
   return (
-    <Screen scroll>
-      <Row justify="space-between" wrap>
-        <Text variant="heading">{t.title}</Text>
-        <Button variant="ghost" onPress={signOut}>
-          {copy.signOut}
-        </Button>
-      </Row>
+    <Screen scroll onRefresh={() => load()}>
+      <Text variant="heading">{t.title}</Text>
       {enrollments.length > 1 && (
         <Select
           label={t.program}

@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { TextInput } from 'react-native';
-import { Button, Message, Text, TextField } from '@fluxus-ui/native';
+import { Button, CodeField, Message, Text, TextField } from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from './copy';
 import { failure, useSession, type Notice } from './SessionProvider';
@@ -60,12 +60,12 @@ export function AccessScreen() {
     });
   }
 
-  function check() {
-    const missing = /^\d{6}$/.test(code) ? undefined : copy.mfaMissing;
+  function check(value = code) {
+    const missing = /^\d{6}$/.test(value) ? undefined : copy.mfaMissing;
     setErrors({ code: missing });
     if (missing) return;
     return once(async () => {
-      await verify(code);
+      await verify(value);
       setCode('');
     });
   }
@@ -127,18 +127,16 @@ export function AccessScreen() {
         <Text variant="heading">{copy.mfaTitle}</Text>
         <Text tone="muted">{copy.mfaIntro}</Text>
         {notice && <NoticeView notice={notice} />}
-        <TextField
+        {/* Envía sola al escribir la sexta cifra o al pegar el código. */}
+        <CodeField
           label={copy.mfaCode}
           value={code}
-          onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, 6))}
+          onChange={setCode}
+          onComplete={(full) => void check(full)}
           error={errors.code}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          autoComplete="one-time-code"
-          returnKeyType="go"
-          onSubmitEditing={() => void check()}
+          autoFocus
         />
-        <Button variant="primary" onPress={check}>
+        <Button variant="primary" onPress={() => check()}>
           {copy.mfaSubmit}
         </Button>
         <Button variant="ghost" onPress={cancelMfa}>

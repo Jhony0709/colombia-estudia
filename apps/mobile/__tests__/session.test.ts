@@ -20,7 +20,8 @@ describe('homeOf', () => {
     [['ADMIN'], '/mensajes'],
     [['OPERATIONS', 'STUDENT'], '/mensajes'],
     [['STUDENT'], '/aprender'],
-    [['INSTRUCTOR'], null],
+    [['INSTRUCTOR'], '/entregas'],
+    [['INSTRUCTOR', 'STUDENT'], '/entregas'],
     [['GUARDIAN', 'PARTNER_CONTACT'], null],
   ])('%p → %p', (roles, home) => {
     expect(homeOf({ ...student, roles })).toBe(home);
@@ -72,7 +73,7 @@ describe('session', () => {
   it('closes the session of a role the app has nothing for', async () => {
     call
       .mockResolvedValueOnce(tokens)
-      .mockResolvedValueOnce({ ...student, roles: ['INSTRUCTOR'] })
+      .mockResolvedValueOnce({ ...student, roles: ['GUARDIAN'] })
       .mockResolvedValueOnce({ signedOut: true });
     await expect(signIn('profe@x.co', 'secreta')).resolves.toEqual({ kind: 'other' });
     expect(call).toHaveBeenLastCalledWith('/api/auth/logout', { method: 'POST' });

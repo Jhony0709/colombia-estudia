@@ -21,6 +21,7 @@ export const PUSH_CHANNEL: Record<string, Channel> = {
   enrollment_requested: 'solicitudes',
   unlock_requested: 'solicitudes',
   attempt_requested: 'solicitudes',
+  submission_received: 'solicitudes',
   // Del estudiante (28/11).
   payment_confirmed: 'pagos',
   payment_failed: 'pagos',

@@ -36,6 +36,7 @@ const FIELD_NAMES: Record<string, string> = {
   defaultAccessDays: 'Días de acceso por defecto',
   supportEmail: 'Correo de soporte',
   brandColor: 'Color de marca',
+  answers: 'Respuestas',
 };
 
 interface ApiErrorPayload {

@@ -1,7 +1,7 @@
 /** @jest-environment node */
 /**
  * POST /api/learn/lessons/[assignmentId]/submission (28/11): un tema con más de 20 enunciados
- * se tiene que poder entregar.
+ * se tiene que poder entregar; con `dryRun` (29/11) solo valida.
  */
 
 import { NextRequest } from 'next/server';
@@ -43,6 +43,15 @@ describe('POST /api/learn/lessons/[assignmentId]/submission', () => {
     expect(res.status).toBe(200);
     expect(mockSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ assignmentId: 'la-1', answers: answers(23) })
+    );
+  });
+
+  it('validates without saving on a dry run', async () => {
+    mockSubmit.mockResolvedValue(null);
+    const res = await POST(request({ answers: ['4'], dryRun: true, withFile: true }), params);
+    expect((await res.json()).data).toEqual({ valid: true });
+    expect(mockSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ fileAssetId: null, dryRun: { withFile: true } })
     );
   });
 

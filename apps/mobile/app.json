@@ -32,6 +32,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "ALBA usa tus fotos para entregar las hojas de tus actividades.",
+          "cameraPermission": "ALBA usa la cámara para fotografiar las hojas de tus actividades.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",

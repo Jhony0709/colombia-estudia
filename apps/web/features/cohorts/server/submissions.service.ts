@@ -35,6 +35,8 @@ export interface SubmissionRow {
   status: SubmissionStatusFilter;
   studentId: string;
   studentName: string;
+  cohortId: string;
+  cohortCode: string;
   lessonId: string;
   lessonTitle: string;
   moduleName: string;
@@ -122,26 +124,30 @@ export async function listSubmissionLessons({
     .map((r) => ({ id: r.lesson.id, title: r.lesson.title }));
 }
 
+/** Sin `cohortId` (29/11), las de todas las cohortes: la bandeja de la app, con `limit`. */
 export async function listSubmissions({
   institutionId,
   cohortId,
   status,
   lessonId,
+  limit,
 }: {
   institutionId: string;
-  cohortId: string;
+  cohortId: string | null;
   status: SubmissionStatusFilter | null;
   lessonId: string | null;
+  limit?: number;
 }): Promise<SubmissionRow[]> {
   const db = createTenantClient(institutionId);
   const rows = await db.submission.findMany({
     where: {
-      assignment: { cohortId, ...(lessonId ? { lessonId } : {}) },
+      assignment: { ...(cohortId ? { cohortId } : {}), ...(lessonId ? { lessonId } : {}) },
       enrollment: { isPreview: false },
       ...(status ? { status } : {}),
     },
     // Las pendientes más antiguas primero: la cola se atiende por orden de llegada.
     orderBy: [{ submittedAt: 'asc' }],
+    take: limit,
     select: {
       id: true,
       status: true,
@@ -156,6 +162,8 @@ export async function listSubmissions({
       },
       assignment: {
         select: {
+          cohortId: true,
+          cohort: { select: { code: true } },
           lesson: { select: { id: true, title: true, module: { select: { name: true } } } },
         },
       },
@@ -166,6 +174,8 @@ export async function listSubmissions({
     status: r.status as SubmissionStatusFilter,
     studentId: r.enrollment.student.id,
     studentName: fullName(r.enrollment.student),
+    cohortId: r.assignment.cohortId,
+    cohortCode: r.assignment.cohort.code,
     lessonId: r.assignment.lesson.id,
     lessonTitle: r.assignment.lesson.title,
     moduleName: r.assignment.lesson.module.name,
@@ -204,6 +214,8 @@ export async function getSubmission({
       },
       assignment: {
         select: {
+          cohortId: true,
+          cohort: { select: { code: true } },
           lesson: {
             select: {
               id: true,
@@ -229,6 +241,8 @@ export async function getSubmission({
     status: r.status as SubmissionStatusFilter,
     studentId: r.enrollment.student.id,
     studentName: fullName(r.enrollment.student),
+    cohortId: r.assignment.cohortId,
+    cohortCode: r.assignment.cohort.code,
     lessonId: r.assignment.lesson.id,
     lessonTitle: r.assignment.lesson.title,
     moduleName: r.assignment.lesson.module.name,

@@ -7,10 +7,10 @@ import {
   EmptyState,
   ListItem,
   Message,
+  Segmented,
   Skeleton,
   Stack,
   Swap,
-  Tabs,
   Text,
 } from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
@@ -88,7 +88,7 @@ export function Inbox() {
     <Screen scroll>
       <Text variant="heading">{copy.inbox}</Text>
       <PushCard />
-      <Tabs
+      <Segmented
         label={copy.inbox}
         items={VIEWS.map((key) => ({ key, label: copy.views[key] }))}
         value={view}

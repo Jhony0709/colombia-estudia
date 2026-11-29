@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { ApiError } from '../src/api';
@@ -7,6 +8,8 @@ import { getAccounts, pay, type Account } from '../src/account/api';
 import { AccountScreen } from '../src/account/AccountScreen';
 import { theme } from '../theme/alba';
 
+const mockSignOut = jest.fn();
+jest.mock('../src/SessionProvider', () => ({ useSession: () => ({ signOut: mockSignOut }) }));
 jest.mock('../src/account/api', () => ({ getAccounts: jest.fn(), pay: jest.fn() }));
 const accounts = getAccounts as jest.MockedFunction<typeof getAccounts>;
 const start = pay as jest.MockedFunction<typeof pay>;
@@ -140,5 +143,14 @@ describe('AccountScreen', () => {
     expect(await screen.findByText(t.overdue)).toBeTruthy();
     await fireEvent.press(screen.getByText(t.payments));
     expect(await screen.findByText(t.confirmed)).toBeTruthy();
+  });
+
+  it('groups the constancias and signing out under the payments (29/11)', async () => {
+    await open();
+    await fireEvent.press(await screen.findByRole('button', { name: copy.learn.certificates }));
+    expect(router.push).toHaveBeenCalledWith('/aprender/certificados');
+    expect(screen.getByRole('heading', { name: copy.session })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: copy.signOut }));
+    expect(mockSignOut).toHaveBeenCalled();
   });
 });

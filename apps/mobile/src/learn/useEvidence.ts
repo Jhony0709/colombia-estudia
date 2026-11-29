@@ -26,13 +26,17 @@ const EMPTY: Snapshot = {
 export function useEvidence(
   assignmentId: string,
   completed: boolean,
-  onResult: (status: Status, justCompleted: boolean) => void
+  onResult: (status: Status, justCompleted: boolean) => void,
+  /** Segundos de lectura que pide el tema: al cumplirse con el final visto, se manda ya. */
+  requiredSeconds = 0
 ) {
   const snap = useRef({ ...EMPTY });
   const sent = useRef({ ...EMPTY });
   const done = useRef(completed);
   const inflight = useRef(false);
   const result = useRef(onResult);
+  const listeners = useRef(new Set<() => void>());
+  const changed = () => listeners.current.forEach((listener) => listener());
   useEffect(() => {
     result.current = onResult;
     done.current = done.current || completed;
@@ -72,7 +76,14 @@ export function useEvidence(
   useFocusEffect(
     useCallback(() => {
       const tick = setInterval(() => {
-        if (AppState.currentState === 'active') snap.current.secondsOnLesson += 1;
+        if (AppState.currentState !== 'active') return;
+        const s = snap.current;
+        s.secondsOnLesson += 1;
+        changed();
+        // Como evidence-recorder.tsx de la web: cumplida la espera, no se esperan 20 s.
+        if (requiredSeconds > 0 && s.secondsOnLesson === requiredSeconds && s.scrolledToEnd) {
+          void flush(true);
+        }
       }, 1_000);
       const timer = setInterval(() => void flush(), FLUSH_MS);
       const subscription = AppState.addEventListener('change', (now) => {
@@ -84,13 +95,23 @@ export function useEvidence(
         subscription.remove();
         void flush();
       };
-    }, [flush])
+    }, [flush, requiredSeconds])
   );
 
   return {
+    /** Lo medido en esta visita, para la cuenta atrás. */
+    reading() {
+      return { seconds: snap.current.secondsOnLesson, scrolled: snap.current.scrolledToEnd };
+    },
+    /** Avisa en cada segundo contado y al llegar al final. */
+    subscribe(listener: () => void) {
+      listeners.current.add(listener);
+      return () => void listeners.current.delete(listener);
+    },
     scrolledToEnd() {
       if (snap.current.scrolledToEnd) return;
       snap.current.scrolledToEnd = true;
+      changed();
       void flush();
     },
     transcriptRead() {

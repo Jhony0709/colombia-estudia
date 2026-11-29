@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import { Lesson } from '../src/learn/Lesson';
@@ -29,6 +30,7 @@ const view = (
     moduleName: 'Etapa 1',
     estimatedMinutes: 12,
     requiresSubmission: false,
+    activity: null,
     form: 'MARKDOWN',
     html: '<p>Una fracción…</p>',
     missingAssets: [],
@@ -36,6 +38,7 @@ const view = (
     ...over,
   },
   progress: { status: 'IN_PROGRESS' },
+  submission: null,
   navigation: {
     previous: null,
     next: {
@@ -52,9 +55,16 @@ const view = (
 
 async function open() {
   await render(
-    <ThemeProvider theme={theme} mode="light">
-      <Lesson id="a-1" />
-    </ThemeProvider>
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      }}
+    >
+      <ThemeProvider theme={theme} mode="light">
+        <Lesson id="a-1" />
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
   await screen.findByText('Fracciones');
 }
@@ -178,7 +188,7 @@ describe('Lesson', () => {
   it('says why the next one waits', async () => {
     get.mockResolvedValue(
       view(
-        {},
+        { form: 'VIDEO' },
         {
           navigation: {
             previous: null,
@@ -198,14 +208,61 @@ describe('Lesson', () => {
     expect(screen.getByText(t.completeToContinue('Fracciones'))).toBeTruthy();
   });
 
-  it('sends an activity to the web', async () => {
-    get.mockResolvedValue(view({ requiresSubmission: true, form: 'SUBMISSION' }));
-    await open();
-    expect(screen.getByText(t.needsSubmission)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('link', { name: copy.learn.onWeb }));
-    expect(openBrowserAsync).toHaveBeenCalledWith(
-      'https://albafuturoeducativo.com/aprender/tema/a-1'
+  describe('the countdown to the next one, as on the web (29/11)', () => {
+    const blocked = (progress: LessonView['progress']) =>
+      view(
+        { form: 'MARKDOWN', estimatedMinutes: 12 },
+        {
+          progress,
+          navigation: {
+            previous: null,
+            next: {
+              assignmentId: 'a-2',
+              title: 'Decimales',
+              kind: 'LESSON',
+              enabled: false,
+              blockedBy: 'Fracciones',
+              locked: false,
+            },
+          },
+        }
+      );
+
+    afterEach(() => jest.useRealTimers());
+
+    it('counts down what is left of the reading', async () => {
+      jest.useFakeTimers();
+      get.mockResolvedValue(blocked({ status: 'IN_PROGRESS' }));
+      await open();
+      expect(screen.getByRole('button', { name: t.nextIn('2:00') })).toBeDisabled();
+      await act(async () => jest.advanceTimersByTime(1_000));
+      expect(screen.getByText(t.nextIn('1:59'))).toBeTruthy();
+    });
+
+    it('counts from what the server saved when that is more', async () => {
+      get.mockResolvedValue(blocked({ status: 'IN_PROGRESS', secondsOnLesson: 30 }));
+      await open();
+      expect(screen.getByRole('button', { name: t.nextIn('1:30') })).toBeTruthy();
+    });
+
+    it('asks to read to the end once the time is done', async () => {
+      get.mockResolvedValue(blocked({ status: 'IN_PROGRESS', secondsOnLesson: 300 }));
+      await open();
+      expect(screen.getByRole('button', { name: t.readToEnd })).toBeDisabled();
+    });
+  });
+
+  it('has the activity under the content instead of sending it to the web (29/11)', async () => {
+    get.mockResolvedValue(
+      view({
+        requiresSubmission: true,
+        form: 'SUBMISSION',
+        activity: { html: '<p>Responde.</p>', accepts: 'TEXT', prompts: [], autoApprove: true },
+      })
     );
+    await open();
+    expect(await screen.findByText(copy.learn.activity.title)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: copy.learn.onWeb })).toBeNull();
   });
 
   it('opens a link of the lesson in the browser of the app', async () => {

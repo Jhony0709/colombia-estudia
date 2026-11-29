@@ -183,7 +183,7 @@ describe('AccessScreen', () => {
   });
 
   it('closes a session found on opening when the role has nothing here', async () => {
-    me.mockResolvedValue({ ...ana, roles: ['INSTRUCTOR'] });
+    me.mockResolvedValue({ ...ana, roles: ['GUARDIAN'] });
     await open();
     expect(await screen.findByText(copy.other)).toBeTruthy();
     expect(leave).toHaveBeenCalled();
@@ -213,11 +213,10 @@ describe('AccessScreen', () => {
       expect(verify).not.toHaveBeenCalled();
     });
 
-    it('lets staff in with the code', async () => {
+    it('lets staff in as soon as the sixth digit is written (29/11)', async () => {
       await toCode();
       verify.mockResolvedValue({ kind: 'in', me: ops });
       await fireEvent.changeText(screen.getByLabelText(copy.mfaCode), '123456');
-      await fireEvent.press(screen.getByRole('button', { name: copy.mfaSubmit }));
       expect(verify).toHaveBeenCalledWith(pending, '123456');
       expect(await screen.findByText('dentro:Ana')).toBeTruthy();
     });
@@ -226,7 +225,6 @@ describe('AccessScreen', () => {
       await toCode();
       verify.mockRejectedValue(new ApiError(400, 'VALIDATION_ERROR', 'Código inválido'));
       await fireEvent.changeText(screen.getByLabelText(copy.mfaCode), '000000');
-      await fireEvent.press(screen.getByRole('button', { name: copy.mfaSubmit }));
       expect(roleAround(await screen.findByText(copy.mfaWrong))).toBe('alert');
       expect(screen.getByRole('heading', { name: copy.mfaTitle })).toBeTruthy();
     });

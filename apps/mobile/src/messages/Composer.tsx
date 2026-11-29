@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { TextInput, View } from 'react-native';
 import { plus, send } from '@fluxus-ui/icons';
 import { Button, textStyle, useTheme } from '@fluxus-ui/native';
@@ -69,10 +69,17 @@ export function Composer({
   const text = textStyle(theme);
   const line = text.lineHeight ?? s['target.min'] / 2;
   const empty = value.trim() === '';
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  // En iOS, con texto predictivo, poner el valor a '' no siempre vacía el campo nativo.
+  const submit = () => {
+    onSend();
+    field.current?.clear();
+  };
   return (
     <ChatBar>
       <MoreButton onPress={onMore} />
       <TextInput
+        ref={field}
         aria-label={copy.reply}
         placeholder={t.placeholder}
         placeholderTextColor={theme.color['text.muted']}
@@ -99,7 +106,7 @@ export function Composer({
         variant="primary"
         aria-label={copy.send}
         disabled={empty}
-        onPress={onSend}
+        onPress={submit}
         style={round(theme)}
       >
         <Icon icon={send} />

@@ -7,11 +7,11 @@ import {
   Card,
   EmptyState,
   Message,
+  Segmented,
   Row,
   Skeleton,
   Stack,
   Swap,
-  Tabs,
   Text,
   useTheme,
 } from '@fluxus-ui/native';
@@ -236,7 +236,7 @@ export function Requests() {
   return (
     <Screen scroll>
       <Text variant="heading">{t.title}</Text>
-      <Tabs
+      <Segmented
         label={t.title}
         items={VIEWS.map((key) => ({ key, label: t.views[key] }))}
         value={view}

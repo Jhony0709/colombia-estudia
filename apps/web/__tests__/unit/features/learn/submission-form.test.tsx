@@ -88,6 +88,27 @@ it('con las preguntas respondidas se envía aunque el archivo no cupiera', async
   );
 });
 
+it('con archivo, la entrega se valida antes de subirlo; si no pasa, no se sube (29/11)', async () => {
+  show();
+  await userEvent.upload(
+    screen.getByLabelText(/fileLabel/),
+    fileOf('hoja.pdf', 'application/pdf', 2 * MB)
+  );
+  fetchMock.mockResolvedValueOnce({
+    ok: false,
+    json: async () => ({ error: { message: 'Esta actividad ya fue aprobada' } }),
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'send' }));
+  expect(await screen.findByText('Esta actividad ya fue aprobada')).toBeTruthy();
+  expect(fetchMock.mock.calls[0][0]).toBe('/api/learn/lessons/a-1/submission');
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    answers: [''],
+    dryRun: true,
+    withFile: true,
+  });
+  expect(fetchMock.mock.calls.map((call) => call[0])).not.toContain('/api/media/upload');
+});
+
 it('una foto pesada se reduce a JPEG y se sube esa', async () => {
   mockDownscale.mockResolvedValue(new Blob(['y'.repeat(10)], { type: 'image/jpeg' }));
   show();
@@ -99,14 +120,8 @@ it('una foto pesada se reduce a JPEG y se sube esa', async () => {
   expect(await screen.findByText(/hoja\.jpg/)).toBeTruthy();
   expect(screen.queryByText(/errors\.size/)).toBeNull();
 
-  fetchMock.mockResolvedValueOnce({
-    ok: true,
-    json: async () => ({
-      data: { mediaAssetId: 'ckmedia0000000000000000001', signedUrl: 'https://s/u' },
-    }),
-  });
   await userEvent.click(screen.getByRole('button', { name: 'send' }));
-  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
     kind: 'SUBMISSION',
     mimeType: 'image/jpeg',
     sizeBytes: 10,
@@ -123,7 +138,7 @@ it('varias fotos se juntan en un PDF y se sube ese', async () => {
   expect(mockPhotosToPdf).toHaveBeenCalledWith(pages);
 
   await userEvent.click(screen.getByRole('button', { name: 'send' }));
-  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
     kind: 'SUBMISSION',
     mimeType: 'application/pdf',
     sizeBytes: 3 * MB,

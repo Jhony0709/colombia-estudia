@@ -1348,11 +1348,27 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
 
+## 2026-11-29 — Entregas: validar antes de subir, y revisarlas y hacerlas desde la app
+
+**Decisión** (Jhonny, 29/11), tras el caso del 28/11 (un tema de 23 enunciados que no se podía
+entregar: 20 archivos subidos y ninguna entrega). Tres fases, cada una con su auditoría:
+
+- **F1, servidor y web:** la entrega se valida antes de subir el archivo (`dryRun` en el mismo
+  `POST`); el aviso `submission_received` sale también por push; hay lista de entregas de todas las
+  cohortes y detalle por API, que la app necesita.
+- **F2, app del equipo:** revisar entregas (aprobar o devolver). Entra el rol INSTRUCTOR.
+- **F3, app del estudiante:** entregar la actividad. Aprobadas `expo-image-picker`,
+  `expo-document-picker` y `expo-image-manipulator` (nativas: piden build nuevo). Para juntar
+  varias fotos en un PDF, la app usa `pdf-lib` 1.17.1, la misma que ya usa la web.
+
+**Sigue igual:** las 85 actividades se aprueban solas (`activityAutoApprove`); la revisión queda
+lista para cuando se apague en alguna. El tope de enunciados es 100 (28/11).
+
 ## 2026-11-28 — Entregas de hasta 50 MB
 
 **Decisión** (Jhonny, 28/11): el archivo de una entrega (actividad con archivo) sube de 20 MB a
-50 MB, el tope del plan gratuito de Supabase para un archivo. Cambia `MAX_BYTES.SUBMISSION`
-(`apps/web/lib/media/limits.ts`), que el formulario de entrega ya lee en vez de repetir el número,
+50 MB (corregido el 29/11: no es un tope del plan; el proyecto está en Pro). Cambia
+`MAX_BYTES.SUBMISSION` (`apps/web/lib/media/limits.ts`), que el formulario de entrega ya lee en vez de repetir el número,
 y los textos de `messages/es-CO.json`. `plan/04-seguridad.md` al día.
 
 - **Sigue igual:** imagen 10 MB, PDF 50 MB, audio 100 MB y los archivos del chat de WhatsApp,

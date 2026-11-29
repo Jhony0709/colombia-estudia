@@ -25,4 +25,22 @@ describe('routes', () => {
     await act(() => router.back());
     expect(app.getByText('bandeja')).toBeTruthy();
   });
+
+  it('opens a submission inside its tab, and back goes to the list (29/11)', async () => {
+    const app = await renderRouter(
+      {
+        _layout: () => <Stack />,
+        '(equipo)/_layout': () => <Stack />,
+        '(equipo)/entregas/_layout': () => <Stack />,
+        '(equipo)/entregas/index': () => <Text>entregas</Text>,
+        '(equipo)/entregas/[cohortId]/[id]': () => <Text>entrega</Text>,
+      },
+      { initialUrl: '/entregas' }
+    );
+    await act(() => router.push('/entregas/c-1/s-1'));
+    expect(app.getByText('entrega')).toBeTruthy();
+    expect(app.getSegments()).toEqual(['(equipo)', 'entregas', '[cohortId]', '[id]']);
+    await act(() => router.back());
+    expect(app.getByText('entregas')).toBeTruthy();
+  });
 });

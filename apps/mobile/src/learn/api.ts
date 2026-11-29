@@ -73,8 +73,8 @@ export async function unreadNotifications(): Promise<number> {
   return (await request<{ unread: number }>('/api/notifications?limit=1')).unread;
 }
 
-/** Un examen o una actividad se hacen en la web (reference/03-ui/movil.md, M2). */
-export const onWeb = (item: RouteItem) => item.kind === 'ASSESSMENT' || !!item.requiresSubmission;
+/** Un examen se hace en la web; la actividad, desde el 29/11, en el tema (reference/03-ui/movil.md, M2). */
+export const onWeb = (item: RouteItem) => item.kind === 'ASSESSMENT';
 
 export const webPathOf = (item: RouteItem) =>
   item.kind === 'ASSESSMENT'

@@ -1,7 +1,8 @@
-import { Button, Card, Text } from '@fluxus-ui/native';
+import { ListItem, Section, Text } from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
 import { PushCard } from '../push/PushCard';
+import { canMessage } from '../roles';
 import { useSession } from '../SessionProvider';
 import { WebLink } from '../ui/WebLink';
 
@@ -13,15 +14,15 @@ export function StaffAccount() {
     <Screen scroll>
       <Text variant="heading">{copy.staffAccount.title}</Text>
       {me && (
-        <Card>
-          <Text weight="medium">{`${me.person.givenName} ${me.person.familyName}`}</Text>
-        </Card>
+        <Section>
+          <ListItem title={`${me.person.givenName} ${me.person.familyName}`} />
+        </Section>
       )}
-      <PushCard />
+      <PushCard always body={me && !canMessage(me) ? copy.push.grader : undefined} />
       <WebLink>{copy.staffAccount.onWeb}</WebLink>
-      <Button variant="secondary" onPress={signOut}>
-        {copy.signOut}
-      </Button>
+      <Section title={copy.session}>
+        <ListItem title={copy.signOut} onPress={signOut} />
+      </Section>
     </Screen>
   );
 }

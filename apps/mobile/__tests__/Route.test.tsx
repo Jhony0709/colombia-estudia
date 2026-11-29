@@ -6,6 +6,7 @@ import { copy } from '../src/copy';
 import {
   getOutline,
   listEnrollments,
+  onWeb,
   unreadNotifications,
   type CohortOutline,
   type RouteItem,
@@ -105,7 +106,8 @@ describe('Route', () => {
     expect(await screen.findByText('Bachillerato')).toBeTruthy();
     expect(screen.getByText(t.progress(3, 12))).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: t.progressLabel('Bachillerato') })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: t.resume('Fracciones') }));
+    // El azulejo «Seguir» se lee entero: título, qué es y su acción.
+    await fireEvent.press(screen.getByRole('button', { name: /Seguir con “Fracciones”/ }));
     expect(router.push).toHaveBeenCalledWith('/aprender/tema/a-1');
   });
 
@@ -114,7 +116,7 @@ describe('Route', () => {
     expect(
       await screen.findByText(`${t.form.MARKDOWN} · ${t.minutes(12)}. ${t.blockedBy('Fracciones')}`)
     ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Decimales/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Decimales, bloqueado/ })).toBeDisabled();
   });
 
   it('sends an exam to the web', async () => {
@@ -126,10 +128,40 @@ describe('Route', () => {
     );
   });
 
+  it('keeps a lesson with an activity in the app; only an exam goes to the web (29/11)', () => {
+    expect(onWeb(item({ requiresSubmission: true, form: 'SUBMISSION' }))).toBe(false);
+    expect(onWeb(item({ kind: 'ASSESSMENT' }))).toBe(true);
+  });
+
   it('says a stage opens with its installment', async () => {
     await open();
-    await fireEvent.press(await screen.findByText(`Etapa 2 · ${t.moduleLocked}`));
-    expect(await screen.findByText(t.moduleAccess.INSTALLMENT(2, '$ 120.000'))).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: `Etapa 2, ${t.moduleLocked}` })).toBeTruthy();
+    expect(screen.getByText(t.moduleAccess.INSTALLMENT(2, '$ 120.000'))).toBeTruthy();
+  });
+
+  it('opens only the stage under way; another shows its steps when asked (29/11)', async () => {
+    outlineOf.mockResolvedValue(
+      outline({
+        modules: [
+          {
+            id: 'm-0',
+            name: 'Etapa 0',
+            access: { state: 'OPEN' },
+            installment: null,
+            items: [item({ assignmentId: 'z-1', title: 'Bienvenida', status: 'COMPLETED' })],
+          },
+          ...outline().modules,
+        ],
+      })
+    );
+    await open();
+    expect(
+      await screen.findByRole('heading', { name: `Etapa 0, ${t.stageProgress(1, 1)}` })
+    ).toBeTruthy();
+    expect(screen.queryByText('Bienvenida')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Fracciones, el siguiente/ })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t.showSteps(1) }));
+    expect(screen.getByRole('button', { name: /^Bienvenida, completado/ })).toBeTruthy();
   });
 
   it.each([

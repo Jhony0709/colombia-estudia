@@ -8399,3 +8399,137 @@ enunciado. El seed cargó 25 actividades con más de 20 (hasta 65). El tope pasa
 pantalla; `reference/02-api/endpoints.md` al día. **Verificado (en la nube):** prueba nueva de la
 ruta (23 entran, 101 no), que falla con el tope viejo. **Falta:** el archivo subido antes de que
 el servidor valide, y el error con el nombre técnico del campo (`answers`).
+
+## 2026-11-29 — Entregas, F1: validar antes de subir, push y API para la app
+
+`PRODUCT_DECISIONS.md`, «Entregas: validar antes de subir, y revisarlas y hacerlas desde la app».
+
+- **Validar antes de subir:** `submitLesson` acepta `dryRun: { withFile }` y sale sin guardar
+  después de todas las reglas menos la del archivo; la ruta lo expone como `dryRun` y `withFile` y
+  responde `{ valid: true }`. El formulario lo llama antes de pedir sitio en Storage.
+- **Error legible:** `answers` → «Respuestas» en `api-error-text.ts`; el tope dice «Son demasiadas
+  respuestas».
+- **Push al equipo:** `submission_received` por el canal `solicitudes` (`PUSH_CHANNEL`). Con todas
+  las actividades en aprobación automática no sale ninguno todavía.
+- **API para la app:** `GET /api/cohorts/submissions?estado=` (todas las cohortes, 100 más
+  antiguas; `listSubmissions` con `cohortId: null` y `limit`) y
+  `GET /api/cohorts/[cohortId]/submissions/[id]` (el detalle que la página ya leía). Las filas
+  llevan `cohortId` y `cohortCode`.
+
+**Verificado (en la nube):** 44 pruebas de las cinco suites tocadas, que fallan (4) sin el cambio;
+las 557 de `__tests__/unit` que la copia puede correr; Prettier; `tsc` sin errores en lo tocado.
+**No:** ESLint de `apps/web` (la copia de la nube no tiene su configuración) y una entrega real
+con archivo en producción. **Sigue:** F2 (revisar en la app) y F3 (entregar en la app).
+
+## 2026-11-29 — Entregas, F2: revisarlas desde la app
+
+`reference/03-ui/movil.md`, «M1b — Equipo: Entregas».
+
+- **Roles** (`apps/mobile/src/roles.ts`): `canMessage` (ADMIN, OPERATIONS) y `canGrade` (ADMIN,
+  INSTRUCTOR). INSTRUCTOR entra a la app y empieza en «Entregas»; antes se le cerraba la sesión.
+- **Pestañas** (`app/(equipo)/_layout.tsx`): cada una con `hidden` según el rol. El chat
+  (`app/(chat)/_layout.tsx`) pide `canMessage`.
+- **Pantallas** (`src/submissions/`): bandeja con «Por revisar», «Devueltas» y «Aprobadas»;
+  detalle con instrucciones, respuestas y archivo; «Aprobar» en un toque y «Devolver» con
+  comentario obligatorio en una hoja. Después, la siguiente por revisar o la bandeja. Un 409 dice
+  que otra persona ya decidió y muestra cómo quedó.
+- **Aviso:** `submission_received` lleva `&actividad=<id>` en el `href` (web y app);
+  `src/links.ts` lo abre en `/entregas/[cohortId]/[id]`.
+- **Cuenta:** el texto de los avisos push de quien solo califica habla de entregas.
+
+**Verificado (en la nube):** 183 pruebas de la app (las nuevas de entregas, roles, enlaces y
+rutas fallan sin su cambio), `tsc`, ESLint de toda la app, Prettier y `expo export` de Android;
+la prueba nueva del `href` en la web. **No:** verlo en un teléfono. No pide build nuevo.
+**Pendiente:** el número en la pestaña y las piezas de Fluxus 0.4.0.
+
+## 2026-11-29 — Entregas, F3: entregar la actividad desde la app
+
+`reference/03-ui/movil.md`, M2, «La actividad».
+
+- **Dependencias** (`apps/mobile/package.json`): `expo-image-picker` ~58.0.10,
+  `expo-document-picker` ~58.0.5, `expo-image-manipulator` ~58.0.16 (las versiones de
+  `bundledNativeModules` de Expo 58) y `pdf-lib` 1.17.1. Plugin de `expo-image-picker` en
+  `app.json`, con los textos de permiso y sin micrófono. Lockfile: +66, solo esas cuatro y
+  `expo-image-loader`.
+- **Pantalla** (`src/learn/Activity.tsx`, dentro del tema): instrucciones; «Escribir las
+  respuestas» o «Subir mi hoja resuelta»; contador de respuestas; foto, fotos (hasta 10) o PDF;
+  el botón dice qué falta. Estados en revisión (se puede corregir), devuelta y aprobada.
+- **Envío** (`src/learn/submit.ts`): `dryRun` primero; cada foto a JPEG de 2000 px; varias,
+  un PDF; subida a la URL firmada (bytes con `expo/fetch`; el PDF elegido, por multipart) y
+  `confirm`; luego la entrega.
+- **Ruta:** solo el examen se abre en la web (`onWeb`).
+
+**Verificado (en la nube):** 198 pruebas de la app (las nuevas fallan sin su cambio), `tsc`,
+ESLint, Prettier del repo y `expo export` de Android e iOS; lockfile con `--frozen-lockfile`.
+**No:** cámara, fotos, PDF y subida en un teléfono (pide build nuevo); el borrador no se guarda
+al cerrar la app.
+
+## 2026-11-29 — Fluxus 0.4.0 en la app, primera tanda
+
+`@fluxus-ui/native` y `@fluxus-ui/icons` a `0.4.0` en `apps/mobile/package.json` (tanda C de Fluxus,
+su `SPEC.md` §15.15). **El lockfile no cambia todavía:** la 0.4.0 no está publicada en npm.
+
+- **Bandejas:** `Segmented` en lugar de `Tabs` en Mensajes, Solicitudes, Entregas y en la elección
+  de la actividad. «Por revisar» lleva cuántas esperan.
+- **Entregas:** la bandeja es una `List` con tirar para actualizar; en el detalle, «Devolver» y
+  «Aprobar» van en el pie de `Screen`, siempre a la vista.
+- **Actividad:** las fotos y el PDF en `AttachmentGrid`; el «+» abre una hoja con «Tomar foto»,
+  «Elegir fotos» y «Archivo PDF». Mientras sube, las casillas lo dicen.
+- **Segundo factor:** `CodeField`; se envía solo al escribir o pegar la sexta cifra.
+
+**Verificado (en la nube, con la 0.4.0 construida del repo de Fluxus):** 198 pruebas, `tsc`,
+ESLint, Prettier y `expo export` de Android e iOS; el envío automático del código falla sin su
+cambio. **No:** en un teléfono.
+
+## 2026-11-29 — Fluxus 0.4.0 en la app, segunda tanda
+
+`reference/03-ui/movil.md`, M2, «Con Fluxus 0.4.0».
+
+- **Mi ruta** (`src/learn/Route.tsx`): azulejo «Seguir con ‹tema›» (`Tile`); etapas en
+  `StepsStage` y pasos en `Steps`, solo la etapa en curso abierta; tirar para actualizar. Sin
+  «Salir» en la cabecera.
+- **Avisos** (`src/notifications/Notifications.tsx`): `List` con secciones por día (`dayLabel`).
+- **Mi cuenta** (`src/account/AccountScreen.tsx`): `Section` «Más» y «Sesión»; tirar para
+  actualizar. **Cuenta del equipo** (`StaffAccount.tsx`): el nombre y «Salir» en `Section`.
+
+**Verificado (en la nube, con la 0.4.0 construida del repo de Fluxus):** 200 pruebas (dos nuevas,
+que fallan sin su cambio), `tsc`, ESLint, Prettier y `expo export` de Android e iOS. **No:** en un
+teléfono. **Pendiente:** «Próxima clase» y «Próximo pago» junto al azulejo (piden dos llamadas
+más), y el estado «en revisión» o «devuelta» de una actividad en la ruta (el servidor no lo manda
+en `RouteItem`).
+
+## 2026-11-29 — Perfil de EAS para el simulador de iOS
+
+`apps/mobile/eas.json`: `development-simulator` hereda de `development` con `ios.simulator`. Un
+build de desarrollo para el simulador sin cuenta de Apple Developer ni carpeta `ios/` local. En
+el simulador no hay cámara ni token de push.
+
+## 2026-11-29 — App: cuenta atrás del tema y el chat en iOS
+
+Lo que Jhonny vio probando la app.
+
+- **Cuenta atrás:** en un tema de lectura que aún no se puede dejar, «Siguiente» sale apagado con
+  «Siguiente en 1:30», «Lee hasta el final» o «Guardando tu avance», como
+  `reading-countdown.tsx` de la web (`src/learn/Lesson.tsx`, `ReadingCountdown`). La espera es la
+  de `requiredReadingSeconds` (copiada en `src/learn/lessonApi.ts`); `useEvidence` avisa cada
+  segundo y manda la evidencia en cuanto se cumple con el final visto, no a los 20 s.
+- **Chat en iOS:** al enviar, el campo se vacía también en el nativo (`clear()` en
+  `src/messages/Composer.tsx`); con el texto predictivo, poner el valor a `''` no bastaba.
+
+**Verificado (en la nube):** 203 pruebas (las de la cuenta atrás fallan sin ella), `tsc`, ESLint,
+Prettier y `expo export` de iOS. **No:** el chat en un iPhone; ninguna prueba de Jest reproduce el
+teclado de iOS.
+
+## 2026-11-29 — App: dónde se activan los avisos, y Entregas sin desplegar
+
+- **Avisos:** la tarjeta «Activa los avisos» solo salía mientras el sistema podía preguntar; si se
+  había dicho que no, o ya estaban activos, no se veía en ninguna parte. Ahora `PushCard` con
+  `always` (en Cuenta del equipo y en Mi cuenta del estudiante) dice si están activos o, si están
+  apagados, lleva a los ajustes del teléfono (`Linking.openSettings`), y vuelve a mirar al
+  regresar a la app.
+- **Entregas «No pudimos cargar»:** producción no tiene F1. `GET /api/cohorts/submissions` responde
+  405 porque, sin la ruta nueva, `submissions` cae en `/api/cohorts/[cohortId]`, que no tiene
+  `GET`. Se arregla desplegando la web.
+
+**Verificado (en la nube):** 206 pruebas (las nuevas de avisos fallan sin el cambio), `tsc` y
+ESLint; el 405 de producción, con una petición sin sesión desde el navegador.

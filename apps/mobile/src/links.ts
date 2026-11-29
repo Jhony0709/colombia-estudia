@@ -12,6 +12,14 @@ const IN_APP: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/aprender\/certificados\/?$/, () => '/aprender/certificados'],
   [/^\/mensajes\/([^/?#]+)$/, (m) => `/mensajes/${m[1]}`],
   [/^\/solicitudes\/?$/, () => '/solicitudes'],
+  // El aviso de una entrega (29/11): la abre si trae `actividad`, si no la bandeja.
+  [
+    /^\/cohortes\/([^/?#]+)\/actividades\/?(?:\?(.*))?$/,
+    (m) => {
+      const id = (m[2] ?? '').match(/(?:^|&)actividad=([^&#]+)/)?.[1];
+      return id ? `/entregas/${m[1]}/${id}` : '/entregas';
+    },
+  ],
 ];
 
 /** Un `href` del servidor: en la app si la tiene, si no en el navegador de la app. */

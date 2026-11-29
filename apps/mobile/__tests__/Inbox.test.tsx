@@ -58,11 +58,11 @@ describe('Inbox', () => {
     list.mockResolvedValue([]);
     await open();
     await screen.findByText(copy.empty.waiting);
-    await fireEvent.press(screen.getByRole('tab', { name: copy.views.mine }));
+    await fireEvent.press(screen.getByRole('radio', { name: copy.views.mine }));
     expect(list).toHaveBeenLastCalledWith('mine');
     expect(await screen.findByText(copy.empty.mine)).toBeTruthy();
-    expect(screen.getByRole('tab', { name: copy.views.mine })).toBeSelected();
-    expect(screen.getByRole('tab', { name: copy.views.waiting })).not.toBeSelected();
+    expect(screen.getByRole('radio', { name: copy.views.mine })).toBeChecked();
+    expect(screen.getByRole('radio', { name: copy.views.waiting })).not.toBeChecked();
   });
 
   it('says who attends an open chat', async () => {

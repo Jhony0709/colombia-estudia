@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PixelRatio, Platform, View, type LayoutChangeEvent } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -18,10 +18,18 @@ import type { theme as alba } from '../../theme/alba';
 import { API_URL } from '../api';
 import { copy } from '../copy';
 import { openBrowser } from '../ui/browser';
-import { openWeb, WebLink } from '../ui/WebLink';
+import { openWeb } from '../ui/WebLink';
 import { gateText } from './gates';
-import { getLesson, type Lesson as LessonView, type Neighbour, type Status } from './lessonApi';
+import {
+  getLesson,
+  requiredReadingSeconds,
+  type Lesson as LessonView,
+  type Neighbour,
+  type Status,
+} from './lessonApi';
 import { lessonDocument } from './lessonDocument';
+import { Activity } from './Activity';
+import type { SubmissionView } from './submit';
 import { useEvidence } from './useEvidence';
 
 const t = copy.learn.lesson;
@@ -67,6 +75,38 @@ function Step({
   );
 }
 
+const clock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/**
+ * El «Siguiente» de un tema de lectura que aún no se puede dejar, como reading-countdown.tsx de
+ * la web (5/10): apagado, con la cuenta atrás o «Lee hasta el final». Cuenta lo que dice el
+ * servidor y lo de esta visita, el mayor de los dos.
+ */
+function ReadingCountdown({
+  required,
+  saved,
+  savedScrolled,
+  evidence,
+}: {
+  required: number;
+  saved: number;
+  savedScrolled: boolean;
+  evidence: Pick<ReturnType<typeof useEvidence>, 'reading' | 'subscribe'>;
+}) {
+  const [now, setNow] = useState(() => evidence.reading());
+  const { reading, subscribe } = evidence;
+  useEffect(() => subscribe(() => setNow(reading())), [reading, subscribe]);
+  const remaining = Math.max(0, required - Math.max(saved, now.seconds));
+  const scrolled = savedScrolled || now.scrolled;
+  const waiting = remaining === 0 && scrolled;
+  return (
+    <Button variant="secondary" disabled busy={waiting}>
+      {remaining > 0 ? t.nextIn(clock(remaining)) : scrolled ? t.nextSaving : t.readToEnd}
+    </Button>
+  );
+}
+
 /** Un tema (reference/03-ui/movil.md, M2, «El tema»). */
 export function Lesson({ id }: { id: string }) {
   const theme = useTheme<typeof alba>();
@@ -75,6 +115,7 @@ export function Lesson({ id }: { id: string }) {
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState<Status>('NOT_STARTED');
   const [justCompleted, setJustCompleted] = useState(false);
+  const [sent, setSent] = useState<SubmissionView['status'] | null>(null);
   const [height, setHeight] = useState(0);
   const openTranscripts = useRef(false);
   // Dónde acaba el artículo y dónde la transcripción, en el contenido del scroll.
@@ -101,13 +142,24 @@ export function Lesson({ id }: { id: string }) {
     }, [load])
   );
 
-  const evidence = useEvidence(id, status === 'COMPLETED', (next, completed) => {
-    setStatus(next);
-    if (completed) {
-      setJustCompleted(true);
-      void load().catch(() => undefined);
-    }
-  });
+  const lessonNow = view?.lesson;
+  // Sin minutos no hay espera, solo el final; en la vista de estudiante, nunca (como la web).
+  const required =
+    lessonNow?.form === 'MARKDOWN' && !lessonNow.preview
+      ? requiredReadingSeconds(lessonNow.estimatedMinutes)
+      : 0;
+  const evidence = useEvidence(
+    id,
+    status === 'COMPLETED',
+    (next, completed) => {
+      setStatus(next);
+      if (completed) {
+        setJustCompleted(true);
+        void load().catch(() => undefined);
+      }
+    },
+    required
+  );
 
   const check = () => {
     const { article, transcript, viewport, offset } = ends.current;
@@ -204,12 +256,6 @@ export function Lesson({ id }: { id: string }) {
         {lesson && lesson.missingAssets.length > 0 && (
           <Message tone="warning">{t.missingAssets(lesson.missingAssets.length)}</Message>
         )}
-        {lesson?.requiresSubmission && (
-          <>
-            <Message tone="info">{t.needsSubmission}</Message>
-            <WebLink path={`/aprender/tema/${id}`}>{copy.learn.onWeb}</WebLink>
-          </>
-        )}
         {justCompleted && <Message tone="success">{t.completed}</Message>}
       </Stack>
       {!view && !failed && (
@@ -279,9 +325,46 @@ export function Lesson({ id }: { id: string }) {
         </View>
       )}
       <View testID="lesson-transcript-end" onLayout={(e) => markEnd('transcript', e)} />
+      {lesson?.activity && view && (
+        <Stack style={{ paddingHorizontal: theme.size['layout.gutter'] }}>
+          {sent && (
+            <Message tone="success">
+              {sent === 'APPROVED'
+                ? copy.learn.activity.sentApproved
+                : copy.learn.activity.sentReview}
+            </Message>
+          )}
+          <Activity
+            key={
+              view.submission
+                ? `${view.submission.id}:${view.submission.status}:${view.submission.submittedAt}`
+                : 'new'
+            }
+            assignmentId={id}
+            activity={lesson.activity}
+            submission={view.submission}
+            onSent={(submission) => {
+              setSent(submission.status);
+              return load().catch(() => undefined);
+            }}
+          />
+        </Stack>
+      )}
       {view && (view.navigation.previous || view.navigation.next) && (
         <Stack style={{ paddingHorizontal: theme.size['layout.gutter'] }}>
-          {view.navigation.next && (
+          {view.navigation.next &&
+          lesson &&
+          !view.navigation.next.enabled &&
+          view.navigation.next.blockedBy === lesson.title &&
+          lesson.form === 'MARKDOWN' &&
+          status !== 'COMPLETED' ? (
+            <ReadingCountdown
+              required={required}
+              saved={view.progress?.secondsOnLesson ?? 0}
+              savedScrolled={view.progress?.scrolledToEnd ?? false}
+              evidence={evidence}
+            />
+          ) : view.navigation.next ? (
             <Step
               to={view.navigation.next}
               label={
@@ -291,7 +374,7 @@ export function Lesson({ id }: { id: string }) {
               }
               onOpen={go}
             />
-          )}
+          ) : null}
           {view.navigation.previous?.enabled && (
             <Button variant="ghost" onPress={() => go(view.navigation.previous!)}>
               {t.previous(view.navigation.previous.title)}

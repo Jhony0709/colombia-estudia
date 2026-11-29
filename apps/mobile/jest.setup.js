@@ -74,3 +74,27 @@ jest.mock('react-native-webview', () => {
   const { View } = require('react-native');
   return { WebView: (props) => require('react').createElement(View, props) };
 });
+
+// La entrega desde la app (29/11): cámara, fotos, archivos y la subida.
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+jest.mock('expo-image-manipulator', () => {
+  const saveAsync = jest.fn(async () => ({
+    uri: 'file:///out.jpg',
+    width: 1,
+    height: 1,
+    base64: 'AA==',
+  }));
+  const context = { resize: jest.fn(), renderAsync: jest.fn(async () => ({ saveAsync })) };
+  return {
+    ImageManipulator: { manipulate: jest.fn(() => context) },
+    SaveFormat: { JPEG: 'jpeg', PNG: 'png' },
+  };
+});
+jest.mock('expo/fetch', () => ({ fetch: jest.fn(async () => ({ ok: true })) }));

@@ -100,6 +100,14 @@ describe('submitLesson', () => {
       expect.objectContaining({ create: expect.objectContaining({ status: 'IN_PROGRESS' }) })
     );
     expect(mockNotifyMany).toHaveBeenCalledTimes(1);
+    // El aviso abre la entrega, en la web y en la app (29/11).
+    expect(mockNotifyMany).toHaveBeenCalledWith(
+      'inst-1',
+      ['staff-1'],
+      expect.objectContaining({
+        href: '/cohortes/c-1/actividades?estado=SUBMITTED&actividad=sub-1',
+      })
+    );
     expect(tx.auditLog.create).not.toHaveBeenCalled();
     expect(mockIssueAfterProgress).not.toHaveBeenCalled();
   });
@@ -189,6 +197,28 @@ describe('submitLesson', () => {
           data: expect.objectContaining({ fileAssetId: 'asset-1', text: null }),
         })
       );
+    });
+
+    it('con `dryRun` valida como si el archivo ya estuviera, y no guarda ni avisa (29/11)', async () => {
+      db.lessonAssignment.findFirst.mockResolvedValue(withPrompts('TEXT_OR_FILE'));
+      const draft = { ...BASE, text: null, answers: ['', ''] };
+
+      await expect(submitLesson({ ...draft, dryRun: { withFile: true } })).resolves.toBeNull();
+      await expect(submitLesson({ ...draft, dryRun: { withFile: false } })).rejects.toThrow(
+        'Responde todas las preguntas'
+      );
+      expect(db.mediaAsset.findFirst).not.toHaveBeenCalled();
+      expect(db.submission.create).not.toHaveBeenCalled();
+      expect(mockNotifyMany).not.toHaveBeenCalled();
+    });
+
+    it('con `dryRun` una actividad ya aprobada se rechaza antes de subir nada', async () => {
+      db.lessonAssignment.findFirst.mockResolvedValue(withPrompts('TEXT_OR_FILE'));
+      db.submission.findFirst.mockReset().mockResolvedValue({ id: 'sub-1', status: 'APPROVED' });
+
+      await expect(
+        submitLesson({ ...BASE, text: null, answers: ['', ''], dryRun: { withFile: true } })
+      ).rejects.toThrow('ya fue aprobada');
     });
 
     it('sin archivo siguen siendo obligatorias todas las respuestas', async () => {

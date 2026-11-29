@@ -133,7 +133,7 @@ describe('Requests', () => {
     list.mockResolvedValue([
       row({ status: 'DISMISSED', resolvedByName: 'Marta', resolvedAt: new Date().toISOString() }),
     ]);
-    await fireEvent.press(screen.getByRole('tab', { name: t.views.closed }));
+    await fireEvent.press(screen.getByRole('radio', { name: t.views.closed }));
     expect(await screen.findByText(`${t.status.DISMISSED('Marta')} · ahora`)).toBeTruthy();
     expect(list).toHaveBeenLastCalledWith('closed');
     expect(screen.queryByRole('button', { name: t.actions.dismiss })).toBeNull();
