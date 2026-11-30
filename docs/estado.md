@@ -8599,3 +8599,13 @@ barra, una vez por sesión, movimiento reducido, transcripciones abiertas, docum
 ESLint. **Sin verificar:** en un teléfono (el velo de `expo-blur` sobre el azul, la barra de estado
 en claro, el giro de la ola, el refresco sobre el azul). Hace falta un build nuevo (`expo-blur` y
 las fuentes son nativos) y desplegar la web (el Perfil llama a `/api/me/profile`).
+
+## 2026-11-30 — App: los audios del chat suenan con el iPhone en silencio
+
+Con el iPhone en silencio, el audio de un chat avanzaba sin sonar. Sin `setAudioModeAsync`, iOS
+usa la categoría por defecto (`soloAmbient`), que el interruptor de silencio calla; `expo-audio` solo
+pasa a `.playback` con `playsInSilentMode: true` (`expo-audio/ios/AudioModule.swift:873-881`).
+Ahora el reproductor de la nota de voz lo pide al montarse, como WhatsApp.
+
+**Verificado (en la nube):** 228 pruebas (la nueva falla sin el cambio), `tsc` y ESLint.
+**Sin verificar:** en el iPhone. Es solo JS: puede salir con `eas update` sobre el build 4.

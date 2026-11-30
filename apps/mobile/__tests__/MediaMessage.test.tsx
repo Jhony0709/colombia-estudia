@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { openBrowserAsync } from 'expo-web-browser';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import { mediaUrl } from '../src/messages/api';
@@ -32,6 +32,12 @@ describe('MediaMessage', () => {
     expect(useAudioPlayer).toHaveBeenLastCalledWith({ uri: 'https://storage.test/signed' });
     await fireEvent.press(button);
     expect(player.play).toHaveBeenCalled();
+  });
+
+  it('plays aloud with the iPhone on silent, like WhatsApp (30/11)', async () => {
+    await show('audio');
+    await screen.findByRole('button', { name: copy.audio.play });
+    expect(setAudioModeAsync).toHaveBeenCalledWith({ playsInSilentMode: true });
   });
 
   it('says pause while it plays', async () => {

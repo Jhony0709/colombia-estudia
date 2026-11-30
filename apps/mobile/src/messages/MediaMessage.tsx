@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image } from 'react-native';
+import { setAudioModeAsync } from 'expo-audio';
 import { Button, Message, Stack, useTheme } from '@fluxus-ui/native';
 import { Audio } from '@fluxus-ui/native/audio';
 import { copy } from '../copy';
@@ -25,6 +26,10 @@ function useSignedUrl(path: string) {
 
 function Voice({ path }: { path: string }) {
   const url = useSignedUrl(path);
+  // Como en WhatsApp, suena con el iPhone en silencio: si no, iOS lo calla (30/11).
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
+  }, []);
   const [failed, setFailed] = useState(false);
   return (
     <Stack gap="2">
