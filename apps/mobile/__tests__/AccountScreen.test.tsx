@@ -1,15 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { openBrowserAsync } from 'expo-web-browser';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { ApiError } from '../src/api';
 import { copy } from '../src/copy';
-import { getAccounts, pay, type Account } from '../src/account/api';
+import { getAccounts, type Account } from '../src/account/api';
 import { AccountScreen } from '../src/account/AccountScreen';
 import { theme } from '../theme/alba';
 
-jest.mock('../src/account/api', () => ({ getAccounts: jest.fn(), pay: jest.fn() }));
+jest.mock('../src/account/api', () => ({ getAccounts: jest.fn() }));
 const accounts = getAccounts as jest.MockedFunction<typeof getAccounts>;
-const start = pay as jest.MockedFunction<typeof pay>;
 const t = copy.account;
 
 const account = (over: Partial<Account> = {}): Account => ({
@@ -68,7 +66,7 @@ async function open() {
   await screen.findByText(t.title);
 }
 
-beforeEach(() => accounts.mockResolvedValue({ accounts: [account()], onlinePayment: true }));
+beforeEach(() => accounts.mockResolvedValue({ accounts: [account()] }));
 afterEach(() => jest.clearAllMocks());
 
 describe('AccountScreen', () => {
@@ -81,36 +79,11 @@ describe('AccountScreen', () => {
     expect(screen.getByText(t.opens(2, 'Etapa 2'))).toBeTruthy();
   });
 
-  it('pays the installment the server chose, in the browser of the app, and reloads', async () => {
-    start.mockResolvedValue({ url: 'https://checkout.bold.co/x', delivery: 'redirect' });
-    await open();
-    await fireEvent.press(await screen.findByRole('button', { name: t.payOnline }));
-    expect(start).toHaveBeenCalledWith('i-2', 'redirect');
-    expect(openBrowserAsync).toHaveBeenCalledWith('https://checkout.bold.co/x');
-    expect(accounts).toHaveBeenCalledTimes(2);
-  });
-
-  it('sends the link by email', async () => {
-    start.mockResolvedValue({ url: 'x', delivery: 'email' });
-    await open();
-    await fireEvent.press(await screen.findByRole('button', { name: t.payByEmail }));
-    expect(await screen.findByText(t.payEmailSent)).toBeTruthy();
-    expect(openBrowserAsync).not.toHaveBeenCalled();
-  });
-
-  it('says when paying online failed', async () => {
-    start.mockRejectedValue(new ApiError(409, 'CONFLICT', 'x'));
-    await open();
-    await fireEvent.press(await screen.findByRole('button', { name: t.payOnline }));
-    expect(await screen.findByText(t.payError)).toBeTruthy();
-  });
-
-  it('offers no online payment when the server has none', async () => {
-    accounts.mockResolvedValue({ accounts: [account()], onlinePayment: false });
+  it('only shows the account: nothing to pay or link to pay in the app (30/11)', async () => {
     await open();
     await screen.findByText(t.statuses.OVERDUE);
-    expect(screen.queryByRole('button', { name: t.payOnline })).toBeNull();
-    expect(screen.getByRole('link', { name: t.transferData })).toBeTruthy();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByText(/pagar|transferencia|link de pago/i)).toBeNull();
   });
 
   it('says when nothing is left to pay', async () => {
@@ -121,11 +94,9 @@ describe('AccountScreen', () => {
           summary: { paid: 240000, pending: 0, overdue: 0, next: null },
         }),
       ],
-      onlinePayment: true,
     });
     await open();
     expect(await screen.findByText(t.allPaid)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t.payOnline })).toBeNull();
   });
 
   it('says there is no account on a 404', async () => {

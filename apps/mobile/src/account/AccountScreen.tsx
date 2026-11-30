@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import {
   Badge,
   Button,
@@ -20,8 +18,7 @@ import { ApiError } from '../api';
 import { copy } from '../copy';
 import { BrandHeader, BrandScreen } from '../ui/brand';
 import { longDate, money } from '../learn/format';
-import { WebLink } from '../ui/WebLink';
-import { getAccounts, pay, type Account } from './api';
+import { getAccounts, type Account } from './api';
 
 const t = copy.account;
 const STATUS_TONE = {
@@ -37,35 +34,12 @@ const INSTALLMENT_TONE = {
   VOID: 'neutral',
 } as const;
 
-type Loaded = { accounts: Account[]; onlinePayment: boolean } | 'none';
+type Loaded = { accounts: Account[] } | 'none';
 
-function AccountCard({
-  account,
-  online,
-  reload,
-}: {
-  account: Account;
-  online: boolean;
-  reload: () => Promise<unknown>;
-}) {
-  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+function AccountCard({ account }: { account: Account }) {
   const next = account.summary.next;
   const opens = account.installments.find((i) => i.id === next?.id)?.unlocks ?? [];
   const agreement = account.agreements.find((a) => a.status === 'ACTIVE');
-
-  // La cuota la elige el servidor (`summary.next`); la app solo abre el pago.
-  const start = async (delivery: 'redirect' | 'email') => {
-    setNotice(null);
-    try {
-      const answer = await pay(next!.id, delivery);
-      if (delivery === 'email') return setNotice({ tone: 'success', text: t.payEmailSent });
-      await WebBrowser.openBrowserAsync(answer.url);
-      await reload();
-    } catch (error) {
-      setNotice({ tone: 'danger', text: t.payError });
-      throw error;
-    }
-  };
 
   return (
     <Card>
@@ -83,18 +57,6 @@ function AccountCard({
         </Text>
         {agreement && <Text>{t.agreementActive(longDate(agreement.signedAt))}</Text>}
         {next && opens.length > 0 && <Text>{t.opens(next.position, opens.join(', '))}</Text>}
-        {notice && <Message tone={notice.tone}>{notice.text}</Message>}
-        {next && online && (
-          <>
-            <Button variant="primary" onPress={() => start('redirect')}>
-              {t.payOnline}
-            </Button>
-            <Button variant="secondary" onPress={() => start('email')}>
-              {t.payByEmail}
-            </Button>
-          </>
-        )}
-        {next && <WebLink path="/aprender/mi-cuenta">{t.transferData}</WebLink>}
         <Disclosure title={t.installments}>
           <Stack gap="1">
             {account.installments
@@ -140,7 +102,7 @@ function AccountCard({
   );
 }
 
-/** Pagos (reference/03-ui/movil.md, M2); el resto de lo que era Mi cuenta, en Perfil (30/11). */
+/** Pagos, solo para consultar (reference/03-ui/movil.md, M2; 30/11): en la app no se paga. */
 export function AccountScreen() {
   const [data, setData] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
@@ -165,13 +127,6 @@ export function AccountScreen() {
       load().catch(() => undefined);
     }, [load])
   );
-  // En Android el navegador de la app no espera a cerrarse: se vuelve a pedir al volver.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (now) => {
-      if (now === 'active') load().catch(() => undefined);
-    });
-    return () => subscription.remove();
-  }, [load]);
 
   return (
     <BrandScreen
@@ -197,12 +152,7 @@ export function AccountScreen() {
         ) : (
           <Stack gap="4">
             {data.accounts.map((account) => (
-              <AccountCard
-                key={account.enrollmentId}
-                account={account}
-                online={data.onlinePayment}
-                reload={load}
-              />
+              <AccountCard key={account.enrollmentId} account={account} />
             ))}
           </Stack>
         )}

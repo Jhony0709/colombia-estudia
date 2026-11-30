@@ -8609,3 +8609,22 @@ Ahora el reproductor de la nota de voz lo pide al montarse, como WhatsApp.
 
 **Verificado (en la nube):** 228 pruebas (la nueva falla sin el cambio), `tsc` y ESLint.
 **Sin verificar:** en el iPhone. Es solo JS: puede salir con `eas update` sobre el build 4.
+
+## 2026-11-30 — App 1.0.0: Pagos solo para consultar
+
+Decisión: `PRODUCT_DECISIONS.md`, «App 1.0 en las tiendas: Pagos solo para consultar». Sin «Pagar
+en línea», el link al correo ni los datos de transferencia en `src/account/AccountScreen.tsx`; fuera
+`pay` de `src/account/api.ts` y sus textos. `app.json` pasa a `1.0.0`.
+
+**Verificado (en la nube):** 225 pruebas (la nueva, «nada para pagar», falla con un botón de pago),
+`tsc` y ESLint. **Falta:** build de las dos plataformas y las fichas de las tiendas.
+
+## 2026-11-30 — `/eliminar-datos`: la URL de borrado de las tiendas
+
+Página pública nueva (`reference/01-routing/routes.md`): cómo pedir que se eliminen la cuenta y los
+datos, por correo o WhatsApp de `Institution.supportEmail/supportPhone`. Qué se borra y qué se
+conserva sale de `features/people/server/anonymize.service.ts`; los plazos, de la sección 9 de la
+política. Copy en `dataDeletion.*`; pública en `lib/authz/routes.ts` y en el sitemap.
+
+**Verificado (en la nube):** pruebas de `authz` y `seo` (157), `tsc` y ESLint. **Sin verificar:** la
+página en el navegador y la e2e nueva (`__tests__/e2e/public.spec.ts`, «Eliminar datos»).

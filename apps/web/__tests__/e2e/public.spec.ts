@@ -72,6 +72,15 @@ test.describe('Política de datos', () => {
   });
 });
 
+test.describe('Eliminar datos', () => {
+  test('carga sin sesión, dice qué se borra y pasa axe', async ({ page }) => {
+    await page.goto('/eliminar-datos');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/eliminar/i);
+    await expect(page.locator('#se-elimina')).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+});
+
 test.describe('Constancia pública', () => {
   test('un código inexistente dice que no existe, sin filtrar nada', async ({ page }) => {
     await page.goto('/certificado/ABCDEFGHJK');

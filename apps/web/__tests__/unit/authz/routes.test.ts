@@ -31,6 +31,7 @@ describe('isProtected', () => {
       '/robots.txt',
       '/sitemap.xml',
       '/politica-de-datos',
+      '/eliminar-datos',
     ])('%s is NOT protected', (path) => {
       expect(isProtected(path)).toBe(false);
     });

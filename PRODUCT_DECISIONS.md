@@ -1348,6 +1348,20 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
 
+## 2026-11-30 — App 1.0 en las tiendas: Pagos solo para consultar
+
+**Decisión** (Jhonny, 30/11): la primera versión pública (1.0.0) sale en App Store y Google Play
+con la pestaña Pagos **solo para consultar**: cuotas, estado, acuerdo y pagos hechos, sin «Pagar
+en línea», sin «Enviarme el link al correo» y sin el enlace a los datos de transferencia.
+
+**Razón:** Apple (3.1.1 y 3.1.3) y Google Play piden su propio cobro para lo que se consume en la
+app y no aceptan botones ni enlaces que lleven a pagar fuera; un botón así puede tumbar la revisión.
+El pago sigue como antes fuera de la app: la web, la transferencia o el asesor por WhatsApp. La
+API (`POST /api/learn/account/pay`) no cambia; la usa la web.
+
+**Abierto:** la cuenta de Apple es individual (vendedor: la persona, no ALBA) y la regla 5.1.1(ix)
+pide que las apps con datos sensibles las publique la entidad; puede pedirse en la revisión.
+
 ## 2026-11-30 — App: la marca en las pantallas, el perfil del estudiante y el movimiento
 
 **Decisión** (Jhonny, 30/11), sobre el lienzo «ALBA móvil — branding»

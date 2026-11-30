@@ -33,11 +33,4 @@ export interface Account {
   };
 }
 
-export const getAccounts = () =>
-  request<{ accounts: Account[]; onlinePayment: boolean }>('/api/learn/account');
-
-export const pay = (installmentId: string, delivery: 'redirect' | 'email') =>
-  request<{ url: string; delivery: 'redirect' | 'email' }>('/api/learn/account/pay', {
-    method: 'POST',
-    body: { installmentId, delivery },
-  });
+export const getAccounts = () => request<{ accounts: Account[] }>('/api/learn/account');

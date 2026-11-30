@@ -3965,6 +3965,34 @@
       "body": "Esta política rige desde el {date}."
     }
   },
+  "dataDeletion": {
+    "meta": {
+      "title": "Eliminar tu cuenta y tus datos",
+      "description": "Cómo pedir que ALBA Futuro Educativo elimine tu cuenta y tus datos personales, uses la web o la app: qué se borra, qué se conserva y en cuánto tiempo."
+    },
+    "eyebrow": "Legal",
+    "title": "Eliminar tu cuenta y tus datos",
+    "intro": "Puedes pedir que ALBA Futuro Educativo elimine tu cuenta y tus datos personales, tanto si usas la web como la app ALBA Futuro Educativo para Android o iPhone. Es gratis.",
+    "stepsTitle": "Cómo pedirlo",
+    "steps": [
+      "Escríbenos al correo o al WhatsApp de abajo. En la app también puedes escribirnos desde Perfil, en «Mis datos».",
+      "Dinos «Quiero eliminar mis datos», tu nombre y el correo de tu cuenta. Si lo pides en nombre de otra persona, adjunta el documento que te autoriza.",
+      "Te confirmamos que recibimos tu solicitud y te avisamos cuando tus datos estén eliminados."
+    ],
+    "email": "Correo",
+    "phone": "WhatsApp",
+    "deletedTitle": "Qué se elimina",
+    "deleted": [
+      "Tu nombre, tu documento, tu fecha de nacimiento, tu correo y tu teléfono.",
+      "Tu usuario: ya no podrás iniciar sesión en la web ni en la app.",
+      "Tus conversaciones de WhatsApp con nosotros, con los audios y las fotos que enviaste."
+    ],
+    "keptTitle": "Qué se conserva",
+    "kept": "Las normas educativas, contables y tributarias nos obligan a guardar el registro académico y el de pagos: matrículas, avance, entregas, calificaciones, constancias y pagos. Los conservamos sin tus datos personales, de modo que ya no te identifican, durante el tiempo que exijan esas normas.",
+    "timeTitle": "En cuánto tiempo",
+    "time": "Te respondemos en un máximo de 15 días hábiles, prorrogables 8 días hábiles más si te explicamos el motivo. La eliminación no se puede deshacer.",
+    "policy": "Política de tratamiento de datos personales"
+  },
   "moduleFeedback": {
     "metaTitle": "Cuéntanos cómo te fue",
     "overline": "Encuesta de la etapa",

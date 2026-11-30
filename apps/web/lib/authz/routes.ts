@@ -42,6 +42,7 @@ const PUBLIC_EXACT = [
   '/robots.txt',
   '/sitemap.xml',
   '/politica-de-datos',
+  '/eliminar-datos', // URL de borrado de datos de las tiendas (30/11)
 ] as const;
 
 // ─────────────────────────── Protection Check ───────────────────────────

@@ -14,5 +14,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${base}/registro`, priority: 0.5 },
     { url: `${base}/politica-de-datos`, priority: 0.2 },
+    { url: `${base}/eliminar-datos`, priority: 0.2 },
   ];
 }
