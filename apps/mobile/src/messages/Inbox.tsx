@@ -13,8 +13,8 @@ import {
   Swap,
   Text,
 } from '@fluxus-ui/native';
-import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
+import { BrandHeader, BrandScreen } from '../ui/brand';
 import { PushCard } from '../push/PushCard';
 import { listConversations, nameOf, type ConversationRow, type View as InboxView } from './api';
 import { ago } from './time';
@@ -85,8 +85,7 @@ export function Inbox() {
   usePulse(undefined, () => void load());
 
   return (
-    <Screen scroll>
-      <Text variant="heading">{copy.inbox}</Text>
+    <BrandScreen header={<BrandHeader title={copy.inbox} />}>
       <PushCard />
       <Segmented
         label={copy.inbox}
@@ -128,6 +127,6 @@ export function Inbox() {
           </View>
         )}
       </Swap>
-    </Screen>
+    </BrandScreen>
   );
 }

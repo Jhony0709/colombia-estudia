@@ -8549,3 +8549,53 @@ ESLint; el 405 de producción, con una petición sin sesión desde el navegador.
 **Verificado (en la nube):** 81 pruebas de mensajes y avisos en la web; 209 en la app. Cada
 cambio, quitado, hace fallar una prueba. ESLint de la web en el Mac.
 **Sin verificar:** el push en un teléfono real. Hace falta desplegar la web.
+
+## 2026-11-30 — Build de iOS para la tienda: sin `babel.config.js`
+
+El build `production` de iOS falló en la fase «Generate updates resources for expo-updates» con
+«Cannot read properties of undefined (reading 'transformFile')». Ese script arma el bundle con
+Metro desde `apps/mobile`, y `babel.config.js` pedía `babel-preset-expo` por nombre, que con pnpm
+no se resuelve desde la app: el transformador no se crea. Sin el archivo, Expo usa ese mismo
+preset por defecto.
+
+**Verificado (en la nube):** el script de expo-updates falla igual con el archivo y crea
+`app.manifest` y `fingerprint` sin él; 209 pruebas con `--no-cache`; `expo export` de iOS.
+**Sin verificar:** el build en EAS.
+
+## 2026-11-30 — App: el tema al cambiar entre claro y oscuro
+
+Con un tema abierto, al cambiar el teléfono entre claro y oscuro, el texto quedaba con los
+colores del modo anterior (casi blanco sobre fondo claro) y se abría el navegador de la app con la
+web. El HTML de la WebView lleva los colores del modo; al cambiar, la WebView recarga la página, y
+`onShouldStartLoadWithRequest` tomaba esa recarga por un enlace: la bloqueaba y abría `API_URL`.
+Ahora, en iOS, solo un toque (`navigationType === 'click'`) abre el navegador; Android no dice si
+fue un toque y sigue como estaba.
+
+**Verificado (en la nube):** 210 pruebas (la nueva falla sin el cambio), `tsc` y ESLint.
+**Sin verificar:** en un teléfono; Android. Es solo JS: puede salir con `eas update`.
+
+## 2026-11-30 — App: la marca, el perfil del estudiante y el movimiento
+
+Decisión: `PRODUCT_DECISIONS.md`, «App: la marca en las pantallas, el perfil del estudiante y el
+movimiento»; detalle en `reference/03-ui/movil.md`, «Marca y movimiento». Lienzo: «ALBA móvil —
+branding».
+
+- **F1, marca:** `src/ui/brand.tsx` (cabecera azul marino con el logo blanco, título en Lexend, la
+  ola con su línea amarilla, fotos recortadas hacia su foco) en Acceso, Mi ruta (saludo, programa y
+  avance), Pagos, Perfil, Calendario, Avisos, Mensajes, Solicitudes, Entregas (cuántas esperan) y
+  la Cuenta del equipo. Tokens `app.brand.{navy,blue,sky,on-navy,on-navy-muted}` (regenerado
+  `theme/alba.ts`). Lexend 600/700 en `assets/fonts` con su OFL.
+- **F2, estudiante:** pestañas Mi ruta · Calendario · Pagos · Perfil; Avisos desde la campana de
+  Mi ruta (`app/aprender/(ruta)/notificaciones.tsx`, misma dirección). `GET /api/me/profile`
+  (web) y el Perfil (`src/account/Profile.tsx`): programa, datos (documento con 4 dígitos),
+  ajustes en el teléfono (`src/prefs.tsx`: apariencia y transcripciones abiertas), cambiar la
+  contraseña (el correo de recuperación) y salir.
+- **F3, movimiento:** `src/ui/brandMotion.tsx`; `expo-blur ~58.0.6` (lockfile por el
+  procedimiento: solo sus dos trozos; md5 `ac1136dd951640bbd24153efa25e745f`).
+
+**Verificado (en la nube):** 227 pruebas de la app (las nuevas fallan sin su cambio: tope de la
+barra, una vez por sesión, movimiento reducido, transcripciones abiertas, documento entero),
+`tsc` y ESLint; `expo export` de iOS y Android. Web: 4 pruebas de `GET /api/me/profile`, `tsc` y
+ESLint. **Sin verificar:** en un teléfono (el velo de `expo-blur` sobre el azul, la barra de estado
+en claro, el giro de la ola, el refresco sobre el azul). Hace falta un build nuevo (`expo-blur` y
+las fuentes son nativos) y desplegar la web (el Perfil llama a `/api/me/profile`).

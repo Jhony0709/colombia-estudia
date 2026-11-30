@@ -1,9 +1,20 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
-import { Badge, Button, EmptyState, List, ListItem, Message, Stack, Text } from '@fluxus-ui/native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  List,
+  ListItem,
+  Message,
+  Stack,
+  Text,
+  useTheme,
+} from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
 import { follow } from '../links';
+import { BrandHeader, LIST_EDGES } from '../ui/brand';
 import { listNotifications, markAllRead, markRead, type Notice } from './api';
 import { setUnread } from './unread';
 
@@ -22,6 +33,8 @@ export function dayLabel(iso: string, now = new Date()): string {
 
 /** Notificaciones (reference/03-ui/movil.md, M2). */
 export function Notifications() {
+  const theme = useTheme();
+  const router = useRouter();
   const [data, setData] = useState<{ items: Notice[]; unread: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [markFailed, setMarkFailed] = useState(false);
@@ -65,7 +78,7 @@ export function Notifications() {
   };
 
   return (
-    <Screen>
+    <Screen padded={false} edges={LIST_EDGES}>
       <List
         data={data?.items ?? []}
         loading={data === null && !failed ? 3 : false}
@@ -81,28 +94,32 @@ export function Notifications() {
           />
         )}
         header={
-          <Stack gap="3">
-            <Text variant="heading">{t.title}</Text>
-            {failed && (
-              <>
-                <Message tone="danger">{copy.loadFailed}</Message>
-                <Button variant="secondary" onPress={load}>
-                  {copy.retry}
-                </Button>
-              </>
-            )}
-            {markFailed && <Message tone="danger">{t.markError}</Message>}
-            {data && data.items.length > 0 && (
-              <>
-                <Text tone="muted">{data.unread > 0 ? t.unreadCount(data.unread) : t.allRead}</Text>
-                {data.unread > 0 && (
-                  <Button variant="secondary" onPress={() => mark(markAllRead)}>
-                    {t.markAllRead}
+          <>
+            <BrandHeader title={t.title} onBack={() => router.back()} />
+            <Stack gap="3" style={{ padding: theme.size['layout.gutter'] }}>
+              {failed && (
+                <>
+                  <Message tone="danger">{copy.loadFailed}</Message>
+                  <Button variant="secondary" onPress={load}>
+                    {copy.retry}
                   </Button>
-                )}
-              </>
-            )}
-          </Stack>
+                </>
+              )}
+              {markFailed && <Message tone="danger">{t.markError}</Message>}
+              {data && data.items.length > 0 && (
+                <>
+                  <Text tone="muted">
+                    {data.unread > 0 ? t.unreadCount(data.unread) : t.allRead}
+                  </Text>
+                  {data.unread > 0 && (
+                    <Button variant="secondary" onPress={() => mark(markAllRead)}>
+                      {t.markAllRead}
+                    </Button>
+                  )}
+                </>
+              )}
+            </Stack>
+          </>
         }
         empty={failed ? null : <EmptyState title={t.emptyTitle}>{t.emptyHint}</EmptyState>}
       />

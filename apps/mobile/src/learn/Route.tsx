@@ -3,12 +3,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Badge,
   Button,
-  Card,
   EmptyState,
-  ListItem,
   Message,
-  Progress,
-  Row,
   Select,
   Skeleton,
   Stack,
@@ -17,10 +13,11 @@ import {
   Tile,
 } from '@fluxus-ui/native';
 import { Steps, StepsStage, type Step as RouteStep } from '@fluxus-ui/native/icon';
-import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
-import { setUnread } from '../notifications/unread';
+import { setUnread, useUnread } from '../notifications/unread';
 import { PushCard } from '../push/PushCard';
+import { useSession } from '../SessionProvider';
+import { Bell, BrandHeader, BrandProgress, BrandScreen } from '../ui/brand';
 import { openWeb } from '../ui/WebLink';
 import {
   getOutline,
@@ -133,28 +130,11 @@ function Outline({ outline }: { outline: CohortOutline }) {
     const { title, body } = gateText(outline.gate);
     return <EmptyState title={title}>{body}</EmptyState>;
   }
-  const { cohort, progress, resume } = outline;
+  const { cohort, resume } = outline;
+  // El programa y el avance van en la cabecera de marca (30/11).
   return (
     <Stack gap="4">
-      {cohort && (
-        <Card>
-          <Stack>
-            <Row wrap justify="space-between">
-              <Text variant="title">{cohort.programName}</Text>
-              {cohort.programFree && <Badge tone="success">{t.free}</Badge>}
-            </Row>
-            <Text tone="muted">{cohort.name}</Text>
-            <Progress
-              value={progress.completed}
-              max={Math.max(progress.total, 1)}
-              label={t.progressLabel(cohort.programName)}
-            />
-            <Text variant="caption" tone="muted">
-              {t.progress(progress.completed, progress.total)}
-            </Text>
-          </Stack>
-        </Card>
-      )}
+      {cohort?.programFree && <Badge tone="success">{t.free}</Badge>}
       {resume?.enabled && (
         <Tile
           size="lg"
@@ -173,17 +153,6 @@ function Outline({ outline }: { outline: CohortOutline }) {
       {outline.modules.map((module) => (
         <Stage key={module.id} module={module} current={resume?.assignmentId ?? null} />
       ))}
-    </Stack>
-  );
-}
-
-// Avisos, Calendario y Mi cuenta están en las pestañas; las constancias, aquí.
-function More() {
-  const router = useRouter();
-  return (
-    <Stack gap="1">
-      <Text variant="title">{t.more}</Text>
-      <ListItem title={t.certificates} onPress={() => router.push('/aprender/certificados')} />
     </Stack>
   );
 }
@@ -215,9 +184,36 @@ export function Route() {
     }, [load])
   );
 
+  const router = useRouter();
+  const unread = useUnread();
+  const { state } = useSession();
+  const name = state.kind === 'in' ? state.me.person.givenName : null;
+  const cohort = outline && !outline.gate ? outline.cohort : null;
+
   return (
-    <Screen scroll onRefresh={() => load()}>
-      <Text variant="heading">{t.title}</Text>
+    <BrandScreen
+      onRefresh={() => load()}
+      header={
+        <BrandHeader
+          motionKey="ruta"
+          eyebrow={cohort?.programName}
+          title={name ? t.hello(name) : t.title}
+          subtitle={cohort?.name}
+          trailing={
+            <Bell unread={unread} onPress={() => router.push('/aprender/notificaciones')} />
+          }
+        >
+          {cohort && outline && (
+            <BrandProgress
+              value={outline.progress.completed}
+              max={outline.progress.total}
+              text={t.progress(outline.progress.completed, outline.progress.total)}
+              label={t.progressLabel(cohort.programName)}
+            />
+          )}
+        </BrandHeader>
+      }
+    >
       {enrollments.length > 1 && (
         <Select
           label={t.program}
@@ -253,7 +249,6 @@ export function Route() {
         )}
       </Swap>
       <PushCard body={copy.push.student} />
-      <More />
-    </Screen>
+    </BrandScreen>
   );
 }

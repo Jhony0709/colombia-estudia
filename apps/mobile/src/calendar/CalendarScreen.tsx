@@ -12,8 +12,8 @@ import {
   Swap,
   Text,
 } from '@fluxus-ui/native';
-import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
+import { BrandHeader, BrandScreen } from '../ui/brand';
 import { follow } from '../links';
 import { openBrowser } from '../ui/browser';
 import { agenda, when, type Bucket } from './agenda';
@@ -83,9 +83,7 @@ export function CalendarScreen() {
     view !== null && upcoming === 0 && view.past.length === 0 && view.access.length === 0;
 
   return (
-    <Screen scroll>
-      <Text variant="heading">{t.title}</Text>
-      <Text tone="muted">{t.description}</Text>
+    <BrandScreen header={<BrandHeader title={t.title} subtitle={t.description} />}>
       {failed && (
         <>
           <Message tone="danger">{copy.loadFailed}</Message>
@@ -132,6 +130,6 @@ export function CalendarScreen() {
           </Stack>
         )}
       </Swap>
-    </Screen>
+    </BrandScreen>
   );
 }

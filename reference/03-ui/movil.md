@@ -14,7 +14,7 @@ la app; se escribe aquí antes que en `apps/mobile`.
 En el monorepo conviven React 18.3 (web) y el de Expo (app): `apps/mobile/metro.config.js` hace
 que React, React Native, Reanimated, worklets, `react-native-svg` y `expo-haptics` se resuelvan
 siempre desde la app. Fluxus llega como módulos ES: Jest lo transforma (`apps/mobile/jest.config.js`).
-La háptica se activa una vez en la raíz (`enableHaptics`, `app/_layout.tsx`).
+La háptica se activa una vez en la raíz (`enableHaptics`, `app/_layout.tsx`). `expo-blur` (30/11) da el velo del desenfoque de la marca.
 
 Los tipos, igual: el `package.json` raíz fija `@types/react` 18 (el de la web) para que pnpm no
 hoistee el 19 y lo tomen los `.d.ts` de `next` y compañía; la app usa el 19 con
@@ -25,7 +25,8 @@ la pantalla de acceso; con ella, `app/index.tsx` lleva a cada rol a su inicio (`
 **Pestañas (28/11):** las del sistema (`expo-router/native-tabs`; iconos SF Symbols en iOS y
 Material Symbols con `expo-symbols` en Android). Equipo (`app/(equipo)/_layout.tsx`): Mensajes,
 Solicitudes y Cuenta (quién entró, los avisos, la web y salir). Estudiante
-(`app/aprender/_layout.tsx`): Mi ruta, Avisos, Calendario y Mi cuenta. Cada pestaña es la raíz de
+(`app/aprender/_layout.tsx`): Mi ruta, Calendario, Pagos y Perfil (30/11; antes Mi ruta, Avisos,
+Calendario y Mi cuenta). Cada pestaña es la raíz de
 su pila: sin «Volver»; lo que se abre desde ella sí lo lleva. Una persona que entra en las
 pestañas del otro rol vuelve a su inicio. **El chat** (`app/(chat)/mensajes/[id].tsx`, 28/11) se
 abre encima de las pestañas, como en WhatsApp: sin la barra de abajo. La dirección es la misma,
@@ -126,9 +127,9 @@ promesa y espera solo (`useAsyncPress` de `@fluxus-ui/native`); lo que cambia de
 «Reintentar»; sin conexión, lo mismo con el texto de red, y lo ya cargado se queda a la vista. La
 app no decide acceso, progreso ni cartera: pinta lo que dice el servidor.
 
-Navegación: «Mi ruta» es el inicio del estudiante (`app/aprender/(ruta)/index.tsx`), con la
-lista de Constancias; Avisos (con las no leídas en la pestaña), Calendario y Mi cuenta son
-pestañas. Un `href` del servidor que la app tiene se abre en la app (`apps/mobile/src/links.ts`); el
+Navegación: «Mi ruta» es el inicio del estudiante (`app/aprender/(ruta)/index.tsx`); los Avisos
+se abren desde la campana de su cabecera, con las no leídas encima (30/11). Calendario, Pagos y
+Perfil son pestañas; las Constancias, en Perfil. Un `href` del servidor que la app tiene se abre en la app (`apps/mobile/src/links.ts`); el
 resto, en el navegador de la app (`src/ui/browser.tsx`); una dirección que no es web (`mailto:`,
 `tel:`), en el sistema. Lo pulsado espera mientras el navegador está abierto y, si no se pudo
 abrir, lo dice un aviso (`Toast`) desde un solo sitio.
@@ -138,9 +139,10 @@ abrir, lo dice un aviso (`Toast`) desde un solo sitio.
 | Mi ruta              | `GET /api/learn/enrollments` (el selector, si hay más de una) y `GET /api/learn/cohort?enrollmentId=` (`apps/web/app/api/learn/cohort/route.ts:15`) | `Select`, `Card`, `Progress`, `Accordion` por etapa, `ListItem` por paso, `Badge`, `EmptyState`                                                                                                    | Cada `gate` (`cohort.service.ts:35`) con el texto de `learn.gate.*`; etapa bloqueada, por fecha o por cuota (`learn.moduleAccess.*`); paso bloqueado por otro (`learn.blockedBy`); `awaitingPlan` y `partnerFunded` en un `Message`; examen → abre la web; actividad → el tema (29/11)                                                                                                                                                                                                            |
 | Tema                 | `GET /api/learn/lessons/[assignmentId]` (`…/route.ts:15`) y `POST …/evidence` (`…/evidence/route.ts:26`)                                            | WebView a la altura de su contenido, `Accordion` de transcripciones, `Button` anterior y siguiente                                                                                                 | Cada `gate` del tema (`lesson.service.ts:42`, `learn.lesson.gate.*`); `justCompleted` → `Message` de éxito; entrega → la actividad, en el tema (29/11)                                                                                                                                                                                                                                                                                                                                            |
 | Notificaciones       | `GET /api/notifications` (`route.ts:19`), `PATCH …/[id]/read` (`[notificationId]/read/route.ts:15`), `PATCH …/read-all` (`read-all/route.ts:13`)    | `ListItem` agrupado por día (Hoy, Ayer, fecha), `Badge` «Sin leer», `Button` «Marcar todas como leídas», `EmptyState`                                                                              | Pulsar un aviso lo marca leído y abre su `href` (en la web son dos controles, «Ver» y «Marcar leída»: `components/organisms/notification-list/NotificationList.tsx`); el `href` que la app tiene (`src/links.ts`) se abre en la app, el resto en la web                                                                                                                                                                                                                                           |
-| Mi cuenta y pagar    | `GET /api/learn/account` (`route.ts:8`, `{ accounts, onlinePayment }`), `POST /api/learn/account/pay` (`pay/route.ts:21`)                           | `Card` por matrícula, `Badge` del estado, `ListItem` por cuota, `Disclosure` de pagos, `Button` «Pagar en línea» (abre Bold en el navegador de la app) y «Enviarme el link al correo»              | Solo la cuota que da `summary.next`, y solo con `onlinePayment`; al cerrar el navegador se vuelve a pedir la cuenta. 404 → «No tienes cuentas por pagar». «Datos para transferencia», en la web (el correo de soporte no viene en la respuesta). Tras pagar, Bold vuelve a `/aprender/mi-cuenta` de la web dentro del navegador de la app, que no tiene la sesión: la persona lo cierra y la app vuelve a pedir la cuenta (el pago puede seguir «En proceso» hasta que llegue el webhook de Bold) |
+| Pagos                | `GET /api/learn/account` (`route.ts:8`, `{ accounts, onlinePayment }`), `POST /api/learn/account/pay` (`pay/route.ts:21`)                           | `Card` por matrícula, `Badge` del estado, `ListItem` por cuota, `Disclosure` de pagos, `Button` «Pagar en línea» (abre Bold en el navegador de la app) y «Enviarme el link al correo»              | Solo la cuota que da `summary.next`, y solo con `onlinePayment`; al cerrar el navegador se vuelve a pedir la cuenta. 404 → «No tienes cuentas por pagar». «Datos para transferencia», en la web (el correo de soporte no viene en la respuesta). Tras pagar, Bold vuelve a `/aprender/mi-cuenta` de la web dentro del navegador de la app, que no tiene la sesión: la persona lo cierra y la app vuelve a pedir la cuenta (el pago puede seguir «En proceso» hasta que llegue el webhook de Bold) |
 | Calendario           | `GET /api/learn/calendar` (`route.ts:11`)                                                                                                           | `ListItem` en «Hoy», «Próximos 7 días» y «Después» (los mismos cortes que `aprender/calendario/page.tsx:86-100`, por día en Bogotá), `Disclosure` de lo pasado, `Badge` «Hecho», `Button` «Unirse» | «Unirse» solo con `joinable` y `href` del servidor; si no, «El enlace se activa 15 minutos antes»; el fin de acceso, una vez arriba; un cuestionario abre la web; vacío                                                                                                                                                                                                                                                                                                                           |
 | Constancias          | `GET /api/learn/certificates` (`route.ts:11`)                                                                                                       | `ListItem` por constancia, `Badge` del tipo y «Revocada»                                                                                                                                           | Pulsar abre `/certificado/[code]` de la web (verificar, compartir, PDF); vacío. «Certificado de estudios» (pedirlo) queda en la web                                                                                                                                                                                                                                                                                                                                                               |
+| Perfil (30/11)       | `GET /api/me/profile` (los datos y las matrículas) y, para salir, el de la sesión                                                                   | Cabecera con foto, `Section` «Mi programa», «Mis datos», «Ajustes» y «Seguridad»; `Segmented` de apariencia, interruptor de transcripción                                                          |
 | Olvidé mi contraseña | `POST /api/auth/recover` (`recover/route.ts:19`)                                                                                                    | `TextField`, `Button`, `Message`                                                                                                                                                                   | Desde la pantalla de acceso; responde siempre lo mismo (`:34`) y el enlace del correo vuelve a la web (`:28-29`); 429 con su texto                                                                                                                                                                                                                                                                                                                                                                |
 
 **Con Fluxus 0.4.0** (29/11; `ALBA móvil — diseño de flujos`):
@@ -189,6 +191,38 @@ validar antes de subir, y revisarlas y hacerlas desde la app».
 
 **Fuera de M2:** exámenes (M3); publicar en las tiendas (M4); registro, catálogo, pedir habilitación, opinión, pedir certificado, reportar un problema y
 biblioteca.
+
+### Marca y movimiento (30/11)
+
+Decisión: `PRODUCT_DECISIONS.md`, «App: la marca en las pantallas, el perfil del estudiante y el
+movimiento». Lienzo: «ALBA móvil — branding».
+
+- **Cabecera de marca** (`src/ui/brand.tsx`): el bloque `app.brand.navy` llega hasta arriba, bajo
+  la barra del sistema (que va en claro mientras la pantalla está a la vista), con el logo blanco,
+  el título en Lexend y lo que la pantalla ponga dentro (el avance, un número). La cierra una ola
+  del color de la página con una línea `app.brand.yellow`: en oscuro, la ola es del fondo oscuro.
+  Al tirar para actualizar, por encima de la cabecera se ve azul marino, no la página.
+- **Dónde:** Acceso (con foto), Mi ruta («Hola, ‹nombre›», el programa y el avance), Pagos, Perfil
+  (con foto), Calendario, Avisos, Mensajes, Solicitudes, Entregas (cuántas esperan) y la Cuenta
+  del equipo (con foto). El tema, el chat, la revisión de una entrega y las Constancias, no: son
+  pantallas de trabajo o se abren encima, con «Volver».
+- **Perfil:** el programa de cada matrícula (estado y «Acceso hasta»), los datos de la persona de
+  solo lectura con «¿Algún dato está mal? Escríbenos» (la página de contacto de la web), los
+  ajustes y «Cambiar contraseña» (la recuperación de la web). Al final, Salir y la versión.
+- **Ajustes, en el teléfono** (`expo-secure-store`, que ya guarda la sesión): **apariencia**
+  (Sistema, Claro, Oscuro: el `mode` de `ThemeProvider`) y **transcripción siempre abierta** (las
+  transcripciones del tema llegan abiertas). No viajan con la cuenta, como en la web.
+- **Movimiento (F3, `src/ui/brandMotion.tsx`):** un reloj de 1 s por cabecera y cada parte en su
+  tramo. La ola corre y se asienta con un rebote leve (0–500 ms) y su línea amarilla se destapa de
+  izquierda a derecha (180–700 ms); el título entra desenfocado (120–440 ms) y lo de dentro de la
+  cabecera, 70 ms después; la barra de avance se llena (380–980 ms). Solo transform, opacidad y
+  anchos: nada de `animatedProps` en el SVG. **Tema completado:** al completarse, al final del tema,
+  una tarjeta azul marino donde el sol del logo sale tras tres olas; el teléfono vibra (éxito) y el
+  lector lo anuncia. Una vez por pantalla y sesión (la llave es la pantalla); con movimiento
+  reducido (Reanimated lo lee al arrancar la app), nada se mueve. **Desenfoque:** en iOS `filter` no
+  tiene `blur`; va un velo de `expo-blur` (`tint="dark"`) encima que baja de 30 a 0 y se quita al
+  terminar. En Android solo aparece y sube. En las pruebas la marca no se mueve
+  (`jest.setup.js` fija `src/ui/quiet.ts`), salvo en `brandMotion.test.tsx`.
 
 ### Push (27/11; estudiante, 28/11)
 
@@ -288,11 +322,17 @@ con los valores del contrato: `app.surface.note`, `app.status.locked.{base,muted
 exactas: una mal escrita no compila.
 
 **Claro y oscuro:** siguen al sistema (`userInterfaceStyle: "automatic"` en
-`apps/mobile/app.json`; en Android lo aplica `expo-system-ui`, aprobado el 27/11).
+`apps/mobile/app.json`; en Android lo aplica `expo-system-ui`, aprobado el 27/11), salvo que el
+estudiante elija otra en Perfil (30/11).
+
+**Marca (30/11):** `app.brand.navy` (`#0D2E6E`), `app.brand.blue` (`#0047BA`), `app.brand.sky`
+(`#3B82F6`, solo en las olas) y `app.brand.on-navy`/`on-navy-muted` para el texto sobre el azul
+marino. Iguales en claro y oscuro, como el amarillo.
 
 **Letra:** Atkinson Hyperlegible Next en tres caras estáticas (400, 600, 700) sacadas del mismo
 variable de la web (`apps/web/app/fonts/README.md`), cargadas con `expo-font` y pasadas a
-`<ThemeProvider fonts>`.
+`<ThemeProvider fonts>`. **Lexend** (600 y 700, estáticas, de `github.com/googlefonts/lexend`, OFL)
+solo en los títulos de marca (30/11).
 
 ## Accesibilidad
 

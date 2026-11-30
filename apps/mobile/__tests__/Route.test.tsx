@@ -20,10 +20,16 @@ jest.mock('../src/learn/api', () => ({
   getOutline: jest.fn(),
   unreadNotifications: jest.fn(),
 }));
-jest.mock('../src/SessionProvider', () => ({ useSession: () => ({ signOut: jest.fn() }) }));
+jest.mock('../src/SessionProvider', () => ({
+  useSession: () => ({
+    signOut: jest.fn(),
+    state: { kind: 'in', me: { person: { givenName: 'Laura', familyName: 'Gómez' } } },
+  }),
+}));
 const mockSetUnread = jest.fn();
 jest.mock('../src/notifications/unread', () => ({
   setUnread: (count: number) => mockSetUnread(count),
+  useUnread: () => 3,
 }));
 const outlineOf = getOutline as jest.MockedFunction<typeof getOutline>;
 const enrollments = listEnrollments as jest.MockedFunction<typeof listEnrollments>;
@@ -106,8 +112,13 @@ describe('Route', () => {
     expect(await screen.findByText('Bachillerato')).toBeTruthy();
     expect(screen.getByText(t.progress(3, 12))).toBeTruthy();
     expect(screen.getByRole('progressbar', { name: t.progressLabel('Bachillerato') })).toBeTruthy();
+    // La cabecera de marca (30/11): el saludo, la cohorte y el porcentaje.
+    expect(screen.getByRole('heading', { name: t.hello('Laura') })).toBeTruthy();
+    expect(screen.getByText('Cohorte 2026-1')).toBeTruthy();
+    expect(screen.getByText('25 %')).toBeTruthy();
     // El azulejo «Seguir» se lee entero: título, qué es y su acción.
-    await fireEvent.press(screen.getByRole('button', { name: /Seguir con “Fracciones”/ }));
+    // Llega con el relevo de `Swap`, después de la cabecera.
+    await fireEvent.press(await screen.findByRole('button', { name: /Seguir con “Fracciones”/ }));
     expect(router.push).toHaveBeenCalledWith('/aprender/tema/a-1');
   });
 
@@ -211,11 +222,11 @@ describe('Route', () => {
     await waitFor(() => expect(mockSetUnread).toHaveBeenCalledWith(4));
   });
 
-  it('opens the certificates; the rest is in the tabs', async () => {
+  it('opens the notices from the bell, which says how many are unread (30/11)', async () => {
     await open();
-    await fireEvent.press(await screen.findByText(t.certificates));
-    expect(router.push).toHaveBeenCalledWith('/aprender/certificados');
-    expect(screen.queryByText(t.notifications)).toBeNull();
-    expect(screen.queryByText(t.calendar)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: copy.bell(3) }));
+    expect(router.push).toHaveBeenCalledWith('/aprender/notificaciones');
+    // Las constancias pasaron a Perfil.
+    expect(screen.queryByRole('button', { name: t.certificates })).toBeNull();
   });
 });

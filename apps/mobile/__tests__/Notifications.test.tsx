@@ -92,4 +92,10 @@ describe('Notifications', () => {
     await open();
     expect(await screen.findByText(t.emptyTitle)).toBeTruthy();
   });
+
+  it('goes back to Mi ruta, where its bell is (30/11)', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: copy.back }));
+    expect(router.back).toHaveBeenCalled();
+  });
 });

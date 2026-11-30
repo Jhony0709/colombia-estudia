@@ -7,7 +7,8 @@ const IN_APP: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/aprender\/?$/, () => '/aprender'],
   [/^\/aprender\/tema\/([^/?#]+)$/, (m) => `/aprender/tema/${m[1]}`],
   [/^\/aprender\/notificaciones\/?$/, () => '/aprender/notificaciones'],
-  [/^\/aprender\/mi-cuenta\/?$/, () => '/aprender/mi-cuenta'],
+  // Mi cuenta de la web es la pestaña Pagos de la app (30/11).
+  [/^\/aprender\/mi-cuenta\/?$/, () => '/aprender/pagos'],
   [/^\/aprender\/calendario\/?$/, () => '/aprender/calendario'],
   [/^\/aprender\/certificados\/?$/, () => '/aprender/certificados'],
   [/^\/mensajes\/([^/?#]+)$/, (m) => `/mensajes/${m[1]}`],

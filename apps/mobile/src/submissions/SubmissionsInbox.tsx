@@ -15,6 +15,7 @@ import {
 import { Screen } from '@fluxus-ui/native/screen';
 import { copy } from '../copy';
 import { ago } from '../messages/time';
+import { BrandCount, BrandHeader, LIST_EDGES } from '../ui/brand';
 import { listSubmissions, type SubmissionRow, type SubmissionStatus } from './api';
 
 const t = copy.submissions;
@@ -77,7 +78,7 @@ export function SubmissionsInbox() {
   );
 
   return (
-    <Screen>
+    <Screen padded={false} edges={LIST_EDGES}>
       <List
         data={rows ?? []}
         loading={rows === null && !failed ? 3 : false}
@@ -90,33 +91,37 @@ export function SubmissionsInbox() {
         )}
         onRefresh={() => load()}
         header={
-          <Stack gap="3" style={{ paddingBottom: theme.size['space.2'] }}>
-            <Text variant="heading">{t.title}</Text>
-            <Segmented
-              label={t.title}
-              items={VIEWS.map((key) => ({
-                key,
-                label: t.views[key],
-                count: key === 'SUBMITTED' ? waiting : undefined,
-              }))}
-              value={view}
-              onChange={(key) => {
-                const next = key as SubmissionStatus;
-                shown.current = next;
-                setView(next);
-                setRows(null);
-                return load(next);
-              }}
-            />
-            {failed && (
-              <>
-                <Message tone="danger">{copy.loadFailed}</Message>
-                <Button variant="secondary" onPress={() => load()}>
-                  {copy.retry}
-                </Button>
-              </>
-            )}
-          </Stack>
+          <>
+            <BrandHeader title={t.title}>
+              {waiting !== undefined && <BrandCount value={waiting} label={t.waitingLabel} />}
+            </BrandHeader>
+            <Stack gap="3" style={{ padding: theme.size['layout.gutter'] }}>
+              <Segmented
+                label={t.title}
+                items={VIEWS.map((key) => ({
+                  key,
+                  label: t.views[key],
+                  count: key === 'SUBMITTED' ? waiting : undefined,
+                }))}
+                value={view}
+                onChange={(key) => {
+                  const next = key as SubmissionStatus;
+                  shown.current = next;
+                  setView(next);
+                  setRows(null);
+                  return load(next);
+                }}
+              />
+              {failed && (
+                <>
+                  <Message tone="danger">{copy.loadFailed}</Message>
+                  <Button variant="secondary" onPress={() => load()}>
+                    {copy.retry}
+                  </Button>
+                </>
+              )}
+            </Stack>
+          </>
         }
         empty={
           failed ? null : (

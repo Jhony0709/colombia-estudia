@@ -15,9 +15,9 @@ import {
   Text,
   useTheme,
 } from '@fluxus-ui/native';
-import { Screen } from '@fluxus-ui/native/screen';
 import { ApiError } from '../api';
 import { copy } from '../copy';
+import { BrandHeader, BrandScreen } from '../ui/brand';
 import { ago } from '../messages/time';
 import { WebLink } from '../ui/WebLink';
 import {
@@ -234,8 +234,7 @@ export function Requests() {
   };
 
   return (
-    <Screen scroll>
-      <Text variant="heading">{t.title}</Text>
+    <BrandScreen header={<BrandHeader title={t.title} />}>
       <Segmented
         label={t.title}
         items={VIEWS.map((key) => ({ key, label: t.views[key] }))}
@@ -277,6 +276,6 @@ export function Requests() {
           </View>
         )}
       </Swap>
-    </Screen>
+    </BrandScreen>
   );
 }

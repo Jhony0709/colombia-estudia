@@ -1348,6 +1348,33 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
 
+## 2026-11-30 — App: la marca en las pantallas, el perfil del estudiante y el movimiento
+
+**Decisión** (Jhonny, 30/11), sobre el lienzo «ALBA móvil — branding»
+(https://claude.ai/artifact/3SjTiKcg9k2JAoLJgkgBkw). Tres fases, cada una con su auditoría:
+
+- **F1, la marca:** cada pantalla principal abre con una cabecera azul marino (`#0D2E6E`, el Azul
+  Oscuro del manual) con el logo blanco, cerrada por una ola con una línea amarilla. Títulos en
+  **Lexend** (600 y 700); el resto sigue en Atkinson. Fotos de la web en Acceso, Perfil y la
+  Cuenta del equipo.
+- **F2, el estudiante:** pestañas **Mi ruta · Calendario · Pagos · Perfil**, como se decidió el
+  28/11 («App: camino a producción»); los avisos, en una campana en la cabecera de Mi ruta.
+  **Perfil:** el programa, los datos de la persona (de solo lectura; el documento, con los 4
+  últimos dígitos), los ajustes (apariencia y transcripción siempre abierta) y la seguridad.
+  Los ajustes se guardan en el teléfono, como la web guarda los de lectura en el navegador.
+- **F3, el movimiento:** la ola llega y se asienta, la línea amarilla se dibuja, los títulos
+  entran desenfocados (blur-in) y en cascada, la barra de avance se llena; en «Tema completado»,
+  el sol del logo sale tras las olas. Una vez por pantalla y sesión, menos de 1 s, sin bloquear
+  toques; con movimiento reducido, nada se mueve. **`expo-blur` aprobada** (en iOS `filter` no
+  tiene `blur`: el desenfoque es un velo encima).
+
+**Lo que no cambia:** el amarillo sigue siendo decorativo (nunca texto, icono ni único indicador)
+y el rojo del manual no entra (`reference/03-ui/tokens.md` § Marca).
+
+**Excepción a la del 17/9 (Atkinson en todo el producto):** Lexend entra en la app **solo en
+títulos**. El motivo de aquella decisión eran las cifras sin ancho fijo (`apps/web/app/fonts/sans.ts`),
+y un título no alinea cifras. Cifras, cuotas y avances siguen en Atkinson.
+
 ## 2026-11-29 — Push del chat como WhatsApp
 
 **Decisión** (Jhonny, 29/11): los mensajes de un chat avisan como en WhatsApp. Cambia, solo para

@@ -17,7 +17,9 @@ import { Screen } from '@fluxus-ui/native/screen';
 import type { theme as alba } from '../../theme/alba';
 import { API_URL } from '../api';
 import { copy } from '../copy';
+import { usePrefs } from '../prefs';
 import { openBrowser } from '../ui/browser';
+import { Celebration } from '../ui/brandMotion';
 import { openWeb } from '../ui/WebLink';
 import { gateText } from './gates';
 import {
@@ -117,7 +119,9 @@ export function Lesson({ id }: { id: string }) {
   const [justCompleted, setJustCompleted] = useState(false);
   const [sent, setSent] = useState<SubmissionView['status'] | null>(null);
   const [height, setHeight] = useState(0);
-  const openTranscripts = useRef(false);
+  const { prefs } = usePrefs();
+  // Con el ajuste del Perfil, llegan abiertas (30/11).
+  const openTranscripts = useRef(prefs.transcripts);
   // Dónde acaba el artículo y dónde la transcripción, en el contenido del scroll.
   const ends = useRef({ article: Infinity, transcript: Infinity, viewport: 0, offset: 0 });
 
@@ -256,7 +260,6 @@ export function Lesson({ id }: { id: string }) {
         {lesson && lesson.missingAssets.length > 0 && (
           <Message tone="warning">{t.missingAssets(lesson.missingAssets.length)}</Message>
         )}
-        {justCompleted && <Message tone="success">{t.completed}</Message>}
       </Stack>
       {!view && !failed && (
         <Stack style={{ paddingHorizontal: theme.size['layout.gutter'] }}>
@@ -293,8 +296,11 @@ export function Lesson({ id }: { id: string }) {
               loaded.current = true;
             }}
             onShouldStartLoadWithRequest={(request) => {
-              // La página y sus iframes cargan; un enlace del tema, al navegador de la app.
-              if (!loaded.current || request.isTopFrame === false) return true;
+              // La página (también al recargarse por el tema) y sus iframes cargan; un enlace
+              // tocado, al navegador de la app. Android no dice si fue un toque.
+              const tapped =
+                Platform.OS === 'ios' ? request.navigationType === 'click' : loaded.current;
+              if (!tapped || request.isTopFrame === false) return true;
               void openBrowser(request.url).catch(() => undefined);
               return false;
             }}
@@ -306,6 +312,11 @@ export function Lesson({ id }: { id: string }) {
         <View style={{ paddingHorizontal: theme.size['layout.gutter'] }}>
           <Accordion
             multiple
+            defaultOpen={
+              prefs.transcripts
+                ? lesson.transcripts.map((transcript) => transcript.assetId)
+                : undefined
+            }
             onChange={(open) => {
               openTranscripts.current = open.length > 0;
               check();
@@ -349,6 +360,11 @@ export function Lesson({ id }: { id: string }) {
             }}
           />
         </Stack>
+      )}
+      {justCompleted && (
+        <View style={{ paddingHorizontal: theme.size['layout.gutter'] }}>
+          <Celebration title={t.completedTitle} body={t.completed} />
+        </View>
       )}
       {view && (view.navigation.previous || view.navigation.next) && (
         <Stack style={{ paddingHorizontal: theme.size['layout.gutter'] }}>

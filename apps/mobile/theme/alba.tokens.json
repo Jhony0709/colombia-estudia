@@ -571,6 +571,36 @@
           "colorSpace": "oklch",
           "components": [0.57, 0.209, 22.65]
         }
+      },
+      "navy": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.3216, 0.1178, 261.84]
+        }
+      },
+      "blue": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.4421, 0.1915, 261.04]
+        }
+      },
+      "sky": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.6231, 0.188, 259.81]
+        }
+      },
+      "on-navy": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [1, 0, 89.88]
+        }
+      },
+      "on-navy-muted": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.8791, 0.0395, 261.51]
+        }
       }
     }
   }

@@ -9,7 +9,7 @@ describe('follow', () => {
     ['/aprender', '/aprender'],
     ['/aprender/tema/a-1', '/aprender/tema/a-1'],
     ['/aprender/notificaciones', '/aprender/notificaciones'],
-    ['/aprender/mi-cuenta', '/aprender/mi-cuenta'],
+    ['/aprender/mi-cuenta', '/aprender/pagos'],
     ['/aprender/calendario', '/aprender/calendario'],
     ['/aprender/certificados', '/aprender/certificados'],
     ['/mensajes/c-1', '/mensajes/c-1'],

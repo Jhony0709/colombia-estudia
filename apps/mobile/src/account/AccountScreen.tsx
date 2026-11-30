@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
   Badge,
@@ -11,18 +11,15 @@ import {
   ListItem,
   Message,
   Row,
-  Section,
   Skeleton,
   Stack,
   Swap,
   Text,
 } from '@fluxus-ui/native';
-import { Screen } from '@fluxus-ui/native/screen';
 import { ApiError } from '../api';
 import { copy } from '../copy';
+import { BrandHeader, BrandScreen } from '../ui/brand';
 import { longDate, money } from '../learn/format';
-import { PushCard } from '../push/PushCard';
-import { useSession } from '../SessionProvider';
 import { WebLink } from '../ui/WebLink';
 import { getAccounts, pay, type Account } from './api';
 
@@ -143,10 +140,8 @@ function AccountCard({
   );
 }
 
-/** Mi cuenta y pagar (reference/03-ui/movil.md, M2). */
+/** Pagos (reference/03-ui/movil.md, M2); el resto de lo que era Mi cuenta, en Perfil (30/11). */
 export function AccountScreen() {
-  const router = useRouter();
-  const { signOut } = useSession();
   const [data, setData] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -179,9 +174,10 @@ export function AccountScreen() {
   }, [load]);
 
   return (
-    <Screen scroll onRefresh={() => load()}>
-      <Text variant="heading">{t.title}</Text>
-      <Text tone="muted">{t.description}</Text>
+    <BrandScreen
+      onRefresh={() => load()}
+      header={<BrandHeader title={t.title} subtitle={t.description} />}
+    >
       {failed && (
         <>
           <Message tone="danger">{copy.loadFailed}</Message>
@@ -211,17 +207,6 @@ export function AccountScreen() {
           </Stack>
         )}
       </Swap>
-      <PushCard always body={copy.push.student} />
-      {/* Lo que no son pagos, agrupado como los ajustes del teléfono (29/11). */}
-      <Section title={copy.learn.more}>
-        <ListItem
-          title={copy.learn.certificates}
-          onPress={() => router.push('/aprender/certificados')}
-        />
-      </Section>
-      <Section title={copy.session}>
-        <ListItem title={copy.signOut} onPress={signOut} />
-      </Section>
-    </Screen>
+    </BrandScreen>
   );
 }

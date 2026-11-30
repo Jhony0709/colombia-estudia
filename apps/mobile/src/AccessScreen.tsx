@@ -1,10 +1,10 @@
 import { useRef, useState, type ComponentRef } from 'react';
 import { TextInput } from 'react-native';
-import { Button, CodeField, Message, Text, TextField } from '@fluxus-ui/native';
-import { Screen } from '@fluxus-ui/native/screen';
+import { Button, CodeField, Message, TextField } from '@fluxus-ui/native';
 import { copy } from './copy';
 import { failure, useSession, type Notice } from './SessionProvider';
 import { recover } from './session';
+import { BrandHeader, BrandScreen, PHOTOS } from './ui/brand';
 import { WebLink } from './ui/WebLink';
 
 function validate(email: string, password: string) {
@@ -87,9 +87,9 @@ export function AccessScreen() {
 
   if (recovering) {
     return (
-      <Screen scroll>
-        <Text variant="heading">{copy.recover}</Text>
-        <Text tone="muted">{copy.recoverInstructions}</Text>
+      <BrandScreen
+        header={<BrandHeader outside title={copy.recover} subtitle={copy.recoverInstructions} />}
+      >
         {recovered && <NoticeView notice={recovered} />}
         <TextField
           label={copy.email}
@@ -117,15 +117,13 @@ export function AccessScreen() {
         >
           {copy.backToLogin}
         </Button>
-      </Screen>
+      </BrandScreen>
     );
   }
 
   if (state.kind === 'mfa') {
     return (
-      <Screen scroll>
-        <Text variant="heading">{copy.mfaTitle}</Text>
-        <Text tone="muted">{copy.mfaIntro}</Text>
+      <BrandScreen header={<BrandHeader outside title={copy.mfaTitle} subtitle={copy.mfaIntro} />}>
         {notice && <NoticeView notice={notice} />}
         {/* Envía sola al escribir la sexta cifra o al pegar el código. */}
         <CodeField
@@ -142,14 +140,16 @@ export function AccessScreen() {
         <Button variant="ghost" onPress={cancelMfa}>
           {copy.mfaBack}
         </Button>
-      </Screen>
+      </BrandScreen>
     );
   }
 
   return (
-    <Screen scroll>
-      <Text variant="heading">{copy.title}</Text>
-      <Text tone="muted">{copy.intro}</Text>
+    <BrandScreen
+      header={
+        <BrandHeader outside banner={PHOTOS.access} title={copy.title} subtitle={copy.intro} />
+      }
+    >
       {notice && <NoticeView notice={notice} />}
       <TextField
         label={copy.email}
@@ -190,6 +190,6 @@ export function AccessScreen() {
       >
         {copy.forgot}
       </Button>
-    </Screen>
+    </BrandScreen>
   );
 }

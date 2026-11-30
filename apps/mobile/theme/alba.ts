@@ -77,7 +77,12 @@ export const theme = {
       "app.status.locked.on-base": "#ffffff",
       "app.brand.yellow": "#f5c400",
       "app.brand.on-yellow": "#0c1522",
-      "app.brand.red": "#d72638"
+      "app.brand.red": "#d72638",
+      "app.brand.navy": "#0d2e6e",
+      "app.brand.blue": "#0047ba",
+      "app.brand.sky": "#3b82f6",
+      "app.brand.on-navy": "#ffffff",
+      "app.brand.on-navy-muted": "#c9d8f2"
     },
     "dark": {
       "gray.1": "#101113",
@@ -152,7 +157,12 @@ export const theme = {
       "app.status.locked.on-base": "#08101c",
       "app.brand.yellow": "#f5c400",
       "app.brand.on-yellow": "#0c1522",
-      "app.brand.red": "#d72638"
+      "app.brand.red": "#d72638",
+      "app.brand.navy": "#0d2e6e",
+      "app.brand.blue": "#0047ba",
+      "app.brand.sky": "#3b82f6",
+      "app.brand.on-navy": "#ffffff",
+      "app.brand.on-navy-muted": "#c9d8f2"
     }
   },
   "size": {

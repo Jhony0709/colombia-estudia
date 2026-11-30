@@ -9,11 +9,13 @@ import { enableHaptics } from '@fluxus-ui/native/haptics';
 import { AccessScreen } from '../src/AccessScreen';
 import { copy } from '../src/copy';
 import { startMonitoring } from '../src/monitoring';
+import { PrefsProvider, usePrefs } from '../src/prefs';
 import { SessionProvider, useSession } from '../src/SessionProvider';
 import { PushTaps } from '../src/push/PushTaps';
 import { BrowserNotice } from '../src/ui/browser';
 import { Loading } from '../src/ui/Loading';
 import { Offline } from '../src/ui/Offline';
+import { LEXEND } from '../src/ui/brand';
 import { theme } from '../theme/alba';
 
 export { ErrorBoundary } from '../src/ui/ErrorScreen';
@@ -43,6 +45,26 @@ function Gate() {
   );
 }
 
+/** El tema en el modo que eligió el estudiante en Perfil, o el del sistema (30/11). */
+function Themed({ fonts, children }: { fonts?: Fonts; children: ReactNode }) {
+  const { prefs } = usePrefs();
+  return (
+    <ThemeProvider
+      theme={theme}
+      mode={prefs.appearance === 'system' ? undefined : prefs.appearance}
+      fonts={fonts}
+    >
+      {children}
+    </ThemeProvider>
+  );
+}
+
+/** La barra de estado sigue al modo de la app, no al del sistema. */
+function Bar() {
+  const { mode } = useTheme();
+  return <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />;
+}
+
 /** Los avisos sueltos de la app, por encima de la barra del sistema. */
 function Notices({ children }: { children: ReactNode }) {
   const theme = useTheme();
@@ -61,19 +83,23 @@ export default function RootLayout() {
     [FONTS.regular]: require('../assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf'),
     [FONTS.medium]: require('../assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf'),
     [FONTS.bold]: require('../assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf'),
+    [LEXEND.semibold]: require('../assets/fonts/Lexend-SemiBold.ttf'),
+    [LEXEND.bold]: require('../assets/fonts/Lexend-Bold.ttf'),
   });
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
       {/* Si la letra no carga, la del sistema: mejor que una pantalla en blanco. */}
-      <ThemeProvider theme={theme} fonts={loaded ? FONTS : undefined}>
-        <StatusBar style="auto" />
-        <Notices>
-          <SessionProvider>
-            <Gate />
-          </SessionProvider>
-        </Notices>
-      </ThemeProvider>
+      <PrefsProvider>
+        <Themed fonts={loaded ? FONTS : undefined}>
+          <Bar />
+          <Notices>
+            <SessionProvider>
+              <Gate />
+            </SessionProvider>
+          </Notices>
+        </Themed>
+      </PrefsProvider>
     </SafeAreaProvider>
   );
 }

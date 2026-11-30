@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 import { router } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
@@ -6,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import { Lesson } from '../src/learn/Lesson';
+import { PrefsProvider } from '../src/prefs';
 import { getLesson, postEvidence, type Lesson as LessonView } from '../src/learn/lessonApi';
 import { FLUSH_MS } from '../src/learn/useEvidence';
 import { theme } from '../theme/alba';
@@ -179,6 +181,34 @@ describe('Lesson', () => {
     );
   });
 
+  it('opens the transcripts by itself with the setting of the Profile (30/11)', async () => {
+    await SecureStore.setItemAsync('alba.prefs', JSON.stringify({ transcripts: true }));
+    get.mockResolvedValue(
+      view({
+        form: 'VIDEO',
+        transcripts: [
+          { assetId: 'v-1', title: 'Clase 1', cues: [{ start: 0, end: 2, text: 'Hola' }] },
+        ],
+      })
+    );
+    await render(
+      <PrefsProvider>
+        <SafeAreaProvider
+          initialMetrics={{
+            frame: { x: 0, y: 0, width: 390, height: 844 },
+            insets: { top: 0, right: 0, bottom: 0, left: 0 },
+          }}
+        >
+          <ThemeProvider theme={theme} mode="light">
+            <Lesson id="a-1" />
+          </ThemeProvider>
+        </SafeAreaProvider>
+      </PrefsProvider>
+    );
+    expect(await screen.findByText('Hola')).toBeTruthy();
+    await SecureStore.deleteItemAsync('alba.prefs');
+  });
+
   it('goes on to the next lesson, or the exam on the web', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: t.next('Decimales') }));
@@ -282,9 +312,24 @@ describe('Lesson', () => {
       webview.props.onShouldStartLoadWithRequest({
         url: 'https://es.wikipedia.org',
         isTopFrame: true,
+        navigationType: 'click',
       })
     ).toBe(false);
     expect(openBrowserAsync).toHaveBeenCalledWith('https://es.wikipedia.org');
+  });
+
+  it('reloads its page when the theme changes, without opening the browser (30/11)', async () => {
+    await open();
+    const webview = screen.getByTestId('lesson-html');
+    await act(async () => webview.props.onLoadEnd());
+    expect(
+      webview.props.onShouldStartLoadWithRequest({
+        url: 'https://albafuturoeducativo.com/',
+        isTopFrame: true,
+        navigationType: 'other',
+      })
+    ).toBe(true);
+    expect(openBrowserAsync).not.toHaveBeenCalled();
   });
 
   it.each([

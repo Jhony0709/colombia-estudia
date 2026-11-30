@@ -30,7 +30,8 @@ afterEach(() => jest.clearAllMocks());
 describe('StaffAccount', () => {
   it('says who is in and signs out', async () => {
     await open();
-    expect(screen.getByText('Marta Gil')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Marta Gil' })).toBeTruthy();
+    expect(screen.getByText(copy.staffAccount.roles.OPERATIONS)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: copy.signOut }));
     expect(mockSignOut).toHaveBeenCalled();
   });

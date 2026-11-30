@@ -19,3 +19,9 @@ PY
 ```
 
 Requiere `fonttools` y `brotli`. Las tres caras conservan la feature `tnum`.
+
+## Lexend (30/11)
+
+Solo en los títulos de marca (`src/ui/brand.tsx`; `PRODUCT_DECISIONS.md`, 30/11). Caras estáticas
+600 (`Lexend-SemiBold.ttf`) y 700 (`Lexend-Bold.ttf`) de `github.com/googlefonts/lexend`
+(`fonts/lexend/ttf/`). Licencia SIL OFL 1.1: `Lexend-OFL.txt`.
