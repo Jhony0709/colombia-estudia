@@ -7,7 +7,7 @@
 
 import 'server-only';
 
-import type { Prisma } from '@prisma/client';
+import type { Role } from '@colombia-estudia/domain';
 import { prisma } from '@/lib/db/tenant';
 import { logger } from '@/lib/observability/logger';
 import { advisorsOpen } from '@/features/messaging/facts';
@@ -51,7 +51,7 @@ export function studentHours(now: Date): boolean {
 
 /** Los del estudiante, solo a quien abre la app como estudiante: con rol de equipo, la app es la del equipo. */
 async function onlyStudents(institutionId: string, personIds: string[]): Promise<Set<string>> {
-  const of = (role: Prisma.MembershipWhereInput['role']) =>
+  const of = (role: Role | { in: Role[] }) =>
     prisma.membership.findMany({
       where: {
         institutionId,

@@ -39,6 +39,7 @@ const PUBLIC_ROUTES = new Map([
   ['invitations/[token]/accept/route.ts', 'token = credencial'],
   ['invitations/[token]/request-new/route.ts', 'público por diseño'],
   ['me/route.ts', 'comprueba ctx.person a mano; Deuda: migrar a capability'],
+  ['me/profile/route.ts', 'exige sesión; solo los datos propios (personId de la sesión)'],
   // Notificaciones: el contrato dice "cualquiera" (endpoints.md:34) porque cada quien
   // ve y marca LAS SUYAS. Lo que filtra no es un permiso sino el `personId` de la
   // sesión, que entra en el `where`; una capacidad no añadiría nada y daría a entender
