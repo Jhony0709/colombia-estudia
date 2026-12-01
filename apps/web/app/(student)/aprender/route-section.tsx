@@ -24,12 +24,15 @@ export async function RouteSection({
   outline,
   supportEmail,
   requested,
+  payAmount = null,
   title: titleProp,
 }: {
   outline: CohortOutline;
   supportEmail?: string;
   /** Solicitudes abiertas, `enrollmentId:moduleId` → ISO (6/10). */
   requested: Record<string, string>;
+  /** Lo que cuesta pagar en línea el siguiente bloqueado al pedirlo (1/12); `null` si no. */
+  payAmount?: number | null;
   /** Otro título cuando la página ya nombra el programa. */
   title?: string;
 }) {
@@ -87,6 +90,7 @@ export async function RouteSection({
                   ? {
                       enrollmentId: outline.enrollmentId,
                       requestedAt: requested[`${outline.enrollmentId}:${module.id}`] ?? null,
+                      payAmount,
                     }
                   : null
               }
@@ -136,7 +140,7 @@ async function ModuleBlock({
   /** El módulo por el que se va (E2, 23/9): el único que se abre; los demás, resumidos. */
   current: boolean;
   /** El siguiente bloqueado (6/10): se puede pedir que lo habiliten. */
-  request: { enrollmentId: string; requestedAt: string | null } | null;
+  request: { enrollmentId: string; requestedAt: string | null; payAmount: number | null } | null;
 }) {
   const [t, format] = await Promise.all([getTranslations('learn'), getFormatter()]);
   const { completed, total, minutes } = summarize(module.items);
@@ -301,6 +305,7 @@ async function ModuleBlock({
             moduleId={module.id}
             moduleName={module.name}
             requestedAt={request.requestedAt}
+            payAmount={request.payAmount}
           />
         </div>
       )}

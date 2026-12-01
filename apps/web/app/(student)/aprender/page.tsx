@@ -44,6 +44,7 @@ import { EnrollmentSwitcher } from './enrollment-switcher';
 import { InView } from '@/components/atoms/motion';
 import { cn } from '@/lib/utils';
 import { listOwnAccounts } from '@/features/billing/server/account.service';
+import { componentOffer } from '@/features/billing/server/component-charge.service';
 import type { StageInstallment } from '@/features/billing/server/stage-installments';
 
 export const metadata: Metadata = { title: 'Aprender' };
@@ -138,6 +139,19 @@ export default async function LearnPage({
     billingScopes.length > 0 ? await listOwnAccounts({ institutionId, scopes: billingScopes }) : [];
   const account = accounts.find((a) => a.enrollmentId === selected.enrollmentId) ?? null;
   const current = currentModule(outline);
+  // El componente bloqueado que sigue y, si se puede, lo que cuesta pagarlo al pedirlo (1/12).
+  const lockedModule =
+    selected.upcoming?.unavailableReason === 'LOCKED' && !selected.resume
+      ? (outline.modules.find((m) => m.id === selected.upcoming?.moduleId) ?? null)
+      : null;
+  const payOffer =
+    lockedModule && !selected.gate && !lockedModule.installment
+      ? await componentOffer({
+          institutionId,
+          enrollmentId: selected.enrollmentId,
+          moduleId: lockedModule.id,
+        })
+      : null;
 
   // Lo terminado (5/10): con el programa elegido completado, el panel deja de ser «lo que
   // toca hoy» y pasa a ser lo que ya se hizo y a quién escribir para seguir.
@@ -212,12 +226,7 @@ export default async function LearnPage({
               row={selected}
               moduleName={selected.resume ? (current?.name ?? null) : null}
               steps={selected.resume && current ? current.items : null}
-              lockedNext={
-                selected.upcoming?.unavailableReason === 'LOCKED' && !selected.resume
-                  ? (outline.modules.find((m) => m.id === selected.upcoming?.moduleId)?.name ??
-                    null)
-                  : null
-              }
+              lockedNext={lockedModule?.name ?? null}
               lockedNextId={selected.upcoming?.moduleId ?? null}
               lockedInstallment={
                 outline.modules.find((m) => m.id === selected.upcoming?.moduleId)?.installment ??
@@ -229,6 +238,7 @@ export default async function LearnPage({
                     null)
                   : null
               }
+              payAmount={payOffer?.amount ?? null}
               switcher={switcher}
             />
           </div>
@@ -298,6 +308,7 @@ async function CurrentActivity({
   lockedNextId,
   lockedInstallment,
   requestedAt,
+  payAmount,
   switcher,
   steps,
 }: {
@@ -312,6 +323,8 @@ async function CurrentActivity({
   lockedInstallment: StageInstallment | null;
   /** ISO: ya lo pidió y sigue sin resolver. */
   requestedAt: string | null;
+  /** Lo que cuesta pagarlo en línea al pedirlo (1/12); `null` si no se ofrece. */
+  payAmount: number | null;
   switcher: React.ReactNode;
   /** Los pasos del componente por el que va (8/10): la tira de avance del héroe. */
   steps: OutlineModule['items'] | null;
@@ -446,6 +459,7 @@ async function CurrentActivity({
             moduleId={lockedNextId}
             moduleName={lockedNext}
             requestedAt={requestedAt}
+            payAmount={payAmount}
             tone="on-accent"
           />
         )}

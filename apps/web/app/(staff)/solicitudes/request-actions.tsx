@@ -3,13 +3,13 @@
 /**
  * Las acciones de una fila de `/solicitudes` (6/10). Hacer lo pedido usa los mismos caminos que
  * la ficha —la hoja de matrícula, el PUT de habilitación— y la solicitud se cierra sola; aquí
- * solo se descarta a mano.
+ * solo se descarta a mano. «Link de pago» (1/12) cobra el componente con Bold.
  */
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { LockOpen, RotateCcw } from 'lucide-react';
+import { CreditCard, LockOpen, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -151,6 +151,106 @@ export function DismissAction({ requestId, label }: { requestId: string; label: 
       <Button type="button" variant="quiet" onClick={() => setConfirming(false)}>
         {t('cancel')}
       </Button>
+      {error && (
+        <span role="alert" className="type-caption text-status-error-base">
+          {error}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** «Link de pago» (1/12): el componente de la solicitud, por correo o para copiarlo al chat. */
+export function PaymentLinkAction({ requestId, amount }: { requestId: string; amount: string }) {
+  const t = useTranslations('requests.actions');
+  const { announce } = useAnnounce();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<'email' | 'chat' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ text: string; url: string | null } | null>(null);
+
+  const send = async (delivery: 'email' | 'chat') => {
+    setBusy(delivery);
+    setError(null);
+    setDone(null);
+    try {
+      const res = await fetch(`/api/access-requests/${requestId}/payment-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delivery }),
+      });
+      const payload = await res.json().catch(() => null);
+      const url = (payload?.data as { url?: string } | undefined)?.url;
+      if (!res.ok || !url) {
+        setError(apiErrorText(payload, 'No se pudo crear el link de pago.'));
+        return;
+      }
+      if (delivery === 'email') {
+        setDone({ text: t('emailSent', { amount }), url: null });
+        announce(t('emailSent', { amount }));
+        return;
+      }
+      // Sin permiso de portapapeles el link queda en pantalla para copiarlo a mano.
+      const copied = await navigator.clipboard.writeText(url).then(
+        () => true,
+        () => false
+      );
+      setDone({ text: copied ? t('copied') : t('linkReady', { amount }), url });
+      if (copied) announce(t('copied'));
+    } catch {
+      setError('No se pudo crear el link de pago.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (!open) {
+    return (
+      <Button type="button" variant="secondary" onClick={() => setOpen(true)}>
+        <CreditCard aria-hidden className="size-4 shrink-0" />
+        {t('paymentLink', { amount })}
+      </Button>
+    );
+  }
+  return (
+    <span className="inline-flex flex-col items-start gap-1">
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          loading={busy === 'email'}
+          disabled={busy !== null}
+          onClick={() => void send('email')}
+        >
+          {t('sendEmail')}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          loading={busy === 'chat'}
+          disabled={busy !== null}
+          onClick={() => void send('chat')}
+        >
+          {t('copyLink')}
+        </Button>
+        <Button type="button" variant="quiet" onClick={() => setOpen(false)}>
+          {t('cancel')}
+        </Button>
+      </span>
+      {done && (
+        <span role="status" className="type-caption text-text-muted">
+          {done.text}
+          {done.url && (
+            <input
+              readOnly
+              value={done.url}
+              aria-label={t('linkReady', { amount })}
+              onFocus={(e) => e.currentTarget.select()}
+              className="border-border bg-surface type-caption mt-1 block w-full max-w-xs rounded-[4px] border px-2 py-1"
+            />
+          )}
+        </span>
+      )}
       {error && (
         <span role="alert" className="type-caption text-status-error-base">
           {error}

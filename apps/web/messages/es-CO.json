@@ -2224,7 +2224,12 @@
       "cta": "Pedir que lo habiliten",
       "done": "Listo: pediste habilitar {module}. Te avisamos cuando esté listo.",
       "requestedOn": "Lo pediste el {date}. Te avisamos cuando esté habilitado.",
-      "error": "No pudimos enviar tu solicitud. Inténtalo de nuevo."
+      "error": "No pudimos enviar tu solicitud. Inténtalo de nuevo.",
+      "ctaPay": "Pedir y pagar",
+      "payLabel": "Quiero pagar en línea ({amount})",
+      "payHint": "Pagas con Bold y, cuando se confirme el pago, se habilita solo. Si quieres pagar varios componentes a la vez, escríbele a tu asesor.",
+      "payNow": "Pagar en línea ({amount})",
+      "payError": "Tu solicitud quedó, pero no pudimos abrir el pago: {reason}"
     },
     "studentPreview": {
       "label": "Vista de estudiante",
@@ -3673,7 +3678,13 @@
       "dismiss": "Descartar",
       "confirmDismiss": "Sí, descartar",
       "dismissed": "Solicitud descartada.",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "paymentLink": "Link de pago ({amount})",
+      "sendEmail": "Enviar al correo",
+      "copyLink": "Copiar link",
+      "emailSent": "Bold le envió el link de {amount} a su correo. Vence en 24 horas.",
+      "copied": "Link copiado. Vence en 24 horas.",
+      "linkReady": "Link de pago de {amount}"
     },
     "status": {
       "PENDING": "Abierta",

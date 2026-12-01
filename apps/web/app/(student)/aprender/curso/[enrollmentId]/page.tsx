@@ -15,6 +15,7 @@ import { ArrowRight, Award, ChartColumn } from 'lucide-react';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getCohortOutline } from '@/features/learn/server/cohort.service';
 import { listMyPendingRequests } from '@/features/requests/server/requests.service';
+import { componentOffer } from '@/features/billing/server/component-charge.service';
 import { getFeedbackInvite } from '@/features/feedback/server/feedback.service';
 import { Page, PageHeader } from '@/components/templates/page';
 import { ResultMoment } from '@/components/atoms/motion';
@@ -50,6 +51,12 @@ export default async function CoursePage({
 
   const { cohort, gate, progress, resume } = outline;
   const invite = await getFeedbackInvite({ institutionId, enrollmentId, outline });
+  // El siguiente bloqueado sin cuota: se puede pagar en línea al pedirlo (1/12).
+  const locked = outline.modules.find((m) => m.access.state === 'LOCKED');
+  const payOffer =
+    locked && !gate && !locked.installment
+      ? await componentOffer({ institutionId, enrollmentId, moduleId: locked.id })
+      : null;
   const percent =
     progress.total === 0 ? 0 : Math.round((progress.completed / progress.total) * 100);
   const starting = progress.completed === 0;
@@ -98,6 +105,7 @@ export default async function CoursePage({
                 outline={outline}
                 supportEmail={ctx.institution.supportEmail}
                 requested={pending.unlock}
+                payAmount={payOffer?.amount ?? null}
                 title={t('course.routeTitle')}
               />
             )}

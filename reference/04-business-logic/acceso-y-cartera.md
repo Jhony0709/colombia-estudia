@@ -108,6 +108,16 @@ por defecto, ninguno.
   habilitado. Lo que la persona ya había empezado al crear el plan queda habilitado.
 - En un acuerdo de pago, las etapas de las cuotas anuladas pasan a las cuotas nuevas, en orden.
 
+**Pagar el componente al pedirlo (1/12).** Una cuota también puede nacer de una solicitud `UNLOCK`
+(`component-charge.service.ts`): el estudiante marca «Quiero pagar en línea» al pedir, o el equipo
+pide el link desde `/solicitudes`. Se ofrece solo a un adulto, con Bold configurado, con un precio
+`PER_MODULE` vigente (`currentPriceFor`, con el grado del componente) y sin plan o con un plan
+`PERSON` sin aliado cuyo precio es `PER_MODULE`. Si ya hay una cuota abierta que abre ese
+componente, se usa esa; si no, se crea una por el precio, con vencimiento ese día y
+`unlockModuleIds = [componente]` (sin plan, un plan de esa sola cuota con `priceId`), y el total del
+plan sube lo mismo. Audita `payment.component_charge`. Descartar la solicitud la anula (`VOID`, el
+total baja) solo si no tiene pagos ni un link vigente: un link vivo todavía se puede pagar.
+
 Para adultos sigue pendiente la validación jurídica de §2; la decisión de usarlo es de Jhonny
 (`PRODUCT_DECISIONS.md`, 20/11).
 

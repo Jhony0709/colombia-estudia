@@ -1348,6 +1348,29 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
 
+## 2026-12-01 — Pagar el siguiente componente en línea, al pedirlo
+
+**Decisión** (Jhonny, 1/12): al pedir el siguiente componente, el estudiante puede marcar «Quiero
+pagar en línea» y pagarlo con Bold; desde `/solicitudes`, el equipo puede enviar el mismo link al
+correo o copiarlo. Se cobra componente por componente con el precio `PER_MODULE` del programa (hoy
+$95.000); quien quiera pagar varios a la vez habla con el asesor. Al confirmar Bold el pago, el
+componente se habilita solo y la solicitud se cierra (etapas por cuota, 20/11).
+
+El cobro es una cuota nueva del plan que abre ese componente (`unlockModuleIds`); sin plan, se crea
+uno de una cuota. Solo se ofrece:
+
+- a un adulto (a un menor nunca se le condiciona el acceso al pago);
+- sin plan, o con un plan pagado por la persona cuyo precio es por componente: un plan que ya cubre
+  el programa no se cobra dos veces;
+- con un precio `PER_MODULE` vigente para el programa y el grado del componente;
+- con Bold configurado.
+
+La cuota vence el mismo día. Descartar la solicitud anula la cuota si no tiene pagos ni un link
+vigente.
+
+**Por qué**: el equipo pedía el pago por WhatsApp y habilitaba a mano; con el link, pagar y abrir el
+componente es un solo paso y no depende de que alguien esté conectado.
+
 ## 2026-12-01 — Sin catálogo: el plan de estudio lo asigna un tutor
 
 **Decisión** (Kris y Jhonny, 1/12): el estudiante ya no ve ni elige cursos. Se borra el catálogo

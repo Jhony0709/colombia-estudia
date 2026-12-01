@@ -6,6 +6,7 @@
  * (cartera de la matrícula, menor sin acudiente). «Matricular» abre la hoja de la cohorte ya
  * con la persona y el punto de entrada; «Habilitar» es el mismo clic que en la ficha. Hacerlo
  * cierra la solicitud desde donde sea; «Descartar» es lo único que se hace aquí a mano.
+ * «Link de pago» (1/12) cobra el componente de un `UNLOCK`: pagado, se habilita solo.
  */
 
 import type { Metadata } from 'next';
@@ -26,8 +27,14 @@ import { SectionNav } from '@/components/molecules/section-nav';
 import { DataTable } from '@/components/molecules/data-table';
 import { EmptyState } from '@/components/molecules/empty-state';
 import { Badge } from '@/components/atoms/badge';
+import { componentOffer } from '@/features/billing/server/component-charge.service';
 import { EnrollSheet } from '../cohortes/[cohortId]/enrollment-actions';
-import { DismissAction, GrantAttemptAction, UnlockAction } from './request-actions';
+import {
+  DismissAction,
+  GrantAttemptAction,
+  PaymentLinkAction,
+  UnlockAction,
+} from './request-actions';
 
 export const metadata: Metadata = { title: 'Solicitudes' };
 
@@ -49,6 +56,21 @@ export default async function RequestsPage({
     getTranslations('requests'),
     getFormatter(),
   ]);
+  // Lo que costaría cobrar cada componente pedido (1/12), solo a quien puede cobrar.
+  const canCharge = !closed && (ctx.capabilities.get('billing.manage')?.length ?? 0) > 0;
+  const offers = new Map(
+    await Promise.all(
+      rows.flatMap(({ id, kind, enrollmentId, module }) =>
+        canCharge && kind === 'UNLOCK' && enrollmentId
+          ? [
+              componentOffer({ institutionId, enrollmentId, moduleId: module.id, now }).then(
+                (offer) => [id, offer] as const
+              ),
+            ]
+          : []
+      )
+    )
+  );
 
   const when = (iso: string) => (
     <time
@@ -120,6 +142,7 @@ export default async function RequestsPage({
       row.kind === 'ENROLL' ? row.cohort.programName : (row.assessment?.title ?? row.module.name)
     }`;
     const first = row.cohort.modules[0];
+    const offer = offers.get(row.id);
     // Por dónde entra: la hoja usa la posición sin grados y el grado con grados.
     const graded = row.cohort.modules.some((m) => m.grade !== null);
     const entry =
@@ -174,6 +197,16 @@ export default async function RequestsPage({
               >
                 {t('actions.withDates')}
               </Link>
+              {offer && (
+                <PaymentLinkAction
+                  requestId={row.id}
+                  amount={format.number(offer.amount, {
+                    style: 'currency',
+                    currency: 'COP',
+                    maximumFractionDigits: 0,
+                  })}
+                />
+              )}
             </>
           )
         )}

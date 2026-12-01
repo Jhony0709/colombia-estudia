@@ -8643,3 +8643,20 @@ se abre en la web.
 correo no corre en la copia: le falta `supabase/`), ESLint, depcruise, knip de `apps/web`,
 prettier; en la app, la prueba de enlaces y prettier. **Sin verificar:** verlo en el navegador y
 en el teléfono. La app sale con `eas update` (solo JS).
+
+## 2026-12-01 — Pagar el siguiente componente en línea, al pedirlo
+
+Decisión: `PRODUCT_DECISIONS.md`, «Pagar el siguiente componente en línea, al pedirlo»; regla en
+`reference/04-business-logic/acceso-y-cartera.md` §3. Servicio nuevo
+`features/billing/server/component-charge.service.ts` (`componentOffer`, `componentCheckout`,
+`sendRequestPaymentLink`, `voidRequestCharge`); `account.service.ts` exporta `linkFor`, `returnUrl`
+y `pendingOf`. Estudiante: «Quiero pagar en línea» en «Pedir que lo habiliten» (héroe del inicio y
+ruta del curso; la encuesta del componente sigue solo pidiendo) y `{ pay: true }` en
+`POST …/modules/[moduleId]/request`. Equipo: «Link de pago» en `/solicitudes` (correo o copiar) con
+`POST /api/access-requests/[requestId]/payment-link`; descartar un `UNLOCK` anula la cuota sin
+pagos ni link vigente.
+
+**Verificado (en la nube):** `tsc`, 156 suites / 1763 pruebas de la web (nueva:
+`component-charge.service.test.ts`; la de plantillas de correo no corre en la copia), ESLint,
+depcruise, knip de `apps/web`, prettier. **Sin verificar:** en el navegador y contra Bold (las llaves
+de ALBA ya están en Vercel, producción; el webhook de producción se creó en Bold el 1/12 con venta aprobada, venta rechazada y anulación aprobada; aún no ha recibido eventos). La app móvil no cambia.

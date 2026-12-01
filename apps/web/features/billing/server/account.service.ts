@@ -86,7 +86,7 @@ const REUSE_MARGIN_MS: Record<LinkDelivery, number> = {
 const EMAIL_EVERY_MS = 5 * 60 * 1000;
 const SYNC_AFTER_MS = 10 * 60 * 1000;
 
-const pendingOf = (i: {
+export const pendingOf = (i: {
   amount: { toNumber(): number };
   payments: Array<{
     amount: { toNumber(): number };
@@ -100,7 +100,7 @@ const pendingOf = (i: {
     .reduce((sum, p) => sum + p.amount.toNumber(), 0);
 
 /** El link de una cuota por lo pendiente: reutiliza el vigente o crea uno en Bold y lo guarda. */
-async function linkFor({
+export async function linkFor({
   institutionId,
   installment,
   pending,
@@ -185,7 +185,7 @@ async function linkFor({
   return { url: link.url, reference };
 }
 
-const returnUrl = (origin: string, path: string) => (reference: string) =>
+export const returnUrl = (origin: string, path: string) => (reference: string) =>
   `${origin}${path}?pago=${encodeURIComponent(reference)}`;
 
 /**
