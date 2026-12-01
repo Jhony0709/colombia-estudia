@@ -18,7 +18,8 @@ export default function StudentTabs() {
         <NativeTabs.Trigger.Label>{t.route}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="map" md="map" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="calendario">
+      {/* Oculta por ahora (1/12, PRODUCT_DECISIONS): las fechas aún confunden. */}
+      <NativeTabs.Trigger name="calendario" hidden>
         <NativeTabs.Trigger.Label>{t.calendar}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
       </NativeTabs.Trigger>

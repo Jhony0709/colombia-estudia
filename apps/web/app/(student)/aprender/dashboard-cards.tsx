@@ -1,25 +1,15 @@
 /**
  * Las piezas del panel del estudiante (4/10, auditoría del lado estudiante): cifras, ritmo,
- * exámenes, próximas fechas y ayuda. Cada una responde una pregunta —¿cuánto llevo?, ¿cómo
- * voy?, ¿cómo me fue?, ¿qué viene?, ¿a quién pregunto?— y no aparece si no tiene nada que
- * decir. Gráficos según la skill de dataviz: la forma por la tarea, una serie sin leyenda, el
- * estado en texto e icono, fechas formateadas aquí (F4).
+ * exámenes y ayuda. Cada una responde una pregunta —¿cuánto llevo?, ¿cómo voy?, ¿cómo me
+ * fue?, ¿a quién pregunto?— y no aparece si no tiene nada que decir. Gráficos según la skill de
+ * dataviz: la forma por la tarea, una serie sin leyenda, el estado en texto e icono, fechas
+ * formateadas aquí (F4).
  */
 
 import Link from 'next/link';
 import type { Route } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import {
-  ArrowRight,
-  CalendarClock,
-  CalendarDays,
-  Clock,
-  Flag,
-  MessageCircle,
-  Mail,
-  Target,
-  Video,
-} from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock, MessageCircle, Mail, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/atoms/button';
 import { ProgressBar } from '@/components/atoms/progress-bar';
@@ -276,95 +266,6 @@ export async function ExamsCard({ exams }: { exams: ResultsForStudent['assessmen
           <span aria-hidden className="bg-text inline-block h-3 w-0.5 rounded-full" />
           {t('legend')}
         </p>
-      )}
-    </DashCard>
-  );
-}
-
-// ─────────────────────────── próximas fechas ───────────────────────────
-
-export interface AgendaItem {
-  id: string;
-  kind: 'COHORT_START' | 'COHORT_END' | 'ACCESS_UNTIL' | 'ASSESSMENT_DUE' | 'LIVE_SESSION';
-  title: string;
-  at: string;
-  href: string | null;
-}
-
-const AGENDA_ICONS = {
-  COHORT_START: Flag,
-  COHORT_END: Flag,
-  ACCESS_UNTIL: CalendarClock,
-  ASSESSMENT_DUE: CalendarClock,
-  LIVE_SESSION: Video,
-} as const;
-
-/** Lo que viene, con la fecha en baldosa (día grande, mes corto): ¿qué viene y cuándo? */
-export async function AgendaCard({ items }: { items: AgendaItem[] }) {
-  const [t, format] = await Promise.all([getTranslations('learn.agenda'), getFormatter()]);
-  return (
-    <DashCard id="fechas" title={t('title')} moreHref="/aprender/calendario" moreLabel={t('more')}>
-      {items.length === 0 ? (
-        <p className="type-body text-text-muted m-0">{t('empty')}</p>
-      ) : (
-        <ul className="m-0 list-none space-y-4 p-0">
-          {items.map((item) => {
-            const date = new Date(item.at);
-            const Icon = AGENDA_ICONS[item.kind];
-            // Las fechas de cohorte y de acceso son días (`@db.Date`, medianoche UTC): en la
-            // zona de Bogotá caerían el día anterior. Se nombran por lo que son; la cohorte va
-            // de contexto.
-            const dayOnly = item.kind !== 'LIVE_SESSION' && item.kind !== 'ASSESSMENT_DUE';
-            const zone = dayOnly ? { timeZone: 'UTC' } : {};
-            const otherYear = date.getUTCFullYear() !== new Date().getUTCFullYear();
-            const heading = dayOnly ? t(`kind.${item.kind}`) : item.title;
-            const context = dayOnly ? item.title : t(`kind.${item.kind}`);
-            return (
-              <li key={item.id} className="flex items-center gap-4">
-                <span
-                  aria-hidden="true"
-                  className="bg-surface-sunken rounded-control flex w-12 shrink-0 flex-col items-center py-1.5"
-                >
-                  <span className="type-overline text-text-muted uppercase">
-                    {format.dateTime(date, { month: 'short', ...zone }).replace('.', '')}
-                  </span>
-                  <span className="type-heading text-text">
-                    {format.dateTime(date, { day: 'numeric', ...zone })}
-                  </span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  {item.href ? (
-                    <Link
-                      href={item.href as Route}
-                      className="type-body-emphasis text-text-link block underline underline-offset-4"
-                    >
-                      {heading}
-                    </Link>
-                  ) : (
-                    <span className="type-body-emphasis text-text block">{heading}</span>
-                  )}
-                  <span className="type-caption text-text-muted inline-flex items-center gap-1.5">
-                    <Icon aria-hidden className="size-3.5" />
-                    {context} ·{' '}
-                    {format.dateTime(date, {
-                      weekday: 'long',
-                      ...(item.kind === 'LIVE_SESSION'
-                        ? { hour: 'numeric', minute: '2-digit' }
-                        : {}),
-                      ...zone,
-                    })}
-                    {otherYear && ` · ${format.dateTime(date, { year: 'numeric', ...zone })}`}
-                    {/* La baldosa es visual; el lector oye la fecha entera aquí. */}
-                    <span className="sr-only">
-                      {' '}
-                      {format.dateTime(date, { day: 'numeric', month: 'long', ...zone })}
-                    </span>
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
       )}
     </DashCard>
   );

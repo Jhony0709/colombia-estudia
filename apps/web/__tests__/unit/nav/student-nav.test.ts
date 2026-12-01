@@ -18,9 +18,7 @@ describe('buildStudentNav', () => {
       '/aprender',
       '/aprender/ruta',
       '/aprender/resultados',
-      '/aprender/calendario',
       '/aprender/biblioteca',
-      '/aprender/catalogo',
       '/aprender/certificados',
     ]);
   });

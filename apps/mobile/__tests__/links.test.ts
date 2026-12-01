@@ -10,7 +10,6 @@ describe('follow', () => {
     ['/aprender/tema/a-1', '/aprender/tema/a-1'],
     ['/aprender/notificaciones', '/aprender/notificaciones'],
     ['/aprender/mi-cuenta', '/aprender/pagos'],
-    ['/aprender/calendario', '/aprender/calendario'],
     ['/aprender/certificados', '/aprender/certificados'],
     ['/mensajes/c-1', '/mensajes/c-1'],
     ['/solicitudes', '/solicitudes'],
@@ -24,6 +23,8 @@ describe('follow', () => {
 
   it.each([
     ['/aprender/examen/x-1', 'https://albafuturoeducativo.com/aprender/examen/x-1'],
+    // La pestaña Calendario está oculta (1/12): su aviso se abre en la web.
+    ['/aprender/calendario', 'https://albafuturoeducativo.com/aprender/calendario'],
     ['/aprender/tema/a-1?pago=1', 'https://albafuturoeducativo.com/aprender/tema/a-1?pago=1'],
     ['https://vimeo.com/1', 'https://vimeo.com/1'],
   ])('opens %s on the web', async (href, url) => {

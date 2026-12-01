@@ -5,7 +5,7 @@
  * Orden (4/10): saludo → **héroe de continuar** (la actividad actual sobre el azul de marca,
  * con la portada del componente y el botón) → tres cifras con micro-gráfico (avance, tiempo,
  * días con estudio) → «Tu ritmo» y «Tus exámenes» a la izquierda, «Próximas fechas» y ayuda a
- * la derecha → cursos abiertos. La ruta completa vive en `/aprender/curso/[enrollmentId]`
+ * la derecha. Sin catálogo ni fechas desde el 1/12: el plan de estudio lo asigna un tutor. La ruta completa vive en `/aprender/curso/[enrollmentId]`
  * desde el 7/10 (Jhonny): aquí, el héroe enlaza a ella. En el teléfono todo apilado.
  *
  * Varias matrículas a la vez (21/9): el selector va en el héroe y el panel es el del elegido
@@ -16,8 +16,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
-import { listOpenCourses } from '@/features/learn/server/catalog.service';
-import { getCalendarForStudent } from '@/features/learn/server/calendar.service';
 import { getStudyActivity } from '@/features/learn/server/activity.service';
 import { getResultsForStudent } from '@/features/learn/server/attempt.service';
 import { issueAfterProgress } from '@/features/certificates/server/certificates.service';
@@ -26,19 +24,9 @@ import { CompletedCourses } from './completed-courses';
 import { HowItWorks } from './how-it-works';
 import { UnlockRequestButton } from './unlock-request-button';
 import { listMyPendingRequests } from '@/features/requests/server/requests.service';
-import { CatalogSection, FeaturedCourse } from './catalog-section';
 import { KeepLearningHero } from './keep-learning-hero';
-import { AgendaCard, ExamsCard, HelpCard } from './dashboard-cards';
-import {
-  ExploreTile,
-  HelpTile,
-  NextTile,
-  NoPlanTile,
-  PaymentTile,
-  RouteTile,
-  StageTile,
-  WeekTile,
-} from './bento-tiles';
+import { ExamsCard, HelpCard } from './dashboard-cards';
+import { HelpTile, NoPlanTile, PaymentTile, PlanTile, StageTile, WeekTile } from './bento-tiles';
 import {
   getCohortOutline,
   listMyEnrollments,
@@ -82,11 +70,8 @@ export default async function LearnPage({
 
   // Todas las matrículas (21/9): quien está en el módulo de introducción y en el
   // bachillerato tiene dos programas, y ver solo «el más reciente» escondía el otro.
-  // Y los cursos gratuitos abiertos en los que no está (25/9): la puerta para quien se
-  // registró antes de que existiera la cohorte de introducción, y para el siguiente curso.
-  const [listed, courses, pending] = await Promise.all([
+  const [listed, pending] = await Promise.all([
     listMyEnrollments({ institutionId, personId }),
-    listOpenCourses({ institutionId, personId }),
     // Lo pedido y sin resolver (6/10): los botones dicen «Lo pediste el …» en vez de pedir otra vez.
     listMyPendingRequests({ institutionId, personId }),
   ]);
@@ -99,10 +84,7 @@ export default async function LearnPage({
     await issueAfterProgress({ institutionId, enrollmentId: row.enrollmentId });
   }
   const mine = done.length > 0 ? await listMyEnrollments({ institutionId, personId }) : listed;
-  // Solo vistas de estudiante (31/10): sin catálogo, que inscribiría de verdad al admin.
-  const catalog = mine.length > 0 && mine.every((row) => row.preview) ? [] : courses;
 
-  const contact = { phone: ctx.institution.supportPhone ?? null, name: ctx.person.givenName };
   const help = (
     <HelpCard
       phone={ctx.institution.supportPhone ?? null}
@@ -112,47 +94,20 @@ export default async function LearnPage({
   );
 
   if (mine.length === 0) {
-    // Sin matrícula (6/10, crítica del primer día): el héroe es el curso recomendado —el
-    // gratuito primero— con su botón, no una invitación a bajar a buscarlo. Debajo, el resto
-    // y, al lado, cómo funciona y a quién escribir.
-    const [featured, ...rest] = courses;
+    // Sin matrícula: el vacío y a quién escribir; la matrícula la hace el equipo (1/12).
     return (
       <Page wide>
-        <PageHeader
-          title={t('greeting', { name: ctx.person.givenName })}
-          description={featured ? t('catalog.firstHint') : undefined}
-        />
-        {featured ? (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-            <div className="min-w-0 space-y-8">
-              <FeaturedCourse course={featured} contact={contact} requested={pending.enroll} />
-              <CatalogSection
-                courses={rest}
-                contact={contact}
-                requested={pending.enroll}
-                title={t('catalog.more')}
-              />
-            </div>
-            <aside
-              className="motion-enter motion-order-1 min-w-0 space-y-6"
-              aria-label={t('aside.label')}
-            >
-              <HowItWorks />
-              {help}
-            </aside>
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-            <EmptyState
-              title={t('gate.NO_ENROLLMENT.title')}
-              description={t('gate.NO_ENROLLMENT.body')}
-              supportEmail={ctx.institution.supportEmail}
-            />
-            <aside className="min-w-0" aria-label={t('aside.label')}>
-              {help}
-            </aside>
-          </div>
-        )}
+        <PageHeader title={t('greeting', { name: ctx.person.givenName })} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+          <EmptyState
+            title={t('gate.NO_ENROLLMENT.title')}
+            description={t('gate.NO_ENROLLMENT.body')}
+            supportEmail={ctx.institution.supportEmail}
+          />
+          <aside className="min-w-0" aria-label={t('aside.label')}>
+            {help}
+          </aside>
+        </div>
       </Page>
     );
   }
@@ -164,9 +119,8 @@ export default async function LearnPage({
   const picked = Array.isArray(matricula) ? matricula[0] : matricula;
   const selected = mine.find((row) => row.enrollmentId === picked) ?? mine[0]!;
 
-  const [outline, events, activity] = await Promise.all([
+  const [outline, activity] = await Promise.all([
     getCohortOutline({ institutionId, personId, enrollmentId: selected.enrollmentId }),
-    getCalendarForStudent({ institutionId, personId }),
     getStudyActivity({ institutionId, personId }),
   ]);
   // Los exámenes del programa elegido, con su mejor nota visible y su umbral (4/10). Solo si
@@ -183,45 +137,27 @@ export default async function LearnPage({
   const accounts =
     billingScopes.length > 0 ? await listOwnAccounts({ institutionId, scopes: billingScopes }) : [];
   const account = accounts.find((a) => a.enrollmentId === selected.enrollmentId) ?? null;
-  // Los cursos abiertos en los que no está: se exploran en su pantalla, no aquí.
-  const openCourses = catalog.filter((c) => !c.enrollment && !c.beforeEntry).length;
-
-  const nowIso = new Date().toISOString();
-  // Lo que viene (4/10): sesiones, entregas y, si no hay nada más, el fin de la cohorte o del
-  // acceso, que también es una fecha que el estudiante quiere ver venir.
-  const agenda = events
-    .filter((e) => e.at >= nowIso)
-    .slice(0, 3)
-    .map((e) => ({ id: e.id, kind: e.kind, title: e.title, at: e.at, href: e.href }));
   const current = currentModule(outline);
 
   // Lo terminado (5/10): con el programa elegido completado, el panel deja de ser «lo que
-  // toca hoy» y pasa a ser qué sigue —los cursos abiertos— y lo que ya se hizo.
+  // toca hoy» y pasa a ser lo que ya se hizo y a quién escribir para seguir.
   // Un curso es un componente: también salen los terminados de un programa aún en curso.
   const completedCourses = await listCompletedCourses({ institutionId, personId });
   const finished = selected.gate?.kind === 'COMPLETED';
   // El primer día (6/10): matrícula abierta y nada completado. Sin datos, el panel de métricas
   // era un muro de ceros; lo que sirve es el siguiente paso, la ruta y cómo funciona.
   const firstDay = !selected.gate && selected.progress.completed === 0;
-  // Lo que viene: primero lo que pide algo; los cierres de cohorte y de acceso, si no hay más.
-  const nextItem = agenda.find((e) => e.kind !== 'COHORT_END' && e.kind !== 'ACCESS_UNTIL') ?? null;
-  // Sin nada que pida algo, el fin de la cohorte no aporta: ahí van los otros cursos (20/11).
-  const exploreInNext = Boolean(account) && !nextItem && openCourses > 0;
-  const exploreBelow = Boolean(account) && Boolean(nextItem) && openCourses > 0;
   // Exámenes del inicio: solo los que se pueden presentar o ya tienen nota (20/11).
   const examsNow = exams.filter((exam) => exam.best || exam.enabled);
-  // Sin cuenta ni cursos abiertos, la ayuda sube a ese hueco y la ruta va a lo ancho.
-  const helpUp = !account && !selected.awaitingPlan && openCourses === 0;
   const helpTile = (
     <HelpTile
       phone={ctx.institution.supportPhone ?? null}
       email={ctx.institution.supportEmail ?? null}
       name={ctx.person.givenName}
-      className={helpUp ? 'max-lg:order-last' : undefined}
+      className="max-lg:order-last"
     />
   );
   const completedSection = <CompletedCourses courses={completedCourses} />;
-  const currentIndex = current ? outline.modules.findIndex((m) => m.id === current.id) : -1;
   // E2 (23/9): con dos o más matrículas, un selector en el héroe; con una, nada.
   const switcher =
     mine.length > 1 ? (
@@ -262,12 +198,8 @@ export default async function LearnPage({
       />
 
       {finished ? (
-        // Terminado (8/10): el héroe invita a elegir el siguiente curso.
-        <KeepLearningHero
-          program={selected.cohort.programName}
-          openCourses={courses.filter((c) => !c.enrollment && !c.beforeEntry).length}
-          switcher={switcher}
-        />
+        // Terminado (8/10): el héroe invita a seguir; el plan lo asigna un tutor (1/12).
+        <KeepLearningHero program={selected.cohort.programName} switcher={switcher} />
       ) : (
         // El inicio en grid (20/11, maqueta «Inicio A · Foco»): lo que toca hoy en grande y,
         // al lado, módulos chicos que responden una pregunta cada uno.
@@ -300,34 +232,20 @@ export default async function LearnPage({
               switcher={switcher}
             />
           </div>
-          {current && currentIndex >= 0 && !selected.gate && (
-            <StageTile module={current} index={currentIndex} total={outline.modules.length} />
-          )}
+          {current && !selected.gate && <StageTile module={current} />}
           {account ? (
             <PaymentTile account={account} />
           ) : selected.awaitingPlan ? (
             <NoPlanTile />
-          ) : openCourses > 0 ? (
-            <ExploreTile count={openCourses} />
           ) : (
-            helpTile
-          )}
-          {!selected.gate && <WeekTile activity={activity} />}
-          {exploreInNext ? (
-            <ExploreTile count={openCourses} />
-          ) : (
-            <NextTile item={nextItem ?? agenda[0] ?? null} />
-          )}
-          {outline.enrollmentId && outline.modules.length > 1 && (
-            <RouteTile
-              modules={outline.modules}
-              currentId={current?.id ?? null}
-              enrollmentId={outline.enrollmentId}
-              programName={selected.cohort.programName}
-              className={cn('sm:col-span-2', helpUp ? 'lg:col-span-4' : 'lg:col-span-3')}
+            <PlanTile
+              phone={ctx.institution.supportPhone ?? null}
+              email={ctx.institution.supportEmail ?? null}
+              name={ctx.person.givenName}
             />
           )}
-          {!helpUp && helpTile}
+          {!selected.gate && <WeekTile activity={activity} />}
+          {helpTile}
         </section>
       )}
 
@@ -335,21 +253,16 @@ export default async function LearnPage({
 
       {finished && (
         <div className="motion-enter motion-order-1 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-          <div className="min-w-0 space-y-8">
-            <CatalogSection courses={catalog} contact={contact} requested={pending.enroll} />
-            {completedSection}
-          </div>
+          <div className="min-w-0 space-y-8">{completedSection}</div>
           <aside className="min-w-0 space-y-6" aria-label={t('aside.label')}>
-            <AgendaCard items={agenda} />
             {help}
           </aside>
         </div>
       )}
 
-      {!finished && (examsNow.length > 0 || completedCourses.length > 0 || exploreBelow) && (
+      {!finished && (examsNow.length > 0 || completedCourses.length > 0) && (
         <InView className="space-y-8">
           <ExamsCard exams={examsNow} />
-          {exploreBelow && <ExploreTile count={openCourses} />}
           {completedSection}
         </InView>
       )}

@@ -1111,7 +1111,7 @@ su disparador en `docs/negocio/resumen.md` §5, no se construyen por adelantado.
 **Razón**: no complicar el modelo con capacidades que nadie ha pedido; cada una tiene un
 momento claro en que se vuelve necesaria y una migración clara cuando llegue.
 
-## 2026-09-25 — El estudiante se inscribe solo en lo gratuito, y el curso es el componente
+## 2026-09-25 — El estudiante se inscribe solo en lo gratuito, y el curso es el componente — **SUPERADA el 1/12**
 
 **Decisión**: `/aprender` enseña los cursos gratuitos abiertos en los que la persona no está,
 con un botón «Inscribirme». El curso que se elige es el **componente** (cliente, 25/9: «los
@@ -1204,7 +1204,7 @@ de cuándo habilitar es de operación.
 componente; una bandera por programa para apagar el bloqueo (hoy lo apaga `progression:
 FREE` de la cohorte).
 
-## 2026-10-06 — Los cursos de pago también se ven en `/aprender`, y se piden
+## 2026-10-06 — Los cursos de pago también se ven en `/aprender`, y se piden — **SUPERADA el 1/12** en lo de los cursos
 
 **Decisión**: el catálogo de `/aprender` enseña los cursos abiertos **gratuitos y de pago**
 (Jhonny, 6/10: «habrá cursos gratis y otros de pago según el modelo de negocio»), los
@@ -1347,6 +1347,30 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
+
+## 2026-12-01 — Sin catálogo: el plan de estudio lo asigna un tutor
+
+**Decisión** (Kris y Jhonny, 1/12): el estudiante ya no ve ni elige cursos. Se borra el catálogo
+(`/aprender/catalogo`, la página de cada curso, «Otros cursos», «Cursos que puedes tomar» y las dos
+APIs `POST /api/learn/catalog/[cohortId]/enroll` y `…/request`). En su lugar, el inicio dice
+«Comunícate con un tutor para que te asigne el plan de estudio» con el WhatsApp de la institución.
+La ruta queda así: la inscripción la hace el equipo, el bot o la persona en `/registro`, que la
+matricula en la introducción gratuita; el estudiante escribe al WhatsApp; el equipo decide el
+componente y el plan de pagos y marca qué etapa abre cada cuota; al pagar, la etapa se abre sola
+(etapas por cuota, 20/11).
+
+Además, por ahora: el inicio no muestra fechas («Lo que viene» ni la agenda), el calendario sale
+del menú de la web y de las pestañas de la app (la página, la pantalla y su API se quedan), y
+«Tu etapa» dice el nombre del componente sin «Etapa n de m», y el inicio ya no muestra «Tu ruta»
+(todas las etapas del programa con su estado o su cuota).
+
+**Por qué**: un catálogo abierto hacía que cada quien eligiera solo y sin asesoría; las fechas de
+las cohortes aún no están organizadas y confundían; sin el número de etapas, el equipo puede
+ubicar a cada alumno en el componente que le corresponda.
+
+**Supera** «El estudiante se inscribe solo en lo gratuito» (25/9) y «Los cursos de pago también se
+ven en `/aprender`, y se piden» (6/10) en lo de los cursos; pedir que habiliten el siguiente
+componente se queda.
 
 ## 2026-11-30 — App 1.0 en las tiendas: Pagos solo para consultar
 

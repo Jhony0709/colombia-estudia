@@ -251,7 +251,7 @@ export default async function CalendarPage() {
           description={tc('emptyHint')}
           action={
             <Button asChild variant="secondary">
-              <Link href="/aprender#cursos-abiertos">{tc('emptyAction')}</Link>
+              <Link href="/aprender">{tc('emptyAction')}</Link>
             </Button>
           }
         />

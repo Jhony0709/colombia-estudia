@@ -26,9 +26,7 @@ import { LogoutDialog } from '@/components/organisms/logout-dialog';
 import {
   Award,
   BarChart3,
-  CalendarDays,
   ChevronDown,
-  Compass,
   Library,
   LogOut,
   Monitor,
@@ -58,7 +56,7 @@ import { cn } from '@/lib/utils';
  * Un destino con `activeUnder` se marca **solo** por su ruta exacta y esos prefijos (23/9):
  * «Mis programas» es `/aprender`, y con la regla «href o href/…» quedaba marcado también en
  * Resultados, Constancias y Mi cuenta, que cuelgan de `/aprender/` sin ser la ruta. Los
- * destinos sin `activeUnder` conservan la regla de prefijo (`/aprender/calendario/…`).
+ * destinos sin `activeUnder` conservan la regla de prefijo (`/aprender/biblioteca/…`).
  */
 
 /** Icono de cada destino de «Mi historial»; uno nuevo sin icono sale sin él, no rompe. */
@@ -66,9 +64,7 @@ const PERSONAL_ICONS: Record<string, LucideIcon> = {
   '/aprender/resultados': BarChart3,
   '/aprender/certificados': Award,
   '/aprender/mi-cuenta': Wallet,
-  '/aprender/calendario': CalendarDays,
   '/aprender/biblioteca': Library,
-  '/aprender/catalogo': Compass,
   '/familia': Users,
 };
 

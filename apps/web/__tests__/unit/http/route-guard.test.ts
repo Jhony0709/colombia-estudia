@@ -51,18 +51,6 @@ const PUBLIC_ROUTES = new Map([
   ],
   ['notifications/read-all/route.ts', 'exige sesión; solo marca las propias'],
   ['push/devices/route.ts', 'exige sesión; registra y borra el teléfono propio'],
-  // Catálogo del estudiante (25/9): quien no tiene matrícula no tiene ninguna capacidad
-  // (`resolveCapabilities`: STUDENT se resuelve por matrículas), y es justo quien se inscribe.
-  // Lo que filtra es el `personId` del contexto y que la cohorte sea OPEN + FREE (catalog.service).
-  [
-    'learn/catalog/[cohortId]/enroll/route.ts',
-    'exige sesión; se inscribe a sí mismo y solo en cohortes abiertas de programas gratuitos',
-  ],
-  // 6/10: pedir la matrícula de un curso de pago. No matricula; avisa al equipo.
-  [
-    'learn/catalog/[cohortId]/request/route.ts',
-    'exige sesión; avisa al equipo de su propia solicitud y solo en cohortes abiertas de pago',
-  ],
   // 6/10: pedir que habiliten el siguiente componente de la propia matrícula.
   [
     'learn/enrollments/[enrollmentId]/modules/[moduleId]/request/route.ts',

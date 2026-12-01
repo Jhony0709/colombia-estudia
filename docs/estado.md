@@ -8628,3 +8628,18 @@ política. Copy en `dataDeletion.*`; pública en `lib/authz/routes.ts` y en el s
 
 **Verificado (en la nube):** pruebas de `authz` y `seo` (157), `tsc` y ESLint. **Sin verificar:** la
 página en el navegador y la e2e nueva (`__tests__/e2e/public.spec.ts`, «Eliminar datos»).
+
+## 2026-12-01 — Sin catálogo, sin fechas en el inicio y sin la pestaña Calendario
+
+Decisión: `PRODUCT_DECISIONS.md`, «Sin catálogo: el plan de estudio lo asigna un tutor». Web: se
+borran `/aprender/catalogo` (y la página de cada curso), `catalog-section`, `catalog-explorer`, los
+botones de inscribirse y pedir, `features/learn/server/catalog.service.ts` con su prueba y las APIs
+`/api/learn/catalog/[cohortId]/{enroll,request}`. En el inicio, «Tu plan de estudio» (WhatsApp)
+reemplaza a «Otros cursos»; sin «Lo que viene» ni la agenda; «Tu etapa» sin «Etapa n de m»; sin la
+tarjeta «Tu ruta»; el calendario sale del menú (la página sigue). App: la pestaña Calendario queda `hidden` y su enlace
+se abre en la web.
+
+**Verificado (en la nube):** `tsc`, 155 suites / 1746 pruebas de la web (la de plantillas de
+correo no corre en la copia: le falta `supabase/`), ESLint, depcruise, knip de `apps/web`,
+prettier; en la app, la prueba de enlaces y prettier. **Sin verificar:** verlo en el navegador y
+en el teléfono. La app sale con `eas update` (solo JS).

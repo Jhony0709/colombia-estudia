@@ -29,7 +29,6 @@ const NAV: readonly StudentDefinition[] = [
     label: 'Inicio',
     needs: 'lesson.read',
     section: 'estudiar',
-    activeUnder: ['/aprender/catalogo'],
   },
   // Tres destinos a la vista (20/11): qué hago, dónde voy, qué debo. El resto, al menú.
   {
@@ -56,10 +55,7 @@ const NAV: readonly StudentDefinition[] = [
     needs: 'billing.read.own',
     section: 'estudiar',
   },
-  { href: '/aprender/calendario', label: 'Calendario', needs: 'lesson.read', section: 'historial' },
   { href: '/aprender/biblioteca', label: 'Biblioteca', needs: 'lesson.read', section: 'historial' },
-  // Los demás cursos abiertos (20/11): antes solo se llegaba desde el inicio.
-  { href: '/aprender/catalogo', label: 'Otros cursos', needs: 'lesson.read', section: 'historial' },
   {
     href: '/aprender/certificados',
     label: 'Constancias',

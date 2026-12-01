@@ -1,7 +1,7 @@
 /**
  * Los módulos del inicio en grid (20/11, maqueta «Inicio A · Foco»): cada uno responde una
- * pregunta corta —¿cómo voy en la etapa?, ¿qué debo?, ¿cómo va mi semana?, ¿qué viene?,
- * ¿dónde estoy en la ruta?, ¿a quién pregunto?— con a lo sumo un enlace.
+ * pregunta corta —¿cómo voy en la etapa?, ¿qué debo?, ¿cómo va mi semana?, ¿a quién
+ * pregunto?— con a lo sumo un enlace. Sin fechas, catálogo ni la ruta entera desde el 1/12.
  */
 
 import Link from 'next/link';
@@ -13,7 +13,6 @@ import type { OutlineModule } from '@/features/learn/server/cohort.service';
 import type { StudyActivity } from '@/features/learn/server/activity.service';
 import type { AccountView } from '@/features/billing/server/billing.service';
 import { primaryContact } from '@/features/marketing/contact-links';
-import type { AgendaItem } from './dashboard-cards';
 
 const TILE =
   'bg-surface-base border-border-muted rounded-card flex min-w-0 flex-col gap-3 border p-5';
@@ -39,15 +38,7 @@ function TileLink({ href, children }: { href: string; children: React.ReactNode 
 }
 
 /** ¿Cómo voy en la etapa? El anillo del componente por el que va. */
-export async function StageTile({
-  module,
-  index,
-  total,
-}: {
-  module: OutlineModule;
-  index: number;
-  total: number;
-}) {
+export async function StageTile({ module }: { module: OutlineModule }) {
   const t = await getTranslations('learn.tiles');
   const done = module.items.filter((i) => i.status === 'COMPLETED').length;
   const count = module.items.length;
@@ -87,9 +78,7 @@ export async function StageTile({
           <p className="type-caption text-text-muted m-0 truncate">{module.name}</p>
         </div>
       </div>
-      <p className="type-caption text-text-muted m-0">
-        {t('stageMeta', { index: index + 1, total, done, count })}
-      </p>
+      <p className="type-caption text-text-muted m-0">{t('stageMeta', { done, count })}</p>
     </section>
   );
 }
@@ -192,130 +181,38 @@ export async function WeekTile({ activity }: { activity: StudyActivity }) {
   );
 }
 
-/** ¿Qué viene? La próxima fecha que pide algo. */
-export async function NextTile({ item }: { item: AgendaItem | null }) {
-  const [t, format] = await Promise.all([getTranslations('learn.tiles'), getFormatter()]);
-  const date = item ? new Date(item.at) : null;
-  // Fechas de cohorte y de acceso son días (`@db.Date`): se pintan en UTC.
-  const zone =
-    item && item.kind !== 'LIVE_SESSION' && item.kind !== 'ASSESSMENT_DUE'
-      ? { timeZone: 'UTC' }
-      : {};
-  return (
-    <section aria-labelledby="tile-viene" className={TILE}>
-      <TileTitle id="tile-viene">{t('next')}</TileTitle>
-      {item && date ? (
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="bg-surface-sunken rounded-control flex w-12 shrink-0 flex-col items-center py-1.5"
-          >
-            <span className="type-overline text-text-muted uppercase">
-              {format.dateTime(date, { month: 'short', ...zone }).replace('.', '')}
-            </span>
-            <span className="type-heading text-text">
-              {format.dateTime(date, { day: 'numeric', ...zone })}
-            </span>
-          </span>
-          <span className="min-w-0">
-            <span className="type-body-emphasis text-text line-clamp-2 block">{item.title}</span>
-            <span className="type-caption text-text-muted block">
-              {format.dateTime(date, { weekday: 'long', day: 'numeric', month: 'long', ...zone })}
-            </span>
-          </span>
-        </div>
-      ) : (
-        <p className="type-body text-text-muted m-0">{t('nextEmpty')}</p>
-      )}
-      <TileLink href="/aprender/calendario">{t('nextCta')}</TileLink>
-    </section>
-  );
-}
-
-/** ¿Dónde estoy en la ruta? Una barra por componente, con su estado o su cuota. */
-export async function RouteTile({
-  modules,
-  currentId,
-  enrollmentId,
-  programName,
-  className,
+/** Sin plan de pagos todavía (1/12): el plan de estudio lo asigna un tutor. */
+export async function PlanTile({
+  phone,
+  email,
+  name,
 }: {
-  modules: OutlineModule[];
-  currentId: string | null;
-  enrollmentId: string;
-  programName: string;
-  className?: string;
+  phone: string | null;
+  email: string | null;
+  name: string;
 }) {
-  const t = await getTranslations('learn.tiles');
-  const rows = modules.map((m) => {
-    const done = m.items.length > 0 && m.items.every((i) => i.status === 'COMPLETED');
-    // Un componente con temas abiertos a mano (24/11) cuenta como abierto.
-    const open = m.access.state === 'OPEN' || m.items.some((i) => i.enabled);
-    const kind = done ? 'done' : m.id === currentId && open ? 'current' : open ? 'open' : 'locked';
-    const sub =
-      kind === 'done'
-        ? t('routeDone')
-        : kind === 'current'
-          ? t('routeCurrent')
-          : kind === 'open'
-            ? t('routeOpen')
-            : m.installment
-              ? t('routeInstallment', { position: m.installment.position })
-              : t('routeLocked');
-    return { id: m.id, name: m.name, kind, sub };
-  });
-  return (
-    <section aria-labelledby="tile-ruta" className={cn(TILE, className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <TileTitle id="tile-ruta">{t('route', { program: programName })}</TileTitle>
-        <Link
-          href={`/aprender/curso/${enrollmentId}` as Route}
-          className="type-body-emphasis text-text-link min-h-touch inline-flex items-center gap-1.5 underline underline-offset-4"
-        >
-          {t('routeCta')}
-          <ArrowRight aria-hidden className="size-4 shrink-0" />
-        </Link>
-      </div>
-      <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2 p-0">
-        {rows.map((r) => (
-          <li key={r.id} className="flex min-w-0 flex-col gap-1.5">
-            <span
-              aria-hidden
-              className={cn(
-                'h-2 rounded-full',
-                r.kind === 'done'
-                  ? 'bg-status-success-base'
-                  : r.kind === 'current'
-                    ? 'bg-accent-base'
-                    : r.kind === 'open'
-                      ? 'bg-status-info-muted'
-                      : 'bg-surface-sunken'
-              )}
-            />
-            <span
-              className={cn(
-                'type-caption truncate font-semibold',
-                r.kind === 'locked' ? 'text-text-muted' : 'text-text'
-              )}
-            >
-              {r.name}
-            </span>
-            <span className="type-caption text-text-muted truncate">{r.sub}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-/** Otros cursos abiertos: el catálogo vive en su pantalla. */
-export async function ExploreTile({ count }: { count: number }) {
   const t = await getTranslations('learn');
+  const contact =
+    phone || email ? primaryContact(phone, email ?? '', t('plan.message', { name })) : null;
   return (
-    <section aria-labelledby="tile-explorar" className={TILE}>
-      <TileTitle id="tile-explorar">{t('explore.title')}</TileTitle>
-      <p className="type-body text-text-muted m-0">{t('explore.body', { count })}</p>
-      <TileLink href="/aprender/catalogo">{t('explore.cta')}</TileLink>
+    <section aria-labelledby="tile-plan" className={TILE}>
+      <TileTitle id="tile-plan">{t('plan.title')}</TileTitle>
+      <p className="type-body text-text-muted m-0">{t('plan.body')}</p>
+      {contact && (
+        <a
+          href={contact.href}
+          {...(contact.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          className="type-body-emphasis text-text-link min-h-touch mt-auto inline-flex items-center gap-1.5 underline underline-offset-4"
+        >
+          {contact.external ? (
+            <MessageCircle aria-hidden className="size-4 shrink-0" />
+          ) : (
+            <Mail aria-hidden className="size-4 shrink-0" />
+          )}
+          {t('plan.cta')}
+          {contact.external && <span className="sr-only"> {t('aside.newTab')}</span>}
+        </a>
+      )}
     </section>
   );
 }

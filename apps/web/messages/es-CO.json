@@ -1392,13 +1392,10 @@
       "routeTitle": "Tu ruta",
       "done": {
         "title": "Terminaste {program}",
-        "body": "Ya puedes ver tus resultados y tus constancias. Y si quieres seguir aprendiendo, estos cursos están abiertos para ti.",
-        "bodyNoCourses": "Ya puedes ver tus resultados y tus constancias. Cuando abramos otro curso, lo verás en tu inicio.",
-        "catalog": "Ver los cursos que puedes tomar",
+        "body": "Ya puedes ver tus resultados y tus constancias. Para seguir con otro curso, escríbele a un tutor y te asigna tu plan de estudio.",
         "home": "Volver al inicio",
         "results": "Mis resultados",
-        "certificates": "Mis constancias",
-        "suggestions": "Sigue con otro curso"
+        "certificates": "Mis constancias"
       }
     },
     "title": "Aprender",
@@ -1407,6 +1404,12 @@
     "dashboardHint": "{count, plural, one {Estás en un programa} other {Estás en # programas}}. Elige uno para ver su ruta.",
     "dashboardHintOne": "Lo que toca hoy y cómo vas.",
     "dashboardHintMany": "Estás en {count} programas. Cambia de uno a otro desde el recuadro azul.",
+    "plan": {
+      "title": "Tu plan de estudio",
+      "body": "Comunícate con un tutor para que te asigne el plan de estudio si estás interesado.",
+      "cta": "Escribir a un tutor",
+      "message": "Hola, soy {name}. Quiero que me asignen mi plan de estudio."
+    },
     "keepLearning": {
       "overline": "Terminaste {program}",
       "messages": {
@@ -1419,9 +1422,7 @@
         "m7": "Hoy es un buen día para empezar algo nuevo.",
         "m8": "Un curso más es una meta más cerca."
       },
-      "body": "{count, plural, one {Tienes un curso abierto para elegir.} other {Tienes # cursos abiertos para elegir.}} Los gratuitos empiezan de inmediato.",
-      "bodyNone": "Por ahora no hay otro curso abierto. Cuando lo haya, lo verás aquí primero.",
-      "choose": "Elegir mi siguiente curso",
+      "body": "Para seguir con otro curso, escríbele a un tutor y te asigna tu plan de estudio.",
       "results": "Mis resultados",
       "certificates": "Mis constancias"
     },
@@ -1452,12 +1453,6 @@
       "payBody": "Paga la cuota {position} ({amount}) y «{module}» se abre al instante. Te avisamos cuando esté listo."
     },
     "payInstallment": "Pagar cuota {position}",
-    "explore": {
-      "title": "Otros cursos",
-      "body": "{count, plural, one {Hay 1 curso abierto en el que no estás.} other {Hay # cursos abiertos en los que no estás.}} Los gratuitos empiezan en cuanto te inscribes.",
-      "cta": "Explorar cursos",
-      "listTitle": "Todos los cursos"
-    },
     "payments": {
       "label": "Tus pagos",
       "cta": "Ver mis pagos"
@@ -1466,7 +1461,7 @@
       "label": "Tu panel",
       "stage": "Tu etapa",
       "stageRing": "{percent} % de {module} completado",
-      "stageMeta": "Etapa {index} de {total} · {done} de {count} pasos",
+      "stageMeta": "{done} de {count} pasos",
       "payment": "Próxima cuota",
       "paymentOverdue": "Cuota vencida",
       "paymentDone": "Tus pagos",
@@ -1481,16 +1476,6 @@
       "weekDay": "{day}: {steps, plural, =0 {sin actividad} one {1 paso} other {# pasos}}",
       "weekEmpty": "Cuando completes tu primer paso, aquí verás tu semana.",
       "weekSummary": "{days, plural, one {1 día} other {# días}} estudiando · {steps, plural, one {1 paso} other {# pasos}}",
-      "next": "Lo que viene",
-      "nextEmpty": "Nada programado por ahora.",
-      "nextCta": "Ver calendario",
-      "route": "Tu ruta · {program}",
-      "routeCta": "Ver todo",
-      "routeDone": "Terminada",
-      "routeCurrent": "Vas aquí",
-      "routeOpen": "Abierta",
-      "routeInstallment": "Con la cuota {position}",
-      "routeLocked": "Bloqueada",
       "help": "¿Te trabaste?",
       "helpBody": "Escríbenos y te respondemos.",
       "helpWhatsApp": "Escribir por WhatsApp"
@@ -1566,18 +1551,6 @@
       "summaryNone": "Sin nota todavía{hasPass, select, yes {, para aprobar {pass} %} other {}}",
       "legend": "La raya marca la nota para aprobar."
     },
-    "agenda": {
-      "title": "Próximas fechas",
-      "more": "Ver calendario",
-      "empty": "No hay fechas por delante.",
-      "kind": {
-        "COHORT_START": "Inicio",
-        "COHORT_END": "Fin de la cohorte",
-        "ACCESS_UNTIL": "Fin de tu acceso",
-        "ASSESSMENT_DUE": "Fecha límite",
-        "LIVE_SESSION": "Sesión en vivo"
-      }
-    },
     "strip": {
       "label": "Tu progreso",
       "completed": "completado de {program}",
@@ -1642,88 +1615,6 @@
     "lockedModule": "La etapa todavía no está habilitada.",
     "noSession": "No hay sesión",
     "noSessionHint": "Inicia sesión para ver tu programa.",
-    "catalog": {
-      "title": "Cursos abiertos",
-      "hint": "Cada etapa dice de qué programa hace parte. Las gratuitas empiezan ya; las de pago las matricula el equipo contigo.",
-      "noEnrollmentHint": "Todavía no estás en ningún programa. Elige un curso para empezar.",
-      "free": "Gratis",
-      "grade": "{grade}.º",
-      "content": "Contenido",
-      "lessonCount": "{count, plural, =0 {Sin temas todavía} =1 {1 tema} other {# temas}}",
-      "withAssessment": "con examen",
-      "program": "Programa",
-      "dates": "Fechas",
-      "dateRange": "Del {from} al {to}",
-      "cta": "Inscribirme y empezar",
-      "enrolled": "Quedaste inscrito en {name}. Abrimos tu primer tema.",
-      "error": "No se pudo completar la inscripción. Inténtalo de nuevo.",
-      "more": "Más cursos",
-      "paid": "De pago",
-      "price": "{amount} {period}",
-      "period": {
-        "ONE_TIME": "pago único",
-        "MONTHLY": "al mes",
-        "PER_MODULE": "por etapa"
-      },
-      "availableUntil": "disponible hasta el {date}",
-      "featuredFree": "Empieza aquí, gratis",
-      "featuredPaid": "Empieza aquí",
-      "request": "Quiero inscribirme",
-      "requested": "Listo: le avisamos al equipo. Te escribirán para completar tu matrícula y el pago.",
-      "requestError": "No pudimos enviar tu solicitud. Inténtalo de nuevo.",
-      "writeUs": "Escribir por WhatsApp",
-      "newTab": "(se abre en una pestaña nueva)",
-      "requestMessage": "Hola, soy {name} y quiero inscribirme en {course}.",
-      "firstHint": "Elige tu primer curso. Los gratuitos empiezan en cuanto te inscribes.",
-      "requestedOn": "Lo pediste el {date}. El equipo te escribe para completar tu matrícula y el pago.",
-      "others": "Cursos que puedes tomar",
-      "componentOf": "Etapa {position} de {total}",
-      "componentOfProgram": "Etapa {position} de {total} de {program}",
-      "partOf": "Parte de {program}",
-      "workshops": "Talleres",
-      "moreWorkshops": "+{count}",
-      "activityCount": "{count, plural, =1 {1 actividad} other {# actividades}}",
-      "assessmentCount": "{count, plural, =1 {1 cuestionario} other {# cuestionarios}}",
-      "groupMeta": "{count, plural, =1 {1 etapa} other {# etapas}} · abierto hasta el {date}",
-      "groupRequested": "Pediste inscribirte el {date} en {module}. El equipo te escribe para completar tu matrícula y el pago.",
-      "requestedPill": "Solicitado",
-      "priceOnRequest": "Precio a consultar",
-      "showWorkshops": "Ver talleres ({count})",
-      "withQuiz": "con cuestionario",
-      "enrolledPill": "En curso",
-      "completedPill": "Terminado",
-      "goToRoute": "Ir a mi ruta",
-      "explore": {
-        "search": "Buscar un curso",
-        "searchPlaceholder": "Busca por curso o programa",
-        "kindLabel": "Tipo de programa",
-        "allKinds": "Todos",
-        "priceLabel": "Precio",
-        "priceAll": "Todos",
-        "priceFree": "Gratis",
-        "pricePaid": "De pago",
-        "viewLabel": "Vista",
-        "viewSections": "Por programa",
-        "viewGrid": "Cuadrícula",
-        "gridHeading": "Todos los cursos",
-        "sortLabel": "Ordenar",
-        "sort": {
-          "RECOMMENDED": "Recomendados",
-          "PRICE_ASC": "Precio: menor primero",
-          "PRICE_DESC": "Precio: mayor primero",
-          "ENDS": "Cierran antes",
-          "NAME": "Nombre (A–Z)"
-        },
-        "count": "{count, plural, =0 {Ningún curso} one {1 curso} other {# cursos}}",
-        "clear": "Quitar filtros",
-        "emptyTitle": "Ningún curso coincide",
-        "emptyBody": "Prueba con otro tipo, otro precio u otra búsqueda.",
-        "shelf": "Cursos de {program}",
-        "shelfCount": "{count, plural, one {1 curso} other {# cursos}}",
-        "previous": "Anteriores de {program}",
-        "next": "Siguientes de {program}"
-      }
-    },
     "gate": {
       "NO_ENROLLMENT": {
         "title": "Todavía no estás matriculado en una cohorte",
@@ -2097,7 +1988,7 @@
       "past": "{count, plural, one {# fecha pasada} other {# fechas pasadas}}",
       "empty": "No tienes fechas por delante",
       "emptyHint": "Aquí verás las sesiones en vivo y las fechas límite de los cursos que estés tomando.",
-      "emptyAction": "Ver los cursos abiertos",
+      "emptyAction": "Volver al inicio",
       "kind": {
         "COHORT_START": "Inicio del programa",
         "COHORT_END": "Fin del programa",

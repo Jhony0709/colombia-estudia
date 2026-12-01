@@ -25,8 +25,9 @@ la pantalla de acceso; con ella, `app/index.tsx` lleva a cada rol a su inicio (`
 **Pestañas (28/11):** las del sistema (`expo-router/native-tabs`; iconos SF Symbols en iOS y
 Material Symbols con `expo-symbols` en Android). Equipo (`app/(equipo)/_layout.tsx`): Mensajes,
 Solicitudes y Cuenta (quién entró, los avisos, la web y salir). Estudiante
-(`app/aprender/_layout.tsx`): Mi ruta, Calendario, Pagos y Perfil (30/11; antes Mi ruta, Avisos,
-Calendario y Mi cuenta). Cada pestaña es la raíz de
+(`app/aprender/_layout.tsx`): Mi ruta, Pagos y Perfil (1/12: Calendario queda oculta por ahora,
+con `hidden`, y `/aprender/calendario` se abre en el navegador; 30/11: Mi ruta, Calendario, Pagos
+y Perfil; antes Mi ruta, Avisos, Calendario y Mi cuenta). Cada pestaña es la raíz de
 su pila: sin «Volver»; lo que se abre desde ella sí lo lleva. Una persona que entra en las
 pestañas del otro rol vuelve a su inicio. **El chat** (`app/(chat)/mensajes/[id].tsx`, 28/11) se
 abre encima de las pestañas, como en WhatsApp: sin la barra de abajo. La dirección es la misma,
@@ -128,8 +129,8 @@ promesa y espera solo (`useAsyncPress` de `@fluxus-ui/native`); lo que cambia de
 app no decide acceso, progreso ni cartera: pinta lo que dice el servidor.
 
 Navegación: «Mi ruta» es el inicio del estudiante (`app/aprender/(ruta)/index.tsx`); los Avisos
-se abren desde la campana de su cabecera, con las no leídas encima (30/11). Calendario, Pagos y
-Perfil son pestañas; las Constancias, en Perfil. Un `href` del servidor que la app tiene se abre en la app (`apps/mobile/src/links.ts`); el
+se abren desde la campana de su cabecera, con las no leídas encima (30/11). Pagos y Perfil son
+pestañas (Calendario, oculta desde el 1/12); las Constancias, en Perfil. Un `href` del servidor que la app tiene se abre en la app (`apps/mobile/src/links.ts`); el
 resto, en el navegador de la app (`src/ui/browser.tsx`); una dirección que no es web (`mailto:`,
 `tel:`), en el sistema. Lo pulsado espera mientras el navegador está abierto y, si no se pudo
 abrir, lo dice un aviso (`Toast`) desde un solo sitio.
