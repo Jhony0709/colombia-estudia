@@ -4,7 +4,7 @@
   "ignore": ["videos/**"],
   "workspaces": {
     ".": {
-      "ignoreDependencies": ["@prisma/client"]
+      "ignoreDependencies": ["@prisma/client", "@types/react"]
     },
     "apps/web": {
       "entry": [
