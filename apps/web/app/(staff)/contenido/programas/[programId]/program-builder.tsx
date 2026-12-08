@@ -22,19 +22,19 @@ import {
   FileUp,
   Plus,
   Video,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@/components/atoms/icon';
 import type {
   BuilderForm,
   BuilderItem,
   BuilderModule,
   ProgramBuilder,
 } from '@/features/content/server/builder.service';
-import { Badge, type BadgeVariant } from '@/components/atoms/badge';
+import { Badge, type Tone } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import {
   Dropdown,
   DropdownItem,
@@ -44,8 +44,9 @@ import {
 import { Sheet } from '@/components/organisms/sheet';
 import { apiErrorText } from '@/lib/http/api-error-text';
 import { cn } from '@/lib/utils';
+import { RadioGroup } from '@fluxus-ui/ui/react';
 
-const FORM_ICONS: Record<BuilderForm, LucideIcon> = {
+const FORM_ICONS: Record<BuilderForm, IconComponent> = {
   VIDEO: Video,
   MARKDOWN: BookOpen,
   SUBMISSION: FileUp,
@@ -78,13 +79,15 @@ export function ProgramBuilderView({ builder }: { builder: ProgramBuilder }) {
     return (
       <EmptyState
         title={t('noModulesTitle')}
-        description={t('noModulesHint')}
+        titleAs="p"
         action={
           <Button asChild variant="secondary">
             <Link href="/contenido/programas">{t('manageModules')}</Link>
           </Button>
         }
-      />
+      >
+        {t('noModulesHint')}
+      </EmptyState>
     );
   }
 
@@ -258,22 +261,22 @@ function AddExamHint({
 
 function statusBadge(item: BuilderItem, t: ReturnType<typeof useTranslations>) {
   if (item.latestStatus === null) {
-    return { variant: 'neutral' as BadgeVariant, label: t('status.none') };
+    return { variant: 'neutral' as Tone, label: t('status.none') };
   }
   if (item.latestStatus === 'PUBLISHED') {
     return {
-      variant: 'success' as BadgeVariant,
+      variant: 'success' as Tone,
       label: t('status.published', { number: item.latestNumber ?? 1 }),
     };
   }
   if (item.hasPublished) {
     return {
-      variant: 'info' as BadgeVariant,
+      variant: 'info' as Tone,
       label: t('status.draftOverPublished', { number: item.latestNumber ?? 1 }),
     };
   }
   return {
-    variant: 'warning' as BadgeVariant,
+    variant: 'warning' as Tone,
     label: t('status.draft', { number: item.latestNumber ?? 1 }),
   };
 }
@@ -323,7 +326,7 @@ function ItemRow({
           <span className="type-body-emphasis text-text-link block underline">{item.title}</span>
           <span className="type-caption text-text-muted block">{meta}</span>
         </span>
-        <Badge variant={badge.variant}>{badge.label}</Badge>
+        <Badge tone={badge.variant}>{badge.label}</Badge>
       </Link>
       {trailing}
     </div>
@@ -470,40 +473,21 @@ function CreateSheet({
                   siguiente, no una forma de completar el tema. */}
               <fieldset className="space-y-2">
                 <legend className="type-label text-text mb-1">{t('completionQuestion')}</legend>
-                {(
-                  [
+                <RadioGroup
+                  name="builderCompletion"
+                  look="cards"
+                  className="grid-cols-1"
+                  value={completion}
+                  onChange={(next) => setCompletion(next as 'READ' | 'SUBMISSION')}
+                  options={[
                     { value: 'READ', label: t('completion.READ'), hint: t('completion.READHint') },
                     {
                       value: 'SUBMISSION',
                       label: t('completion.SUBMISSION'),
                       hint: t('completion.SUBMISSIONHint'),
                     },
-                  ] as const
-                ).map((option) => (
-                  <label
-                    key={option.value}
-                    className={cn(
-                      'rounded-control flex cursor-pointer items-start gap-3 border p-3',
-                      completion === option.value
-                        ? 'border-accent-base bg-surface-sunken'
-                        : 'border-border'
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="builderCompletion"
-                      value={option.value}
-                      checked={completion === option.value}
-                      onChange={() => setCompletion(option.value)}
-                      className="mt-1"
-                    />
-                    {/* El texto a dos niveles del `label`: `jsx-a11y/label-has-associated-control` no mira más hondo. */}
-                    <span className="type-body text-text block">
-                      {option.label}
-                      <span className="type-caption text-text-muted block">{option.hint}</span>
-                    </span>
-                  </label>
-                ))}
+                  ]}
+                />
               </fieldset>
             </>
           ) : (

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Los tokens de motion como números para `motion/react` (6/10): segundos, curvas y píxeles,
+ * Los tokens de motion como números para lo que se anima con JS (6/10): segundos, curvas y píxeles,
  * leídos de las variables CSS del contrato. Con movimiento reducido, todo dura 0 y no se
  * desplaza nada (corte seco); antes de montar, también 0: el primer render no anima.
  */

@@ -19,8 +19,11 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 /** Desde el navegador: el atributo ya, la cookie para la próxima carga. */
 export function applyMotionPreference(next: MotionPreference): void {
   const html = document.documentElement;
-  if (next === 'reduced') html.dataset.motion = 'reduced';
-  else delete html.dataset.motion;
+  if (next === 'reduced') html.dataset.motion = html.dataset.fxMotion = 'reduced';
+  else {
+    delete html.dataset.motion;
+    delete html.dataset.fxMotion;
+  }
   document.cookie = `${MOTION_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; SameSite=Lax`;
 }
 

@@ -11,9 +11,10 @@ import { getTranslations } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { listNotifications } from '@/features/notifications/server/notifications.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { NotificationList } from '@/components/organisms/notification-list';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Notificaciones' };
 
@@ -27,7 +28,9 @@ export default async function NotificationsPage() {
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -43,7 +46,8 @@ export default async function NotificationsPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('notifications') }]}
           />
@@ -55,7 +59,9 @@ export default async function NotificationsPage() {
 
       <PageSection title={t('listTitle')} id="lista">
         {items.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyHint')} />
+          <EmptyState title={t('emptyTitle')} titleAs="p">
+            {t('emptyHint')}
+          </EmptyState>
         ) : (
           <NotificationList items={items} unread={unread} />
         )}

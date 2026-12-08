@@ -14,11 +14,12 @@ import {
   type ModuleFeedbackSummary,
 } from '@/features/feedback/server/feedback.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { cn } from '@/lib/utils';
 import { CohortSections } from '../cohort-sections';
+import { PublicationActions } from './publication-actions';
 
 export const metadata: Metadata = { title: 'Opiniones' };
 
@@ -38,6 +39,7 @@ export default async function CohortFeedbackPage({
   ]);
   if (!feedback) notFound();
   const { cohort } = feedback;
+  const canPublish = (ctx.capabilities.get('cohort.manage')?.length ?? 0) > 0;
 
   return (
     <Page wide>
@@ -46,7 +48,8 @@ export default async function CohortFeedbackPage({
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -63,10 +66,17 @@ export default async function CohortFeedbackPage({
         capabilities={ctx.capabilities}
       />
       {feedback.responses === 0 ? (
-        <EmptyState title={t('emptyTitle')} description={t('emptyHint')} />
+        <EmptyState title={t('emptyTitle')} titleAs="p">
+          {t('emptyHint')}
+        </EmptyState>
       ) : (
         feedback.modules.map((module) => (
-          <ModuleSection key={module.id} cohortId={cohort.id} module={module} />
+          <ModuleSection
+            key={module.id}
+            cohortId={cohort.id}
+            module={module}
+            canPublish={canPublish}
+          />
         ))
       )}
     </Page>
@@ -76,9 +86,11 @@ export default async function CohortFeedbackPage({
 async function ModuleSection({
   cohortId,
   module,
+  canPublish,
 }: {
   cohortId: string;
   module: ModuleFeedbackSummary;
+  canPublish: boolean;
 }) {
   const t = await getTranslations('feedbackReport');
   const summary = [
@@ -120,7 +132,7 @@ async function ModuleSection({
             ) : (
               <ul className="m-0 list-none space-y-3 p-0">
                 {module.entries.map((entry) => (
-                  <Entry key={entry.id} cohortId={cohortId} entry={entry} />
+                  <Entry key={entry.id} cohortId={cohortId} entry={entry} canPublish={canPublish} />
                 ))}
               </ul>
             )}
@@ -153,7 +165,15 @@ function Meter({ value }: { value: number | null }) {
   );
 }
 
-async function Entry({ cohortId, entry }: { cohortId: string; entry: FeedbackEntry }) {
+async function Entry({
+  cohortId,
+  entry,
+  canPublish,
+}: {
+  cohortId: string;
+  entry: FeedbackEntry;
+  canPublish: boolean;
+}) {
   const [t, format] = await Promise.all([getTranslations('feedbackReport'), getFormatter()]);
   return (
     <li className="border-border-muted rounded-control space-y-2 border p-4">
@@ -168,7 +188,7 @@ async function Entry({ cohortId, entry }: { cohortId: string; entry: FeedbackEnt
         <span className="type-caption text-text-muted">
           {format.dateTime(new Date(entry.createdAt), { dateStyle: 'medium' })}
         </span>
-        {entry.low && <Badge variant="warning">{t('low')}</Badge>}
+        {entry.low && <Badge tone="warning">{t('low')}</Badge>}
       </div>
       <p className="type-caption text-text-muted m-0">
         {FEEDBACK_SCORES.map((key) => {
@@ -191,6 +211,17 @@ async function Entry({ cohortId, entry }: { cohortId: string; entry: FeedbackEnt
       <p className={cn('type-body m-0', entry.comment ? 'text-text' : 'text-text-muted')}>
         {entry.comment ?? t('noComment')}
       </p>
+      {entry.comment && (
+        <PublicationActions
+          cohortId={cohortId}
+          feedbackId={entry.id}
+          personName={entry.personName}
+          consented={entry.publishConsentAt !== null}
+          consentByStaff={entry.consentByStaff}
+          published={entry.publishedAt !== null}
+          canManage={canPublish}
+        />
+      )}
     </li>
   );
 }

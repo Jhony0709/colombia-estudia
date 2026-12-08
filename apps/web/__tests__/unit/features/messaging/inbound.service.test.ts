@@ -22,6 +22,12 @@ const mockAttemptCode = jest.fn();
 const mockCreateAccount = jest.fn();
 
 jest.mock('server-only', () => ({}));
+// Desde el 6/12 los asesores atienden 24/7: lo de fuera de horario se prueba cerrándolo a mano.
+let mockClosed = false;
+jest.mock('@/features/messaging/facts', () => {
+  const actual = jest.requireActual('@/features/messaging/facts');
+  return { ...actual, advisorsOpen: (now: Date) => !mockClosed && actual.advisorsOpen(now) };
+});
 jest.mock('@/lib/db/tenant', () => ({
   get prisma() {
     return prisma;
@@ -73,7 +79,12 @@ jest.mock('@/features/requests/server/requests.service', () => ({
   whatsappIdOf: (phone: string | null) => (phone ? `57${phone.replace(/\D/g, '')}` : null),
 }));
 
-import { handleWhatsAppMessage, offHoursText } from '@/features/messaging/server/inbound.service';
+import {
+  handleWhatsAppMessage,
+  NO_BOT_TEXT,
+  offHoursText,
+} from '@/features/messaging/server/inbound.service';
+import { ADVISOR_HOURS_TEXT } from '@/features/messaging/facts';
 
 const AT = new Date('2026-11-05T15:00:00.000Z');
 const message = (overrides: Record<string, unknown> = {}) => ({
@@ -112,6 +123,8 @@ beforeEach(() => {
   mockSendList.mockResolvedValue({ sent: true, id: 'wamid.menu' });
   mockSendTemplate.mockResolvedValue({ sent: true, id: 'wamid.tpl' });
   delete process.env.WHATSAPP_TEMPLATE_NEW_CHAT;
+  // Lo que sigue es el bot; sin él, el `describe` del final (6/12).
+  process.env.WHATSAPP_BOT = 'on';
 });
 
 describe('handleWhatsAppMessage', () => {
@@ -156,7 +169,7 @@ describe('handleWhatsAppMessage', () => {
     expect(await handleWhatsAppMessage(message({ choiceId: 'programas' }))).toBe('answered');
     expect(mockSendButtons).toHaveBeenCalledWith(
       '573001112233',
-      expect.stringContaining('$890.000'),
+      expect.stringContaining('$90.000 cada una'),
       expect.arrayContaining([expect.objectContaining({ id: 'probar' })]),
       'pn-1'
     );
@@ -397,6 +410,12 @@ describe('handleWhatsAppMessage', () => {
   // 27/11: fuera de horario, el bot le da el horario y el correo; una vez cada 12 h.
   describe('fuera del horario de asesores', () => {
     const NIGHT = new Date('2026-11-06T03:00:00.000Z'); // jueves 10:00 p. m. en Bogotá
+    beforeEach(() => {
+      mockClosed = true;
+    });
+    afterEach(() => {
+      mockClosed = false;
+    });
 
     it.each(['OPEN', 'WAITING'])(
       'en %s, el bot responde con el horario y el correo',
@@ -406,7 +425,7 @@ describe('handleWhatsAppMessage', () => {
 
         expect(await handleWhatsAppMessage(message({ at: NIGHT }))).toBe('stored');
         const text = offHoursText('soporte@alba.test');
-        expect(text).toContain('de lunes a sábado, de 8:00 a. m. a 6:00 p. m.');
+        expect(text).toContain(ADVISOR_HOURS_TEXT);
         expect(text).toContain('soporte@alba.test');
         expect(mockSendText).toHaveBeenCalledWith('573001112233', text, 'pn-1');
         expect(prisma.conversationMessage.create).toHaveBeenCalledWith(
@@ -426,7 +445,7 @@ describe('handleWhatsAppMessage', () => {
         where: {
           conversationId: 'conv-1',
           fromBot: true,
-          body: { contains: 'de lunes a sábado, de 8:00 a. m. a 6:00 p. m.' },
+          body: { contains: ADVISOR_HOURS_TEXT },
           createdAt: { gte: new Date(NIGHT.getTime() - 12 * 60 * 60 * 1000) },
         },
         select: { id: true },
@@ -435,6 +454,7 @@ describe('handleWhatsAppMessage', () => {
     });
 
     it('en horario no dice nada: el asesor responde', async () => {
+      mockClosed = false;
       prisma.conversation.update.mockResolvedValueOnce(conversation('OPEN', 'staff-2'));
       await handleWhatsAppMessage(message());
       expect(mockSendText).not.toHaveBeenCalled();
@@ -538,5 +558,52 @@ describe('handleWhatsAppMessage', () => {
     expect(prisma.conversation.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ lastInboundAt: AT }) })
     );
+  });
+
+  describe('sin bot (6/12)', () => {
+    beforeEach(() => {
+      delete process.env.WHATSAPP_BOT;
+    });
+    afterEach(() => {
+      mockClosed = false;
+    });
+
+    it('un chat nuevo pasa a esperar asesor con una respuesta corta y avisa al equipo', async () => {
+      expect(await handleWhatsAppMessage(message())).toBe('waiting');
+
+      expect(prisma.conversation.update).toHaveBeenCalledWith({
+        where: { id: 'conv-1' },
+        data: expect.objectContaining({
+          status: 'WAITING',
+          waitingSince: AT,
+          intakeKind: null,
+          intakeStep: null,
+        }),
+      });
+      expect(mockSendText).toHaveBeenCalledWith('573001112233', NO_BOT_TEXT, 'pn-1');
+      expect(mockSendList).not.toHaveBeenCalled();
+      expect(mockNotifyMany).toHaveBeenCalledWith(
+        'inst-1',
+        ['staff-1', 'staff-2'],
+        expect.objectContaining({ body: 'Laura escribió por WhatsApp.' })
+      );
+    });
+
+    it('fuera de horario dice cuándo atienden', async () => {
+      mockClosed = true;
+      const night = new Date('2026-11-06T04:00:00.000Z');
+      expect(await handleWhatsAppMessage(message({ at: night }))).toBe('waiting');
+      expect(mockSendText).toHaveBeenCalledWith(
+        '573001112233',
+        offHoursText('soporte@alba.test'),
+        'pn-1'
+      );
+    });
+
+    it('esperando asesor sigue igual: se guarda y nadie contesta', async () => {
+      prisma.conversation.update.mockResolvedValueOnce(conversation('WAITING'));
+      expect(await handleWhatsAppMessage(message())).toBe('stored');
+      expect(mockSendText).not.toHaveBeenCalled();
+    });
   });
 });

@@ -82,11 +82,11 @@ un formulario denso es más rápido.
   pantalla completa, el historial es un contenedor `flex-direction: column-reverse` con scroll
   propio; dentro de una columna (`AuthShell`) no lo tiene y la página baja a la pregunta nueva
   (`scrollIntoView` `nearest`).
-- **Coreografía de un paso** (`motion/react`, tokens vía `useMotionTokens`): la pregunta y su
+- **Coreografía de un paso** (WAAPI desde el 6/12, tokens vía `useMotionTokens`): la pregunta y su
   respuesta salen con fade (`fast`, `easing.exit`); al terminar, la píldora entra en el
   historial (eco: `normal`, sube `distance.sm`) y la pregunta nueva entra igual y se teclea;
-  sus campos y botones entran en escalera al acabar el tecleo (`.convo-answer`, CSS). El
-  historial se recoloca con `layout`. Medido el 6/10: salida 0–170 ms, eco y pregunta
+  sus campos y botones entran en escalera al acabar el tecleo (`.convo-answer`, CSS). Al editar
+  un paso anterior, las píldoras posteriores salen con el fade de la pregunta. Medido el 6/10: salida 0–170 ms, eco y pregunta
   180–500 ms, campos +60 ms entre sí.
 - **Implementación**: `components/organisms/conversational-form` (pasos por `id`, así que una
   respuesta que quita o añade pasos no rompe el recorrido). Primer uso: `/registro`.
@@ -117,9 +117,9 @@ las únicas que se usan para esto.
 - **Movimiento reducido de la plataforma** (hecho el 6/10): cookie `ce-motion`
   (`lib/motion/preference.ts`) que el layout raíz convierte en `html[data-motion="reduced"]`;
   `globals.css` aplica bajo ese atributo la misma regla de corte que `prefers-reduced-motion`.
-  Se elige en «Cómo leer» del tema. En JS: `motionReduced()` (preference.ts) y, para
-  `motion/react`, `useMotionReduced()` (`lib/motion/use-motion-reduced.ts`); nunca
-  `useReducedMotion` a secas, que solo mira el sistema.
+  Se elige en «Cómo leer» del tema. En JS: `motionReduced()` (preference.ts) y, en un
+  componente, `useMotionReduced()` (`lib/motion/use-motion-reduced.ts`), que mira el sistema y
+  la plataforma. Fluxus lo lee de `data-fx-motion`, que pone el mismo layout.
 - **Entrada y escalera en CSS**, no en JS: `.motion-enter` (`sm`), `.motion-enter-md`,
   `.motion-stagger` (cada hijo +1 `stagger`, tope en el sexto) y `.motion-order-1..3` (cada paso
   del orden de la pantalla son 2 `stagger`).

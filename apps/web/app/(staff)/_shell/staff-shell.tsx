@@ -13,6 +13,7 @@ import { buildStaffNav } from '@/lib/nav/staff-nav';
 import { buildSpaces } from '@/lib/nav/spaces';
 import { countUnread } from '@/features/notifications/server/notifications.service';
 import { countWaitingConversations } from '@/features/messaging/server/conversations.service';
+import { countPendingRequests } from '@/features/requests/server/requests.service';
 import { logger } from '@/lib/observability/logger';
 
 export async function StaffShell({ children }: { children: React.ReactNode }) {
@@ -22,35 +23,38 @@ export async function StaffShell({ children }: { children: React.ReactNode }) {
     ? await countUnread({ institutionId: ctx.institution.id, personId: ctx.person.id })
     : 0;
   const items = buildStaffNav(ctx.capabilities);
-  // Los chats que esperan asesor (5/11), sobre el icono de Mensajes: solo si lo ve.
-  const messages = items.find((item) => item.href === '/mensajes');
-  // Un contador no tumba el marco: si la consulta falla (migración sin aplicar), sin número.
-  if (messages) {
-    messages.count = await countWaitingConversations(ctx.institution.id).catch((err: unknown) => {
-      logger.warn({ event: 'nav-waiting-count-failed', error: String(err) });
-      return 0;
-    });
-  }
+  // Lo que espera a alguien, sobre su destino y solo si lo ve: los chats que esperan asesor
+  // (5/11) y las solicitudes pendientes (6/12).
+  const counted = [
+    ['/mensajes', 'nav-waiting-count-failed', countWaitingConversations],
+    ['/solicitudes', 'nav-requests-count-failed', countPendingRequests],
+  ] as const;
+  await Promise.all(
+    counted.map(async ([href, event, count]) => {
+      const item = items.find((i) => i.href === href);
+      if (!item) return;
+      // Un contador no tumba el marco: si la consulta falla (migración sin aplicar), sin número.
+      item.count = await count(ctx.institution.id).catch((err: unknown) => {
+        logger.warn({ event, error: String(err) });
+        return 0;
+      });
+    })
+  );
 
   // El layout raíz ya puso la clase en `<html>`; esto es solo para que el conmutador de la
   // barra lateral arranque marcando la opción correcta en vez de adivinarla al hidratar.
   const theme = toTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
-    <div className="lg:flex">
-      <SideNav
-        theme={theme}
-        institutionName={ctx.institution.name}
-        items={items}
-        spaces={buildSpaces(ctx.capabilities)}
-        personName={ctx.person ? `${ctx.person.givenName} ${ctx.person.familyName}` : null}
-        unreadNotifications={unread}
-      />
-      {/* `min-w-0` para que una tabla ancha no empuje la columna: sin él, el contenido
-          estira el flex y la navegación se sale de la pantalla. */}
-      <main id="contenido" className="min-w-0 flex-1">
-        {children}
-      </main>
-    </div>
+    <SideNav
+      theme={theme}
+      institutionName={ctx.institution.name}
+      items={items}
+      spaces={buildSpaces(ctx.capabilities)}
+      personName={ctx.person ? `${ctx.person.givenName} ${ctx.person.familyName}` : null}
+      unreadNotifications={unread}
+    >
+      {children}
+    </SideNav>
   );
 }

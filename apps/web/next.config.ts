@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin('./lib/i18n/request.ts');
 const nextConfig: NextConfig = {
   // Next 15.5 moved this out of `experimental` (build warning on 15/9).
   typedRoutes: true,
+  // Sin `x-powered-by: Next.js`: no aporta nada y anuncia el framework (C-14, 7/12).
+  poweredByHeader: false,
   // Solo `next dev`: deja que un celular en la red local cargue /_next/* y el HMR.
   // Definirlo activa el bloqueo para cualquier otro origen que no sea localhost.
   allowedDevOrigins: ['192.168.1.*'],

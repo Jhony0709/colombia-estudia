@@ -18,7 +18,8 @@ import { Page, PageHeader } from '@/components/templates/page';
 import { InstitutionForm } from './institution-form';
 import { RegistrationForm } from './registration-form';
 import { WhatsAppForm } from './whatsapp-form';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Institución' };
 
@@ -39,7 +40,8 @@ export default async function InstitutionPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('institution') }]}
           />

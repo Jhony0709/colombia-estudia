@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, Clock3 } from 'lucide-react';
+import { ArrowDown, Clock3 } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { READING_EVENT, type ReadingDetail } from './evidence-recorder';
 

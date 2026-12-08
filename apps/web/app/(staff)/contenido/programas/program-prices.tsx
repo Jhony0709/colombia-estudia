@@ -12,9 +12,9 @@
 import { useId, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { bogotaDate } from '@colombia-estudia/domain';
-import { Badge, type BadgeVariant } from '@/components/atoms/badge';
+import { Badge, type Tone } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
-import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { DataTable } from '@/components/molecules/data-table';
 import type {
   PricePeriod,
@@ -25,7 +25,7 @@ import type { Send } from '../curriculum-send';
 
 const PERIODS: readonly PricePeriod[] = ['PER_MODULE', 'MONTHLY', 'ONE_TIME'];
 
-const STATE_VARIANT: Record<PriceState, BadgeVariant> = {
+const STATE_VARIANT: Record<PriceState, Tone> = {
   CURRENT: 'success',
   SCHEDULED: 'info',
   REPLACED: 'neutral',
@@ -180,7 +180,7 @@ export function ProgramPrices({
               cell: (price) =>
                 price.state && (
                   <span className="flex flex-col items-start gap-0.5">
-                    <Badge variant={STATE_VARIANT[price.state]}>{t(`state.${price.state}`)}</Badge>
+                    <Badge tone={STATE_VARIANT[price.state]}>{t(`state.${price.state}`)}</Badge>
                     {price.planCount > 0 && (
                       <span className="type-caption text-text-muted">
                         {t('inUse', { count: price.planCount })}
@@ -323,19 +323,17 @@ export function ProgramPrices({
               required
               hint={!editing && hasCurrent ? t('replacesHint') : undefined}
             >
-              <FormInput
+              <FormDate
                 name="priceValidFrom"
-                type="date"
                 value={values.validFrom}
-                onChange={(e) => setValues((v) => ({ ...v, validFrom: e.target.value }))}
+                onChange={(value) => setValues((v) => ({ ...v, validFrom: value }))}
               />
             </FormField>
             <FormField label={t('validTo')} name="priceValidTo" hint={t('validToHint')}>
-              <FormInput
+              <FormDate
                 name="priceValidTo"
-                type="date"
                 value={values.validTo}
-                onChange={(e) => setValues((v) => ({ ...v, validTo: e.target.value }))}
+                onChange={(value) => setValues((v) => ({ ...v, validTo: value }))}
               />
             </FormField>
           </div>

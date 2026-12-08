@@ -10,7 +10,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { Wallet, TriangleAlert, Handshake, FileX } from 'lucide-react';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import {
@@ -21,14 +20,19 @@ import {
 import { parseBillingFilters } from '@/features/billing/server/filters';
 import { listCohortFormOptions, listCohorts } from '@/features/cohorts/server/cohorts.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { FilterChips, type FilterChip } from '@/components/molecules/filter-chips';
-import { StatCard, StatGrid } from '@/components/molecules/stat-card';
+import { QuickFilters } from '@/components/molecules/quick-filters';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
+import { progressByEnrollment } from '@/features/cohorts/server/progress.service';
+import { ProgressSummary } from '../personas/progress-summary';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Cartera' };
 
@@ -54,6 +58,7 @@ export default async function BillingPage({
 }) {
   await requireCapability('billing.manage');
   const ctx = await getRequestContext();
+  const links = staffLinks(ctx.capabilities);
   const sp = await searchParams;
   const flat = Object.fromEntries(
     Object.entries(sp).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])
@@ -73,6 +78,14 @@ export default async function BillingPage({
     getTranslations('crumbs'),
     getFormatter(),
   ]);
+  // Cómo va estudiando cada uno (7/12): la mora pesa distinto si va al día o en riesgo.
+  const rowProgress =
+    rows.length > 0 && (ctx.capabilities.get('progress.read.cohort')?.length ?? 0) > 0
+      ? await progressByEnrollment({
+          institutionId,
+          enrollmentIds: rows.map((r) => r.enrollmentId),
+        })
+      : null;
 
   const cop = (v: number) =>
     format.number(v, { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -123,7 +136,8 @@ export default async function BillingPage({
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[{ label: tb('home'), href: '/ingresar' }, { label: t('crumb') }]}
           />
@@ -139,37 +153,30 @@ export default async function BillingPage({
         }
       />
 
-      <section aria-label={t('statsLabel')}>
-        <StatGrid>
-          <StatCard
-            label={t('statuses.CURRENT')}
-            value={count('CURRENT')}
-            icon={Wallet}
-            tone="success"
-            href={hrefFor({ status: 'CURRENT' })}
-          />
-          <StatCard
-            label={t('statuses.OVERDUE')}
-            value={count('OVERDUE')}
-            icon={TriangleAlert}
-            tone={count('OVERDUE') > 0 ? 'warning' : 'info'}
-            href={hrefFor({ status: 'OVERDUE' })}
-          />
-          <StatCard
-            label={t('statuses.IN_AGREEMENT')}
-            value={count('IN_AGREEMENT')}
-            icon={Handshake}
-            href={hrefFor({ status: 'IN_AGREEMENT' })}
-          />
-          <StatCard
-            label={t('statuses.NO_PLAN')}
-            value={noPlan}
-            icon={FileX}
-            tone={noPlan > 0 ? 'warning' : 'info'}
-            href={hrefFor({ status: 'NO_PLAN' })}
-          />
-        </StatGrid>
-        <p className="type-caption text-text-muted mt-3">
+      {/* Filtros rápidos con su cuenta (7/12): eran cuatro tarjetas que filtraban lo mismo. */}
+      <section aria-label={t('statsLabel')} className="space-y-2">
+        <QuickFilters
+          label={t('quickFilters')}
+          items={(
+            [
+              ['/cartera', t('quickAll'), all.length],
+              [hrefFor({ status: 'CURRENT' }), t('statuses.CURRENT'), count('CURRENT')],
+              [hrefFor({ status: 'OVERDUE' }), t('statuses.OVERDUE'), count('OVERDUE')],
+              [
+                hrefFor({ status: 'IN_AGREEMENT' }),
+                t('statuses.IN_AGREEMENT'),
+                count('IN_AGREEMENT'),
+              ],
+              [hrefFor({ status: 'NO_PLAN' }), t('statuses.NO_PLAN'), noPlan],
+            ] as const
+          ).map(([href, label, n]) => ({
+            href,
+            label,
+            count: n,
+            current: hrefFor(filters) === href,
+          }))}
+        />
+        <p className="type-caption text-text-muted m-0">
           {t('overdueTotal', { amount: cop(overdueTotal) })}
         </p>
       </section>
@@ -244,11 +251,10 @@ export default async function BillingPage({
         rows={rows}
         rowKey={(r) => r.enrollmentId}
         empty={
-          <EmptyState
-            title={t('empty')}
-            description={t('emptyHint')}
-            supportEmail={ctx.institution.supportEmail}
-          />
+          <EmptyState title={t('empty')} titleAs="p">
+            {t('emptyHint')}
+            <SupportLine email={ctx.institution.supportEmail} />
+          </EmptyState>
         }
         columns={[
           {
@@ -263,7 +269,7 @@ export default async function BillingPage({
                   {r.name}
                 </Link>
                 <span className="type-caption text-text-muted block">
-                  {r.cohortCode}
+                  <EntityLink href={links.cohort(r.cohortId)}>{r.cohortCode}</EntityLink>
                   {r.partnerName ? ` · ${r.partnerName}` : ''}
                 </span>
               </>
@@ -302,6 +308,19 @@ export default async function BillingPage({
                 ? t('nextValue', { date: dayOf(r.nextDueOn), amount: cop(r.nextAmount ?? 0) })
                 : '—',
           },
+          ...(rowProgress
+            ? [
+                {
+                  key: 'progress',
+                  hideBelow: 'lg' as const,
+                  header: t('progress'),
+                  cell: (r: BillingRow) => {
+                    const p = rowProgress.get(r.enrollmentId);
+                    return p ? <ProgressSummary progress={p} compact={{ name: r.name }} /> : '—';
+                  },
+                },
+              ]
+            : []),
         ]}
       />
     </Page>

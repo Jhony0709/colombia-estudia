@@ -8,7 +8,8 @@
     "test:unit": "tsx --test institution/create.test.ts",
     "institution:create": "tsx institution/create.ts",
     "seed": "tsx seed/index.ts",
-    "db:gen-rls": "tsx db/gen-rls.ts"
+    "db:gen-rls": "tsx db/gen-rls.ts",
+    "theme:native": "tsx theme/native.ts"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

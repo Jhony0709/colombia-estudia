@@ -150,9 +150,14 @@ export interface BotContext {
 }
 
 /** La respuesta a una opción; `null` si no es una opción: vuelve el saludo. */
+/** Terminar no es graduarse (Kris, 6/12): el grado es el siguiente después de terminar. */
+const graduationLine = (f: Facts) =>
+  f.graduation
+    ? `\n\nLos grados son en ${f.graduation}: te gradúas en el siguiente después de terminar.`
+    : '';
+
 export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | null {
   const { siteUrl, facts: f } = ctx;
-  const stages = f.modules * f.modulePrice;
   switch (choiceId) {
     case TOPICS.welcome:
       return {
@@ -166,14 +171,14 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
       };
     case CHOICES.programs:
       return {
-        text: `💰 *Matrícula gratis* y pagas por etapas: ${cop(f.modulePrice)} cada una. Tu bachillerato completo, con derechos de grado: *${cop(stages + f.graduationFee)}*. Te puedes graduar en ${f.months} meses 🎓`,
+        text: `💰 *Matrícula gratis* y pagas por etapas: ${cop(f.modulePrice)} cada una. Cuántas pagas depende del grado en el que quedaste. Puedes terminar en unos ${f.months} meses${f.graduation ? `, y los grados son en ${f.graduation}` : ''} 🎓`,
         buttons: [{ id: TOPICS.priceDetail, title: 'Ver detalle' }, B.trial, B.advisor],
       };
     case TOPICS.priceDetail:
       return {
         text:
-          `El detalle:\n\n• ${f.modules} etapas de ${cop(f.modulePrice)}: ${cop(stages)}\n• Derechos de grado al terminar: ${cop(f.graduationFee)}\n• Matrícula: gratis\n\n` +
-          `*Total: ${cop(stages + f.graduationFee)}.* Pagas cada etapa con tarjeta, PSE o Nequi, o acuerdas un plan con un asesor.`,
+          `El detalle:\n\n• Cada etapa: ${cop(f.modulePrice)}\n• Derechos de grado al terminar: ${cop(f.graduationFee)}\n• Matrícula: gratis\n\n` +
+          `Cuántas etapas pagas depende del grado en el que quedaste: un asesor te dice cuáles te faltan. Pagas cada etapa con tarjeta, PSE o Nequi, o acuerdas un plan con un asesor.`,
         buttons: [B.trial, B.enroll, B.advisor],
       };
     case CHOICES.payments:
@@ -215,7 +220,7 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
       };
     case TOPICS.duration:
       return {
-        text: `Depende de tu ritmo: estudias cuando quieras, las 24 horas. Si avanzas constante, puedes graduarte en ${f.months} meses 🎓`,
+        text: `Depende de tu ritmo: estudias cuando quieras, las 24 horas. Si avanzas constante, puedes terminar en unos ${f.months} meses 🎓${graduationLine(f)}`,
         buttons: [B.prices, B.trial, B.more],
       };
     case TOPICS.icfes:
@@ -249,6 +254,8 @@ export function asksForMenu(text: string): boolean {
 
 // En orden: lo más específico primero («certificado de bachillerato» es un certificado).
 const INTENTS: Array<[string, RegExp]> = [
+  // Pedir un asesor con todas las letras gana a todo (7/12: «Piedad» contiene «edad»).
+  [CHOICES.advisor, /hablar con (un |una |el |mi )?(asesor|tutor)/],
   [CHOICES.certificates, /certificad/],
   [CHOICES.requirements, /requisit|que necesito|edad|cuantos anos|tengo \d+ anos/],
   [TOPICS.icfes, /icfes|saber 11|prueba saber/],

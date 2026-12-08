@@ -214,6 +214,23 @@
   padding: 0 1.125rem;
   font-size: 0.875rem;
 }
+/* Campos del formulario «Conocer mi ruta» (6/12): blancos también sobre el navy del cierre. */
+.site-field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-r-control);
+  background: #fff;
+  color: var(--site-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.site-field:focus-visible {
+  outline: 2px solid var(--site-blue);
+  outline-offset: 2px;
+}
 /* Botón redondo con flecha (tarjetas): 44 px, nunca menos. */
 .site-round {
   display: inline-flex;
@@ -426,6 +443,14 @@
 .site-hero-benefits {
   grid-area: benefits;
 }
+/* En el teléfono los beneficios no se pintan: sin su fila no queda un hueco de 2rem. */
+@media (max-width: 639.98px) {
+  .site-hero-grid {
+    grid-template-areas:
+      'copy'
+      'visual';
+  }
+}
 @media (min-width: 1024px) {
   .site-hero-grid {
     grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
@@ -447,6 +472,29 @@
   box-shadow:
     0 0 0 4px #fff,
     0 0 0 5px rgba(251, 191, 36, 0.45);
+}
+/* Opiniones (7/12): cada aspecto en una fila, con la cifra a la derecha y su barra debajo. */
+.site-scores {
+  display: grid;
+  gap: 1rem;
+}
+.site-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  row-gap: 0.375rem;
+}
+.site-score-bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 0.5rem;
+}
+.site-score-track {
+  fill: var(--site-line);
+}
+.site-score-fill {
+  fill: var(--site-blue);
 }
 .site-step-number {
   font-size: 2.5rem;
@@ -540,6 +588,277 @@
   }
 }
 
+/* El punto de aviso del logo de WhatsApp (6/12): rojo, con un anillo del color de su fondo. */
+.site-fab-badge,
+.site-wa-mark {
+  position: relative;
+}
+.site-wa-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.site-wa-dot {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: #dc2626;
+  box-shadow: 0 0 0 2px var(--site-navy);
+}
+.site-wa-mark .site-wa-dot {
+  top: -0.1875rem;
+  right: -0.25rem;
+  box-shadow: 0 0 0 2px #25d366;
+}
+.site-wa-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  opacity: 0;
+}
+
+/* «Preguntar esto por WhatsApp», bajo cada respuesta: en su propia línea. */
+.site-ask {
+  display: flex;
+  width: fit-content;
+}
+
+/* ── La barra de WhatsApp del teléfono (6/12): en vez del círculo sin texto ──
+   `sticky`: ocupa su sitio al final de la página y no tapa el pie. */
+.site-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -8px 24px rgba(13, 43, 91, 0.14);
+}
+.site-bar-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  border-radius: 1rem;
+  background: #25d366;
+  color: var(--site-navy);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.site-bar-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.site-bar-reply {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--site-eyebrow);
+}
+@media (max-width: 639.98px) {
+  .site-fab {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .site-bar {
+    display: none;
+  }
+}
+
+/* ── «¿Hasta qué grado llegaste?» (6/12): el formulario del hero es un toque ── */
+.site-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--site-navy);
+}
+.site-proof:hover {
+  text-decoration: underline;
+}
+.site-proof-star {
+  color: #b45309;
+}
+.site-picker {
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem;
+  border-radius: var(--site-r-panel);
+  background: var(--site-tint);
+}
+.site-grades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.site-grade {
+  min-height: 3rem;
+  border: 1.5px solid #94a3b8;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--site-navy);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition:
+    background-color var(--mo-fast) var(--mo-ease),
+    border-color var(--mo-fast) var(--mo-ease),
+    color var(--mo-fast) var(--mo-ease);
+}
+.site-grade:hover {
+  border-color: var(--site-blue);
+}
+.site-grade[aria-pressed='true'] {
+  border-color: var(--site-navy);
+  background: var(--site-navy);
+  color: #fff;
+}
+.site-picker-summary {
+  font-weight: 500;
+  color: var(--site-ink-2);
+}
+/* Sobre el tinte, `--site-ink-3` no llega a 4,5:1. */
+.site-picker-reply {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--site-eyebrow);
+}
+/* El camino al diploma (7/12): una estación por grado, unidas por una línea; las que faltan se
+   encienden en cascada y la última es el diploma. El número va dentro: cabe también en el teléfono. */
+.site-path {
+  --node: 2rem;
+  display: flex;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.site-path li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.site-path li::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) / 2 - 2px);
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: #cbd5e1;
+  transition: background-color var(--mo-base) var(--mo-ease) var(--d, 0ms);
+}
+.site-path li:first-child::before {
+  content: none;
+}
+.site-path-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--site-eyebrow);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--mo-base) var(--mo-ease) var(--d, 0ms),
+    border-color var(--mo-base) var(--mo-ease) var(--d, 0ms),
+    color var(--mo-base) var(--mo-ease) var(--d, 0ms);
+}
+.site-path-goal {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--site-navy);
+}
+/* Sin grado elegido, el destino ya se distingue. */
+.site-path li[data-state='idle']:last-child .site-path-node {
+  border-color: var(--site-yellow);
+  color: var(--site-navy);
+}
+.site-path li[data-state='done'] .site-path-node {
+  border-color: #e2e8f0;
+  background: #e2e8f0;
+  color: var(--site-navy);
+}
+.site-path li[data-state='done']::before {
+  background: #94a3b8;
+}
+.site-path li[data-state='todo'] .site-path-node {
+  border-color: var(--site-blue);
+  background: var(--site-blue);
+  color: #fff;
+}
+.site-path li[data-state='todo']::before,
+.site-path li[data-state='goal']::before {
+  background: var(--site-blue);
+}
+.site-path li[data-state='goal'] .site-path-node {
+  border-color: var(--site-yellow);
+  background: var(--site-yellow);
+  color: var(--site-navy);
+}
+.site-path li:nth-child(2) {
+  --d: 50ms;
+}
+.site-path li:nth-child(3) {
+  --d: 100ms;
+}
+.site-path li:nth-child(4) {
+  --d: 150ms;
+}
+.site-path li:nth-child(5) {
+  --d: 200ms;
+}
+.site-path li:nth-child(6) {
+  --d: 250ms;
+}
+.site-path li:nth-child(7) {
+  --d: 300ms;
+}
+.site-picker-cta {
+  justify-self: start;
+}
+@media (max-width: 639.98px) {
+  /* En el teléfono el botón es la barra fija. */
+  .site-picker-cta {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .site-grades {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .site-path {
+    --node: 2.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-path li::before,
+  .site-path-node {
+    transition: none;
+  }
+}
+
 /* El logotipo de WhatsApp como máscara: el color es el del texto (28/9). */
 .site-wa-icon {
   display: inline-block;
@@ -606,28 +925,81 @@
   stroke-dashoffset: 1;
 }
 
-/* La línea del proceso viva (escritorio): marcador de cada paso a .35 hasta que la línea
-   llega; el punto crece de .6 a 1. El texto del paso no se atenúa (contraste AA). */
-[data-timeline='live'] [data-step] .site-step-marker {
-  opacity: 0.35;
-  translate: 0 6px;
-  transition:
-    opacity var(--mo-base) var(--mo-ease),
-    translate var(--mo-base) var(--mo-ease);
-}
-[data-timeline='live'] [data-step][data-active] .site-step-marker {
-  opacity: 1;
-  translate: 0 0;
-}
-[data-timeline='live'] [data-dot] {
-  scale: 0.6;
-  transition: scale var(--mo-base) var(--mo-ease);
-}
-[data-timeline='live'] [data-dot][data-active] {
-  scale: 1;
-}
-[data-timeline='live'] .site-timeline-path {
-  stroke-dashoffset: 1;
+/* La línea del proceso (escritorio, 6/12): se dibuja con el scroll, sin JavaScript. El marcador
+   de cada paso sube y su icono se enciende cuando la línea llega; el punto crece de .6 a 1. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    @keyframes mo-line-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    @keyframes mo-step-on {
+      from {
+        translate: 0 6px;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+    @keyframes mo-step-icon-on {
+      from {
+        opacity: 0.35;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    @keyframes mo-dot-on {
+      from {
+        scale: 0.6;
+      }
+      to {
+        scale: 1;
+      }
+    }
+    /* El tramo útil de la pantalla: del 55 % al 85 % de su alto. */
+    .site-timeline {
+      view-timeline: --site-process block;
+      view-timeline-inset: 55% 15%;
+    }
+    .site-timeline-path {
+      animation: mo-line-draw linear both;
+      animation-timeline: --site-process;
+      animation-range: cover;
+    }
+    .site-timeline [data-step] .site-step-marker {
+      animation: mo-step-on linear both;
+      animation-timeline: --site-process;
+    }
+    /* Se atenúa el icono, no la cifra: el texto conserva su contraste. */
+    .site-timeline [data-step] .site-step-marker svg {
+      animation: mo-step-icon-on linear both;
+      animation-timeline: --site-process;
+    }
+    .site-timeline [data-dot] {
+      animation: mo-dot-on linear both;
+      animation-timeline: --site-process;
+    }
+    .site-timeline [data-step]:nth-child(1) .site-step-marker,
+    .site-timeline [data-step]:nth-child(1) .site-step-marker svg,
+    .site-timeline [data-dot='1'] {
+      animation-range: cover 9% cover 16%;
+    }
+    .site-timeline [data-step]:nth-child(2) .site-step-marker,
+    .site-timeline [data-step]:nth-child(2) .site-step-marker svg,
+    .site-timeline [data-dot='2'] {
+      animation-range: cover 42% cover 49%;
+    }
+    .site-timeline [data-step]:nth-child(3) .site-step-marker,
+    .site-timeline [data-step]:nth-child(3) .site-step-marker svg,
+    .site-timeline [data-dot='3'] {
+      animation-range: cover 75% cover 82%;
+    }
+  }
 }
 
 /* ── 1. Entrada del hero, al cargar ── */
@@ -846,11 +1218,79 @@
   .site-fab--whatsapp[data-quiet]::before {
     animation: none;
   }
+  /* El punto late hasta que la persona toca el botón; la barra comparte el halo. */
+  @keyframes mo-dot-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  .site-wa-dot::after {
+    animation: mo-dot-ping 2.4s ease-out infinite;
+  }
+  .site-bar-btn::before {
+    animation: mo-fab-pulse var(--mo-pulse-cycle) var(--mo-ease) var(--mo-pulse-delay) infinite;
+  }
+  [data-quiet] .site-wa-dot::after,
+  .site-bar-btn[data-quiet]::before {
+    animation: none;
+  }
 }
 
 /* Presionado, con cualquier puntero. */
 @media (prefers-reduced-motion: no-preference) {
   .site-btn:active {
     transform: scale(0.985);
+  }
+}
+
+/* ── Teléfonos estrechos (6/12): 320 px es también un 400 % de zoom ──
+   El título del hero cabe en dos renglones, como en el mockup: «Tu historia también» mide 9,4
+   veces el tamaño de la letra, y el ancho útil es el de la pantalla menos los dos márgenes. */
+@media (max-width: 389.98px) {
+  .site-h1 {
+    font-size: min(2.25rem, calc((100vw - 2rem) / 9.6));
+  }
+}
+/* Menos de 360 px: las filas dan su ancho al texto. */
+@media (max-width: 359.98px) {
+  .site-h2 {
+    font-size: 1.625rem;
+  }
+  .site-lead {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .site-row {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+  .site-row-arrow {
+    display: none;
+  }
+  /* Los servicios de «Programas»: sin el icono, que es adorno; queda texto y flecha. */
+  li.site-service {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 1rem;
+  }
+  li.site-service > svg {
+    display: none;
+  }
+  li.site-service > p {
+    grid-column-start: 1;
+  }
+  li.site-service > a {
+    grid-column-start: 2;
+  }
+}
+/* Pantalla baja: la barra se queda en el botón y deja ver los grados. */
+@media (max-width: 639.98px) and (max-height: 600px) {
+  .site-bar-reply {
+    display: none;
   }
 }

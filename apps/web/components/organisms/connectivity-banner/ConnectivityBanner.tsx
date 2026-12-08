@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { WifiOff } from 'lucide-react';
+import { WifiOff } from '@/components/atoms/icon';
 
 export function ConnectivityBanner() {
   const t = useTranslations('connectivity');

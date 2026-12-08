@@ -1,0 +1,584 @@
+{
+  "tema": "proceso-pago",
+  "componente": "ALBA",
+  "area": "Pagos",
+  "titulo": "Así pagas tus etapas",
+  "etiqueta": "Cómo funciona",
+  "cierre": "¡Así de fácil!",
+  "siguiente": "Pregúntale a tu asesor",
+  "escenas": [
+    {
+      "id": "s0",
+      "tipo": "portada",
+      "texto": "Así pagas tus etapas en ALBA Futuro Educativo.",
+      "voz": "Así pagas tus etapas en ALBA Futuro Educativo.",
+      "audio": "voz/proceso-pago/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 10,
+      "voiceFrames": 84,
+      "frames": 112,
+      "chunks": [
+        {
+          "text": "Así pagas tus etapas en ALBA Futuro Educativo.",
+          "from": 0,
+          "to": 79
+        }
+      ],
+      "words": [
+        {
+          "w": "así",
+          "f": 0
+        },
+        {
+          "w": "pagas",
+          "f": 9
+        },
+        {
+          "w": "tus",
+          "f": 18
+        },
+        {
+          "w": "etapas",
+          "f": 23
+        },
+        {
+          "w": "en",
+          "f": 36
+        },
+        {
+          "w": "alba",
+          "f": 39
+        },
+        {
+          "w": "futuro",
+          "f": 46
+        },
+        {
+          "w": "educativo",
+          "f": 56
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "tipo": "conceptos",
+      "texto": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "voz": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "titulo": "Cómo se paga",
+      "items": [
+        {
+          "titulo": "Matrícula gratis",
+          "palabra": "matrícula"
+        },
+        {
+          "titulo": "Pagas por etapas",
+          "texto": "Según el último grado que aprobaste",
+          "palabra": "etapas"
+        },
+        {
+          "titulo": "Derechos de grado",
+          "texto": "Al terminar",
+          "palabra": "derechos"
+        }
+      ],
+      "audio": "voz/proceso-pago/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 10,
+      "voiceFrames": 266,
+      "frames": 294,
+      "chunks": [
+        {
+          "text": "La matrícula es gratis y pagas por etapas.",
+          "from": 0,
+          "to": 71
+        },
+        {
+          "text": "Cuántas etapas pagas depende del",
+          "from": 79,
+          "to": 130
+        },
+        {
+          "text": "último grado que aprobaste.",
+          "from": 130,
+          "to": 172
+        },
+        {
+          "text": "Y los derechos de grado se pagan al terminar.",
+          "from": 181,
+          "to": 262
+        }
+      ],
+      "words": [
+        {
+          "w": "la",
+          "f": 0
+        },
+        {
+          "w": "matrícula",
+          "f": 6
+        },
+        {
+          "w": "es",
+          "f": 20
+        },
+        {
+          "w": "gratis",
+          "f": 23
+        },
+        {
+          "w": "y",
+          "f": 36
+        },
+        {
+          "w": "pagas",
+          "f": 40
+        },
+        {
+          "w": "por",
+          "f": 49
+        },
+        {
+          "w": "etapas",
+          "f": 55
+        },
+        {
+          "w": "cuántas",
+          "f": 79
+        },
+        {
+          "w": "etapas",
+          "f": 92
+        },
+        {
+          "w": "pagas",
+          "f": 104
+        },
+        {
+          "w": "depende",
+          "f": 114
+        },
+        {
+          "w": "del",
+          "f": 125
+        },
+        {
+          "w": "último",
+          "f": 131
+        },
+        {
+          "w": "grado",
+          "f": 140
+        },
+        {
+          "w": "que",
+          "f": 148
+        },
+        {
+          "w": "aprobaste",
+          "f": 152
+        },
+        {
+          "w": "y",
+          "f": 181
+        },
+        {
+          "w": "los",
+          "f": 185
+        },
+        {
+          "w": "derechos",
+          "f": 190
+        },
+        {
+          "w": "de",
+          "f": 202
+        },
+        {
+          "w": "grado",
+          "f": 205
+        },
+        {
+          "w": "se",
+          "f": 214
+        },
+        {
+          "w": "pagan",
+          "f": 219
+        },
+        {
+          "w": "al",
+          "f": 227
+        },
+        {
+          "w": "terminar",
+          "f": 231
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "tipo": "pasos",
+      "texto": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "voz": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "titulo": "Pagar una etapa",
+      "items": [
+        {
+          "titulo": "Entra a la plataforma",
+          "palabra": "entra"
+        },
+        {
+          "titulo": "Pide la siguiente etapa",
+          "texto": "Marca «Quiero pagar en línea»",
+          "palabra": "marca"
+        },
+        {
+          "titulo": "Paga en línea",
+          "texto": "Tarjeta, PSE o Nequi",
+          "palabra": "tarjeta"
+        },
+        {
+          "titulo": "Se habilita sola",
+          "texto": "Cuando se confirma el pago",
+          "palabra": "habilita"
+        }
+      ],
+      "audio": "voz/proceso-pago/JcWDFG8DiES2OzGhZJUJ/s2.mp3",
+      "lead": 10,
+      "voiceFrames": 413,
+      "frames": 441,
+      "chunks": [
+        {
+          "text": "Para pagar una etapa, entra a",
+          "from": 0,
+          "to": 48
+        },
+        {
+          "text": "la plataforma con tu cuenta.",
+          "from": 48,
+          "to": 95
+        },
+        {
+          "text": "Cuando pidas la siguiente etapa,",
+          "from": 101,
+          "to": 150
+        },
+        {
+          "text": "marca «Quiero pagar en línea».",
+          "from": 150,
+          "to": 196
+        },
+        {
+          "text": "Pagas con un link de pago",
+          "from": 203,
+          "to": 252
+        },
+        {
+          "text": "seguro, con tarjeta, PSE o Nequi.",
+          "from": 252,
+          "to": 316
+        },
+        {
+          "text": "Y cuando se confirma el pago,",
+          "from": 323,
+          "to": 368
+        },
+        {
+          "text": "la etapa se habilita sola.",
+          "from": 368,
+          "to": 408
+        }
+      ],
+      "words": [
+        {
+          "w": "para",
+          "f": 0
+        },
+        {
+          "w": "pagar",
+          "f": 9
+        },
+        {
+          "w": "una",
+          "f": 17
+        },
+        {
+          "w": "etapa",
+          "f": 22
+        },
+        {
+          "w": "entra",
+          "f": 37
+        },
+        {
+          "w": "a",
+          "f": 46
+        },
+        {
+          "w": "la",
+          "f": 47
+        },
+        {
+          "w": "plataforma",
+          "f": 50
+        },
+        {
+          "w": "con",
+          "f": 69
+        },
+        {
+          "w": "tu",
+          "f": 74
+        },
+        {
+          "w": "cuenta",
+          "f": 78
+        },
+        {
+          "w": "cuando",
+          "f": 101
+        },
+        {
+          "w": "pidas",
+          "f": 111
+        },
+        {
+          "w": "la",
+          "f": 119
+        },
+        {
+          "w": "siguiente",
+          "f": 122
+        },
+        {
+          "w": "etapa",
+          "f": 134
+        },
+        {
+          "w": "marca",
+          "f": 146
+        },
+        {
+          "w": "quiero",
+          "f": 158
+        },
+        {
+          "w": "pagar",
+          "f": 167
+        },
+        {
+          "w": "en",
+          "f": 177
+        },
+        {
+          "w": "línea",
+          "f": 180
+        },
+        {
+          "w": "pagas",
+          "f": 203
+        },
+        {
+          "w": "con",
+          "f": 213
+        },
+        {
+          "w": "un",
+          "f": 218
+        },
+        {
+          "w": "link",
+          "f": 220
+        },
+        {
+          "w": "de",
+          "f": 228
+        },
+        {
+          "w": "pago",
+          "f": 232
+        },
+        {
+          "w": "seguro",
+          "f": 241
+        },
+        {
+          "w": "con",
+          "f": 254
+        },
+        {
+          "w": "tarjeta",
+          "f": 259
+        },
+        {
+          "w": "pse",
+          "f": 275
+        },
+        {
+          "w": "o",
+          "f": 296
+        },
+        {
+          "w": "nequi",
+          "f": 301
+        },
+        {
+          "w": "y",
+          "f": 323
+        },
+        {
+          "w": "cuando",
+          "f": 328
+        },
+        {
+          "w": "se",
+          "f": 335
+        },
+        {
+          "w": "confirma",
+          "f": 339
+        },
+        {
+          "w": "el",
+          "f": 351
+        },
+        {
+          "w": "pago",
+          "f": 354
+        },
+        {
+          "w": "la",
+          "f": 366
+        },
+        {
+          "w": "etapa",
+          "f": 370
+        },
+        {
+          "w": "se",
+          "f": 380
+        },
+        {
+          "w": "habilita",
+          "f": 382
+        },
+        {
+          "w": "sola",
+          "f": 395
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "tipo": "conceptos",
+      "texto": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "voz": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "titulo": "¿Necesitas un plan?",
+      "items": [
+        {
+          "titulo": "Plan de pagos",
+          "texto": "Lo acuerdas con tu asesor",
+          "palabra": "plan"
+        }
+      ],
+      "audio": "voz/proceso-pago/JcWDFG8DiES2OzGhZJUJ/s3.mp3",
+      "lead": 10,
+      "voiceFrames": 99,
+      "frames": 127,
+      "chunks": [
+        {
+          "text": "Si necesitas un plan de pagos,",
+          "from": 0,
+          "to": 51
+        },
+        {
+          "text": "lo acuerdas con tu asesor.",
+          "from": 51,
+          "to": 95
+        }
+      ],
+      "words": [
+        {
+          "w": "si",
+          "f": 0
+        },
+        {
+          "w": "necesitas",
+          "f": 7
+        },
+        {
+          "w": "un",
+          "f": 22
+        },
+        {
+          "w": "plan",
+          "f": 25
+        },
+        {
+          "w": "de",
+          "f": 31
+        },
+        {
+          "w": "pagos",
+          "f": 34
+        },
+        {
+          "w": "lo",
+          "f": 47
+        },
+        {
+          "w": "acuerdas",
+          "f": 50
+        },
+        {
+          "w": "con",
+          "f": 64
+        },
+        {
+          "w": "tu",
+          "f": 69
+        },
+        {
+          "w": "asesor",
+          "f": 72
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "tipo": "cierre",
+      "texto": "Cualquier duda, escríbenos por WhatsApp.",
+      "voz": "Cualquier duda, escríbenos por WhatsApp.",
+      "audio": "voz/proceso-pago/JcWDFG8DiES2OzGhZJUJ/s4.mp3",
+      "lead": 10,
+      "voiceFrames": 71,
+      "frames": 231,
+      "chunks": [
+        {
+          "text": "Cualquier duda, escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 67
+        }
+      ],
+      "words": [
+        {
+          "w": "cualquier",
+          "f": 0
+        },
+        {
+          "w": "duda",
+          "f": 14
+        },
+        {
+          "w": "escríbenos",
+          "f": 25
+        },
+        {
+          "w": "por",
+          "f": 42
+        },
+        {
+          "w": "whatsapp",
+          "f": 47
+        }
+      ]
+    }
+  ]
+}

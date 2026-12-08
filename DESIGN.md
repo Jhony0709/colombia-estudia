@@ -94,5 +94,6 @@ Antes de construir o cambiar una pantalla: `frontend-colombia-estudia` (frontera
 cliente/servidor, elección de duración dentro de la escala, autocrítica antes de cerrar).
 Todo en tokens (el barrido `/audit-ui` de ui-craft-colombia-estudia es obligatorio antes
 de cerrar trabajo visual). Todo componente interactivo se prueba con teclado antes del PR.
-Story con addon-a11y por componente. Componentes retirados no se borran. Pruebas en
+Story con addon-a11y por componente. Componentes retirados no se borran, salvo los que sustituye Fluxus (3/12,
+`PRODUCT_DECISIONS.md`). Pruebas en
 dispositivo y con lector de pantalla: Jhonny.

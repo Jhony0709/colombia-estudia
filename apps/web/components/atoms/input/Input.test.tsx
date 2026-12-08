@@ -47,14 +47,14 @@ describe('Input', () => {
     expect(input).toHaveValue('pasted-text');
   });
 
-  it('applies error border when hasError', () => {
+  it('marks the field invalid when hasError', () => {
     render(<Input hasError />);
-    expect(screen.getByRole('textbox')).toHaveClass('border-status-error-base');
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('applies normal border when not hasError', () => {
+  it('is not invalid without hasError', () => {
     render(<Input />);
-    expect(screen.getByRole('textbox')).toHaveClass('border-border');
+    expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
   });
 
   it('disabled input cannot receive input', async () => {
@@ -66,16 +66,16 @@ describe('Input', () => {
     expect(input).toHaveValue('initial');
   });
 
-  it('disabled input has cursor-not-allowed class, not opacity', () => {
+  it('disabled input has no opacity class', () => {
     render(<Input disabled />);
-    const input = screen.getByRole('textbox');
-    expect(input).toHaveClass('cursor-not-allowed');
-    expect(input.className).not.toMatch(/opacity/);
+    expect(screen.getByRole('textbox').className).not.toMatch(/opacity/);
   });
 
-  it('has minimum touch target size', () => {
+  it('is the Fluxus input at the control height', () => {
     render(<Input />);
-    expect(screen.getByRole('textbox')).toHaveClass('min-h-touch');
+    const input = screen.getByRole('textbox');
+    expect(input).toHaveClass('fx-input');
+    expect(input).toHaveAttribute('data-size', 'md');
   });
 
   it('accepts custom className', () => {

@@ -19,9 +19,9 @@ import { Page, PageHeader, PageSection } from '@/components/templates/page';
 import { PageHelp } from '@/components/organisms/page-help';
 import { listCurriculum } from '@/features/admin/server/curriculum.service';
 import { LessonBrowser } from '../lesson-browser';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
-import { BookOpen, CircleCheck, FilePen, Upload } from 'lucide-react';
+import { BookOpen, CircleCheck, FilePen, Upload } from '@/components/atoms/icon';
 
 export const metadata: Metadata = { title: 'Temas' };
 
@@ -48,7 +48,8 @@ export default async function LessonsPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('lessons') }]}
           />

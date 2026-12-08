@@ -11,6 +11,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { Landing } from '@/features/marketing/landing';
+import { publicRating } from '@/features/feedback/server/public-rating.service';
 import { botContext } from '@/features/messaging/server/facts.service';
 import { cop } from '@/features/messaging/facts';
 
@@ -37,15 +38,16 @@ export default async function HomePage() {
   // El contacto sale de la institución (tenant ya resuelto), no de variables de entorno.
   const { name, supportEmail, supportPhone, dataPolicyUrl } = ctx.institution;
   // Los mismos precios que el bot y `/cuanto-cuesta-el-bachillerato` (23/11).
-  const { facts: f } = await botContext(ctx.institution.id);
+  const [{ facts: f }, rating] = await Promise.all([
+    botContext(ctx.institution.id),
+    publicRating(ctx.institution.id),
+  ]);
   return (
     <Landing
       institution={{ name, supportEmail, supportPhone, dataPolicyUrl }}
       signedIn={ctx.person !== null}
-      prices={{
-        modulePrice: cop(f.modulePrice),
-        total: cop(f.modules * f.modulePrice + f.graduationFee),
-      }}
+      prices={{ modulePrice: cop(f.modulePrice) }}
+      rating={rating}
     />
   );
 }

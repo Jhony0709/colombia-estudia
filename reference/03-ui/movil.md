@@ -319,16 +319,18 @@ pasa el validador de contraste de Fluxus. No se edita a mano. Equivalencias: `03
 
 Los tokens de ALBA sin sitio en Fluxus van en el mismo tema bajo `app.` (SPEC de Fluxus §15.9),
 con los valores del contrato: `app.surface.note`, `app.status.locked.{base,muted,on-base}` y
-`app.brand.{yellow,on-yellow,red}`. Se leen con `useTheme<typeof theme>()`, que da las claves
+`app.brand.{yellow,on-yellow}`. Se leen con `useTheme<typeof theme>()`, que da las claves
 exactas: una mal escrita no compila.
 
 **Claro y oscuro:** siguen al sistema (`userInterfaceStyle: "automatic"` en
 `apps/mobile/app.json`; en Android lo aplica `expo-system-ui`, aprobado el 27/11), salvo que el
 estudiante elija otra en Perfil (30/11).
 
-**Marca (30/11):** `app.brand.navy` (`#0D2E6E`), `app.brand.blue` (`#0047BA`), `app.brand.sky`
-(`#3B82F6`, solo en las olas) y `app.brand.on-navy`/`on-navy-muted` para el texto sobre el azul
-marino. Iguales en claro y oscuro, como el amarillo.
+**Marca (30/11; paleta ALBA desde el 2/12):** `app.brand.navy` (`#0D2B5B`), `app.brand.blue`
+(el `accent.base` claro, `#2563EB`), `app.brand.sky` (`#60A5FA`, solo en las olas) y
+`app.brand.on-navy`/`on-navy-muted` para el texto sobre el azul marino. Iguales en claro y oscuro,
+como el amarillo. Salen de `packages/design-tokens` como el resto (`03-ui/tokens.md`, «Tema
+nativo»).
 
 **Letra:** Atkinson Hyperlegible Next en tres caras estáticas (400, 600, 700) sacadas del mismo
 variable de la web (`apps/web/app/fonts/README.md`), cargadas con `expo-font` y pasadas a

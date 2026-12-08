@@ -55,6 +55,8 @@ export interface PageHeaderProps {
   title: string;
   /** One or two lines saying what this screen is for. */
   description?: ReactNode;
+  /** La descripción solo desde `sm`: en el teléfono, las pantallas de atender van directo a la lista. */
+  descriptionFromSm?: boolean;
   /** The one primary action. Everything else belongs in the content. */
   action?: ReactNode;
   /** Breadcrumb or back link, rendered above the overline. */
@@ -66,6 +68,7 @@ export function PageHeader({
   overlineFromLg = false,
   title,
   description,
+  descriptionFromSm = false,
   action,
   back,
 }: PageHeaderProps) {
@@ -93,7 +96,16 @@ export function PageHeader({
           </h1>
           {/* Subrayado corto de marca (manual, 19/9). Decorativo: `brand.yellow` nunca porta estado ni texto. */}
           <span aria-hidden="true" className="bg-brand-yellow rounded-pill block h-1 w-10" />
-          {description && <p className="type-body text-text-muted max-w-prose">{description}</p>}
+          {description && (
+            <p
+              className={cn(
+                'type-body text-text-muted max-w-prose',
+                descriptionFromSm && 'hidden sm:block'
+              )}
+            >
+              {description}
+            </p>
+          )}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>

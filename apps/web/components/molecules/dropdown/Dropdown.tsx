@@ -9,51 +9,35 @@
  * `endContent`, `shortcut` y `color="danger"`; el menú admite `onAction(key)` además del
  * `onSelect` de cada ítem.
  *
- * Por debajo sigue Radix DropdownMenu: teclado (flechas, Home/End, letra), foco, `Escape`,
- * cierre al pulsar fuera, portal y colocación. Lo que pone `motion` es la entrada y la
- * salida —escala 0.95 → 1 con muelle, y el fundido al cerrar, que Radix por sí solo no puede
- * animar porque desmonta el contenido de golpe—. Con movimiento reducido (sistema o plataforma) no hay
- * animación: aparece y desaparece, sin más.
+ * Por debajo es el `Menu` de Fluxus (plan/14-fluxus-web.md, fase 4): teclado (flechas,
+ * Home/End, letra), foco, `Escape`, cierre al pulsar fuera, capa superior y colocación. El
+ * disparador puede ir dentro de un `Tooltip`: Fluxus baja hasta el botón.
  *
- * Colores solo por token (`surface`, `text`, `border`, `status`): un ítem `danger` tiñe el
- * texto, no el bloque (§7: el rojo señala, no grita).
+ * Colores solo por token: un ítem `danger` tiñe el texto, no el bloque (§7: el rojo señala,
+ * no grita).
  */
 
-import * as Radix from '@radix-ui/react-dropdown-menu';
-import { AnimatePresence, motion } from 'motion/react';
-import { useMotionReduced } from '@/lib/motion/use-motion-reduced';
-import { Check } from 'lucide-react';
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import {
+  Children,
+  cloneElement,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import {
+  Menu as FxMenu,
+  MenuGroup,
+  MenuItem as FxMenuItem,
+  MenuItemRadio,
+  MenuSeparator,
+} from '@fluxus-ui/ui/react';
 
-// ─────────────────────────── contexto ───────────────────────────
+const MenuContext = createContext<{ onAction?: (key: string) => void }>({});
 
-interface OpenContextValue {
-  open: boolean;
-}
-
-/**
- * El `open` de la raíz, para `AnimatePresence`: Radix desmonta el contenido al cerrar y la
- * salida no se vería; con `forceMount` lo deja montado y aquí se decide cuándo se va.
- */
-const OpenContext = createContext<OpenContextValue>({ open: false });
-
-interface MenuContextValue {
-  onAction?: (key: string) => void;
-}
-
-const MenuContext = createContext<MenuContextValue>({});
-
-/**
- * Una sección con `selectionMode="single"` convierte sus ítems en radios (Radix
- * `RadioGroup`/`RadioItem`): el elegido lleva una marca y `aria-checked`, y el lector de
- * pantalla anuncia «opción 2 de 3, seleccionada». Es lo que HeroUI llama `selectedKeys`.
- */
-interface SelectionContextValue {
-  selectedKey: string | null;
-}
-
-const SelectionContext = createContext<SelectionContextValue | null>(null);
+/** Una sección con `selectionMode="single"`: sus ítems son `menuitemradio`. */
+const SelectionContext = createContext<boolean>(false);
 
 // ─────────────────────────── raíz y disparador ───────────────────────────
 
@@ -64,25 +48,61 @@ export interface DropdownProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+function hasTrigger(node: ReactNode): boolean {
+  if (!isValidElement<{ children?: ReactNode }>(node)) return false;
+  if (node.type === DropdownTrigger) return true;
+  return Children.toArray(node.props.children).some(hasTrigger);
+}
+
+/** El disparador sin su envoltorio `DropdownTrigger`, aunque vaya dentro de un `Tooltip`. */
+function unwrapTrigger(node: ReactElement<{ children?: ReactNode }>): ReactElement {
+  if (node.type === DropdownTrigger) return Children.only(node.props.children) as ReactElement;
+  const inner = Children.toArray(node.props.children).find(hasTrigger) as ReactElement<{
+    children?: ReactNode;
+  }>;
+  return cloneElement(node, {}, unwrapTrigger(inner));
+}
+
+const PLACEMENT = {
+  'bottom-start': 'bottom-start',
+  'bottom-center': 'bottom-start',
+  'bottom-end': 'bottom-end',
+  'top-start': 'top-start',
+  'top-center': 'top-start',
+  'top-end': 'top-end',
+} as const;
+
 export function Dropdown({ children, open, onOpenChange }: DropdownProps) {
-  const [inner, setInner] = useState(false);
-  const isOpen = open ?? inner;
-  const setOpen = (next: boolean) => {
-    setInner(next);
-    onOpenChange?.(next);
-  };
+  const found: { trigger?: ReactElement; menu?: DropdownMenuProps } = {};
+  Children.forEach(children, (child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return;
+    if (child.type === DropdownMenu) found.menu = child.props as unknown as DropdownMenuProps;
+    else if (hasTrigger(child)) found.trigger = unwrapTrigger(child);
+  });
+  const { trigger, menu } = found;
+  if (!trigger || !menu) return null;
+  const { 'aria-label': label, align = 'end', side = 'bottom', onAction, className } = menu;
+  const vertical = side === 'top' ? 'top' : 'bottom';
+
   return (
-    <OpenContext.Provider value={{ open: isOpen }}>
-      <Radix.Root open={isOpen} onOpenChange={setOpen} modal={false}>
-        {children}
-      </Radix.Root>
-    </OpenContext.Provider>
+    <MenuContext.Provider value={{ onAction }}>
+      <FxMenu
+        trigger={trigger}
+        label={label}
+        placement={PLACEMENT[`${vertical}-${align}`]}
+        open={open}
+        onOpenChange={onOpenChange}
+        className={className}
+      >
+        {menu.children}
+      </FxMenu>
+    </MenuContext.Provider>
   );
 }
 
-/** Envuelve el botón que abre el menú. `asChild`: el hijo ES el botón, con sus aria. */
+/** Envuelve el botón que abre el menú: el hijo ES el botón. */
 export function DropdownTrigger({ children }: { children: ReactNode }) {
-  return <Radix.Trigger asChild>{children}</Radix.Trigger>;
+  return <>{children}</>;
 }
 
 // ─────────────────────────── menú ───────────────────────────
@@ -98,59 +118,9 @@ export interface DropdownMenuProps {
   className?: string;
 }
 
-const ENTER = { opacity: 1, scale: 1, y: 0 } as const;
-const EXIT = { opacity: 0, scale: 0.95, y: -4 } as const;
-
-export function DropdownMenu({
-  'aria-label': ariaLabel,
-  children,
-  align = 'end',
-  side = 'bottom',
-  onAction,
-  className,
-}: DropdownMenuProps) {
-  const { open } = useContext(OpenContext);
-  const reduced = useMotionReduced();
-
-  return (
-    <MenuContext.Provider value={{ onAction }}>
-      <AnimatePresence>
-        {open && (
-          <Radix.Portal forceMount>
-            <Radix.Content
-              forceMount
-              aria-label={ariaLabel}
-              align={align}
-              side={side}
-              sideOffset={6}
-              collisionPadding={8}
-              asChild
-            >
-              <motion.div
-                initial={reduced ? false : EXIT}
-                animate={ENTER}
-                exit={reduced ? undefined : EXIT}
-                transition={
-                  reduced
-                    ? { duration: 0 }
-                    : { type: 'spring', stiffness: 500, damping: 32, mass: 0.6 }
-                }
-                style={{ transformOrigin: 'var(--radix-dropdown-menu-content-transform-origin)' }}
-                className={cn(
-                  'bg-surface-raised border-border-muted rounded-card elevation-floating min-w-52 border p-1',
-                  'max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto',
-                  'z-20 outline-none',
-                  className
-                )}
-              >
-                {children}
-              </motion.div>
-            </Radix.Content>
-          </Radix.Portal>
-        )}
-      </AnimatePresence>
-    </MenuContext.Provider>
-  );
+/** Lo lee `Dropdown`; no pinta nada por sí solo. */
+export function DropdownMenu(_props: DropdownMenuProps) {
+  return null;
 }
 
 // ─────────────────────────── sección ───────────────────────────
@@ -168,8 +138,6 @@ export interface DropdownSectionProps {
   layout?: 'column' | 'row';
 }
 
-const LABEL_CLASS = 'type-caption text-text-muted px-3 pt-2 pb-1';
-
 export function DropdownSection({
   title,
   showDivider = false,
@@ -179,37 +147,30 @@ export function DropdownSection({
   onSelectionChange,
   layout = 'column',
 }: DropdownSectionProps) {
-  const groupClass = layout === 'row' ? 'flex items-center gap-1 px-1 py-1' : undefined;
-  const body =
-    selectionMode === 'single' ? (
-      <SelectionContext.Provider value={{ selectedKey }}>
-        <Radix.RadioGroup
-          value={selectedKey ?? undefined}
-          onValueChange={onSelectionChange}
-          className={groupClass}
-        >
-          {title && <Radix.Label className={LABEL_CLASS}>{title}</Radix.Label>}
-          {children}
-        </Radix.RadioGroup>
-      </SelectionContext.Provider>
-    ) : (
-      <Radix.Group className={groupClass}>
-        {title && <Radix.Label className={LABEL_CLASS}>{title}</Radix.Label>}
-        {children}
-      </Radix.Group>
-    );
-
+  const single = selectionMode === 'single';
+  const grouped = title !== undefined || single || layout === 'row';
   return (
     <>
-      {body}
-      {showDivider && <DropdownSeparator />}
+      {grouped ? (
+        <MenuGroup
+          label={title}
+          value={single ? (selectedKey ?? '') : undefined}
+          onValueChange={single ? onSelectionChange : undefined}
+          layout={layout === 'row' ? 'row' : undefined}
+        >
+          <SelectionContext.Provider value={single}>{children}</SelectionContext.Provider>
+        </MenuGroup>
+      ) : (
+        children
+      )}
+      {showDivider && <MenuSeparator />}
     </>
   );
 }
 
 /** La raya que separa lo ocasional de lo que no tiene vuelta atrás. */
 export function DropdownSeparator() {
-  return <Radix.Separator className="bg-border-muted my-1 h-px" />;
+  return <MenuSeparator />;
 }
 
 // ─────────────────────────── ítem ───────────────────────────
@@ -226,19 +187,12 @@ export interface DropdownItemProps {
   endContent?: ReactNode;
   /** Atajo de teclado, escrito como se pulsa («⌘N»). Solo informativo. */
   shortcut?: string;
-  /**
-   * `danger` borra o deshace algo. Tiñe el texto con `status.error`, no el bloque: el rojo
-   * señala, no grita (§7). Va al final, detrás de un separador.
-   */
+  /** `danger` borra o deshace algo: tiñe el texto, no el bloque (§7). */
   color?: 'default' | 'danger';
   disabled?: boolean;
   onSelect?: () => void;
   className?: string;
-  /**
-   * Solo el icono, cuadrado: `children` pasa a ser el nombre para el lector de pantalla y
-   * el tooltip no hace falta porque el elegido se ve por el fondo. Para filas de tres o
-   * cuatro opciones que se reconocen por el icono (tema, densidad).
-   */
+  /** Solo el icono, en una sección en fila: `children` es el nombre para el lector. */
   iconOnly?: boolean;
   /** Título en hasta dos líneas y todo alineado arriba: avisos, no acciones (5/10). */
   multiline?: boolean;
@@ -255,82 +209,37 @@ export function DropdownItem({
   disabled = false,
   onSelect,
   className,
-  iconOnly = false,
   multiline = false,
 }: DropdownItemProps) {
   const { onAction } = useContext(MenuContext);
-  const selection = useContext(SelectionContext);
-
+  const single = useContext(SelectionContext);
   const handleSelect = () => {
     onSelect?.();
     if (itemKey !== undefined) onAction?.(itemKey);
   };
+  const end =
+    endContent ??
+    (shortcut ? (
+      <kbd className="type-caption text-text-muted border-border-muted rounded-control border px-1.5 font-sans">
+        {shortcut}
+      </kbd>
+    ) : undefined);
+  const shared = {
+    icon: startContent,
+    description,
+    end,
+    lines: multiline ? (2 as const) : (1 as const),
+    tone: color === 'danger' ? ('danger' as const) : undefined,
+    disabled,
+    onSelect: handleSelect,
+    className,
+  };
 
-  const itemClass = cn(
-    'rounded-control min-h-touch flex cursor-pointer items-center outline-none',
-    iconOnly ? 'min-w-touch justify-center px-0' : 'gap-3 px-3 py-1.5',
-    multiline && 'items-start py-2',
-    'duration-fast ease-standard transition-colors',
-    'data-[highlighted]:bg-surface-sunken data-[state=checked]:bg-surface-sunken',
-    // Deshabilitado con su color, no con opacidad: `text.subtle` sigue cumpliendo 4.5:1.
-    disabled && 'text-text-subtle cursor-default',
-    !disabled && color === 'danger' && 'text-status-error-base',
-    !disabled && color === 'default' && 'text-text',
-    className
-  );
-
-  const content = iconOnly ? (
-    <>
-      <span className="flex shrink-0 items-center [&>svg]:size-[18px]">{startContent}</span>
-      <span className="sr-only">{children}</span>
-    </>
+  return single ? (
+    <MenuItemRadio value={itemKey ?? ''} {...shared}>
+      {children}
+    </MenuItemRadio>
   ) : (
-    <>
-      {startContent && (
-        <span className="flex shrink-0 items-center [&>svg]:size-4">{startContent}</span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className={cn('type-body block', multiline ? 'line-clamp-2' : 'truncate')}>
-          {children}
-        </span>
-        {description && (
-          <span
-            className={cn('type-caption block', disabled ? 'text-text-subtle' : 'text-text-muted')}
-          >
-            {description}
-          </span>
-        )}
-      </span>
-      {shortcut && (
-        <kbd className="type-caption text-text-muted border-border-muted rounded-control shrink-0 border px-1.5 font-sans">
-          {shortcut}
-        </kbd>
-      )}
-      {endContent && <span className="flex shrink-0 items-center">{endContent}</span>}
-      {selection && (
-        <Radix.ItemIndicator className="flex shrink-0 items-center">
-          <Check aria-hidden className="size-4" />
-        </Radix.ItemIndicator>
-      )}
-    </>
-  );
-
-  if (selection) {
-    return (
-      <Radix.RadioItem
-        value={itemKey ?? ''}
-        disabled={disabled}
-        onSelect={handleSelect}
-        className={itemClass}
-      >
-        {content}
-      </Radix.RadioItem>
-    );
-  }
-
-  return (
-    <Radix.Item disabled={disabled} onSelect={handleSelect} className={itemClass}>
-      {content}
-    </Radix.Item>
+    <FxMenuItem {...shared}>{children}</FxMenuItem>
   );
 }

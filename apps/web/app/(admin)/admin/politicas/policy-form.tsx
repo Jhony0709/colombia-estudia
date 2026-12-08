@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
-import { Label } from '@/components/atoms/label';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 export function PolicyForm({
   initial,
@@ -85,17 +85,17 @@ function Flag({
   warning: string;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <input
+    <div>
+      <Checkbox
         id={id}
-        type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         aria-describedby={`${id}-hint`}
-        className="border-border mt-1 size-5 shrink-0 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]"
-      />
-      <div>
-        <Label htmlFor={id}>{label}</Label>
+        className="type-body-emphasis"
+      >
+        {label}
+      </Checkbox>
+      <div className="ps-[1.625rem]">
         <p id={`${id}-hint`} className="type-caption text-text-muted m-0">
           {hint}
         </p>

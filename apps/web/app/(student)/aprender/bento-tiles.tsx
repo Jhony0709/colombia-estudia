@@ -7,7 +7,7 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { ArrowRight, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, Mail, MessageCircle } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 import type { OutlineModule } from '@/features/learn/server/cohort.service';
 import type { StudyActivity } from '@/features/learn/server/activity.service';

@@ -23,6 +23,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { Card as Surface } from '@fluxus-ui/ui/markup';
 import { cn } from '@/lib/utils';
 
 export interface CardProps {
@@ -98,26 +99,24 @@ export function Card({
     </>
   );
 
-  const shell = cn(
-    'bg-surface-base border-border-muted rounded-card elevation-resting border p-5 space-y-3',
-    className
-  );
+  // La superficie es la `Card` de Fluxus (3/12, plan/14-fluxus-web.md): borde, radio, relleno y fondo.
+  const shell = cn('elevation-resting space-y-3', className);
 
   // Con título es una región con nombre y se puede saltar a ella; sin título, un `div`
   // anunciado como región sería una región que no se sabe decir.
   if (labelledBy) {
     return (
-      <section aria-labelledby={labelledBy} className={shell}>
+      <Surface as="section" aria-labelledby={labelledBy} className={shell}>
         {body}
-      </section>
+      </Surface>
     );
   }
 
   return title ? (
-    <section aria-labelledby={headingId} className={shell}>
+    <Surface as="section" aria-labelledby={headingId} className={shell}>
       {body}
-    </section>
+    </Surface>
   ) : (
-    <div className={shell}>{body}</div>
+    <Surface className={shell}>{body}</Surface>
   );
 }

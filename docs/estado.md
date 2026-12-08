@@ -8660,3 +8660,1527 @@ pagos ni link vigente.
 `component-charge.service.test.ts`; la de plantillas de correo no corre en la copia), ESLint,
 depcruise, knip de `apps/web`, prettier. **Sin verificar:** en el navegador y contra Bold (las llaves
 de ALBA ya están en Vercel, producción; el webhook de producción se creó en Bold el 1/12 con venta aprobada, venta rechazada y anulación aprobada; aún no ha recibido eventos). La app móvil no cambia.
+
+## 2026-12-02 — Estudio: Fluxus en la web y la marca ALBA en el producto
+
+Decisión: `PRODUCT_DECISIONS.md`, «Fluxus también en la web, con la marca ALBA». Plan nuevo:
+`plan/14-fluxus-web.md` (lo que hay, lo que bloquea, mapa de componentes, fases y el pedido para
+el chat de Fluxus). **Sin código.**
+
+**Probado (en la nube):** `@fluxus-ui/ui@0.18.0` no instala con `icons@0.4.0`; el tema de la app
+vale para el generador web; trece componentes renderizan en servidor con React 18.3.1; la CSP de
+ALBA bloquea los estilos en línea de Fluxus; el reset de Tailwind cabe en una capa.
+**Sin verificar:** Safari y Firefox, y qué navegadores usan los estudiantes.
+
+## 2026-12-02 — Fluxus en la web: riesgo de la CSP medido y paleta ALBA aprobada
+
+`plan/14-fluxus-web.md`: sección nueva «CSP: el riesgo medido» (prueba en Chromium de las tres
+políticas con HTML inyectado) y el pedido para el chat de Fluxus, ampliado. Jhonny aprobó la
+paleta ALBA para el producto (`PRODUCT_DECISIONS.md`, 2/12). **Sin código.** Siguen como
+propuesta la CSP, la tipografía y el fichero único de tema.
+
+## 2026-12-02 — Fluxus en la web: la CSP no se abre; Lexend en títulos
+
+Jhonny: la CSP se conserva y Lexend va en los títulos (`PRODUCT_DECISIONS.md`, 2/12). El plan
+(`plan/14-fluxus-web.md`) propone cómo se adapta Fluxus: lo fijo al CSS del paquete, lo de escala
+acotada por atributo y tabla de reglas, lo vivo por `el.style`. **Probado (en la nube, Chromium,
+CSP de ALBA):** las tres vías, cero violaciones. **Sin código.**
+
+## 2026-12-02 — Fluxus 0.19 auditado para la web; falta publicarlo
+
+Fluxus entregó `ui` 0.19.0, `core`/`react` 0.14.0 e `icons` 0.5.0 (su SPEC §14.50), sin publicar.
+**Probado (en la nube, compilado desde sus fuentes, React 18.3.1, Chromium):** instalan juntos; con
+la CSP de ALBA, 0 violaciones con y sin JavaScript; ningún `style` en el HTML del servidor ni
+`<style>` insertado. Detalle en `plan/14-fluxus-web.md`, «Fase 0». **Sin código en ALBA:** no se
+pueden instalar hasta que estén en npm.
+
+## 2026-12-02 — Fluxus instalado en la web; la app sube a `icons` 0.5.0
+
+`apps/web/package.json`: `@fluxus-ui/ui` 0.19.0, `core` y `react` 0.14.0, `icons` 0.5.0.
+`apps/mobile/package.json`: `icons` 0.5.0. `pnpm-lock.yaml` con solo esos cambios. `data-fx-motion`
+en `<html>` y en `applyMotionPreference`. `knip.json` ignora los cuatro paquetes hasta el primer
+import. Ninguna pantalla cambia.
+
+**Verificado (en la nube):** el lockfile pasa `--frozen-lockfile` con pnpm 9.15.9; web: `tsc`,
+ESLint, knip y las pruebas de movimiento y preferencias; app, con `icons` 0.5.0 y `core` 0.14.0:
+`tsc` y 225 pruebas; la huella de `@expo/fingerprint` da el mismo hash con `icons` 0.4.0 y 0.5.0.
+**Sin verificar:** el build de Vercel y la huella en EAS (tiene que seguir en `8cb3476` para que
+`eas update` llegue al build de las tiendas).
+
+## 2026-12-02 — Fase 1 de `plan/14-fluxus-web.md`: paleta ALBA y Lexend en títulos
+
+`packages/design-tokens/src/values/{light,dark}.ts`: acento, enlace, info y foco con la paleta
+ALBA; marca `yellow`, `onYellow`, `navy`, `onNavy`, `onNavyMuted` y `sky`, sin `red`
+(`contract/semantic-tokens.ts`, `contract/pairs.ts`). El plugin define `--brand-*` y
+`--font-heading`, que pone Lexend en `.type-display`, `.type-heading` y `.type-subheading`;
+`apps/web/app/layout.tsx` añade `lexend.variable`. El tema de la app se genera desde esos valores
+(`packages/scripts/theme/native.ts`, `theme:native`): `alba.tokens.json`, `alba.ts` y su prueba.
+Documentado en `reference/03-ui/tokens.md` y `movil.md`. La capa `alba.base` y el puente
+`--fx-*` pasan a la fase 2.
+
+**Verificado (en la nube):** contraste 94/94 y `tsc` de design-tokens; web: `tsc`, 1763 pruebas
+(la de plantillas de correo no corre en la copia), ESLint, `next build` (con la respuesta de
+Google Fonts simulada: la nube no llega a Google) y en Chromium títulos en Lexend 700, texto en
+Atkinson y `--accent-base` `#2563EB`; app: `tsc` y 225 pruebas; `theme:native --check` sin
+diferencias. **Sin verificar:** las pantallas con datos (la copia no tiene base), el modo oscuro
+en el navegador, el build de Vercel y la app en un teléfono.
+
+## 2026-12-02 — Fase 2a de `plan/14-fluxus-web.md`: Fluxus cargado con el tema ALBA
+
+`apps/web/app/fluxus/alba.css`, generado desde `alba.tokens.json` por
+`apps/web/scripts/fluxus-theme.mjs` (`theme:fluxus`, modo por atributo). `app/layout.tsx` importa
+`tokens-attr.css`, `alba.css`, `engine.css` y `scales.css` después de `globals.css`, y pone
+`data-fx-theme="alba"` y `data-fx-mode` (`themeFxMode`, `lib/theme/theme.ts`; `applyTheme` lo
+cambia). `globals.css` declara el orden de capas y mete `@tailwind base` en `alba.base`;
+`--fx-font-sans` apunta a Atkinson. `knip.json` deja de ignorar `@fluxus-ui/ui`;
+`.prettierignore`, `alba.css`. Prueba nueva: `__tests__/unit/theme/fluxus-theme.test.ts`.
+Documentado en `reference/03-ui/tokens.md`, «Fluxus en la web», y en el plan. Ninguna pantalla
+cambia. El plugin no apunta a `--fx-*` (decidido en el plan, «Fase 2a»).
+
+**Verificado (en la nube):** web: `tsc`, 1766 pruebas (la de plantillas de correo no corre en la
+copia), ESLint, depcruise, knip, prettier, `next build`; en Chromium, con una página de prueba
+que no entra al repo, siete componentes de Fluxus con la paleta ALBA en claro, oscuro y «el de mi
+equipo», y sin violaciones de CSP nuevas. **Sin verificar:** Safari y Firefox, el build de
+Vercel, las pantallas con datos. **Pendiente para la 2b:** altura de `Button`, cifra de `Stat` y
+títulos en Lexend (plan, «Fase 2a»).
+
+## 2026-12-02 — Fluxus: alturas de ALBA y regresión de cifras de la fase 1
+
+**Error de la fase 1 (entrada «Fase 1 de `plan/14-fluxus-web.md`», arriba):** al poner Lexend en
+`.type-display`, `.type-heading` y `.type-subheading`, cinco cifras con `tabular-nums` en esos
+roles pasaron a una letra sin `tnum` (`StatCard.tsx:38`, `opiniones/page.tsx:104`,
+`bento-tiles.tsx:77` y `:110`, `RatingScale.tsx:61`). Corregido en
+`packages/design-tokens/src/tailwind-plugin.ts`: `.type-*.tabular-nums` vuelve a `--font-sans`.
+
+`apps/web/app/globals.css`: `--fx-control-h-md` y `--fx-button-h` siguen a
+`--density-control-height`. En `plan/14-fluxus-web.md` («Fase 2a») quedan corregidos dos huecos
+mal descritos por mí (la cifra de `Stat` y los títulos). Documentado en
+`reference/03-ui/tokens.md` y `layout-y-componentes.md`.
+
+**Verificado (en la nube, build de producción, Chromium, página de prueba que no entra al
+repo):** botón de Fluxus a 44 px (36 en compacta, 48 en cómoda), igual que el de ALBA; cifra
+tabular en `type-heading` en Atkinson y título sin cifra en Lexend; `Stat` en Atkinson con
+`tabular-nums`. Contraste 94/94, `tsc` de design-tokens y de la web. **Sin verificar:** las cinco
+pantallas afectadas con datos.
+
+## 2026-12-02 — Estudio: pauta en buscadores (Google Ads)
+
+Plan nuevo: `plan/15-pauta.md` (diagnóstico de las páginas públicas, medición de conversiones,
+destinos, campañas, Search Console). Todo es **PROPUESTA**; **sin código**. Se propone medir sin
+etiqueta en el navegador (identificador del clic en el servidor, código corto en el mensaje de
+WhatsApp, subida por la Data Manager API) y no activar la pauta hasta llenar razón social y
+NIT, unificar el precio en la FAQ y actualizar la política de datos. La institución aliada no se
+nombra (Ana, 2/12: se asigna al inscribirse); queda por decidir cómo sostener «registrado ante el
+Ministerio» en la portada.
+
+**Medido (producción, Chrome de escritorio, no Lighthouse):** pilares con LCP en el `<h1>` por
+debajo de 1 s y CLS 0 en la portada; `/preguntas-frecuentes` y el pilar Bogotá aún dicen
+«escríbenos» para el precio; `/quienes-somos` sin razón social ni NIT.
+**Sin verificar:** Lighthouse móvil (ni `:3030` ni producción alcanzables desde los shells) y
+volúmenes de Keyword Planner. **Cambia el plan 13:** ALBA, 100 % virtual, no parece elegible para
+Perfil de Empresa de Google (pendiente de decidir).
+
+## 2026-12-02 — Fase 2b de `plan/14-fluxus-web.md`: `Badge` es el de Fluxus
+
+Los 30 ficheros que importaban `@/components/atoms/badge` usan `Badge` de `@fluxus-ui/ui/markup`
+con `tone` (`error` pasa a `danger`; `BadgeVariant` a `Tone`); `StatusBadge` igual, con su prueba
+mirando `data-tone`. `components/atoms/badge` (con su prueba y su historia) borrada.
+`app/layout.tsx` importa `@fluxus-ui/ui/badge.css`. Comentario de `contract/pairs.ts` al día.
+Documentado en `reference/03-ui/layout-y-componentes.md`, «Badge». Cambio visible: peso 600 y
+borde en `neutral`.
+
+**Verificado (en la nube):** `tsc`, 1764 pruebas (dos menos: las de `Badge.test.tsx`; la de
+plantillas de correo no corre en la copia), ESLint, depcruise, knip, prettier. **Sin verificar:**
+las pantallas en el navegador con datos (pendiente en :3030 con sesión).
+
+## 2026-12-03 — Fluxus: el orden de las hojas, corregido; `Badge` verificado con datos
+
+**Error de la fase 2a (entrada del 2/12 «Fase 2a…», y mi mensaje de cierre):** di por bueno que
+«el CSS de `globals.css` llega antes que el de Fluxus» con un solo build de producción. En
+`next dev` (:3030) Next juntó las hojas en otro orden: `alba.css` antes que `tokens-attr.css`, los
+dos en `fx.tokens` y con la misma especificidad, así que la base de Fluxus pisaba al tema
+(`Badge` neutro con colores y peso de Fluxus; los tonos de estado sí salían, por ir en un
+selector más específico). Arreglo: `apps/web/app/fluxus/layers.css` (solo la declaración de
+capas) y todo Fluxus por `@import` al principio de `globals.css`; `app/layout.tsx` ya no importa
+hojas de Fluxus. Prueba nueva en `__tests__/unit/theme/fluxus-theme.test.ts`.
+
+**Verificado:** en la nube, `next dev` y build de producción (Chromium): orden de capas `alba.base`
+primero; tema ALBA en `<html>`; botón primario `#2563EB` a 44 px; badges con los colores de ALBA
+y peso 600. En :3030 con la cuenta de estudiante: el mismo orden de capas; `Mis pagos` con
+«Con cuota vencida» y «Vencida» en `danger` y «Pendiente» en `neutral`, colores de ALBA;
+`/aprender` con «0 %» y «$ 500» en Atkinson tabular (la regresión de la fase 1, corregida) y los
+títulos en Lexend. `tsc`, ESLint y las 4 pruebas de tema. Con la cuenta de equipo: `/personas`
+(cifras de `StatCard` en Atkinson tabular; 22 badges en cuatro tonos con los colores de ALBA),
+`/mensajes`, `/cohortes`, la cartera de una matrícula (también en oscuro, poniendo la clase y
+`data-fx-mode` solo en el DOM: los valores de oscuro de `alba.tokens.json`, exactos) y las
+opiniones de una cohorte («5 de 5» en Atkinson tabular). **Sin verificar:** `RatingScale` (el
+formulario de opinión del estudiante) y `/solicitudes` con solicitudes abiertas (no había).
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `EmptyState` es el de Fluxus
+
+Jhonny eligió el de Fluxus tal cual, con el título en `<p>` (`PRODUCT_DECISIONS.md`, 3/12). 32
+ficheros (50 usos, una historia incluida) importan `EmptyState` de `@fluxus-ui/ui/markup` con
+`titleAs="p"`; `description` pasa a hijo e `icon` al elemento. La línea de soporte
+(`supportEmail`, 15 usos) sale a `components/atoms/support-line` con el mismo texto.
+`components/molecules/empty-state` borrada, con su prueba y su historia: **error mío**, la borré
+antes de ver que `DESIGN.md:97` dice «componentes retirados no se borran»; Jhonny decidió
+hacer la excepción para lo que sustituye Fluxus (anotada en `DESIGN.md`, `PRODUCT_DECISIONS.md` y
+`reference/03-ui/layout-y-componentes.md`). `globals.css` importa `empty.css`.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas (las de `EmptyState.test.tsx` se fueron con la
+carpeta; la de plantillas de correo no corre en la copia), ESLint, depcruise, knip, prettier; los
+35 ficheros iguales en el Mac (md5). En :3030 con la cuenta de equipo: las opiniones de una
+cohorte vacía (título en `<p>` a 24 px, centrado) y `/personas` con un filtro sin resultados (la
+línea de soporte con el enlace en `#1D4ED8`). **Visto de paso, sin tocar:** con cero resultados,
+`/personas` dice «Mostrando 0–6 de 9».
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `Breadcrumbs` es el de Fluxus
+
+32 ficheros usan `Breadcrumbs` de `@fluxus-ui/ui/markup` con `link={Link}` (14 suman el import
+de `next/link`) y `label` en español: 26 ya lo pasaban; `personas/registros` usa su `tc`, y los
+otros cinco (`cohortes`, `personas`, `mensajes`, `mensajes/[conversationId]`, `solicitudes`)
+leen `crumbs.label` con un `getTranslations('crumbs')` nuevo. `components/molecules/breadcrumb`
+borrada. `globals.css` importa `breadcrumbs.css` y deja los enlaces y la página actual a 44 px
+de alto, como tenía el de ALBA. Cambio visible: separador `/` y texto a 14 px.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas, ESLint, depcruise, knip, prettier. La migración
+es un script determinista: aplicado en el Mac sobre sus ficheros da el mismo md5 que el resultado
+verificado en la nube. En :3030 (equipo): las migas de las opiniones de una cohorte con nombre
+«Migas», enlaces de 44 px, la última con `aria-current="page"`, y el clic navega por el router de
+Next sin recargar la página.
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `StatCard` sobre piezas de Fluxus
+
+Jhonny eligió conservar `StatCard` como composición de ALBA. `components/molecules/stat-card/
+StatCard.tsx` pinta `Card` (con `as={Link}` y `data-link` cuando hay `href`) y `Stat` de
+`@fluxus-ui/ui/markup`, con el icono de siempre; `globals.css` importa `card.css` y `stat.css` y
+pone la cifra al tamaño `display` (`.stat-card`). Los 11 ficheros que lo usan no cambian. Navegadores
+medidos por Jhonny en Vercel: 44 % WebKit (plan, «Fase 2b»); el área de estudiantes espera a verlo
+en Safari.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas, ESLint, depcruise, knip, prettier; los dos
+ficheros del Mac eran los de partida (md5) y quedaron como en la nube. En :3030 (`/personas`): las
+cuatro tarjetas como `<a>` con `data-link`, cifra a 30 px en Atkinson tabular, borde y radio de
+ALBA; con foco de teclado, anillo de 3 px en `#0D2B5B` a 3 px. **Sin verificar:** el estado `hover`.
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: la superficie de `Card` es la de Fluxus
+
+`components/atoms/card/Card.tsx` sigue siendo de ALBA (región con nombre, título, una o varias
+acciones) y pinta su superficie con `Card` de `@fluxus-ui/ui/markup` (`as="section"` cuando es
+región); conserva `elevation-resting` y `space-y-3`. Su prueba mira `fx-card` donde miraba
+`border`. Los 7 ficheros que la usan, todos del equipo, no cambian.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas (las 8 de `Card`), ESLint, depcruise, knip,
+prettier; los dos ficheros del Mac eran los de partida (md5). En :3030, el editor de un tema: las
+dos tarjetas con borde de 1 px en `border.muted`, radio 16, relleno 20, fondo blanco y sombra, y la
+región «Contenido del tema» con su nombre.
+
+## 2026-12-03 — Fluxus visto en Safari del Mac
+
+Con acceso de solo lectura a Safari (Jhonny abrió las pestañas): `/aprender`, `/personas` y las
+opiniones de una cohorte vacía en :3030 se pintan como en Chromium (migas, `StatCard`, `Badge`,
+`EmptyState`, títulos en Lexend, cifras en Atkinson). Es evidencia visual, no medida: no se leyeron
+estilos calculados ni la versión de Safari. **Sin verificar:** iPhone e iOS anterior a 15.4.
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `Alert` sobre `Message` de Fluxus
+
+Jhonny eligió conservar el icono. `components/atoms/alert/Alert.tsx` pinta `Message` de
+`@fluxus-ui/ui/markup` (`severity` → `tone`, `error` → `danger`; el rol lo pone Fluxus: `alert` en
+`danger`, `status` en lo demás) con el icono de ALBA dentro del cuerpo: la forma del icono sigue
+diciendo la severidad sin depender del color. Los 55 ficheros que lo usan no cambian. Su prueba
+mira `fx-message` y `data-tone` donde miraba las clases de fondo. `globals.css` importa
+`message.css`. Cambio visible: una franja de color a la izquierda y relleno de 12 px (antes 16).
+Pendiente pedir a Fluxus un `icon` en `Message`.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas (las 13 de `Alert`), ESLint, depcruise, knip,
+prettier; los tres ficheros del Mac eran los de partida (md5). En :3030, importar en una cohorte
+cerrada: aviso `warning` con franja, icono, colores de ALBA y rol `status`.
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `ProgressBar` sobre `Progress` de Fluxus
+
+`components/atoms/progress-bar/ProgressBar.tsx` conserva su API (`percent`, `label`, `tone`,
+`grow`) y pinta `Progress` de `@fluxus-ui/ui/react`: el servidor pone `data-fx-value` y el cliente
+mueve `--fx-progress` por `el.style`. `globals.css` importa `progress.css` y define `.progress-bar`
+(8 px, pista `surface.sunken`, relleno `accent.base`), `--on-accent` y `--grow` (la animación
+`chart-grow-x` de siempre). Los 9 ficheros que la usan no cambian.
+
+**Verificado:** en la nube, `tsc`, 1762 pruebas (las de `AttemptPlayer` leen la barra), ESLint,
+depcruise, knip, prettier; dos builds de producción para medir: +4 a 5 kB de primera carga en las
+rutas con barra, `/inicio` sin cambio. En :3030, `/personas/registros`: barras de 8 px con el
+relleno igual al valor, colores de ALBA y sin violaciones de CSP en la consola. **Sin verificar:**
+`tone="on-accent"` y `grow` con datos (esta cuenta no los muestra en `/aprender`), Safari, iPhone.
+
+## 2026-12-03 — Fase 2b de `plan/14-fluxus-web.md`: `Button` sobre `Button` de Fluxus
+
+`components/atoms/button/Button.tsx` es ahora un componente de cliente que pinta `Button` de
+`@fluxus-ui/ui/react` con la API de ALBA: `primary` por defecto, `quiet` → `ghost`, `size="lg"`
+con más relleno, `asChild` convierte el hijo (`Link` o `<a>`) en `as={…}` con sus props, y
+`type` nativo (`submit` si no se dice; Fluxus pondría `button` y 10 usos sin `type` ni `onClick`
+dependen del envío implícito). `globals.css` importa `button.css` y define `.alba-button`:
+deshabilitado y cargando cambian el fondo (`surface.sunken`, `text.subtle`), sin opacidad, y
+`quiet` no gana fondo. `index.ts` ya no exporta `buttonVariants` (sin usos). Los 95 ficheros que
+lo usan no cambian. Pruebas adaptadas (atributos de Fluxus en vez de clases) y una nueva del
+`submit`; `__tests__/setup.ts` da a jsdom un `getAnimations` vacío, que Fluxus usa al desmontar.
+
+**Peso, medido con builds de producción:** importado directamente desde páginas de servidor,
+`@fluxus-ui/ui/react` (un solo módulo de cliente) metía la librería entera: +29 a 34 kB de
+primera carga. Con `'use client'` en `Button` y `ProgressBar` de ALBA: +6 a 8 kB (`/aprender`
+222 → 230 kB), +16 kB en `/familia` y `/personas/registros` (sin investigar). **Error mío:** el
+`ProgressBar` de la entrada anterior iba sin `'use client'`; corregido aquí.
+
+**Verificado:** en la nube, `tsc`, 1763 pruebas, ESLint, depcruise, prettier; un build con
+`Button as={Link}` desde una página de servidor navega sin recargar; los seis ficheros del Mac
+iguales a los de la nube (md5). knip marca `class-variance-authority` sin uso: lo quita Jhonny
+con `pnpm --filter @colombia-estudia/web remove class-variance-authority`. **Sin verificar:**
+`Button` en :3030 (Chrome se desconectó), Safari, iPhone.
+
+## 2026-12-03 — `class-variance-authority` fuera; lockfile rehecho
+
+Jhonny lo quitó de `apps/web/package.json` con `pnpm remove`, que además reescribió el lockfile
+con su formato y movió `jiti` de 2.7.0 a 1.21.7 en las dependencias de ESLint. Procedimiento del
+lockfile: diff mínimo contra `HEAD`, fuera los 21 fragmentos de `jiti`, dentro los 17 de Fluxus y
+de `class-variance-authority`. **Verificado (en la nube, pnpm 9.15.9):** `install --frozen-lockfile
+--lockfile-only` pasa, y su reescritura, con el prettier del repo, es idéntica al fichero (md5
+`8d902d46…`). Copias de las dos versiones anteriores fuera del repo, en la VM.
+
+## 2026-12-03 — Fluxus: en producción el reset de Tailwind pisaba a Fluxus; `Button` verificado
+
+**Error mío (entrada «Fluxus: el orden de las hojas, corregido», y lo que verifiqué en las de
+fase 2b):** el arreglo dependía de que `layers.css` (la declaración de capas, con `alba.base`
+primero) llegara antes que las hojas de Fluxus. En `next dev` llega; en el build de producción no:
+Next pone las hojas del paquete (`tokens-attr.css` … `button.css`) en un fichero anterior al de las
+propias (`layers.css` + `alba.css`). Así `alba.base` quedaba declarada la última, por encima de
+Fluxus, y el reset de Tailwind (`button { background: transparent }`, `a { color: inherit }`)
+ganaba: en producción los `Button` sin fondo y los enlaces-botón con texto oscuro sobre azul, a
+36 px. El build que di por bueno el 3/12 tenía solo `badge.css`; las fases 2b las verifiqué en dev.
+`experimental.cssChunking: 'strict'` no cambia el orden (probado en la nube, sin tocar el repo).
+
+**Arreglo:** `@tailwind base` en `@layer fx.reset.alba` (subcapa del reset de Fluxus: queda bajo
+todo Fluxus en cualquier orden, porque cada hoja de Fluxus declara `fx.reset` primero);
+`app/fluxus/layers.css` borrada; `spinner.css` en `globals.css` (sin ella, `loading` dejaba el
+botón vacío). La prueba de tema vigila los `@import` y que no haya capas propias fuera de `fx.*`.
+`reference/03-ui/tokens.md` («Capas y orden», «Reset de Tailwind») y `plan/14` actualizados.
+**Riesgo que queda:** en claro sin `data-fx-mode` («el tema de mi equipo»), el tema ALBA y la base
+de Fluxus tienen la misma especificidad en `fx.tokens`; gana ALBA porque su hoja va después, que
+es el orden que Next da hoy (dev y producción). Sin arreglar.
+
+**Verificado:** build de producción en la nube (Chromium), página de prueba temporal ya borrada:
+primario, secundario y `quiet` con los colores de ALBA a 44 px, claro y oscuro; deshabilitado y
+cargando con fondo `surface.sunken`, opacidad 1, sin eventos; `loading` con spinner y
+`aria-busy`; `asChild` con `Link` da `<a href>` y navega sin recargar; `asChild` deshabilitado
+con `aria-disabled` y `tabindex=-1`; un `Button` sin `type` envía el formulario. CSP: solo la
+violación conocida (`pointer-events:none`); el `style` de la etiqueta de Fluxus lo pone React en
+el cliente, no va en el HTML. `tsc`, 1763 pruebas, prettier. En :3030 (navegador de la app):
+la pantalla de acceso, primario `submit` y secundario a 44 px. **Visto en :3030, aparte:** Lexend
+no se descargó al arrancar `next dev` y sale Arial (`Lexend Fallback`), con un aviso de hidratación
+en `AuthShell.tsx:58-59` por la clase de la letra; es de dev, se arregla reiniciando con conexión.
+En :3030 con Chrome y la cuenta de equipo: `/personas` (dos enlaces `asChild` y el `submit`
+«Filtrar», secundarios a 44 px; «Registros» navega sin recargar) y `/cohortes` (primario, secundario
+y `quiet`, con los colores de ALBA), sin errores en consola; Lexend también cae en Arial en Chrome
+(es el servidor de dev). **Sin verificar:** deshabilitado y cargando en una pantalla real (sí en la
+página de prueba), Safari e iPhone con este arreglo.
+
+## 2026-12-03 — Fase 3 de `plan/14-fluxus-web.md`: campos sobre Fluxus (texto, `select`, `textarea`)
+
+Decisiones de Jhonny en `PRODUCT_DECISIONS.md` (3/12). `atoms/input` pasa a ser el `Input` de
+Fluxus (de cliente) con la API de ALBA (`hasError` → `aria-invalid`); `FormSelect` y
+`FormTextarea`, a `Select` y `Textarea` de Fluxus. `FormField` no cambia: ayuda bajo el campo,
+error con `role="alert"`, `aria-required` sin `required` nativo (prueba nueva). Puente en
+`globals.css`: `--fx-input-bg` → `surface.sunken` (el campo de ALBA es un pozo) y el deshabilitado
+sin opacidad. 13 ficheros del equipo y del administrador cambian sus controles sueltos (ver plan,
+con las excepciones de `BlockEditor` y de las marcas de respuesta correcta).
+
+**Error mío, encontrado aquí:** en la copia de la nube, los tipos de `@fluxus-ui/ui` no
+encontraban `@types/react` y TypeScript los trataba como `any`: los `tsc` que di por buenos
+desde la fase 2b no comprobaban las props de Fluxus. Con los tipos enlazados apareció un fallo
+real de la migración de `Badge`: `app/(staff)/personas/page.tsx:350` seguía con `variant="info"`
+(los roles salían en neutro); corregido a `tone="info"`. Ahora `tsc` da 0 errores con los tipos
+de verdad.
+
+**Verificado:** `tsc` (con los tipos de Fluxus resueltos), ESLint de los ficheros tocados, 1763
+pruebas, prettier; build de producción en la nube con una página de prueba temporal, ya borrada
+(texto, error, `select` con su flecha, `textarea`, deshabilitado, contraseña, en claro y oscuro:
+44 px, fondo `surface.sunken`, borde de error en rojo, foco de ALBA de 3 px, Atkinson, sin
+violaciones de CSP nuevas). En :3030 con Chrome: crear y editar un cuestionario (`EXA-0001`):
+título, `select`s, enunciados, puntos y opciones con el aspecto nuevo, sin errores.
+**Sin verificar:** el editor de temas, mensajes y solicitudes en el navegador; Safari e iPhone.
+
+## 2026-12-03 — Fase 3 de `plan/14-fluxus-web.md`: casillas y radios del equipo
+
+Casillas a `Checkbox` de Fluxus en 9 ficheros del equipo y del administrador y en
+`molecules/row-selection` (la de cabecera con `indeterminate`); los radios con tarjetas de la
+actividad de un tema y del creador de programas, a `RadioGroup` con `look="cards"`. Las ayudas que
+iban fuera de la etiqueta siguen fuera, con `aria-describedby`. `globals.css`: `checkbox.css`,
+`radio.css` y el deshabilitado sin opacidad. Sin cambios: las marcas de respuesta correcta de los
+constructores de cuestionarios (ver plan).
+
+**Verificado:** `tsc` con los tipos de Fluxus (0 errores), ESLint del proyecto, 1763 pruebas,
+prettier; build de producción en la nube con página de prueba ya borrada: marcada, sin marcar,
+mixta, deshabilitada (sin opacidad), clic en la etiqueta, foco de 3 px en la caja, tarjetas con
+ratón y con flechas, claro y oscuro, sin violaciones de CSP nuevas. En :3030 con Chrome:
+`/personas` (marcar una fila deja la cabecera en mixta y abre la barra «1 persona seleccionada»;
+los roles, ya en `info`) y «Nuevo tema» (la casilla de actividad). **Sin verificar en el
+navegador:** el editor de un tema (actividad, multimedia, reabrir), el creador de programas,
+ajustes de institución y políticas, adaptaciones y la matrícula; Safari e iPhone.
+
+## 2026-12-03 — Fase 4 de `plan/14-fluxus-web.md`: `Tooltip` sobre Fluxus; el resto, pedido
+
+Decisión de Jhonny: lo que Fluxus 0.19 ya cubre ahora; `Dialog`, `Sheet`, `Menu` y `Toast`
+esperan a Fluxus (pedido en el plan, con las líneas de `react.d.ts`). Hecho: `atoms/tooltip`
+sobre el `Tooltip` de Fluxus (`describes={false}`, 300 ms; comprobado en el core que no se abre
+al tocar y que Escape lo cierra, `chunk-P46FNWIK.js`, `attachTooltip`); `atoms/label` nativo;
+`lib/a11y/visually-hidden` sin `Slot`. Cinco paquetes de Radix quedan sin uso. **Cambio respecto
+a lo que propuse:** dije que `Toast` entraba ahora; al leer el código de Fluxus, el tono del toast
+solo se ve por color (`react.js:1093`) y ALBA exige palabra e icono: pasa al pedido.
+
+**Verificado:** `tsc` con tipos de Fluxus, ESLint, 1763 pruebas, prettier; build de producción
+en la nube con página de prueba ya borrada: el tooltip se abre al pasar el ratón y con el foco
+del teclado, se cierra con Escape, va con `aria-hidden`; el menú de «Más acciones» (Radix) con su
+tooltip se sigue abriendo con clic y con Enter, y Escape devuelve el foco; la ayuda en icono de
+`FormField` muestra su tooltip; sin violaciones de CSP nuevas. **Sin verificar:** en :3030 y en
+Safari.
+
+## 2026-12-04 — Fluxus 0.20: `Dialog` y `Toaster` sobre Fluxus; lockfile
+
+Jhonny publicó `@fluxus-ui/ui` 0.20.0 y `core` 0.14.1 con lo pedido en la fase 4 (`Dialog` y
+`Sheet` controlados con `description` y `dismissible`, `Menu` con grupos y `MenuItemRadio`, toasts
+con `toneLabels`, iconos, `key` y `altText`, módulos por componente) y los instaló con pnpm, junto
+con la baja de cinco paquetes de Radix. En la nube, con 0.20: `tsc` 0 errores, 1763 pruebas, el
+tema coincide. **Los módulos por componente (`@fluxus-ui/ui/react/*`) no bajan nada:** con los
+21 imports cambiados, 0 kB de diferencia en las 208 rutas; deshecho.
+
+`organisms/dialog` sobre el `Dialog` de Fluxus con la API de ALBA (`locked` → `dismissible`,
+`DialogClose` → `data-fx-close`; fuera `descriptionId`, sin uso). `organisms/toaster` sobre el de
+Fluxus (`error` → `danger`, que no se va solo; palabras de gravedad de las traducciones del
+layout; duraciones de ALBA). `globals.css`: `dialog.css` y `toast.css`, fuera las animaciones
+`.toast-item` y `.dialog-panel`. `__tests__/setup.ts`: `showModal` para jsdom.
+
+**Lockfile:** `HEAD` + 20 fragmentos (Fluxus 0.20, `class-variance-authority`, los cinco de
+Radix y sus dependencias, y `@fluxus-ui/icons` 0.5 del móvil, que ya estaba en su
+`package.json`); fuera 16 fragmentos de `jiti`/ESLint y una nota `deprecated` del registro.
+`install --frozen-lockfile --lockfile-only` con pnpm 9.15.9 pasa y su reescritura, con prettier,
+es idéntica (md5 `d359c02b…`).
+
+**Verificado en la nube** (build de producción, página de prueba ya borrada): el diálogo se abre
+desde el código, título y descripción enlazados, Escape y clic fuera lo cierran y el foco vuelve;
+con `locked`, no; `DialogClose` cierra; los toasts dicen «Listo:», «Error:», «Información:» con
+icono, la misma `key` sustituye, error y acción se quedan, éxito se va a los 6 s; sin CSP nueva.
+**:3030:** el servidor de dev seguía con rutas de `@fluxus-ui/core` 0.14.0 (ENOENT); falta
+reiniciarlo.
+
+## 2026-12-04 — Fase 4: `Dialog` en un portal; `Sheet` sobre Fluxus
+
+**Error mío (entrada anterior, «Verificado en la nube»):** la página de prueba montaba el
+diálogo en un `main` sin espaciado y no reprodujo lo que pasa en la app. En :3030 el `<dialog>` de
+Fluxus, que se pinta donde se monta, heredaba el `margin-top` de un `space-y-1` del padre y salía
+pegado arriba; y el foco inicial caía en el cuerpo. Arreglo: `organisms/dialog` lo monta en
+`document.body` con `createPortal`, como hacía el portal de Radix. Verificado en :3030 (Chrome):
+«Cerrar sesión» centrado, foco en «Cancelar», «Cancelar» cierra y devuelve el foco al botón.
+
+`organisms/sheet` sobre el `Sheet` de Fluxus, también en un portal, con la API de ALBA
+(`narrow` → 28rem; `reading` → 48rem, como antes; botón «Cerrar» de 44 px). `sheet.css` en
+`globals.css`; fuera la animación `.sheet-panel` (el cajón de `SideNav` sigue con la suya).
+**Verificado:** en la nube (build de producción): abre, título y descripción enlazados, foco en
+«Cerrar», Escape y la X cierran y devuelven el foco; 1763 pruebas. En :3030 (Chrome): «Nueva
+cohorte» abre la hoja con sus campos de Fluxus y la X la cierra. **Sin confirmar a la vista:** el
+fondo oscurecido en el Chrome de Jhonny (el estilo calculado lo tiene; la captura de la
+extensión no lo enseña).
+
+## 2026-12-05 — Fluxus 0.21: `Dropdown`, `Menu` y el menú de bloques sobre Fluxus
+
+Jhonny publicó `@fluxus-ui/ui` 0.21.0 y `core` 0.14.2 con el segundo pedido: `MenuItem` con
+`end`/`endDecorative`/`lines`, `MenuGroup` con `layout="row"` y `aria-label`, `MenuItemRadio`
+con icono propio, y `useAnchored` que baja por los `.fx-anchor` (`dist/chunk-HZPRQG5F.js:8`):
+tooltip y menú en el mismo botón. Los instaló con pnpm junto con la baja de
+`@radix-ui/react-dropdown-menu` y `react-toast`.
+
+`molecules/dropdown` sobre el `Menu` de Fluxus con la API de ALBA (`DropdownSection` →
+`MenuGroup`, selección única → `MenuItemRadio`, `startContent` → `icon`, `endContent`/`shortcut`
+→ `end`, `multiline` → `lines={2}`, `color="danger"` → `tone`; `Dropdown` encuentra el
+`DropdownTrigger` aunque vaya dentro de un `Tooltip`). `molecules/menu`: el estado abierto del
+«⋯» por `aria-expanded`. `BlockEditor`: «Añadir bloque» pasa de Radix directo a `Dropdown`.
+`menu.css` en `globals.css`. De Radix solo quedan `react-dialog` (`SideNav`, visor de imágenes)
+y `react-visually-hidden` (`SideNav`).
+
+**Lockfile:** `HEAD` + 26 fragmentos (Fluxus 0.21, `class-variance-authority`, los siete de Radix
+y sus dependencias, `@fluxus-ui/icons` 0.5 del móvil); fuera 16 de `jiti`/ESLint y una nota
+`deprecated`. `--frozen-lockfile --lockfile-only` pasa y su reescritura con prettier es idéntica
+(md5 `1344c3ea…`).
+
+**Verificado en la nube** (0.21, `tsc` 0 errores, 1763 pruebas, build de producción con página de
+prueba ya borrada): «⋯» con tooltip al enfocar, `Enter` abre, flecha abajo entra, Escape cierra y
+devuelve el foco, flecha abajo también abre, elegir ejecuta; «Mi cuenta» con grupo en fila y
+selección única, descripción, marca al final y `onAction`; sin CSP nueva. **:3030 (Chrome, tras reiniciar):**
+el selector de espacio (marca al final de «Gestión»); «Gestión» de una cohorte con `Enter` y flecha
+abajo, «Cerrar la cohorte» en `danger` tras su raya, Escape devuelve el foco; el «⋯» de una pregunta
+con su tooltip y su menú; «Añadir bloque» del editor de temas con sus 11 tipos. Sin elegir nada,
+sin errores en consola. **Sin verificar:** las pantallas del estudiante con menú (cambio de
+matrícula, herramientas del tema, menú de cuenta) y los avisos; Safari e iPhone.
+
+## 2026-12-05 — Fase 5 de `plan/14-fluxus-web.md`: el cajón de `SideNav` sobre Fluxus
+
+Probado `AppShell` + `NavRail` de Fluxus 0.21 con los 13 destinos del equipo (build de producción
+en la nube): sin estilos en línea ni violaciones de CSP; en 390 px la navegación no cabe y Fluxus
+esconde conmutador, avisos, tema y cuenta (`css/nav.css:166`), y `Nav` no tiene grupos con título.
+Decisión de Jhonny: cajón sobre `Sheet` y pedido a Fluxus (en el plan, «Fase 5»).
+
+`organisms/side-nav`: el cajón del teléfono es el `Sheet` de Fluxus (`side="start"`, en un portal,
+título «Navegación» solo para el lector, «Cerrar la navegación»); el botón que lo abre lleva
+`aria-expanded`. `globals.css` sin `.drawer-*`. `SideNav.test.tsx`: Escape se simula con el evento
+`cancel` del `<dialog>` y el cierre se espera con `waitFor`.
+
+**Verificado:** `tsc`, ESLint, 1763 pruebas; en la nube a 390 px (build de producción, página de
+prueba ya borrada): el cajón entra por la izquierda, 256 px, foco en «Cerrar la navegación»,
+Escape y la X lo cierran y el foco vuelve a «Abrir la navegación». En :3030 (Chrome, escritorio,
+abriéndolo por código): los 13 destinos, «Personas» como actual, foco en «Cerrar», Escape cierra;
+la columna de escritorio sigue. **Sin verificar:** en un teléfono de verdad.
+
+## 2026-12-05 — Fase 5: `SideNav` sobre el `AppShell` de Fluxus 0.22
+
+Fluxus 0.22 trae lo pedido en la fase 5 (`NavGroup`, `end` en `NavItem`, `AppShell narrow="drawer"`).
+`organisms/side-nav` es ahora el `AppShell`: `Nav` con un `NavGroup` por sección, el conteo en `end`
+(«99+» por encima de 99) y en `sr-only` para el lector, y en el teléfono el cajón de Fluxus (botón
+«Navegación», «Cerrar la navegación»). `app/(staff)/_shell/staff-shell.tsx` pasa la página como
+`children`: el `main` (`id="contenido"`) lo pone el armazón, con `skip={false}` porque el enlace de
+salto es el de ALBA. Ajustes para que no cambie el marco: el `main` sin la columna de 72rem ni los
+márgenes de Fluxus, la columna a 16rem (`--size-sidenav`) con su raya. «Notificaciones» lleva el
+número en `end` como los demás (el texto «(N sin leer)» se cortaba y queda para el lector). Sale
+`components/atoms/nav-item`. `globals.css` importa `layout.css` y `nav.css` de Fluxus. Docs:
+`plan/14-fluxus-web.md` (fase 5), `reference/03-ui/layout-y-componentes.md` (filas `nav-item` y
+`side-nav`; además, los textos de `Dialog` y `Sheet`, que seguían diciendo Radix desde las fases 4 y
+5a).
+
+**Lockfile:** desde `HEAD`, Fluxus 0.22 y la salida de `@radix-ui/react-visually-hidden`; fuera los
+trozos de jiti/ESLint y `deprecated`. `--frozen-lockfile --lockfile-only` pasa y su reescritura con
+prettier es idéntica (md5 `2b5b9a24…`).
+
+**Verificado en la nube** (`tsc`, ESLint, 8 pruebas de `SideNav`, build de producción con página de
+prueba ya borrada): columna, grupos, «3» y «99+», cajón a 390 px con foco en «Cerrar la
+navegación», Escape, la X y elegir un destino lo cierran y el foco vuelve al botón; `Page wide` a
+1600 px mide 1192 px por dentro; sin violaciones de CSP. **:3030 (Chrome):** los 13 destinos en sus
+cinco grupos, «Personas» y «Cohortes» como actuales, un solo `main`, la columna a 256 px con su raya,
+sin errores en consola; con el armazón estrechado a 390 px por código: barra, cajón con los 14
+enlaces, Escape y elegir la página actual lo cierran y el foco vuelve a «Navegación». **Sin
+verificar:** en un teléfono de verdad y Safari.
+
+## 2026-12-05 — Fase 6 de `plan/14-fluxus-web.md`: revisión contra Fluxus, pestañas y filtros
+
+Revisado contra Fluxus 0.22 lo que queda (en el plan, «Fase 6»): `DataTable`, `Segmented`, `Tag`,
+`DatePicker`, `FileDrop`, iconos y movimiento. Decisiones de Jhonny: `Segmented` ya para las
+pestañas, con pedido de forma estrecha; `segmented-control` se queda con pedido de variante con
+botones; `DataTable` espera al pedido; iconos (124 de lucide, 52 con equivalente) y movimiento al
+final. **Corrección:** en la pregunta dije 103 iconos; son 124, el recuento no veía las importaciones
+de varias líneas.
+
+`molecules/section-nav` sobre el `Segmented` de Fluxus: sale el `<select>` del teléfono, que la fase 3
+no vio porque vive en una molécula y no en una pantalla. `molecules/filter-chips` sobre `Tag`.
+`globals.css` importa `segmented.css` y `tag.css`.
+
+**Verificado en la nube** (`tsc`, ESLint, build de producción con página de prueba ya borrada): ocho
+secciones en una línea a 1280 px y en tres a 390 px, la marca bajo la actual, «12» de conteo, flecha
+en la externa, chips de 44 px con su nombre accesible, sin CSP. **:3030 (Chrome, ventana de 365 px):**
+cohorte (8 secciones en tres líneas, «Resumen» actual), Mensajes (pasar a «Cerrados» mueve la marca y
+la URL), el chip «Abierta» en Cohortes; sin errores en consola. De paso, la barra estrecha del
+`AppShell` en una ventana de verdad.
+
+## 2026-12-05 — Fluxus 0.23: `DataTable`, `SegmentedControl` y chips sobre Fluxus; lockfile
+
+Fluxus 0.23 trae el pedido de la fase 6 (en el plan). `@fluxus-ui/icons@0.6.0` está mal publicado
+(`"@fluxus-ui/core": "workspace:^"` en su `package.json:59`): no instala; los iconos esperan a una
+0.6.1.
+
+`molecules/data-table` sobre el `DataTable` de Fluxus con la API de ALBA (las 21 pantallas no
+cambian); las celdas parten línea salvo las estrechas y `hideBelow` mide la tabla (`sm` 24rem, `md`
+32rem, `lg` 48rem). `molecules/segmented-control` sobre `Segmented` con `options`, con el carril
+hundido y la marca blanca de ALBA. `filter-chips` sin alto ni hover propios (los trae `a.fx-tag`).
+`globals.css` importa `data-table.css`. `DataTable.test.tsx`: `hideBelow` por atributo y una prueba
+nueva de apertura controlada.
+
+**Lockfile:** desde `HEAD`, como el anterior; su única diferencia con aquel es `@fluxus-ui/ui`
+0.22.0 → 0.23.0. `--frozen-lockfile --lockfile-only` pasa y la reescritura es idéntica (md5
+`6875e9a0…`).
+
+**Verificado en la nube** (`tsc`, ESLint, 1757 pruebas —la única roja es `supabase-templates`, solo
+de la nube—, build de producción con página de prueba ya borrada): columnas a 1280/700/390 px (5/3/2),
+celdas partidas, apertura controlada, «Texto» pulsado, sin CSP. **:3030 (Chrome):** Personas (una
+tabla de Fluxus, 9 filas, 9 columnas a 53rem, región con nombre); Talleres (abrir una fila abre su
+formulario, abrir otra cierra la primera, «Editar …» / «Cancelar»); Temas (fila de componente con su
+subtabla dentro); el editor de un tema (Bloques ↔ Markdown, marca blanca bajo la pulsada, «Sin
+cambios»); el chip «Abierta» (24 px visibles, 44 de objetivo). Sin errores en consola.
+
+## 2026-12-05 — Fase 6: archivos sobre `FileDrop`; fechas, en espera
+
+Revisados contra Fluxus 0.23 el `DatePicker` y el `FileDrop` (en el plan). Decisiones de Jhonny: las
+14 fechas del equipo siguen nativas (ya son el `Input` de Fluxus) hasta que el `DatePicker` se pueda
+escribir y borrar; `FileDrop` en importar CSV y en la portada de un programa; el botón «Subir imagen»
+de un bloque del editor se queda. Pedidos 6 a 8 en el plan (incluye `icons@0.6.1`).
+
+`import-wizard.tsx` y `cover-image-field.tsx` sobre `FileDrop`; `es-CO.json` con `import.fileRefused`
+y `admin.curriculum.cover.refused` («No se admite:»); `globals.css` con `file-drop.css` y el
+`FileDrop` deshabilitado sin opacidad.
+
+**Verificado en la nube** (`tsc`, ESLint, 1757 pruebas —la única roja, `supabase-templates`, solo de
+la nube—, build de producción con página de prueba ya borrada): elegir un CSV enseña nombre y tamaño,
+lo anuncia y habilita «Validar el archivo»; un GIF en la portada sale como «No se admite: demo.gif»;
+foco con anillo en la zona; sin CSP. **:3030 (Chrome):** el importador de una cohorte (zona de 80 px,
+`accept` de CSV; un archivo puesto por código habilita «Validar», sin validar ni importar) y la portada
+en «Editar componente» de Programas (cerrado con «Cancelar», sin guardar). Sin errores en consola.
+Visto de paso, no tocado: al abrir ese diálogo el foco cae en el cuerpo con desplazamiento
+(`fx-dialog__body`), no en el primer campo.
+
+## 2026-12-05 — Fluxus 0.24: fechas sobre `DatePicker`; `FileDrop` controlado; lockfile
+
+Fluxus 0.24 (con core 0.14.3) e icons 0.6.1 traen los pedidos 6 a 8 (en el plan). `FormDate` en
+`atoms/form-field` sobre el `DatePicker` (`editable`, `es-CO`, `dd/mm/aaaa` o `YYYY-MM-DD`, borrable
+si el campo no es obligatorio, valor en un `<input type="hidden">`). Pasan a `FormDate` las 14
+fechas del equipo: `billing-actions.tsx` (4), `cohort-actions.tsx` (3), `enrollment-actions.tsx`
+(1), `module-access.tsx` (2), `program-prices.tsx` (2) y el informe de inclusión (2). Siguen
+nativas la de nacimiento del registro público (espera al iPhone) y las dos `datetime-local` de
+sesiones en vivo. `import-wizard` y `cover-image-field` usan `files` de `FileDrop` en vez de `key`.
+`FormField.test.tsx`: dos pruebas de `FormDate`. `globals.css` importa `datepicker.css`.
+
+**Lockfile:** desde `HEAD`; respecto al anterior solo cambian `@fluxus-ui/ui` 0.24.0, `core` 0.14.3 e
+`icons` 0.6.1 en la web (la app móvil sigue con `icons` 0.5.0). `--frozen-lockfile --lockfile-only`
+pasa y la reescritura es idéntica (md5 `ccd6f4ba…`).
+
+**Verificado en la nube** (`tsc`, ESLint, 1759 pruebas —la única roja, `supabase-templates`, solo de
+la nube—, build de producción con página de prueba ya borrada): escribir «5/12/2026» da `2026-12-05`,
+una fecha imposible queda `aria-invalid`, vaciar y el botón de borrar dan `''`, Enter elige en el
+calendario, dentro de un diálogo el calendario queda encima y Escape lo cierra sin cerrar el diálogo;
+sin CSP. **:3030 (Chrome):** informe de inclusión (escribir «01/10/2026» y «Aplicar» lleva a
+`?desde=2026-10-01&hasta=2026-12-05`); «Nueva cohorte»
+(«Empieza» y «Termina» obligatorios sin botón de borrar, «Acceso hasta» con él; el calendario se abre
+encima de la hoja y Escape lo cierra dejando la hoja abierta; cerrada sin guardar). Sin errores en
+consola.
+
+## 2026-12-06 — Fase 6: iconos sobre `@fluxus-ui/icons`
+
+`components/atoms/icon`: un fichero por icono con el nombre de lucide (124), cada uno el icono de
+Fluxus quieto (`partsMarkup`), con el estado fijado y `aria-hidden`; `ChevronLeft`/`ChevronRight`
+giran con `.alba-i-left`/`.alba-i-right` (`globals.css`, que también importa `icon.css`);
+`package.json` de la carpeta con `sideEffects: false`. 49 ficheros del equipo y compartidos importan
+de ahí en vez de `lucide-react` (`LucideIcon` → `IconComponent`). Siguen con lucide el estudiante,
+lo público, la familia y sus componentes propios, hasta el iPhone. Detalle, equivalencias y peso en
+el plan (fase 6); pedidos 9 (un módulo por icono) y 10 (`circleCheck`).
+
+**Peso:** build de producción, 211 rutas: 163 igual, el resto +2 a +12 kB de primera carga (casi
+todas +2 a +4); el trozo con los 69 iconos de Fluxus que usa la app pesa ≈7 kB gz. Aceptado por
+Jhonny con el pedido 9.
+
+**Verificado en la nube** (`tsc`, ESLint, depcruise sin violaciones, knip sin avisos nuevos, 1759
+pruebas —la única roja, `supabase-templates`, solo de la nube—, build de producción con página de
+prueba ya borrada): 24 iconos de Fluxus junto a su lucide, `aria-hidden` en todos, el chevrón
+derecho girado −90°, `Alert` y `StatCard` con sus iconos, sin CSP. **En el Mac:** los 50 ficheros
+cambiados se comprobaron por md5 contra los de la nube antes y después; la carpeta nueva, 127
+ficheros. **:3030 (Chrome):** la barra lateral con sus 16 iconos de Fluxus; `/inicio`, `/personas`,
+`/mensajes`, una cohorte, `/cartera`, `/solicitudes`, `/contenido/programas` y el editor de un tema
+sin ningún `svg.lucide` y con sus iconos de Fluxus; sin errores en consola.
+
+## 2026-12-06 — Fase 6: las burbujas del chat sobre Fluxus; fuera `app-header`; decisiones
+
+`app/(staff)/mensajes/thread-motion.tsx` sin `motion`: `staggerIn` de `@fluxus-ui/core` en
+`useLayoutEffect` para las burbujas que llegan con el chat abierto, y el origen en clase en vez de
+`style` en línea. Borrado `components/organisms/app-header` (retirado el 18/9; solo lo nombraban
+comentarios; el de `SideNav.stories.tsx` se ajusta); sus 6 pruebas salen con él (1753 pruebas).
+`PRODUCT_DECISIONS.md`: decisiones de las fases 4, 5 y 6. `reference/03-ui/layout-y-componentes.md`:
+fuera la fila vieja de `app-header` que aún decía «estable».
+
+**Verificado en la nube** (`tsc`, ESLint, 1753 pruebas —la única roja, `supabase-templates`, solo de
+la nube—, build de producción con página de prueba ya borrada): las burbujas del arranque no animan;
+una nueva entra de `translate(0, 16px) scale(0.96)` a su sitio, con movimiento reducido solo de 0 a 1
+de opacidad, origen abajo a la izquierda en las entrantes y sin `style` en el HTML; sin CSP. **:3030:** una conversación cerrada de
+`/mensajes` carga con sus 6 burbujas (`origin-bottom-left/right`) y ningún `transform-origin` en
+línea; sin errores en consola. Sin verificar en :3030 la entrada de una burbuja nueva (hace falta
+que llegue un mensaje).
+
+## 2026-12-06 — Entrar desde el teléfono: «Cross-origin request rejected»; botones con icono
+
+**El rechazo** (captura de Jhonny en el iPhone, `http://192.168.1.12:3030`, iniciar sesión): lo
+devuelve `lib/http/api-handler.ts:100`, porque `checkCsrf` comparaba el `Origin` con
+`req.nextUrl.host`, y en `next dev` ese host es `localhost` aunque se entre por la IP. Medido en la
+nube con `next dev`: `nextUrl.host` = `localhost:3032`, `Host` y `x-forwarded-host` = la IP. Ahora
+compara con `x-forwarded-host` / `Host` (lo que hace Next con las server actions) y solo cae a
+`nextUrl.host` si no vienen. `__tests__/unit/http/api-handler.test.ts`: dos pruebas nuevas (pasa
+desde la IP de la red; otro origen sobre ese host sigue fuera). Con `next dev` en la nube: el login
+por la IP llega a autenticar (`UNAUTHENTICATED` con credenciales falsas) y con `Origin: evil.com`
+sigue `FORBIDDEN_ORIGIN`.
+
+**Los botones con icono:** la misma captura enseña el icono en otra línea. Es un error de la fase
+2b (3/12, `Button` sobre Fluxus) que no vi entonces: el rótulo es un `Swap` en `inline-block` y el
+`svg` es `block` (reset de Tailwind); pasa también en Chromium (medido: la flecha a 24 px del borde
+de arriba en un botón de 44). Arreglado en `globals.css`; medido después: icono y texto en fila
+(14 px), y el `loading` sigue con su spinner. Pedido 11 en el plan.
+
+## 2026-12-06 — e2e con axe en el Mac de Jhonny: 67 de 69; las 2 rojas, una carrera de la prueba
+
+`pnpm --filter @colombia-estudia/web test:e2e` contra :3030: 67 pasan (axe en cada pantalla
+pública en escritorio, 320 px y movimiento reducido). Fallan dos de `auth.spec.ts`, solo en
+`reduced-motion`: el primer Tab no llega al correo. En el `error-context.md` de la segunda, el campo
+de correo tiene la contraseña escrita: el primer Tab se pulsó antes de que la página hidratara y el
+`useEffect` de `login-content.tsx:42` llevara el foco al `h1`, que llegó entre el primer y el segundo
+Tab. Es una carrera de la prueba, no del formulario. `__tests__/e2e/auth.spec.ts`: las dos pruebas
+de teclado esperan a que el `h1` tenga el foco antes del primer Tab. Sin volver a correr todavía.
+
+## 2026-12-06 — icons 0.7: un módulo por icono y `circleCheck`; lockfile
+
+Las e2e de `auth.spec.ts` pasan ya en el Mac de Jhonny (con la espera al foco del `h1`).
+
+`@fluxus-ui/icons` 0.7.0 (pedidos 9 y 10): los 124 ficheros de `components/atoms/icon` importan su
+icono por ruta (`@fluxus-ui/icons/<nombre>`); `CircleCheck` y `CheckCircle` pasan a `circleCheck`.
+Peso medido en el plan (fase 6): 174 rutas igual, 26 −1 kB, 6 +1 kB, 3 +6 kB y la conversación de
+`/mensajes` −46 kB. En el Mac: md5 de los 124 originales igual al de la nube antes de escribir, y el
+de la carpeta entera igual al de la nube después.
+
+**Lockfile:** desde `HEAD`; respecto al anterior solo cambia `@fluxus-ui/icons` 0.6.1 → 0.7.0 en la
+web. `--frozen-lockfile --lockfile-only` pasa y la reescritura es idéntica (md5 `c532e13e…`).
+
+**:3030 (Chrome):** el editor de un tema con 299 iconos de Fluxus y ninguno de lucide; los 6
+`circle-check` del panel de preparación con su círculo; sin errores en consola.
+
+## 2026-12-06 — Prueba en el iPhone de Jhonny: «Inicio» siempre encendido; cerrar sesión
+
+Jhonny probó la vista del estudiante en su iPhone: «el resto se ve bien en mobile». Dos fallos:
+
+**«Inicio» encendido en Mi ruta, Mis pagos…:** `lib/nav/student-nav.ts` daba a «Inicio»
+(`/aprender`) la regla por defecto de `isActive` (`lib/nav/is-active.ts`: ruta exacta o `href/…`),
+así que se encendía en todas las páginas de `/aprender/`. Venía del commit `0b54bf2` (1/12), que
+quitó su `activeUnder: ['/aprender/catalogo']`; no es de la migración a Fluxus. Ahora lleva
+`activeUnder: []` (solo su ruta). Prueba nueva en `__tests__/unit/nav/student-nav.test.ts` (falla con
+el código anterior, pasa con el nuevo). :3030: `/aprender` → «Inicio», `/aprender/ruta` → «Mi ruta»,
+`/aprender/mi-cuenta` → ninguno (la cuenta de Jhonny no tiene «Mis pagos»).
+
+**El botón de cerrar sesión con texto y fondo del mismo color:** asentado, el diálogo está bien en
+claro, oscuro y «del sistema» (medido en Chromium: «Cerrar sesión» 5,17:1 en claro, 7,5:1 en oscuro).
+Lo que medí fue el instante después de pulsarlo: al pasar a «cargando», el fondo cambia de golpe al
+gris y el color del texto transiciona (Fluxus anima `color`), y en ese momento era blanco sobre
+gris, 1,16:1; con la navegación del envío en marcha, en el teléfono ese momento puede quedarse
+pintado. Es una inferencia: no lo reproduje en un iPhone. `globals.css`: `transition: none` en el
+`Button` deshabilitado o cargando; medido justo después del cambio, 5,1:1.
+
+## 2026-12-06 — Iconos de Fluxus en todas las áreas; ningún `lucide-react`
+
+Con el iPhone pasado, los 57 ficheros restantes pasan de `lucide-react` a `components/atoms/icon`
+(solo la ruta del import y `LucideIcon` → `IconComponent`). `components/atoms/icon/make.tsx` sin
+`cn` (une las clases a mano, como hacía lucide): era lo que subía +6 kB a las páginas con iconos en
+componentes de cliente. Peso en el plan (fase 6): ninguna ruta sube. En el Mac: md5 de los 58
+originales igual al de la nube antes de escribir y de los 58 nuevos después.
+
+**Verificado en la nube** (`tsc`, ESLint, 1756 pruebas —la única roja, `supabase-templates`, solo de
+la nube—, build de producción). **:3030 (Chrome):** `/aprender` con 26 iconos de Fluxus y ninguno de
+lucide; `/requisitos` igual; sin errores en consola. `lucide-react` sigue en `package.json` hasta que
+Jhonny lo quite.
+
+**Lockfile (6/12, tras quitar Jhonny `lucide-react`):** desde `HEAD`; respecto al anterior solo sale
+`lucide-react` 1.46.0 (importador, paquete e instantánea). `--frozen-lockfile --lockfile-only` pasa y
+la reescritura es idéntica (md5 `f3708e8c…`). knip, sin dependencias sin listar.
+
+## 2026-12-06 — Visor de imágenes sin Radix
+
+`components/organisms/visor-imagen/VisorImagen.tsx`: `<dialog>` nativo con `attachDialog` de Fluxus
+(sin disparador: el clic enfoca el botón de la imagen, de ahí crece y ahí vuelve el foco). La prueba
+de Escape dispara `cancel` y espera al cierre, como la del cajón. `globals.css`: fuera
+`.dialog-overlay` y `dialog-fade-*`; `.visor::backdrop` transparente (el velo es el visor).
+Comentario desfasado en `delete-lesson-dialog.tsx` corregido.
+
+**Verificado en la nube** (`tsc`, ESLint, pruebas del visor, build de producción con página de
+prueba, Playwright en 1280×800 y 390×844): abre modal a pantalla completa, fondo `rgba(6,12,24,.9)`,
+foco en «Cerrar»; Escape y el botón cierran, el contenido se va y el foco vuelve al botón de la
+imagen; sin errores de CSP. Tema del estudiante y editor de temas −13 kB de primera carga.
+Ningún import de `@radix-ui/react-dialog`; sigue en `package.json` hasta que Jhonny lo quite.
+
+**Lockfile (6/12, tras quitar Jhonny `@radix-ui/react-dialog`):** desde `HEAD`; respecto al anterior
+solo salen `react-dialog` y lo que solo él traía (`dismissable-layer`, `focus-guards`, `focus-scope`,
+`portal`, `react-remove-scroll*`, `aria-hidden`, `use-sidecar`…); fuera el aviso `deprecated` nuevo.
+`--frozen-lockfile --lockfile-only` pasa y la reescritura es idéntica (md5 `619311a2…`). Radix sigue
+en el lockfile solo por `expo-router` (mobile).
+
+## 2026-12-06 — Casillas y preferencias de lectura del estudiante en Fluxus
+
+`reading-preferences.tsx`, `transcript-panel.tsx`, `unlock-request-button.tsx` y
+`invitation-content.tsx`: `Checkbox` de Fluxus en vez de `<input type="checkbox">`; los grupos de
+radios con pinta de pastilla de las preferencias, `SegmentedControl`. Verificado con build de
+producción y página de prueba (Playwright): en el héroe azul, texto blanco y casilla marcada blanca
+con marca azul, en claro y oscuro; hoja de preferencias a 360 px sin desbordar; sin errores en
+consola. `tsc`, ESLint y 1756 pruebas (la única roja, `supabase-templates`, solo de la nube).
+
+## 2026-12-06 — Fuera la librería `motion`
+
+`ConversationalForm`, `CountUp`, `useMotionReduced`, los primitivos de la portada
+(`features/marketing/motion/*`, con el nuevo `animate.ts`) y `faq-item` dejan `motion` y
+`motion/react`: WAAPI, `IntersectionObserver`, `clock` de Fluxus y el scroll en un
+`requestAnimationFrame`. Detalle y pesos en el plan (fase 6).
+
+**Verificado en la nube** (build de producción con páginas de prueba, Playwright): registro con tres
+pasos (salida 1 → 0,17 en ~120 ms, la píldora y la pregunta nueva entran, foco al campo; editar el
+primero hace salir las dos píldoras y vuelve al paso pendiente); `CountUp` termina en el valor; la
+portada a 1440 y 390 px sin nada oculto al final, sin estilos en línea de las animaciones, fundidos,
+máscara, escalonado y trazo de la onda animando, parallax y línea del proceso con el scroll, FAQ
+abre, se interrumpe y cierra; sin errores en consola. `tsc`, ESLint y 1756 pruebas (la roja,
+`supabase-templates`, solo de la nube).
+
+## 2026-12-06 — Barras del estudiante con la `Nav` de Fluxus
+
+`StudentTopNav` (pestañas → `TopBar`) y `StudentTabBar` (→ `BottomBar`); mismos cortes, modo tarea
+y fila de la familia (decisión de Jhonny: sin `AppShell`, ver plan fase 6). Verificado con build de
+producción y página de prueba (Playwright) a 1280, 900, 390 y 320 px: arriba solo desde `lg`, abajo
+solo por debajo, el mismo destino marcado en las dos, las cuatro etiquetas caben a 320 px, la fila
+de la familia baja a segunda línea en el teléfono, sin desbordar la página y sin errores (los
+`RSC payload` de la consola son las rutas reales, que en la nube no tienen base de datos).
+
+**Lockfile (6/12, tras quitar Jhonny `motion`):** desde `HEAD`; respecto al anterior solo salen
+`motion`, `framer-motion`, `motion-dom` y `motion-utils` (importador, paquetes e instantáneas); fuera
+los cambios de `jiti`/ESLint y el aviso `deprecated` que pnpm mete por su cuenta.
+`--frozen-lockfile --lockfile-only` pasa y la reescritura es idéntica (md5 `7e63dbf8…`).
+
+## 2026-12-06 — Campos de texto del estudiante en Fluxus
+
+`study-certificate-request.tsx`, `report-problem.tsx`, `submission-form.tsx` y `AttemptPlayer.tsx`:
+5 `<textarea>` y la respuesta corta del examen pasan a `FormTextarea`/`Textarea`/`Input` de Fluxus
+(lo que sigue nativo y por qué, en el plan). `tsc`, ESLint y 45 pruebas de esas pantallas. :3030
+(Chrome): «Pedir certificado de estudios» abre la hoja con el campo nuevo, igual de ancho y alto que
+el de arriba; no se envió nada.
+
+## 2026-12-06 — Opciones del examen en Fluxus
+
+`AttemptPlayer.tsx`: `RadioGroup` y `Checkbox` de Fluxus en vez de los `<input>` nativos;
+`globals.css`: `.alba-options` (la tarjeta de cada opción). Verificado con build de producción y
+página de prueba (Playwright, 390 px): elegir una única, cambiarla con la flecha, marcar dos de una
+múltiple, el avance sube; en la revisión el texto queda en `--text-default`, lo marcado con acento y
+un clic no cambia nada; sin errores en consola. Primer intento: en la revisión el hover se pintaba
+sobre opciones deshabilitadas y la casilla marcada salía gris; corregido antes de entregar.
+`tsc`, ESLint y 1756 pruebas (la roja, `supabase-templates`, solo de la nube).
+
+## 2026-12-06 — WhatsApp sin bot y primeros cambios de la propuesta SEA/SEO
+
+**Sin bot (Kris, 3 y 5/12):** `features/messaging/server/inbound.service.ts`: si `WHATSAPP_BOT` no es
+`on`, todo chat nuevo (o cerrado que vuelve) pasa a esperar asesor con una respuesta corta
+(`NO_BOT_TEXT`; fuera de horario, el texto del horario) y avisa al equipo («escribió por
+WhatsApp»). El bot sigue en el código: se enciende con `WHATSAPP_BOT=on`. Pruebas: 3 nuevas; las
+del bot y los escenarios fijan `WHATSAPP_BOT=on`.
+
+**Sitio (propuesta de la consultora, lámina 19-20):** el H1 de la portada empieza por «Bachillerato
+para adultos» (sin «virtual» hasta tener la resolución del colegio aliado, lámina 15); los títulos
+de 5 guías bajan de 60 caracteres con « · ALBA Futuro Educativo»; fuera «asistente de WhatsApp
+24 horas» de la portada; la descripción de `/mensajes` dice qué pasa con el bot apagado.
+Verificado: `tsc`, ESLint, 1759 pruebas; portada en build de producción (1440 y 390 px) y títulos
+en :3030 (52 a 58 caracteres).
+
+## 2026-12-06 — Precio por etapa, «Conocer mi ruta», medición y asesores 24/7 (decisiones de Jhonny)
+
+1. **Precio por etapa siempre visible, sin total.** Portada, `/cuanto-cuesta`, preguntas frecuentes y
+   Bogotá dicen «{precio} cada etapa; cuántas pagas depende del último grado aprobado»; la tabla de
+   precios ya no tiene total. `features/marketing/price-values.ts` da el precio a las tres guías. El
+   bot (apagado) dice lo mismo. Sigue «te puedes graduar en 6 meses»: espera la resolución del
+   colegio aliado (lámina 15).
+2. **«Conocer mi ruta»** (`features/marketing/route-form.tsx`): nombre, último grado y ciudad; abre
+   WhatsApp con el mensaje escrito (sin WhatsApp, el correo). No guarda nada. En el cierre de la
+   portada (`#mi-ruta`) y en el recuadro final de cada guía. Llamados: «Comenzar» → «Conocer mi ruta»
+   (cabecera), «Quiero matricularme» → «Conocer mi ruta», «Cuéntanos tu historia» y «Hablar con
+   orientación» → «Escribir por WhatsApp», fuera «Crear cuenta» del sitio.
+3. **Medición:** Google Tag Manager en la portada y las guías (no en la plataforma) si existe
+   `NEXT_PUBLIC_GTM_ID`; solo entonces `middleware.ts` abre la CSP a GTM, GA4 y Google Ads (imágenes,
+   conexiones y marcos; el script entra por el nonce). El formulario manda `conocer_mi_ruta` con el
+   grado (sin nombre ni ciudad). Probado con un ID de prueba en build de producción: carga `gtm.js`,
+   sin violaciones de CSP.
+4. **Asesores 24/7** (`features/messaging/facts.ts`): no hay «fuera de horario»; los avisos al
+   equipo (recordatorios, push) salen a cualquier hora. Las pruebas de fuera de horario lo simulan.
+
+Verificado: `tsc`, ESLint, 1764 pruebas; :3030 (Chrome): precios sin total en las cuatro páginas,
+formulario y llamados sin sesión, «Ir a mi cuenta» con sesión.
+
+## 2026-12-06 — Videos, calificaciones reales y revisión de la competencia
+
+**Videos** (Kris hará «cómo te matriculas» y «cómo pagas»): `features/marketing/videos.ts` guarda el
+ID de YouTube de cada uno (hoy `null`: no se pinta nada). Con un ID aparecen en «Cómo funciona» de la
+portada, en `/requisitos` (matrícula) y en `/cuanto-cuesta` (pago), como miniatura que carga el
+reproductor de `youtube-nocookie.com` al tocarla; solo entonces `middleware.ts` abre la CSP a
+YouTube. `VERTICAL_VIDEOS` (9:16, Shorts) por defecto.
+
+**Calificaciones** (`features/feedback/server/public-rating.service.ts`, sección `ratings.tsx`): el
+promedio de la encuesta de cada etapa (`ModuleFeedback`, 1 a 5), por dimensión, sin nombres ni
+comentarios, sin vistas de estudiante y solo desde 10 respuestas. Sin datos estructurados de reseñas.
+En :3030 no aparece: hay menos de 10 respuestas. Publicar comentarios pediría un consentimiento
+nuevo (`schema.prisma`).
+
+Verificado: build de producción con dos IDs de prueba y una calificación de prueba (1440 y 390 px):
+la miniatura carga el reproductor al tocar, sin violaciones de CSP. `tsc`, ESLint, 1767 pruebas.
+
+## 2026-12-06 — «En minutos», opiniones para buscadores y guiones de los videos
+
+- **«En minutos»** (promesa del equipo, Jhonny): la respuesta automática del chat («Un asesor te
+  responde por aquí en minutos»), el cierre de la portada, el recuadro final de las guías y
+  `/requisitos`.
+- **Opiniones:** la sección dice en texto (servidor, sin JS) «Los estudiantes de ALBA califican el
+  programa con X de 5: promedio de N respuestas…»; y el JSON-LD de la portada lleva el programa como
+  `Course` con `AggregateRating` (Google no admite reseñas propias sobre `Organization`; sí sobre un
+  curso). Prueba nueva en `landing-faq.test.tsx`.
+- **Videos:** guiones `videos/repasos/temas/proceso/matricula.json` y `pago.json` (mismo motor que
+  los repasos, 16:9, sin precios en la voz). Pendiente: que Kris los valide, voces (ElevenLabs, en la
+  terminal de Jhonny), render, subirlos a YouTube y poner los ID en `features/marketing/videos.ts`.
+
+## 2026-12-06 — Opiniones publicadas con autorización (schema aprobado) y su seed
+
+Jhonny aprobó el cambio de `schema.prisma` y eligió: autorización del estudiante + el equipo
+elige, firma «Nombre I.», seed para producción (registro de autorizaciones) y para local.
+
+- **Schema:** `ModuleFeedback.publishConsentAt`, `publishConsentById`, `publishedAt`; migración
+  `20261206000000_feedback_publish` (solo `ADD COLUMN`). Sin correr en ninguna base.
+- **Encuesta:** casilla opcional «Autorizo publicar mi opinión…», visible solo con comentario
+  (`module-feedback-flow.tsx`); la ruta acepta `publishConsent` y el servicio guarda la fecha solo
+  si hay comentario.
+- **Equipo:** en `/cohortes/[cohortId]/opiniones`, cada comentario dice si se puede publicar; con
+  `cohort.manage`: «Registrar autorización» (con confirmación: autorizó por escrito), «Publicar en
+  el sitio», «Quitar del sitio» y «Retirar autorización», por
+  `PATCH /api/cohorts/[cohortId]/feedback/[feedbackId]` (auditado).
+- **Sitio:** «En sus palabras» bajo el promedio (hasta 6, las últimas publicadas) en el HTML del
+  servidor, y `review` en el `Course` del JSON-LD. Solo con el promedio visible (≥ 10 respuestas).
+- **Anonimizar** retira autorización y publicación. La política de datos suma la finalidad.
+- **Seed de desarrollo:** `packages/scripts/seed/opiniones-prueba.ts --ref <ref> --yes` (como
+  `limpiar.ts`: la referencia debe estar en `DATABASE_URL`; `--borrar` quita solo `prueba-op-…`).
+
+Pendiente: correr la migración (`pnpm prisma migrate deploy`, Jhonny) antes de desplegar; decidir
+si se sube `dataPolicyVersion`.
+
+## 2026-12-06 — Fluxus ui 0.25: fecha de nacimiento, visor y opciones que parten línea
+
+`@fluxus-ui/ui` 0.25.0, `core` 0.14.4 y `react` 0.14.1 en `apps/web/package.json` y el lockfile
+(solo las entradas de Fluxus). Con el pedido 12: la fecha de nacimiento del registro es `FormDate`
+(escribir o elegir, saltar a mes y año, `autocomplete="bday"`), el visor vuelve a `useDialog` sin
+disparador y las preferencias de lectura usan `wrap` de `Segmented`. El pedido 11 sigue sin
+publicar. Detalle en `plan/14-fluxus-web.md`.
+
+Verificado: build de producción a 360 px (calendario por días, meses y años; 15/03/1990 con Intro;
+una fecha futura no entra; preferencias sin palabras partidas; el visor abre, cierra con Escape y
+devuelve el foco). `tsc`, ESLint, 1778 pruebas.
+
+## 2026-12-06 — Cierre de la migración a Fluxus (plan 14)
+
+Contra el criterio de salida, con el árbol del Mac sincronizado a la nube: Radix, `motion` y
+`lucide-react` fuera de `package.json`; sin campos sueltos salvo los decididos; contraste 94/94;
+depcruise y knip limpios (`knip.json` sin las siete entradas de Radix); `/aprender` 222 → 167 kB de
+primera carga. La e2e pasa en el Mac (Jhonny), con axe en las cinco páginas públicas que mide. Falta
+el pedido 11 de Fluxus. Tabla en
+`plan/14-fluxus-web.md`, «Cierre».
+
+## 2026-12-06 — Portada A+B, fase 1: el hero convierte y WhatsApp es una barra en el teléfono
+
+Decisión en `PRODUCT_DECISIONS.md` («Portada A+B»). Antes se midió la portada en un iPhone 13
+emulado (9.252 px, 14 pantallas; el formulario en la 11) y se leyeron los chats de `/mensajes` en
+agregado (15 conversaciones: precio y grado en 11).
+
+- **Hero** (`sections/hero.tsx`): encima del título, la calificación real si la hay (enlaza a
+  «Opiniones»); la entradilla dice desde dónde sigues y «Matrícula gratis y {precio} por etapa»; y
+  en vez de «Conoce los programas» y «Cómo funciona», `GradePicker`.
+- **`GradePicker`** (`grade-picker.tsx`, cliente): seis grados (5.º a 10.º), el resumen («Sigues
+  desde 9.º: te faltan 3 grados») y el camino hasta el diploma, que se enciende en cascada (CSS,
+  `data-state`: sin estilos en línea). El botón abre WhatsApp con «Aprobé 8.º…». No guarda nada;
+  a GTM van el grado y el origen (`conocer_mi_ruta`).
+- **WhatsApp**: `ContactBar` (`contact-bar.tsx`) es la barra del teléfono (`sticky`, no tapa el
+  pie; lleva el grado elegido; evento `whatsapp_click`); el botón redondo queda para 640 px o más.
+  El logo lleva un punto rojo que late hasta que la persona toca el botón (`FabQuiet`). También
+  en las guías (`site-page.tsx` usa el mismo `FloatingContact`).
+- `grade-store.ts` comparte el grado entre el selector y la barra (`useSyncExternalStore`).
+
+**Auditoría de la fase.** Build de producción con datos de prueba, a 390, 320 y 1440 px: sin
+desplazamiento horizontal; en el iPhone 13 la pregunta, el resumen y los seis grados quedan sobre
+la barra en la primera pantalla; axe sin fallos a 390 y 320. Corregido en la auditoría: el
+resumen quedaba tapado por la barra (sube encima de los grados) y la nota del selector no llegaba
+a 4,5:1 sobre el tinte. `tsc`, ESLint, depcruise, knip y 1782 pruebas (5 nuevas). Primera carga de
+`/`: 129 → 130 kB. **Sin verificar:** axe en escritorio marcó contraste en tres pasos de «Así
+funciona», que esta fase no toca (probablemente medido a media animación): lo dirá la e2e en el
+Mac. La página sigue midiendo unas 14 pantallas en el teléfono: eso es la fase 2.
+
+Siguientes fases: 2, secciones (preguntas reales con «Preguntar por WhatsApp», menos pantallas en
+el teléfono, línea del proceso en CSS); 3, medición (referencia de página y campaña en el mensaje).
+
+## 2026-12-06 — Portada A+B, fase 2: las preguntas de los chats, menos pantallas y la línea en CSS
+
+- **Preguntas** (`sections/faq.tsx`): son las que la gente escribe por WhatsApp, con sus palabras
+  y en ese orden: precio («¿Cuánto cuesta el bachillerato?»), validez, cómo inscribirse (nueva,
+  con lo de `/requisitos`), horario, sede o presencial (nueva, con el texto ya publicado en
+  `/preguntas-frecuentes`), ruta y retomar. Sale «¿Puedo estudiar si trabajo?», que repetía la
+  del horario. Cada respuesta trae «Preguntar esto por WhatsApp», que abre el chat con la
+  pregunta escrita (`withMessage`). `FAQPage` sigue saliendo de la misma lista.
+- **Menos pantallas en el teléfono** (iPhone 13 emulado, datos de prueba): de 9.561 px (14,4
+  pantallas) a 7.870 (11,9). Los beneficios del hero y la foto de «Volver a estudiar» no se pintan
+  en el teléfono; la foto del hero y la de «Historias», más pequeñas; cada servicio de «Programas»
+  es una fila (icono, texto, flecha) sin etiquetas; valores, notas de la encuesta y enlaces del
+  pie, a dos columnas; el pie ya no deja 96 px para el botón redondo. En escritorio no cambia nada.
+- **La línea de «Así funciona»** (`motion/AnimatedTimeline.tsx`, `site.css`): pasa de JavaScript
+  (`onScrollProgress`) a CSS (`animation-timeline`, con `view-timeline-inset: 55% 15%`, el mismo
+  tramo de antes). El componente ya no es de cliente. Sin soporte o con movimiento reducido, se ve
+  dibujada. Se enciende el icono de cada paso, no la cifra: el texto conserva su contraste.
+- **e2e** (`public.spec.ts`): `expectNoA11yViolations` ya no espera a las animaciones que van con
+  el scroll (no terminan solas y colgaban la espera).
+
+**Auditoría de la fase.** Build de producción: a 390 y 320 px, sin desplazamiento horizontal y axe
+sin fallos; a 1440 px, axe sin fallos al cargar (en la fase 1 marcaba contraste en los pasos
+atenuados: ya no se atenúa la cifra) y la línea avanza igual que la fórmula anterior en seis
+puntos del scroll (0, 0,16, 0,40, 0,64, 0,88 y 1). `tsc`, ESLint, depcruise, knip y 1783 pruebas
+(1 nueva). Primera carga de `/`: 130 kB. **Sin verificar:** Safari y Firefox reales (la línea
+depende de `animation-timeline`: Safari 26, Firefox 159); la e2e en el Mac.
+
+Queda la fase 3 (medición: referencia de página y campaña en el mensaje de WhatsApp). A 320 px la
+portada mide 13,6 pantallas: el texto parte en más líneas.
+
+## 2026-12-06 — Portada A+B, fase 3: la referencia en el mensaje de WhatsApp, hecha y retirada
+
+- **Qué se hizo y se quitó el mismo día**: el mensaje que abre el sitio en WhatsApp terminaba con
+  «(Ref.: portada · google · bach-dic)» (página, fuente y campaña). Jhonny la vio y decidió que el
+  mensaje vaya sin referencia a la vista (`PRODUCT_DECISIONS.md`). Se retiró entera: los siete
+  archivos que tocaba vuelven, byte a byte (md5), a como quedaron en la fase 2, y los cuatro
+  nuevos se borran. El mensaje sale como antes.
+- **Para quien lo retome**: el bot busca la intención en todo el texto (`bot.ts:276`). Cualquier
+  cosa que el sitio añada al mensaje la lee como pregunta: «(Ref.: requisitos)» respondía con los
+  requisitos y una campaña llamada «bachillerato-virtual», con la sede. Hay que quitarla antes de
+  interpretar (`inbound.service.ts`, donde se llama a `asksForMenu` e `intentFor`).
+- **Cómo se mide sin ella**: en conjunto, no por conversación. Ya salen a `dataLayer`
+  `whatsapp_click` (la barra, `contact-bar.tsx:35`) y `conocer_mi_ruta` (el hero,
+  `grade-picker.tsx:91`; el formulario, `route-form.tsx:50`). Los demás enlaces a WhatsApp (botón
+  redondo, preguntas, programas, pie) no tienen evento propio.
+
+**Auditoría.** Los cinco archivos modificados coinciden con el md5 de la fase 2; `tsc` y 1783
+pruebas, las mismas de entonces. **Sin verificar:** nada nuevo; lo pendiente de la fase 2 sigue
+igual (Safari y Firefox reales, 320 px).
+
+## 2026-12-06 — Portada: teléfonos estrechos (320 px) y dos textos pisados
+
+Medido en build de producción con datos de prueba, antes y después.
+
+- **Primera pantalla** (`site.css:1173-1217`): por debajo de 390 px el título del hero se ajusta
+  al ancho y vuelve a caber en dos renglones, como en el mockup (a 320 y 360 px ocupaba cuatro y
+  tres). En pantallas de menos de 600 px de alto la barra de WhatsApp se queda en el botón, sin
+  el renglón «Un asesor te responde…». Con eso, a 320×568 se ve la primera fila de grados sobre la
+  barra (antes, solo la pregunta) y a 360×560, las seis.
+- **Por debajo de 360 px**: títulos de sección y entradillas un punto más pequeños; las filas de
+  «Volver a estudiar» sin la flecha y los servicios de «Programas» sin el icono (son adorno): el
+  texto gana ancho y parte en menos renglones. A 320×568 la portada pasa de 14,0
+  pantallas a 13,1 (de 7.978 a 7.434 px). A 390 px no cambia (10,9).
+- **El sol del cierre pisaba el texto** (`final-cta.tsx:58`): «Un asesor te responde por
+  WhatsApp…» quedaba en parte sobre el amarillo en los teléfonos (320 a 430 px) y, más, a 640 y
+  768 px. Ya estaba antes de la portada A+B. Ahora el sol asoma menos hasta 1024 px y queda a
+  16 px del texto; en escritorio no cambia.
+- **El correo del pie** (`site-footer.tsx:75`): en la columna estrecha partía por cualquier letra
+  («demo@example.c / om»). Ahora parte primero después de la arroba.
+
+**Auditoría.** A 320×568, 344×700, 360×560, 360×700, 375×600, 390×664, 640×900, 768×900,
+1024×800 y 1440×800: sin desplazamiento horizontal, axe sin fallos y el título en dos renglones.
+`tsc`, ESLint, depcruise, knip y 1784 pruebas (1 nueva: el correo del pie). e2e nueva a 320 px
+(`public.spec.ts:51`). Primera carga de `/`: 130 kB. **Sin verificar:** la e2e en el Mac; un
+teléfono real; con la calificación publicada (aquí no la hay) el hero mide unos 60 px más, y a
+320×568 la primera fila de grados quedaría en parte bajo la barra: estimado, no medido. **Límite:** bajar más a 320 px pide quitar contenido: la
+misma página de 390 px ya mediría 12,7 pantallas en una de 568 de alto.
+
+## 2026-12-06 — Equipo, fase 1: un chat es una mesa de trabajo (cola, conversación y ficha)
+
+Primera fase del lado del equipo (`PRODUCT_DECISIONS.md`, «El equipo empieza por la bandeja»).
+
+- **Tres columnas en `/mensajes/[conversationId]`** (`conversation-view.tsx:109`): a la izquierda
+  la cola de la misma sección de la bandeja, en el centro la conversación y a la derecha la
+  ficha. La ficha va al lado desde 1280 px y la cola desde 1400 px; los dos carriles se quedan a
+  la vista mientras el hilo baja. Por debajo de 1280 px se ve como antes.
+- **La cola** (`inbox-rail.tsx`, `status.ts:16`): la sección sale del propio chat (espera,
+  míos, en curso, bot, cerrados), con los 30 primeros y «Ver todos». Cada fila: nombre, último
+  mensaje y la hora; en «Esperando», desde cuándo espera, con el que más lleva arriba. Desde las
+  otras secciones avisa de cuántos esperan asesor. El chat abierto va marcado.
+- **La ficha**: la persona enlazada, con el enlace a `/personas/[code]`, o que el número no está
+  enlazado con nadie; debajo, lo que ya había encima del hilo (datos de inscripción y link de
+  pago), que ya no lo empujan hacia abajo. En el teléfono, sin nada de eso, no ocupa sitio.
+- **Sin datos ni permisos nuevos**: la página sigue pidiendo `cohort.manage`; el link de pago,
+  `billing.manage`; crear la persona, `people.manage`. La ficha no muestra documento ni fecha de
+  nacimiento: eso sigue en `/personas/[code]`, que deja rastro al abrirla.
+- **Servicio** (`conversations.service.ts:36,62`): `listConversations` acepta cuántos traer y
+  cada fila dice `waitingSince` mientras espera (también en `GET /api/conversations`).
+- La página se parte en dos: los datos y el permiso (`[conversationId]/page.tsx`) y lo que se
+  pinta (`conversation-view.tsx`), que así se puede ver con datos de prueba. El hilo y las
+  acciones son los mismos, movidos.
+
+**Auditoría de la fase.** Build de producción con datos inventados, dentro del marco del equipo
+(`SideNav`): a 1440×900, 1440×682, 1400, 1399, 1280, 1024, 768, 390 y 320 px, con un chat mío
+(persona, inscripción y cuota), uno nuevo sin enlazar y uno de 40 mensajes; claro y oscuro. Sin
+desplazamiento horizontal, axe sin fallos, los carriles alineados con el hilo y, con el teclado,
+se llega a responder antes que a la cola. `tsc`, ESLint, depcruise, knip y 1795 pruebas (11
+nuevas). **Sin verificar:** con datos y sesión reales (aquí no hay base); que el refresco de la
+bandeja, que ahora también corre dentro de un chat, no moleste al escribir; la e2e.
+**Límites:** en una cola larga el chat abierto puede quedar fuera de la vista del carril; la
+hora de la cola se actualiza con el refresco, no sola.
+
+Siguen, por decidir el orden: la ficha con matrícula y cartera, atajos de teclado (J/K, R, T, E)
+y respuestas rápidas, y la ficha como hoja en el teléfono.
+
+## 2026-12-06 — Equipo, fase 2: la ficha dice la matrícula, el avance y la cartera
+
+- **Qué muestra** (`student-file.tsx`): de la persona enlazada, su matrícula (la activa más
+  reciente: cohorte, estado, componente en curso, porcentaje, última actividad y «En riesgo») y
+  cuántas más tiene, con el enlace a la matrícula. Para quien cobra, la cartera de esa
+  matrícula: estado, pendiente y vencido, con el enlace a `/cartera/[enrollmentId]`. Solo desde
+  1280 px, donde la ficha va al lado.
+- **Quién ve qué** (`[conversationId]/page.tsx:60`, `student-file.service.ts:61`): matrícula y
+  avance, quien atiende (`cohort.manage`, lo mismo que ya ve en `/cohortes`); la cartera, solo
+  con `billing.manage`: sin él, ni se consulta. Decisión mía por defecto, la más cerrada: si se
+  quiere que el asesor sin cobro vea «al día / con cuota vencida», es un cambio de una línea.
+- **De dónde sale** (`student-file.service.ts`): no hay cálculo nuevo. El avance es
+  `progressByEnrollment` (el de `/personas` y `/avance`), la cartera es `getAccount` (la de
+  `/cartera`) y la matrícula principal, `mainEnrollmentId`. Sin las matrículas de prueba.
+- Si la ficha no se puede leer, el chat se atiende igual: queda el nombre con su enlace y se
+  registra `chat-student-file-failed`.
+- `getConversation` dice también `personId` (sale en `GET /api/conversations/[id]`).
+
+**Auditoría de la fase.** Build de producción con datos inventados, a 1440×900, 1440×682, 1280,
+1024 y 390 px, claro y oscuro, en cinco casos: con cartera vencida, con todo (inscripción y otra
+matrícula), sin permiso de cobro, sin matrícula y sin persona. Sin desplazamiento horizontal y
+axe sin fallos. `tsc`, ESLint, depcruise, knip y 1802 pruebas (7 nuevas). **Sin verificar:** con
+datos reales; el coste: cada refresco de un chat con persona enlazada vuelve a calcular avance y
+cartera (varias consultas), y el chat se refresca con cada mensaje y con cada cambio de la
+bandeja. Con pocos asesores no pesa; si pesara, se guarda un minuto.
+
+Quedan: atajos de teclado (J/K, R, T, E) con respuestas rápidas, y la ficha como hoja en el
+teléfono.
+
+## 2026-12-06 — Equipo, fase 3: atajos de teclado y respuestas rápidas en el chat
+
+- **Atajos** (`chat-shortcuts.tsx`): J y K pasan al chat siguiente y al anterior de la cola, R
+  lleva a la caja de respuesta, T toma el chat y E lo cierra (pide confirmar, con el foco en «Sí,
+  cerrar»). Van escritos debajo del hilo desde 768 px. No actúan mientras se escribe ni con Ctrl,
+  Cmd o Alt; Escape suelta la caja. Son de una tecla, así que se pueden apagar («Desactivar
+  atajos», WCAG 2.1.4) y el navegador lo recuerda. T y E pulsan el botón de la pantalla
+  (`conversation-actions.tsx:88,355`): la acción y sus errores siguen en un solo sitio.
+- **Respuestas rápidas** (`quick-replies.ts`, `conversation-actions.tsx:153`): sobre la caja,
+  siete temas (precio, detalle del precio, formas de pago, requisitos, validez del título,
+  virtual y sede, duración). Ponen en la caja el mismo texto que dice el bot (`answerFor`), con
+  el precio vigente de la plataforma, al final de lo ya escrito. No envían nada: quien atiende lo
+  ajusta y lo manda.
+- **De paso**: al pulsar «Cerrar chat» el foco se perdía (el botón desaparece); ahora pasa a
+  confirmar. «Responder» de cada mensaje medía 20 px de alto; ahora, 24 (`reply-target.tsx:42`).
+
+**Auditoría de la fase.** Build de producción con datos inventados: a 1440, 1280, 768 y 390 px,
+sin desplazamiento horizontal. Con el teclado, en el navegador: R enfoca la caja sin escribir la
+letra, escribir «je» en la caja no dispara nada, Escape la suelta, E deja el foco en «Sí,
+cerrar», J y K navegan, T envía `POST …/take`, y apagados no hacen nada y siguen apagados al
+recargar. axe sin fallos a 1440, 1280 y 768 px. `tsc`, ESLint, depcruise, knip y 1812 pruebas
+(10 nuevas). **Aviso de axe a 390 px:** con la página al final, marca un «Responder» como tapado
+en parte por la barra fija de arriba (`target-size`); es por dónde quedó el scroll, no por el
+tamaño (a otras alturas del scroll no lo marca). **Sin verificar:** con sesión y
+datos reales; Safari y Firefox. **Límites:** J y K recorren los 30 primeros de la cola; con otra
+distribución de teclado las letras son las mismas.
+
+Queda de la bandeja: la ficha como hoja en el teléfono.
+
+## 2026-12-06 — Equipo, fase 4: en el teléfono, el chat primero y la ficha en una hoja
+
+- **Qué cambia por debajo de 1280 px** (`file-panel.tsx`, `conversation-view.tsx:132,295`): los
+  datos de inscripción y el link de pago ya no van encima del hilo. Al abrir un chat se ve la
+  conversación, y junto a la caja de respuesta hay un botón «Ver ficha» que dice qué hay dentro
+  («Nombre · Datos de inscripción · Link de pago»). Abre una hoja con toda la ficha: persona,
+  matrícula con el avance, cartera, inscripción y link de pago. Antes, en el teléfono la
+  matrícula y la cartera no se veían.
+- **La hoja es la de la casa** (`components/organisms/sheet`, el `Sheet` de Fluxus sobre un
+  `<dialog>` nativo): el foco entra al abrir y vuelve al botón al cerrar, Escape cierra y los
+  atajos del chat no actúan mientras está abierta. Entra por la derecha y en el teléfono ocupa
+  casi todo el ancho: Fluxus no tiene hoja desde abajo (solo `start` y `end`); si se quiere,
+  es un pedido a Fluxus.
+- **Una sola ficha**: el contenido se pinta una vez, al lado o en la hoja según el ancho. El
+  servidor la pinta al lado, oculta por debajo de 1280 px, y al cargar se decide; al cambiar el
+  ancho de la ventana pasa de un sitio al otro.
+- Sin persona, inscripción ni cobro no hay botón: no habría nada que abrir.
+- Desde 1280 px no cambia nada.
+
+**Auditoría de la fase.** Build de producción con datos inventados, en iPhone 13 emulado y a
+390, 320, 768 y 1024 px: sin desplazamiento horizontal; la hoja abre con las cinco partes, el
+foco queda dentro, E no cierra el chat desde la hoja, Escape la cierra y el foco vuelve a «Ver
+ficha». axe sin fallos con la hoja abierta en los cinco tamaños y con ella cerrada a 390, 768 y
+1024 px. A 1440 px la ficha sigue al lado y sin botón; al estrechar la ventana a 800 px pasa a
+la hoja y al ensanchar vuelve. `tsc`, ESLint, depcruise, knip y 1815 pruebas (3 nuevas).
+**Avisos de axe con la hoja cerrada** en iPhone 13 y a 320 px: `target-size` en botones que,
+con la página al final, quedan en parte bajo la barra fija de arriba (un «Responder» y dos
+respuestas rápidas); es la posición del scroll, no el tamaño (24 y 32 px). **Sin verificar:** un
+teléfono real; con sesión y datos reales.
+
+Con esto cierra la bandeja de tres columnas. Del juicio al lado del equipo siguen: el menú con
+«Operación» arriba y el buscador con atajos, y las listas compactas de Personas y Cartera.
+
+## 2026-12-06 — Equipo, fase 5: Operación arriba en la barra y contador en Solicitudes
+
+- **Orden** (`lib/nav/staff-nav.ts:55`, `SideNav.tsx` `STAFF_SECTIONS`): Hoy, Operación, Plan
+  de estudios, Contenido, Administración. Dentro de cada grupo no cambia nada. Sustituye el orden
+  del 19/9 (`PRODUCT_DECISIONS.md`, `reference/03-ui/layout-y-componentes.md` §5).
+- **Contador en Solicitudes** (`staff-shell.tsx:26`): las solicitudes pendientes, como ya hacía
+  Mensajes con los chats que esperan asesor; solo si se ve el destino, y si la cuenta falla va
+  sin número (`nav-requests-count-failed`) sin tumbar la barra. Las dos cuentas van a la vez.
+- No se pliegan los grupos: `NavGroup` de Fluxus no lo permite (descartado en
+  `PRODUCT_DECISIONS.md`).
+
+**Auditoría de la fase.** Build de producción con la barra real, todos los destinos y datos
+inventados. A 1440×682 se ve toda Operación (Inicio y los seis de Operación); bajo el pliegue
+quedan Plan, Contenido, Administración y Notificaciones. A 1440×900 solo Institución, Políticas
+y Notificaciones; en el cajón del teléfono, todo. axe sin fallos en los cuatro tamaños. `tsc`,
+ESLint, depcruise, knip y 1818 pruebas (3 nuevas, que fallan sin el contador). **Sin
+verificar:** con sesión real; la e2e en el Mac. **Ojo:** Notificaciones sigue al final y a 682
+px queda bajo el pliegue, como antes.
+
+## 2026-12-07 — Fluxus core 0.14.5 y ui 0.25.1: el calendario en Safari
+
+Jhonny subió las versiones (`apps/web/package.json:32-35`, `pnpm-lock.yaml`); aquí, la
+comprobación. Las sumas del lockfile coinciden con las del registro. `core@0.14.4` sigue en el
+lockfile porque lo pide `@fluxus-ui/icons@0.5.0` de la app móvil.
+
+- **core 0.14.5**: en Safari un clic en un botón deja el foco en `<body>`; en el calendario de
+  `FormDate`, tras pulsar «Mes siguiente», las flechas y Escape dejaban de responder. Probado en
+  Chromium imitando a Safari (al pulsar un botón, el foco queda en `<body>`), con build de
+  producción y las dos versiones. **Antes** (0.14.4): tras «Mes siguiente» el foco quedaba en
+  `<body>`, la flecha no movía el día y Escape no cerraba el calendario. **Ahora**: el foco
+  vuelve al día (2 de enero de 2009), la flecha lo mueve al 3 y Escape cierra y devuelve el foco
+  a «Elegir en el calendario». En Chromium sin imitar, igual en las dos.
+- **ui 0.25.1** solo toca el `DatePicker` no editable. En ALBA hay uno solo, el de `FormDate`
+  (`components/atoms/form-field/FormField.tsx:273`), y siempre es editable (`:279`); nadie más
+  importa `DatePicker` ni `attachDatePicker`. Sin errores de hidratación con fechas del servidor.
+
+`tsc`, depcruise, knip y 1818 pruebas; axe sin fallos con el calendario. **Sin verificar:**
+Safari de verdad (aquí no hay WebKit); la e2e en el Mac.
+
+## 2026-12-07 — Equipo: de un nombre a su página (enlaces entre páginas)
+
+Corrección de rumbo: «atajos», en el pedido del 6/12 sobre el lado del equipo, eran **enlaces
+entre páginas** (un nombre que lleva a su ficha, ver lo relacionado), no atajos de teclado. Lo
+leí mal en la auditoría del 6/12 y de ahí salieron los atajos de teclado de la bandeja (fase 3)
+y el buscador con ⌘K que venía a continuación. Los atajos de teclado se quedan (se pueden
+apagar); el buscador queda en pausa.
+
+- **La regla** (`lib/nav/staff-links.ts`): un nombre enlaza a su página solo si quien mira puede
+  abrirla, con la capacidad que la página pide: la ficha `people.manage`, la matrícula
+  `cohort.manage` o `accommodation.manage`, la cartera `billing.manage`, el chat
+  `cohort.manage`. Si no, queda en texto (`components/molecules/entity-link`).
+- **Enlaces nuevos**:
+  - `/mensajes`: «En la plataforma: …» lleva a la ficha de la persona (`mensajes/page.tsx:122`).
+  - `/cartera/[enrollmentId]`: además de la matrícula, la persona y su chat (`page.tsx:131`).
+  - `/cohortes/[id]/matriculas/[id]`: además de la persona y la cartera, su chat (`page.tsx:126`).
+  - `/cohortes/[id]/actividades`: el nombre de quien entregó lleva a su matrícula (`page.tsx:191`).
+  - `/personas/[code]`: sección «Chats de WhatsApp» con sus chats y su estado (`page.tsx:185`); los
+    acudidos enlazan a su ficha, como ya lo hacían los acudientes.
+- **Puertas que se abrían sin llave** (enlazaban a páginas que quien mira no podía abrir): la
+  ficha desde la matrícula pedía `cohort.manage` en vez de `people.manage`; la ficha desde
+  `/solicitudes` y desde el chat no pedía nada; la matrícula desde la cartera tampoco. Ahora pasan
+  por la regla. Con los roles de hoy (operación tiene las tres capacidades) no se notaba.
+- **Servicios**: `listConversations` trae `personCode`; `conversationsOfPerson` nuevo; la
+  cartera (`getAccount`) trae el código de la persona; las entregas traen su matrícula.
+
+**Auditoría.** `tsc`, ESLint, depcruise, knip, build de producción y 1826 pruebas (8 nuevas: la
+regla, el componente, los chats de una persona, el código en la bandeja y la ficha sin permiso).
+**Sin verificar en pantalla:** estas páginas piden base y sesión; no las pinté. Probar en el Mac:
+una cartera con chat, una matrícula, una entrega en Actividades y una ficha con chats.
+
+Pendiente de la misma línea, sin hacer: los códigos de cohorte que salen en texto (`/inicio`,
+`/cartera`, `/personas`, el reporte de inclusión) y el nombre del asesor en la bandeja.
+
+## 2026-12-07 — Equipo: los códigos de cohorte y quien atiende, enlazados
+
+Sigue la regla del día (`lib/nav/staff-links.ts`), que suma la cohorte (`/cohortes/[id]`, pide
+`cohort.manage`, `staff-links.ts:40`).
+
+- **Cohorte**: el código en `/cartera` (`cartera/page.tsx:270`), en el reporte de inclusión
+  (`inclusion/reporte/page.tsx:109`), en `/solicitudes` dentro de la frase de cada solicitud
+  (`solicitudes/page.tsx:90`; los textos `requests.kind.*Context` marcan el código con `<link>`)
+  y en la ficha al lado del chat (`student-file.tsx:54`).
+- **Matrícula**: el código de la matrícula que resume el avance en `/personas`
+  (`personas/page.tsx:391`) y el curso pagado en `/personas/registros` (`registros/page.tsx:183`)
+  llevan a esa matrícula. El avance ahora dice su cohorte (`EnrollmentProgress.cohortId`).
+- **Quien atiende** un chat en `/mensajes` lleva a su ficha (`mensajes/page.tsx:158`);
+  `listConversations` trae `assignedToCode`.
+- **No se tocó `/inicio`**: cada aviso ya lleva «Ir» a su cohorte; enlazar también el código
+  serían dos enlaces al mismo sitio en la misma línea.
+
+**Auditoría.** `tsc`, ESLint en lo tocado, depcruise, knip, build de producción y 1827 pruebas
+(la regla con la cohorte; la ficha del chat con y sin enlace a la cohorte; el código de quien
+atiende en la bandeja). Los tres textos de
+solicitudes y el de acudidos se comprobaron con el formateador de `next-intl` (`t.rich`): el
+código sale envuelto en el enlace. **Sin verificar en pantalla:** piden base y sesión. ESLint
+marca dos errores en pruebas que no toqué (`institution.service.test.ts:45`,
+`push.service.test.ts:309`), ya estaban.
+
+## 2026-12-07 — Equipo: cada lista dice lo que importa de cada persona
+
+Pedido de Jhonny: en `/cohortes/[id]`, sección Personas, el avance de cada uno, «y así con las
+demás». Lo leí como las otras listas donde se decide sobre una persona: la cartera y las
+solicitudes. Nada nuevo se calcula: el avance es `progressByEnrollment` (el de `/personas`) y la
+cartera, `listBilling` (la de `/cartera`). Cada dato, solo para quien puede verlo.
+
+- **`/cohortes/[id]?seccion=personas`** (`cohortes/[cohortId]/page.tsx:125`): columna Avance
+  (componente en curso, porcentaje, última actividad, «En riesgo»; pide `progress.read.cohort`,
+  `:445`), columna Cartera (estado, vencido y enlace a la cartera; pide `billing.manage`, `:462`)
+  y, bajo el nombre, «Ver su chat» si tiene uno. Una consulta por cosa para toda la cohorte;
+  solo en esa sección.
+- **`/cartera`** (`cartera/page.tsx:83,322`): columna Avance. La mora pesa distinto si va al día
+  o en riesgo.
+- **`/solicitudes`** (`solicitudes/page.tsx:85`): en «Para decidir», el avance de la matrícula
+  que pide algo; habilitar el siguiente componente se decide mirando cómo va en el actual. El
+  enlace «N cuotas vencidas» ahora pasa por la regla (`:181`; antes enlazaba sin mirar el permiso).
+- **Servicio**: `latestChatByPerson` (`conversations.service.ts:171`), el chat más reciente de
+  varias personas en una consulta.
+- Las columnas nuevas se ocultan en pantallas estrechas (Avance desde `md` en la cohorte y desde
+  `lg` en la cartera; Cartera desde `lg`), como las demás de esas tablas.
+
+**Auditoría.** `tsc`, ESLint en lo tocado, depcruise, knip, build de producción y 1829 pruebas (2
+nuevas: el chat de varias personas en una consulta y sin personas no consulta). **Sin verificar
+en pantalla:** piden base y sesión. **Coste:** la cartera calcula el avance de todas las filas
+que muestra; con el tamaño de hoy no pesa, con miles habría que paginar.
+
+Pendiente: la lista `/cohortes` (por cohorte: avance medio, en riesgo, vencido) y la tabla de
+`/cohortes/[id]/avance` con la cartera; las dejé fuera porque piden un cálculo por cohorte o
+tocar un componente que también usa el aliado.
+
+## 2026-12-07 — Las listas, con lo básico y «Ver más»
+
+Jhonny: tanta información en las listas no; lo básico y el resto en un tooltip o «Ver más».
+
+- **El avance en una lista** (`personas/progress-summary.tsx:44`, `compact`): la barra, el
+  porcentaje y «En riesgo»; el componente en curso y la última actividad, en «Ver más». Así en
+  `/personas` (`:403`), `/personas/registros` (`:171`), la sección Personas de la cohorte
+  (`cohortes/[cohortId]/page.tsx:449`), `/cartera` (`:327`) y `/solicitudes` (`:162`). En la ficha
+  de la persona y en la del chat sigue entero.
+- **«Ver más» y no tooltip** (`components/molecules/see-more`): es el `Disclosure` de Fluxus, un
+  botón con `aria-expanded` y el detalle oculto hasta abrirlo. Un tooltip no se abre al tocar y
+  en el de la casa el texto queda fuera del lector de pantalla (`atoms/tooltip`): lo que está
+  dentro se perdería en tableta y con lector. Cada botón dice de quién es para el lector («Ver
+  más del avance de Gómez, Laura»). Se suma su hoja de estilos (`globals.css:32`).
+- **La cartera en la cohorte**: solo el estado, enlazado a la cartera; el monto vencido se quitó
+  de la celda (está a un clic).
+
+**Auditoría.** Build de producción con una tabla de prueba como la de la cohorte, a 1280 px en
+claro y oscuro: la fila mide 61–65 px cerrada y 110 con «Ver más» abierto; «Ver más» se abre y se cierra con Enter, muestra el componente y la última actividad, y axe no marca
+nada, abierto ni cerrado. `tsc`, ESLint, depcruise, knip, build y 1831 pruebas (2 nuevas: qué
+queda a la vista y qué en «Ver más»). **Sin verificar:** las páginas reales, que piden base.
+
+## 2026-12-07 — `/cohortes`: cómo va cada cohorte, en la columna Matrículas
+
+- **Qué se ve** (`cohortes/page.tsx:268`): bajo el número de matrículas, «Avance 42 %» (lleva a
+  `/cohortes/[id]/avance`) y, solo si los hay, «3 en riesgo» y «2 con cuota vencida» (lleva a
+  `/cartera` filtrada por esa cohorte y por cuota vencida). Lo básico; el detalle, a un clic. Sin
+  columnas nuevas: la tabla comparte ancho con el carril de la derecha.
+- **De dónde sale** (`features/cohorts/server/cohort-overview.service.ts`): las reglas de
+  `/avance` (media de completados con evidencia sobre asignados, todas las matrículas salvo las de
+  prueba; `evidenceProgress` de `packages/domain`) y de `/cartera`. Dos consultas para toda la
+  lista, no una por cohorte. El avance pide `progress.read.cohort`; la cartera, `billing.manage`.
+- La auditoría encontró un fallo antes de entregar: con 0 en riesgo y 0 vencidas, la condición
+  `(atRisk || overdue) && …` pintaba un «0» suelto bajo el avance. Corregido con `Boolean`.
+
+**Auditoría.** Build de producción con la columna copiada tal cual y cifras inventadas, a 1280 y
+1024 px, claro y oscuro: filas de 90, 62 y 42 px según lo que haya; axe sin fallos; sin
+desplazamiento horizontal. `tsc`, ESLint, depcruise, knip y 1834 pruebas (3 nuevas: la media y
+los conteos; qué se calcula según el permiso; sin permisos ni cohortes no se consulta).
+**Coste:** con permiso de cartera, se lee la cartera de toda la institución para contar las
+vencidas; con el tamaño de hoy no pesa.
+
+## 2026-12-07 — La cartera en `/avance` y las listas de Personas y Cartera, compactas
+
+- **Cartera en la tabla de avance** (`cohort-progress-view.tsx:173`): columna Cartera con el estado
+  de cada uno, enlazado a su cartera. Solo si la página la pasa (`avance/page.tsx:37,77`), y la
+  pasa solo con `billing.manage`; el aliado (`/aliado`), que usa la misma tabla, no la ve.
+- **Filtros rápidos en vez de tarjetas** (`components/molecules/quick-filters`, el `Segmented` de
+  Fluxus con enlaces): en `/personas` (`page.tsx:170`) y `/cartera` (`page.tsx:158`) las cuatro
+  tarjetas de cifras eran cuatro filtros; ahora son una fila con su cuenta («Todas 128 ·
+  Estudiantes 96 · …»), con el activo marcado. En `/cartera`, debajo, el total vencido.
+- **`/personas`**: el código y el correo van bajo el nombre (`page.tsx:322`), dos columnas menos;
+  el carril (invitaciones por vencer, actividad) va al lado solo desde 1536 px y, por debajo,
+  después de la lista (`WithRail wideList`, `Rail.tsx`).
+- **El avance en las listas, en una línea** (`progress-summary.tsx`): barra, «40 %», «En riesgo»
+  y «Ver más» en la misma fila.
+
+**Auditoría.** Medido en build de producción con la parte de arriba de `/personas` y su tabla
+reproducidas con datos inventados, antes y después:
+
+| 1440×900                  | Antes           | Ahora  |
+| ------------------------- | --------------- | ------ |
+| La tabla empieza en       | 599 px          | 456 px |
+| Alto de una fila          | 93 px           | 53 px  |
+| Filas a la vista          | 2               | 7      |
+| Desplazamiento horizontal | sí (898 en 790) | no     |
+
+A 1440×682, 0 filas a la vista antes y 3 ahora; a 1280×720, 0 y 4. A 1024 px la fila sigue en 96
+px (el texto parte) y sin desplazamiento horizontal. `tsc`, ESLint, depcruise, knip, build y 1837
+pruebas (3 nuevas: la tabla de avance con y sin cartera; los filtros rápidos). **Sin verificar:**
+las páginas reales con sus datos; `/cartera` no la medí aparte (mismo cambio, sin carril).
+
+## 2026-12-07 — Atender desde el teléfono: lo que espera, en la barra; las listas, más arriba
+
+Medido primero en el `localhost:3030` de Jhonny a 390×844, solo geometría (alturas, anchos,
+desbordes), sin leer ni capturar datos de personas. Lo que costaba: en el teléfono los contadores
+de chats y solicitudes vivían dentro del cajón; la descripción de la cabecera ocupaba hasta 6
+líneas (144 px) antes de la lista; «desde cuándo» y «para decidir» iban en columnas que el
+teléfono oculta; «Volver a mensajes» y el nombre de cada chat medían 17–21 px de alto; y sin la
+cola al lado (por debajo de 1400 px) no había cómo pasar al siguiente chat sin teclado.
+
+- **La barra del teléfono dice lo que espera** (`SideNav.tsx:224`): junto a la marca, un enlace
+  por destino con pendientes (Mensajes, Solicitudes) con su icono y su número, de 44 px y con
+  nombre accesible («Solicitudes: 2 esperando»). Sin pendientes no hay nada. En escritorio la
+  barra no existe, así que no cambia.
+- **Cabecera sin descripción en el teléfono** en `/mensajes` y `/solicitudes`
+  (`PageHeader descriptionFromSm`, `Page.tsx:59`): desde `sm` sigue igual.
+- **Lo que ocultaba la tabla, dentro de la celda que se ve**, solo cuando la columna está oculta
+  (la misma consulta de contenedor de Fluxus, al revés): en `/mensajes` el «hace 5 min» bajo el
+  estado (`mensajes/page.tsx:152`); en `/solicitudes` el «desde» y el «para decidir» (cartera,
+  menor sin acudiente, avance) bajo «Qué pide» (`solicitudes/page.tsx:319`).
+- **Objetivos de 44 px**: el nombre del chat en la lista (`mensajes/page.tsx:114`) y «Volver a
+  mensajes»; al lado, **«Siguiente en la cola»** por debajo de 1400 px (`conversation-view.tsx:340`).
+- El avance compacto no exige 144 px de ancho en el teléfono (`progress-summary.tsx:47`, ahora
+  `sm:min-w-36`): con el «para decidir» dentro de «Qué pide» ensanchaba la tabla 50 px.
+
+**Medido después (390×844, datos de desarrollo):**
+
+| Teléfono                         | Antes  | Ahora                  |
+| -------------------------------- | ------ | ---------------------- |
+| `/solicitudes`: la tabla empieza | 458 px | 310 px                 |
+| `/mensajes`: la tabla empieza    | 410 px | 310 px                 |
+| Nombre del chat (alto)           | 21 px  | 44 px                  |
+| «Volver a mensajes» (alto)       | 17 px  | 44 px                  |
+| Contadores sin abrir el cajón    | no     | sí (44 px en la barra) |
+
+Sin desplazamiento de página en ninguna. **Auditoría:** `tsc`, ESLint, Prettier, build de
+producción y 1840 pruebas (3 nuevas: la barra con y sin pendientes; la descripción desde `sm`;
+el enlace al siguiente y que el último no lo tiene). **Sin verificar en pantalla:** «Siguiente en
+la cola» (la cola de desarrollo estaba vacía; lo cubre la prueba) y el ancho de `/solicitudes`
+tras quitar el mínimo del avance (entregado después de medir). **Queda:** una fila de
+`/solicitudes` mide 187 px en el teléfono porque los botones van uno bajo otro en una columna de
+143 px; las pestañas de `/mensajes` se desplazan de lado (466 px en 370) y «Cerrados» queda
+cortada hasta desplazarlas. Los dos enlaces de 17 px que quedan son texto dentro de una frase
+(código de cohorte, cuotas vencidas), la excepción de WCAG 2.5.8.
+
+**Después, el mismo día — las acciones de `/solicitudes` en el teléfono.** Cuando la tabla
+mide menos de 24rem, la columna Acciones se oculta y sus botones van dentro de «Qué pide», debajo
+de lo demás (`solicitudes/page.tsx:322`). La columna Persona se queda en 6rem
+(`solicitudes/page.tsx:310`), así que «Qué pide» pasa de 168 a 244 px. Medido a 390×844 con la
+única solicitud de desarrollo (desbloqueo con link de pago, tres botones): la fila pasa de 286 a
+271 px, sin desplazamiento horizontal; los botones quedan en dos filas (115 + 73, luego 98). Con
+dos botones (matricular y descartar) caben en una. A 1024 px no cambia nada: la columna sigue y
+la copia está oculta. Lo que queda de alto es texto que parte en 244 px. Bajarlo más pide
+tarjetas en vez de tabla en el teléfono. Los botones están dos veces en el HTML (uno siempre
+oculto con `display: none`), así que ni el teclado ni un lector de pantalla los encuentran
+repetidos. Build de producción, `tsc` y ESLint sin errores.
+
+**Después — las pestañas de `/mensajes` y dos botones pequeños del chat.**
+
+- **Pestañas en dos filas en el teléfono** (`SectionNav rowsOnPhone`, `SectionNav.tsx:61`; solo
+  `/mensajes` lo pide): por debajo de `sm` la lista se parte en vez de desplazarse. Medido a
+  390×844: tres pestañas arriba y dos abajo, todas de 44 px, sin desplazamiento (370 en 370;
+  antes 466 en 370 y «Cerrados» cortada) y la marca exactamente sobre la actual. Cuesta 48 px:
+  la tabla empieza en 358 en vez de 310. A 1024 px sigue en una fila. Es opcional porque en una
+  ficha con seis pestañas largas serían tres filas.
+- **Las dos «X» de la caja de respuesta** (quitar la cita, quitar un botón;
+  `conversation-actions.tsx:191,297`) medían 16×16, por debajo de los 24 px de WCAG 2.5.8;
+  ahora 32×32. **Sin medir en pantalla:** la caja de respuesta solo aparece en un chat tomado por
+  quien mira, y en desarrollo no había ninguno; no tomé uno para no cambiar datos.
+- **Encontrado, sin tocar:** `StudentTopNav.tsx:131` escribe `[&_.fx-nav\_\_list]` dentro de una
+  cadena de JavaScript, donde `\_` vale `_`; Tailwind genera el selector con la barra
+  (`.\[\&_\.fx-nav\\_\\_list\]…`, comprobado con su CLI), así que esas cinco clases no deberían
+  aplicarse nunca. Es inferencia: no lo he visto en la barra del estudiante.
+
+`tsc`, ESLint, build de producción y las 278 pruebas de mensajería.
+
+## 2026-12-07 — Tarjetas en el teléfono y el asesor a un toque para el estudiante
+
+- **`/mensajes` y `/solicitudes` como tarjetas por debajo de `sm`** (`components/molecules/card-list`;
+  `solicitudes/page.tsx:277,334`, `mensajes/page.tsx:120,170`). Desde `sm`, la tabla de siempre
+  (envuelta en `hidden sm:block`); el vacío se pinta una vez. La solicitud: persona y desde
+  cuándo, qué pide, para decidir y los botones a todo lo ancho. El chat: nombre y estado,
+  número · estudiante · hace cuánto, y el último mensaje.
+- **Lo de fx69/fx70 se quita**: los botones dentro de «Qué pide» y la columna Persona de 6rem
+  solo actuaban con la tabla por debajo de 24rem, que ya no se ve. Se quedan «desde» y «para
+  decidir» dentro de la celda cuando la tabla es estrecha: pasa en una tableta de 768–830 px con
+  la barra lateral (la tabla ronda 464 px).
+- **El estudiante escribe al asesor desde cualquier página** (`app/(student)/layout.tsx:43`):
+  «Asesor» en la barra de abajo en el teléfono (`StudentTabBar.tsx:72`) y en la de arriba desde
+  `lg` (`StudentTopNav.tsx:153`). WhatsApp a `supportPhone`, o correo a `supportEmail` sin
+  teléfono, con el mensaje ya escrito.
+- **El mensaje pide asesor y el bot lo entiende** (`es-CO.json:1431,1596`, `bot.ts:252`): «Hola,
+  soy {name} y tengo una pregunta sobre mi programa» caía en el tema «programas» (precios de
+  venta) por la palabra «programa». Ahora dice «Quiero hablar con un asesor…», y pedirlo así va
+  primero entre los temas: antes, un nombre como «Piedad» (contiene «edad») lo mandaba a
+  requisitos. Cambia también el texto de la tarjeta de ayuda del inicio y el de «Escribir a un
+  tutor» (sin plan de estudio), que usan los mismos mensajes.
+
+**Medido.** En tu localhost a 390×844, solo geometría: la solicitud de desarrollo es una tarjeta
+de 258 px con los tres botones en una fila (antes, fila de 271 px y los botones en dos filas); el
+chat cerrado, una tarjeta de 161 px (la fila era de 80 px, pero sin el último mensaje ni el
+tiempo); a 1024 px, la tabla y sin tarjetas. Las barras del estudiante, en un build de producción
+con datos inventados: a 390 px la de arriba sigue en una fila (61 px) y la de abajo tiene cinco
+pestañas de 72 px; a 1280 px, «Asesor» arriba y sin barra abajo. axe sin fallos en las barras (los
+cuatro avisos eran del `<main>` de la página de prueba). **Ya estaba así:** a 320 px la barra de
+arriba del estudiante pasa a dos filas (109 px), con o sin este cambio.
+
+**Auditoría.** `tsc`, ESLint, Prettier, depcruise, knip (sin archivos nuevos sin usar), build de
+producción y 1847 pruebas (7 nuevas: la lista de tarjetas; el enlace al asesor arriba y abajo, con
+WhatsApp, correo y sin contacto; dos mensajes del estudiante con nombre que el bot pasa a asesor).
+También en tu `/aprender` real (la cuenta de desarrollo tiene espacio de estudiante), a 390 px:
+la barra de abajo trae «Asesor» (123×50 px, en pestaña nueva) y el enlace lleva el mensaje que
+pide asesor; la de arriba mide 109 px porque con dos espacios la marca es el conmutador, más
+ancho, con o sin este cambio. **Sin verificar:** que el bot, con WhatsApp de verdad, pase el chat
+a la bandeja; lo cubre la prueba de `intentFor`.
+**Coste:** en el teléfono las acciones de cada solicitud están dos veces en el HTML (tarjeta y
+tabla oculta).
+
+## 2026-12-07 — Terminar no es graduarse: «unos 6 meses» y los grados en julio y diciembre
+
+Con el calendario de grados de Kris (6/12) y la opción A de Jhonny (solo el texto):
+
+- **El dato, en un solo sitio** (`features/messaging/facts.ts:27`): `graduation: 'julio y en
+diciembre'` (antes `null` y sin uso). Lo usan el bot y el sitio.
+- **Sitio** (`es-CO.json:4627`, entradilla de `/cuanto-cuesta`): «…Puedes terminar en unos 6
+  meses, y los grados son en julio y en diciembre.» `priceValues` pasa `graduation`
+  (`price-values.ts`).
+- **Bot**: precios (`bot.ts:174`) «Puedes terminar en unos 6 meses, y los grados son en julio y en
+  diciembre 🎓», en una línea como pide la prueba de respuesta corta; duración (`bot.ts:223`) añade
+  «Los grados son en julio y en diciembre: te gradúas en el siguiente después de terminar.»
+- Ya no queda «graduar en … meses» en el sitio ni en el bot.
+
+`tsc`, ESLint, Prettier y 1848 pruebas (una nueva: la entradilla de precios; el escenario de
+duración comprueba las dos frases). **Pendiente de Kris:** si octubre también empieza en 2028, qué
+día exacto es el corte de junio y de noviembre, y si los cortes valen para todos los colegios
+aliados. Con eso se puede calcular el grado según la fecha (opción B).
+
+## 2026-12-07 — El camino al diploma, con estaciones; sin `x-powered-by`
+
+- **Camino del selector de grado** (`grade-picker.tsx`, `site.css` «El camino al diploma»): una
+  estación redonda por grado unida por una línea, con el número dentro (32 px en el teléfono, 36
+  desde `sm`). Las aprobadas llevan una marca gris, las que faltan van en azul con su número y la
+  última es el diploma en amarillo con el birrete y el rótulo «Diploma». Antes, en el teléfono, eran
+  siete rayas de 6 px sin rótulos. El lector de pantalla oye «9.º: te falta» y «Diploma»; los
+  números visibles son decorativos. Se mantiene el encendido en cascada y se apaga con movimiento
+  reducido. Medido a 320, 390 y 1440 px: sin desplazamiento horizontal y axe sin fallos en el
+  selector. A 320×640 la barra fija de WhatsApp tapa el camino hasta que se desplaza la página
+  (ya pasaba con las rayas).
+- **`poweredByHeader: false`** (`next.config.ts`, aprobado por Jhonny): comprobado en el build
+  de producción, la cabecera ya no sale. Cierra C-14 del juicio a la portada. En `next dev` hace
+  falta reiniciar el servidor.
+
+`tsc`, ESLint y las 14 pruebas de la portada (la del selector comprueba el texto de las estaciones).
+
+**Después — clases muertas en `StudentTopNav`.** `StudentTopNav.tsx:131` llevaba
+`[&_.fx-nav\_\_list]:…` dentro de una cadena de JavaScript: el `\_` se pierde y la clase no
+coincidía con el selector que genera Tailwind. Comprobado en un build de producción a 390 px: la
+lista tenía margen 0 y `overflow: visible`. Al activarlas con `[&_ul]` el `overflow-x: auto`
+recortaba el anillo de foco de «Mis programas», así que se quitan: el área de familia tiene dos
+destinos y caben. Sin cambio visible, comprobado con foco a 390 y 1024 px.
+
+## 2026-12-08 — Opiniones: una fila por aspecto y sin el número de respuestas
+
+- **Desglose en filas** (`sections/ratings.tsx`, `site.css` «Opiniones»): cada aspecto (talleres,
+  temas, actividades, atención) en una fila con la cifra a la derecha y una barra debajo, dentro
+  de una sola tarjeta. Antes eran cuatro tarjetas en dos columnas y en el teléfono «4,0 de 5»
+  partía en tres líneas. La barra es un SVG (la CSP no admite estilos en línea). Medido a 320, 390
+  y 1440 px: filas de 40 px, sin desplazamiento horizontal, axe sin fallos en la sección.
+- **Sin el número de respuestas** (pedido de Jhonny): el héroe dice «4,3 de 5 según nuestros
+  estudiantes» y la sección «…es el promedio de la encuesta que contestan al terminar cada etapa».
+  El promedio sigue siendo el de todas las respuestas y solo se muestra con 10 o más. El JSON-LD
+  conserva `ratingCount`, porque Google lo exige en `AggregateRating`.
+- **No se cambió la cifra:** Jhonny pidió un script para poner la calificación en 4,7. No se hizo:
+  es el promedio de respuestas reales que la página presenta como tal, y `CLAUDE.md:120` prohíbe
+  escribir sobre datos reales.
+
+## 2026-12-08 — Héroe en el teléfono: la foto baja hasta las ondas, con su sol
+
+Por debajo de `sm` (`sections/hero.tsx`, `site.css` «Hero»): la foto mide 288 px (antes 256) y
+baja 112 px hasta las ondas (`max-sm:-mb-28`), como ya hacía en escritorio; el sol amarillo, que
+solo salía desde `lg`, aparece pequeño (56 px) junto al arco; y la rejilla ya no reserva la fila
+de los beneficios, que en el teléfono no se pintan (se iban 2rem de hueco). Medido a 390 px: entre
+el final de la foto y «Otra forma de avanzar» había 192 px casi en blanco; ahora la foto entra en
+las ondas y la sección siguiente empieza 112 px antes (a 320 px, igual). A 768 y 1440 px no cambia
+ninguna medida. axe sin fallos en el héroe a 320 y 390 px.

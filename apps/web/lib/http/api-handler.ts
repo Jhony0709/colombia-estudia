@@ -53,7 +53,9 @@ function checkCsrf(req: NextRequest): boolean {
 
   const secFetchSite = req.headers.get('sec-fetch-site');
   const origin = req.headers.get('origin');
-  const requestHost = req.nextUrl.host;
+  // El host que pidió el navegador, como las server actions: en `next dev`, `nextUrl` dice `localhost` aunque se entre por la IP.
+  const requestHost =
+    req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? req.nextUrl.host;
 
   // If Sec-Fetch-Site is present and not same-origin/none, reject
   if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {

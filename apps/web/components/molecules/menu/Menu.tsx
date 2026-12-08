@@ -12,13 +12,12 @@
  * componente** aunque en pantalla se parezcan. Un elemento de menú no es un botón suelto; vive
  * dentro de un patrón con sus propias teclas.
  *
- * Es `@radix-ui/react-dropdown-menu`, que ya trae el patrón *menu button* de APG: abre con
- * `Enter`, `Espacio` o flecha abajo, se recorre con las flechas, `Escape` cierra y el foco
- * vuelve al disparador. Escribir eso a mano sale peor, y esta es la parte que de verdad se
- * rompe cuando se hace a ojo.
+ * Es `molecules/dropdown`, sobre el `Menu` de Fluxus (plan/14-fluxus-web.md, fase 4), con el
+ * patrón *menu button* de APG: abre con `Enter`, `Espacio` o flecha abajo, se recorre con las
+ * flechas, `Escape` cierra y el foco vuelve al disparador.
  */
 
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from '@/components/atoms/icon';
 import type { ReactNode } from 'react';
 import { Tooltip } from '@/components/atoms/tooltip';
 import {
@@ -51,7 +50,7 @@ export function Menu({ label, children, align = 'end' }: MenuProps) {
           <button
             type="button"
             aria-label={label}
-            className="text-text-muted hover:bg-surface-sunken hover:text-text rounded-control min-h-touch min-w-touch data-[state=open]:bg-surface-sunken inline-flex items-center justify-center"
+            className="text-text-muted hover:bg-surface-sunken hover:text-text rounded-control min-h-touch min-w-touch aria-expanded:bg-surface-sunken inline-flex items-center justify-center"
           >
             <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
           </button>

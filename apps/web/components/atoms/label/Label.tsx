@@ -2,15 +2,14 @@
  * Label atom.
  * SSOT: reference/03-ui/accesibilidad.md
  *
- * Simple label using Radix primitive. The visual asterisk is for sighted users;
+ * Native label. The visual asterisk is for sighted users;
  * screen readers get required state from aria-required on the associated input.
  */
 
-import * as LabelPrimitive from '@radix-ui/react-label';
-import { forwardRef } from 'react';
+import { forwardRef, type LabelHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-export interface LabelProps extends React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> {
+export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
   /** Show visual asterisk for required fields (screen readers use aria-required on input) */
   required?: boolean;
 }
@@ -23,18 +22,15 @@ export interface LabelProps extends React.ComponentPropsWithoutRef<typeof LabelP
  */
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   ({ className, required, children, ...props }, ref) => (
-    <LabelPrimitive.Root
-      ref={ref}
-      className={cn('type-body-emphasis text-text', className)}
-      {...props}
-    >
+    // eslint-disable-next-line jsx-a11y/label-has-associated-control -- el `htmlFor` llega en las props
+    <label ref={ref} className={cn('type-body-emphasis text-text', className)} {...props}>
       {children}
       {required && (
         <span aria-hidden="true" className="text-status-error-base ml-1">
           *
         </span>
       )}
-    </LabelPrimitive.Root>
+    </label>
   )
 );
 

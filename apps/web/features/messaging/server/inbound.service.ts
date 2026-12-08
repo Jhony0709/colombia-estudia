@@ -7,6 +7,9 @@ import 'server-only';
  * - si la atiende el bot (`BOT`, o `CLOSED` y vuelve a escribir), saluda con el menú o responde
  *   la opción; «Hablar con un asesor» la pasa a `WAITING` y avisa a quienes atienden;
  * - si espera o la atiende alguien, solo se guarda: se responde desde `/mensajes`.
+ *
+ * Sin `WHATSAPP_BOT=on` (6/12, Kris: sin bot mientras se pulen sus mensajes) no hay menú: el chat
+ * pasa directo a esperar asesor con una respuesta corta.
  */
 
 import { after } from 'next/server';
@@ -119,6 +122,9 @@ function say(
   return botSays(conversation, send, body, now);
 }
 
+/** La única respuesta automática sin bot (6/12); «en minutos» es la promesa del equipo. */
+export const NO_BOT_TEXT = 'Gracias por escribirnos 🙌 Un asesor te responde por aquí en minutos.';
+
 /** Lo que dice el bot si escriben a un asesor fuera de horario (27/11). */
 export function offHoursText(supportEmail: string): string {
   return `Gracias por escribirnos 🙌 Nuestros asesores atienden ${ADVISOR_HOURS_TEXT}. Déjanos aquí tu mensaje, o escríbenos a ${supportEmail} con tus preguntas, y un asesor te contactará apenas abran.`;
@@ -190,7 +196,7 @@ async function callAdvisors(
   phoneNumberId: string,
   conversation: Conversation & { contactName: string | null },
   waitingSince: Date,
-  intake: IntakeKind | null = null
+  intake: IntakeKind | 'CHAT' | null = null
 ) {
   const who = conversation.contactName ?? `+${conversation.contact}`;
   const template = process.env.WHATSAPP_TEMPLATE_NEW_CHAT;
@@ -220,7 +226,9 @@ async function callAdvisors(
           ? `${who} pidió un certificado por WhatsApp.`
           : intake === 'ACCOUNT'
             ? `${who} quiso crear su cuenta por WhatsApp y necesita ayuda.`
-            : `${who} pidió hablar con un asesor por WhatsApp.`,
+            : intake === 'CHAT'
+              ? `${who} escribió por WhatsApp.`
+              : `${who} pidió hablar con un asesor por WhatsApp.`,
     href: `/mensajes/${conversation.id}`,
     dedupeKey: `conversation_waiting:${conversation.id}:${waitingSince.getTime()}`,
   });
@@ -363,6 +371,17 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
 
   // Doble check azul y «escribiendo…» mientras el bot prepara la respuesta (22/11).
   await markRead(message.id, phoneNumberId);
+
+  if (process.env.WHATSAPP_BOT !== 'on') {
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { ...NO_INTAKE, ...waiting(now) },
+    });
+    const text = advisorsOpen(now) ? NO_BOT_TEXT : offHoursText(institution.supportEmail);
+    await botSays(conversation, () => sendText(message.from, text, phoneNumberId), text, now);
+    await callAdvisors(institution, phoneNumberId, conversation, now, 'CHAT');
+    return 'waiting';
+  }
 
   // BOT, o CLOSED que vuelve a escribir: lo atiende el bot.
   if (conversation.status === 'CLOSED') {

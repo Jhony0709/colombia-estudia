@@ -8,7 +8,7 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/atoms/icon';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations, getFormatter } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
@@ -21,8 +21,13 @@ import { Alert } from '@/components/atoms/alert';
 import { PersonRoles } from './person-roles';
 import { PersonGuardians, PersonConsent } from './person-relationships';
 import { PersonInvitation } from './person-invitation';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { ProgressSummary } from '../progress-summary';
+import { conversationsOfPerson } from '@/features/messaging/server/conversations.service';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
+import { Badge } from '@fluxus-ui/ui/markup';
+import { STATUS_VARIANT } from '../../mensajes/status';
 
 export const metadata: Metadata = { title: 'Detalle de persona' };
 
@@ -59,6 +64,14 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
   const tc = await getTranslations('crumbs');
   const can = (capability: Parameters<typeof ctx.capabilities.get>[0]) =>
     (ctx.capabilities.get(capability)?.length ?? 0) > 0;
+  const links = staffLinks(ctx.capabilities);
+  // Sus chats de WhatsApp (7/12), para quien atiende la bandeja.
+  const [chats, tm] = await Promise.all([
+    can('cohort.manage')
+      ? conversationsOfPerson({ institutionId: ctx.institution.id, personId })
+      : Promise.resolve([]),
+    getTranslations('messaging'),
+  ]);
   const latest = person.enrollments[0] ?? null;
   const enrollmentHref = (e: { id: string; cohortId: string }) =>
     `/cohortes/${e.cohortId}/matriculas/${e.id}` as const;
@@ -74,7 +87,8 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
         title={`${person.givenName} ${person.familyName}`}
         description={t('auditNotice')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },
@@ -167,6 +181,29 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
         )}
       </PageSection>
 
+      {chats.length > 0 && (
+        <PageSection title={t('chats.title')} id="chats" card>
+          <ul className="divide-border-muted -my-2 divide-y">
+            {chats.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
+                <EntityLink
+                  href={links.chat(c.id)}
+                  className="min-h-touch inline-flex items-center"
+                >
+                  {t('chats.open', {
+                    date: format.dateTime(new Date(c.lastMessageAt), {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
+                  })}
+                </EntityLink>
+                <Badge tone={STATUS_VARIANT[c.status]}>{tm(`status.${c.status}`)}</Badge>
+              </li>
+            ))}
+          </ul>
+        </PageSection>
+      )}
+
       {/* Sin envolver: el componente **es** su propia `PageSection`, y envolverlo dejaría
           dos encabezados para una sola sección.
 
@@ -207,7 +244,11 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
             <ul className="space-y-1">
               {person.wards.map((w) => (
                 <li key={w.id} className="type-body text-text">
-                  {t('wardIs', { name: w.name, relationship: w.relationship })}
+                  {t.rich('wardIsLinked', {
+                    name: w.name,
+                    relationship: w.relationship,
+                    link: (chunks) => <EntityLink href={links.person(w.code)}>{chunks}</EntityLink>,
+                  })}
                 </li>
               ))}
             </ul>
@@ -233,7 +274,13 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
                 <ul className="space-y-1">
                   {person.wards.map((w) => (
                     <li key={w.id} className="type-body text-text">
-                      {t('wardIs', { name: w.name, relationship: w.relationship })}
+                      {t.rich('wardIsLinked', {
+                        name: w.name,
+                        relationship: w.relationship,
+                        link: (chunks) => (
+                          <EntityLink href={links.person(w.code)}>{chunks}</EntityLink>
+                        ),
+                      })}
                     </li>
                   ))}
                 </ul>

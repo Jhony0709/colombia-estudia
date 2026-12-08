@@ -13,7 +13,7 @@
 import { CoverImage } from '@/components/atoms/cover-image';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Award, ChevronRight, CircleCheck, Image as ImageIcon } from 'lucide-react';
+import { Award, ChevronRight, CircleCheck, Image as ImageIcon } from '@/components/atoms/icon';
 import { PageSection } from '@/components/templates/page';
 import type { CompletedCourse } from '@/features/learn/server/completed.service';
 

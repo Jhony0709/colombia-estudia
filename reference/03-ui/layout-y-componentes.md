@@ -118,6 +118,9 @@ intento, en la cartera y en cualquier cosa que se use con el dedo — ahí manda
 (se diseña a 360 px, una mano). Y nunca por debajo de 24 px, que es el mínimo de WCAG 2.2
 SC 2.5.8 en nivel AA aunque haya ratón.
 
+Los controles de Fluxus siguen esta misma escala (`reference/03-ui/tokens.md`, «Fluxus en la
+web»).
+
 ---
 
 ## 3. Superficies: cuándo se sube un nivel
@@ -173,7 +176,7 @@ pantalla elige el que le parece y acaban existiendo cuatro alturas sin significa
 ### Sheet y PageHelp: la hoja y la ayuda de la pantalla
 
 `Sheet` (`organisms/sheet`) es una hoja que entra por la derecha con `elevation-modal`: la
-misma pieza de Radix que el cajón de navegación en móvil, en la otra dirección y para
+`Sheet` de Fluxus desde el 4/12 (`<dialog>` nativo en un portal a `body`), en la otra dirección que el cajón de navegación y para
 CONTENIDO —una vista previa, una ayuda— sin salir de donde se estaba. `size="reading"` para lo
 que se lee, `narrow` para listas.
 
@@ -188,18 +191,17 @@ bloques del editor de temas), va a la izquierda con `phoneSide="start"` (4/10).
 ### Dialog: el diálogo modal, uno solo (25/9)
 
 `organisms/dialog`: `Dialog({ open, onOpenChange, title, description?, children?, actions?,
-size?, locked?, scroll? })` y `DialogClose` para el botón que cierra. Radix debajo (foco
-dentro y de vuelta, Escape, tabulador contenido), fondo oscurecido **y desenfocado**, grow al
-entrar y fade al salir (`.dialog-overlay` / `.dialog-panel`, tokens de motion; corte seco con
-reduced-motion). La fila de acciones va a la derecha con la principal al final, igual en
+size?, locked?, scroll? })` y `DialogClose` para el botón que cierra. Desde el 4/12 es el
+`Dialog` de Fluxus (`<dialog>` nativo en un portal a `body`: foco dentro y de vuelta, Escape,
+tabulador contenido); el fondo y las animaciones son los de Fluxus (`dialog.css`). La fila de acciones va a la derecha con la principal al final, igual en
 todos: cancelar es siempre el de la izquierda. `locked` impide cerrarlo mientras hay una
 petición en vuelo; `scroll` limita el panel a la ventana para cuerpos largos. Un formulario
 dentro apunta su botón de enviar con `form=` desde `actions` (`EditorDialog`).
 
 Lo usan: cerrar sesión, publicar tema y examen, eliminar tema, accesibilidad de un medio, los
 diálogos del editor de bloques y la confirmación de entrega del examen. **No** es `Sheet`
-(hoja lateral) ni el cajón de navegación del teléfono; esos dos comparten el fondo y salen
-con fade, pero entran deslizando desde su borde (`.sheet-panel`, `.drawer-panel`).
+(hoja lateral) ni el cajón de navegación del teléfono; esos dos entran desde su borde (el
+`Sheet` de Fluxus y el cajón de su `AppShell`, 5/12).
 
 ### VisorImagen: las imágenes del contenido a pantalla completa (19/11)
 
@@ -208,9 +210,9 @@ previa del editor (`watch` = el HTML de la vista previa). Envuelve cada `img` de
 un botón con nombre («Ampliar imagen: …») y una lupa en la esquina; sin JS la imagen sigue ahí.
 Abre la misma imagen sobre fondo oscuro en los dos temas, con el pie como título y el texto
 alternativo debajo. Acercar hasta 500 %: botones, rueda, doble clic, pellizco o + y −; con zoom
-se arrastra o se mueve con las flechas; 0 ajusta. Radix debajo (foco dentro, Escape) y, como no
-hay `Trigger`, el foco vuelve a mano al botón de la imagen. **No** es `Dialog`: no tiene acciones
-ni panel. Los colores van en `globals.css` (`.visor-*`): el tema de tokens no trae `black` ni
+se arrastra o se mueve con las flechas; 0 ajusta. Un `<dialog>` nativo con `attachDialog` de
+Fluxus (foco dentro, Escape, crece desde el botón de la imagen y le devuelve el foco; el botón se
+enfoca al pulsarlo porque Safari no lo hace). **No** es `Dialog`: no tiene acciones ni panel. Los colores van en `globals.css` (`.visor-*`): el tema de tokens no trae `black` ni
 `white`.
 
 ### LogoutDialog: «Cerrar sesión» pregunta en el sitio (23/9)
@@ -222,9 +224,8 @@ está, pero no compite con la pregunta. Confirmar es un `<form method="POST">` a
 «Cerrar sesión» de la navegación (`SideNav`, `StudentTopNav`, cabecera del aliado): no es un
 `NavItem` porque ya no lleva a ningún sitio (§5). Desde un menú Radix se abre **diferido**
 (`setTimeout(…, 0)`) o el menú se queda abierto detrás. `/auth/logout` sigue existiendo para
-quien llegue por URL. Motion: `.dialog-overlay` / `.dialog-panel` (`globals.css`) por
-`data-state` de Radix, entrada grow + salida fade con los tokens de `duration`/`easing`; son
-las clases que debe usar cualquier diálogo centrado nuevo.
+quien llegue por URL. Motion: el de `Dialog` de Fluxus (crece desde el botón que lo abre y vuelve
+a él); ya no hay clases propias de diálogo en `globals.css`.
 
 ### Toast: el aviso que se va solo, salvo el error (24/9)
 
@@ -243,7 +244,7 @@ enseña.** El botón sigue llevando su texto en `sr-only`; el tooltip es `aria-h
 el lector de pantalla no diga el nombre dos veces. No se abre al tocar: en un teléfono un
 tooltip que aparece al pulsar tapa lo que se acaba de pulsar. Todo botón de icono lo lleva,
 **con dos excepciones (19/9)**: el botón de cerrar de un diálogo o una hoja (`Sheet`, el cajón
-de `SideNav`) y el botón que abre el cajón del teléfono. El cierre es lo primero que Radix
+de `SideNav`) y el botón que abre el cajón del teléfono. El cierre es lo primero que se
 enfoca al abrir, y un tooltip que se abre con el foco aparecería solo y se comería el primer
 `Escape` (su capa queda por encima de la del diálogo); el botón del teléfono vive donde no hay
 hover. En los dos, el nombre `sr-only` es el nombre, y la X y el menú hamburguesa se entienden
@@ -257,8 +258,11 @@ en texto y no en un punto rojo (`plan/11-ux.md:79`): quien no distingue el azul 
 quien escucha la página en vez de verla, tiene que recibir «Borrador» igual de claro. Por eso
 no hay una variante que sea solo color y `children` es texto, nunca un icono suelto.
 
-Cinco variantes —`neutral`, `info`, `success`, `warning`, `error`— y las cinco con su par de
-contraste en el contrato (`design-tokens/src/contract/pairs.ts`), no solo medido una vez.
+Es el `Badge` de Fluxus (`import { Badge } from '@fluxus-ui/ui/markup'`, desde el 2/12; sirve
+en componentes de servidor y de cliente) con `tone`: `neutral`, `info`, `success`, `warning` y
+`danger` (el `error` de antes). `accent` no es un estado y no se usa. Los cinco pares están en el
+contrato (`design-tokens/src/contract/pairs.ts`) y el validador de Fluxus los vuelve a medir con el
+tema ALBA. Respecto al de ALBA: la palabra va en peso 600 y `neutral` lleva borde.
 
 **StatusBadge (23/9, ola 2)**: para el estado de una entidad del dominio —cohorte,
 matrícula, cuenta, cuota, acuerdo, entrega, avance de un tema, intento— no se arma el
@@ -342,7 +346,10 @@ la propia lista. Una con varios campos se crea en una página o en una `Sheet` d
 
 **Pestañas de una ficha (`SectionNav`).** Todas las páginas a las que lleva una pestaña pintan
 la misma barra (la cohorte: `cohort-sections.tsx`); una pestaña que sale a otra área lleva
-`external` y una flecha. Desde `sm` la barra pasa a varias líneas si no cabe.
+`external` y una flecha. Desde el 5/12 es el `Segmented` de Fluxus (la actual, con una marca
+blanca y `aria-current`); si no cabe, pasa a varias líneas también en el teléfono, donde antes era
+un `<select>` (pedido a Fluxus una forma estrecha, `plan/14-fluxus-web.md`, fase 6). Los filtros
+aplicados (`FilterChips`) son el `Tag` de Fluxus como enlace, con 44 px de alto.
 
 ---
 
@@ -365,21 +372,23 @@ abrirse en otra pestaña.
 tratamientos distintos; confundirlos deja al usuario sin saber qué está activo cuando aparta
 el ratón — y sin ninguna información en teclado, donde no hay `hover`.
 
-### El orden de la barra lateral (19/9)
+### El orden de la barra lateral (6/12)
 
-Cuatro grupos, en el orden en que se construye un curso, porque es el que impone el modelo:
+Primero el día y la operación; debajo, el plan de estudios en el orden en que se construye un
+curso, y al final la configuración:
 
-| Grupo            | Destinos               | Por qué va ahí                                                          |
-| ---------------- | ---------------------- | ----------------------------------------------------------------------- |
-| Plan de estudios | Asignaturas, Programas | `Lesson.subjectId` y `moduleId` son obligatorios: sin esto no hay tema  |
-| Contenido        | Temas, Evaluaciones    | Se escriben y **se publican** dentro de un módulo                       |
-| Operación        | Cohortes, Personas     | `openCohort` exige todo publicado; la cohorte existe antes que su gente |
-| Administración   | Institución            | Configuración, al final                                                 |
+| Grupo            | Destinos                                                      | Por qué va ahí                                                         |
+| ---------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Hoy              | Inicio                                                        | La situación del día, para todo el equipo                              |
+| Operación        | Solicitudes, Mensajes, Cohortes, Personas, Cartera, Inclusión | Donde se pasa el día; Solicitudes y Mensajes llevan cuántos esperan    |
+| Plan de estudios | Programas, Talleres                                           | `Lesson.subjectId` y `moduleId` son obligatorios: sin esto no hay tema |
+| Contenido        | Temas, Cuestionarios                                          | Se escriben y **se publican** dentro de un componente                  |
+| Administración   | Institución, Políticas                                        | Configuración, al final                                                |
 
-Hasta el 19/9 mandaba «el trabajo diario primero» (Personas y Cohortes arriba). Se cambió
-porque los siete destinos se ven a la vez —bajar dos grupos no cuesta nada— y leer la barra
-de arriba abajo explica el modelo sin abrir la ayuda. SSOT del orden: `lib/nav/staff-nav.ts`;
-los rótulos de grupo, en `SideNav` (`SECTIONS`).
+Del 19/9 al 6/12 mandaba el orden de creación de punta a punta (Operación detrás del plan y
+del contenido): con siete destinos cabían a la vez. Con trece y una pantalla de 682 px de alto,
+la mitad de Operación quedaba bajo el pliegue. Dentro de cada grupo el orden no cambió. SSOT
+del orden: `lib/nav/staff-nav.ts`; los rótulos de grupo, en `SideNav` (`STAFF_SECTIONS`).
 
 ### Navegación bloqueada
 
@@ -446,40 +455,44 @@ cierra con `Escape`, devuelve el foco al disparador.
 Tomado de Primer, que lo resuelve bien: un componente tiene estado declarado y el estado
 manda sobre el gusto.
 
-| Estado     | Significa                                                                 |
-| ---------- | ------------------------------------------------------------------------- |
-| `borrador` | Vive dentro de una pantalla. No se importa desde otra.                    |
-| `estable`  | Está en `components/`, con story, test y paso de teclado. Se usa siempre. |
-| `retirado` | Ya no se usa en pantallas nuevas. **No se borra** (`DESIGN.md` §Proceso). |
+| Estado     | Significa                                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `borrador` | Vive dentro de una pantalla. No se importa desde otra.                                                                                    |
+| `estable`  | Está en `components/`, con story, test y paso de teclado. Se usa siempre.                                                                 |
+| `retirado` | Ya no se usa en pantallas nuevas. **No se borra** (`DESIGN.md` §Proceso), salvo lo que sustituye Fluxus cuando ya no lo usa nadie (3/12). |
 
 Un patrón se promueve a `estable` **al tercer uso**, no al segundo: dos usos pueden
 parecerse por casualidad.
 
 ### Inventario hoy
 
-| Componente                         | Estado                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `atoms/button`                     | estable                                                                                                                         |
-| `atoms/input`, `label`             | estable                                                                                                                         |
-| `atoms/form-field`                 | estable (`FormTextarea` desde el 25/9)                                                                                          |
-| `atoms/alert`                      | estable                                                                                                                         |
-| `atoms/callout`                    | 27/9: recuadro con título (`note`/`example`/`important`), mismas clases `.callout` que el `:::callout` del Markdown; sin `role` |
-| `atoms/progress-bar`               | 27/9: barra de avance SVG (`role="progressbar"`); 4/10: `tone="on-accent"` (sobre el azul) y `grow` (crece al aparecer)         |
-| `organisms/student-tab-bar`        | 27/9: pestañas inferiores del estudiante bajo `lg`; 20/11: Inicio · Mi ruta · Resultados · Mis pagos (si aplican)               |
-| `molecules/charts`                 | 4/10: `ActivityColumns` (cliente, foco itinerante), `ExamBullet`/`ExamBulletBar`, `DayStrip`. Ver §3b                           |
-| `molecules/empty-state` (icono)    | 4/10: `icon` opcional, decorativo                                                                                               |
-| `atoms/password-input`             | estable                                                                                                                         |
-| `molecules/data-table`             | estable                                                                                                                         |
-| `molecules/empty-state`            | estable                                                                                                                         |
-| `organisms/app-header`             | estable                                                                                                                         |
-| `templates/page`                   | estable                                                                                                                         |
-| `atoms/card`                       | estable (`actions` y `label`, 24/9)                                                                                             |
-| `molecules/segmented-control`      | nuevo 24/9                                                                                                                      |
-| `organisms/dialog`                 | nuevo 25/9 (el único modal)                                                                                                     |
-| `atoms/nav-item`                   | estable                                                                                                                         |
-| `organisms/side-nav`               | estable                                                                                                                         |
-| `organisms/app-header`             | **retirado** el 18/9 (ver `PRODUCT_DECISIONS.md`)                                                                               |
-| `ToggleButton`, `MenuItem`, `Tabs` | **no existen** (§5 los exige)                                                                                                   |
+| Componente                         | Estado                                                                                                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atoms/button`                     | estable; 3/12: componente de cliente sobre `Button` de Fluxus con la API de siempre; `type` nativo (`submit` por defecto); deshabilitado por fondo (`.alba-button`)         |
+| `atoms/input`, `label`             | `input` sobre el `Input` de Fluxus desde el 3/12 (plan 14, fase 3); `label` estable                                                                                         |
+| `atoms/form-field`                 | estable (`FormTextarea` desde el 25/9); sus controles, sobre Fluxus desde el 3/12, con el contrato de accesibilidad de ALBA                                                 |
+| `atoms/alert`                      | estable; 3/12: sobre `Message` de Fluxus (franja y rol), con el icono de ALBA para no depender del color                                                                    |
+| `atoms/icon`                       | 6/12: los iconos de `@fluxus-ui/icons` con los nombres de lucide (un fichero por icono, quietos, decorativos); el estudiante y lo público siguen con lucide hasta el iPhone |
+| `atoms/callout`                    | 27/9: recuadro con título (`note`/`example`/`important`), mismas clases `.callout` que el `:::callout` del Markdown; sin `role`                                             |
+| `atoms/progress-bar`               | 27/9: barra de avance; 4/10: `tone="on-accent"` y `grow`; 3/12: componente de cliente sobre `Progress` de Fluxus, estilos en `globals.css` (`.progress-bar`)                |
+| `organisms/student-tab-bar`        | 27/9: pestañas inferiores del estudiante bajo `lg`; 20/11: Inicio · Mi ruta · Resultados · Mis pagos (si aplican); 7/12: «Asesor» (WhatsApp o correo)                       |
+| `molecules/charts`                 | 4/10: `ActivityColumns` (cliente, foco itinerante), `ExamBullet`/`ExamBulletBar`, `DayStrip`. Ver §3b                                                                       |
+| `atoms/password-input`             | estable                                                                                                                                                                     |
+| `molecules/data-table`             | estable                                                                                                                                                                     |
+| `molecules/card-list`              | 7/12: la lista como tarjetas por debajo de `sm` (`/mensajes`, `/solicitudes`); la página oculta su tabla ahí                                                                |
+| `EmptyState` de Fluxus             | 3/12, sustituye a `molecules/empty-state`: `titleAs="p"` siempre; `description` pasa a hijo; `icon` es el elemento (`<Inbox />`)                                            |
+| `atoms/support-line`               | 3/12: «¿Algo no cuadra? Escribe a…», la salida de un `EmptyState` (antes su `supportEmail`)                                                                                 |
+| `Badge` de Fluxus                  | 2/12, sustituye a `atoms/badge` (ver «Badge»)                                                                                                                               |
+| `Breadcrumbs` de Fluxus            | 3/12, sustituye a `molecules/breadcrumb`: siempre `link={Link}` (de `next/link`) y `label={tc('label')}` (`crumbs.label`, «Migas»); enlaces a 44 px por `globals.css`       |
+| `molecules/stat-card`              | 3/12: sobre `Card` y `Stat` de Fluxus; con `href`, `Card as={Link}` y `data-link`. Cifra a tamaño `display` (`.stat-card`, `globals.css`)                                   |
+| `templates/page`                   | estable                                                                                                                                                                     |
+| `atoms/card`                       | estable (`actions` y `label`, 24/9); 3/12: la superficie es la `Card` de Fluxus (`fx-card`)                                                                                 |
+| `molecules/segmented-control`      | nuevo 24/9                                                                                                                                                                  |
+| `organisms/dialog`                 | nuevo 25/9 (el único modal)                                                                                                                                                 |
+| `atoms/nav-item`                   | **retirado** el 5/12: el `NavItem` de Fluxus (`@fluxus-ui/ui/markup`)                                                                                                       |
+| `organisms/side-nav`               | estable; 5/12: el `AppShell` de Fluxus (`narrow="drawer"`); 7/12: en la barra del teléfono, lo que espera (chats, solicitudes)                                              |
+| `organisms/app-header`             | **retirado** el 18/9 (ver `PRODUCT_DECISIONS.md`); carpeta borrada el 6/12                                                                                                  |
+| `ToggleButton`, `MenuItem`, `Tabs` | **no existen** (§5 los exige)                                                                                                                                               |
 
 ---
 

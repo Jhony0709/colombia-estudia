@@ -43,6 +43,11 @@ export function themeClass(theme: Theme): string {
   return '';
 }
 
+/** El modo de Fluxus (plan/14-fluxus-web.md): sin atributo sigue al sistema, como `theme-system`. */
+export function themeFxMode(theme: Theme): 'light' | 'dark' | undefined {
+  return theme === 'system' ? undefined : theme;
+}
+
 /**
  * Lo que se le dice al navegador para que los controles que él pinta —los `select`, la barra
  * de desplazamiento, el calendario de un `date`— vayan con el resto. Sin esto, un `select`

@@ -20,7 +20,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Clock3, Laptop, ShieldCheck, TrendingUp, UsersRound } from 'lucide-react';
+import { Clock3, Laptop, ShieldCheck, TrendingUp, UsersRound } from '@/components/atoms/icon';
 import { lexend } from '@/app/fonts/site';
 import { BrandLogo } from '@/components/atoms/brand-logo';
 import { MEDIA, type MediaId } from '@/features/marketing/media';

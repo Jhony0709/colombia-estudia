@@ -20,9 +20,10 @@ import { apiErrorText } from '@/lib/http/api-error-text';
 import { Button } from '@/components/atoms/button';
 import { useToast } from '@/components/organisms/toaster';
 import { Card } from '@/components/atoms/card';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/atoms/icon';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { DeleteLessonDialog } from './delete-lesson-dialog';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 export interface ModuleChoice {
   id: string;
@@ -192,24 +193,20 @@ export function LessonDetailsForm({
             </FormSelect>
           </FormField>
 
-          <div className="flex items-start gap-2">
-            <input
-              id="detalles-entrega"
-              type="checkbox"
-              checked={requiresSubmission}
-              disabled={hasPublished}
-              onChange={(event) => setRequiresSubmission(event.target.checked)}
-              className="border-border text-accent-base focus:ring-accent-base mt-0.5 h-6 w-6 rounded"
-            />
-            <label htmlFor="detalles-entrega" className="type-body text-text max-w-reading">
-              {t('detailsRequiresSubmission')}
-              {hasPublished && (
-                <span className="type-caption text-text-muted block">
-                  {t('detailsLockedPublished')}
-                </span>
-              )}
-            </label>
-          </div>
+          <Checkbox
+            id="detalles-entrega"
+            checked={requiresSubmission}
+            disabled={hasPublished}
+            onChange={(event) => setRequiresSubmission(event.target.checked)}
+            className="max-w-reading"
+          >
+            {t('detailsRequiresSubmission')}
+            {hasPublished && (
+              <span className="type-caption text-text-muted block">
+                {t('detailsLockedPublished')}
+              </span>
+            )}
+          </Checkbox>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Secundario: la acción principal de la pantalla es publicar, y está en la cabecera.

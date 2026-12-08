@@ -10,7 +10,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import { CircleCheck, CreditCard, LockOpen } from 'lucide-react';
+import { Checkbox } from '@fluxus-ui/ui/react';
+import { CircleCheck, CreditCard, LockOpen } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -131,16 +132,19 @@ export function UnlockRequestButton({
     <div className="space-y-2">
       {amount && (
         <div className="space-y-1">
-          <label className="type-body flex cursor-pointer items-start gap-2">
-            <input
-              type="checkbox"
-              checked={pay}
-              onChange={(e) => setPay(e.target.checked)}
-              aria-describedby={`pay-hint-${moduleId}`}
-              className="border-border mt-1 size-5 shrink-0 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]"
-            />
+          <Checkbox
+            checked={pay}
+            onChange={(e) => setPay(e.target.checked)}
+            aria-describedby={`pay-hint-${moduleId}`}
+            // Sobre el acento del héroe: texto blanco y la casilla marcada en blanco con la marca azul.
+            className={cn(
+              'type-body',
+              tone === 'on-accent' &&
+                'text-text-on-accent [--fx-accent:var(--text-on-accent)] [--fx-text-on-accent:var(--accent-base)]'
+            )}
+          >
             {t('payLabel', { amount })}
-          </label>
+          </Checkbox>
           <p id={`pay-hint-${moduleId}`} className={cn('type-caption m-0', muted)}>
             {t('payHint')}
           </p>

@@ -8,54 +8,82 @@
  * Solo bajo `lg`; en modo tarea (`<html class="task-mode">`, el player y el intento) se
  * oculta por CSS: ahí el pie ya lo ocupa la barra de «Siguiente» y dos barras abajo son una
  * de más. `<main>` lleva `pb` bajo `lg` para que el final de cada pantalla no quede debajo.
+ *
+ * Desde la fase 6 de plan/14-fluxus-web.md es el `BottomBar` de Fluxus: icono sobre la etiqueta
+ * y la marca del destino actual que se desliza.
  */
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChartColumn, House, Route, Wallet, type LucideIcon } from 'lucide-react';
+import { BottomBar } from '@fluxus-ui/ui/react';
+import { NavItem } from '@fluxus-ui/ui/markup';
+import {
+  ChartColumn,
+  House,
+  Mail,
+  MessageCircle,
+  Route,
+  Wallet,
+  type IconComponent,
+} from '@/components/atoms/icon';
 import type { NavDestination } from '@/lib/nav/staff-nav';
 import { isActive } from '@/lib/nav/is-active';
-import { cn } from '@/lib/utils';
 
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, IconComponent> = {
   '/aprender': House,
   '/aprender/ruta': Route,
   '/aprender/resultados': ChartColumn,
   '/aprender/mi-cuenta': Wallet,
 };
 
-export function StudentTabBar({ items }: { items: NavDestination[] }) {
+export function StudentTabBar({
+  items,
+  advisor = null,
+}: {
+  items: NavDestination[];
+  /** El asesor, al alcance del pulgar (7/12): WhatsApp si hay teléfono, correo si no. */
+  advisor?: { href: string; external: boolean } | null;
+}) {
   const currentPath = usePathname() as string | null;
   const tabs = items.filter((item) => item.href in ICONS);
   if (tabs.length === 0) return null;
 
   return (
-    <nav
+    <BottomBar
       data-student-tabbar
-      aria-label="Principal"
-      className="bg-surface-base border-border-muted fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+      label="Principal"
+      // Encima del borde inferior del iPhone: el hueco de Fluxus más la zona segura.
+      className="bg-surface-base border-border-muted fixed inset-x-0 bottom-0 z-20 border-t pb-[calc(var(--fx-nav-inset)+env(safe-area-inset-bottom))] lg:hidden"
     >
-      <ul className="m-0 flex list-none p-0">
-        {tabs.map((item) => {
-          const Icon = ICONS[item.href]!;
-          const active = isActive(currentPath, item);
-          return (
-            <li key={item.href} className="min-w-0 flex-1">
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'min-h-touch flex flex-col items-center justify-center gap-0.5 px-1 py-2',
-                  active ? 'text-accent-base' : 'text-text-muted hover:text-text'
-                )}
-              >
-                <Icon aria-hidden className="size-5" />
-                <span className="type-caption truncate">{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+      {tabs.map((item) => {
+        const Icon = ICONS[item.href]!;
+        return (
+          <NavItem
+            key={item.href}
+            as={Link}
+            href={item.href}
+            current={isActive(currentPath, item)}
+            icon={<Icon className="size-5" />}
+          >
+            {item.label}
+          </NavItem>
+        );
+      })}
+      {advisor && (
+        <NavItem
+          as="a"
+          href={advisor.href}
+          {...(advisor.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          icon={
+            advisor.external ? <MessageCircle className="size-5" /> : <Mail className="size-5" />
+          }
+        >
+          Asesor
+          <span className="sr-only">
+            {advisor.external ? ' por WhatsApp (se abre en una pestaña nueva)' : ' por correo'}
+          </span>
+        </NavItem>
+      )}
+    </BottomBar>
   );
 }

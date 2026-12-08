@@ -222,6 +222,7 @@ export async function getCohortProgress({
 export interface EnrollmentProgress {
   enrollmentId: string;
   personId: string;
+  cohortId: string;
   cohortCode: string;
   programName: string;
   status: string;
@@ -358,6 +359,7 @@ export async function progressByEnrollment({
     out.set(e.id, {
       enrollmentId: e.id,
       personId: e.studentId,
+      cohortId: e.cohortId,
       cohortCode: e.cohort.code,
       programName: e.cohort.program.name,
       status: e.status,

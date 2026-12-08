@@ -19,7 +19,8 @@ import { requireCapability } from '@/lib/authz/with-capability';
 import { listCurriculum } from '@/features/admin/server/curriculum.service';
 import { Page, PageHeader } from '@/components/templates/page';
 import { CreateLessonForm } from '../../create-forms';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Nuevo tema' };
 
@@ -50,7 +51,8 @@ export default async function NewLessonPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },

@@ -98,6 +98,17 @@ describe('submitModuleFeedback', () => {
     expect(mockNotifyMany).not.toHaveBeenCalled();
   });
 
+  it('la autorización para publicar cuenta solo con comentario (6/12)', async () => {
+    await submitModuleFeedback({ ...ARGS, input: { ...INPUT, publishConsent: true } });
+    expect(db.moduleFeedback.create.mock.calls[0][0].data.publishConsentAt).toEqual(NOW);
+    db.moduleFeedback.create.mockClear();
+    await submitModuleFeedback({
+      ...ARGS,
+      input: { ...INPUT, comment: '  ', publishConsent: true },
+    });
+    expect(db.moduleFeedback.create.mock.calls[0][0].data.publishConsentAt).toBeNull();
+  });
+
   it('una nota de 2 o menos avisa a operación, una sola vez por respuesta', async () => {
     await submitModuleFeedback({ ...ARGS, input: { ...INPUT, understanding: 2 } });
     expect(mockNotifyMany).toHaveBeenCalledWith(
@@ -186,6 +197,9 @@ describe('summarizeFeedback', () => {
     support: scores[3],
     comment,
     createdAt: new Date(`2026-10-1${id}T12:00:00.000Z`),
+    publishConsentAt: null,
+    publishConsentById: null,
+    publishedAt: null,
   });
 
   it('promedia por pregunta, ignora la atención no necesitada y lista lo que dice algo', () => {

@@ -19,7 +19,7 @@
  * demás y tiene que verse sobre una tarjeta blanca y sobre el lienzo.
  */
 
-import { CircleHelp } from 'lucide-react';
+import { CircleHelp } from '@/components/atoms/icon';
 import { useState, type ReactNode } from 'react';
 import { Tooltip } from '@/components/atoms/tooltip';
 import { Sheet } from '@/components/organisms/sheet';

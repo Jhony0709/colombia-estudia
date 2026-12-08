@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { ChevronRight, Compass, Clock3, UsersRound } from 'lucide-react';
+import { ChevronRight, Compass, Clock3, UsersRound } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { PhotoMask } from '../brand/photo-mask';
 import { AlbaWave } from '../brand/alba-wave';
@@ -25,10 +25,10 @@ export async function AdultLearning() {
   return (
     <section
       aria-labelledby="adult-title"
-      className="overflow-hidden bg-[var(--site-bg)] py-16 lg:py-24"
+      className="overflow-hidden bg-[var(--site-bg)] py-12 sm:py-16 lg:py-24"
     >
       <SiteContainer className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <MaskReveal from="left" className="relative lg:-ml-8 xl:-ml-16">
+        <MaskReveal from="left" className="relative hidden sm:block lg:-ml-8 xl:-ml-16">
           <PhotoMask
             id="home-adult"
             shape="arc"

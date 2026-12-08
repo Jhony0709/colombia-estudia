@@ -1,6 +1,161 @@
-@tailwind base;
+/* Fluxus (plan/14-fluxus-web.md) por @import y no en layout.tsx: Next no garantiza el orden entre imports. */
+@import '@fluxus-ui/ui/tokens-attr.css';
+@import './fluxus/alba.css';
+@import '@fluxus-ui/ui/engine.css';
+@import '@fluxus-ui/ui/scales.css';
+@import '@fluxus-ui/ui/badge.css';
+@import '@fluxus-ui/ui/empty.css';
+@import '@fluxus-ui/ui/breadcrumbs.css';
+@import '@fluxus-ui/ui/card.css';
+@import '@fluxus-ui/ui/stat.css';
+@import '@fluxus-ui/ui/message.css';
+@import '@fluxus-ui/ui/progress.css';
+@import '@fluxus-ui/ui/button.css';
+@import '@fluxus-ui/ui/spinner.css';
+@import '@fluxus-ui/ui/input.css';
+@import '@fluxus-ui/ui/select.css';
+@import '@fluxus-ui/ui/checkbox.css';
+@import '@fluxus-ui/ui/radio.css';
+@import '@fluxus-ui/ui/tooltip.css';
+@import '@fluxus-ui/ui/dialog.css';
+@import '@fluxus-ui/ui/sheet.css';
+@import '@fluxus-ui/ui/menu.css';
+@import '@fluxus-ui/ui/layout.css';
+@import '@fluxus-ui/ui/nav.css';
+@import '@fluxus-ui/ui/segmented.css';
+@import '@fluxus-ui/ui/tag.css';
+@import '@fluxus-ui/ui/data-table.css';
+@import '@fluxus-ui/ui/file-drop.css';
+@import '@fluxus-ui/ui/datepicker.css';
+@import '@fluxus-ui/ui/icon.css';
+@import '@fluxus-ui/ui/toast.css';
+@import '@fluxus-ui/ui/disclosure.css';
+
+/* Reset de Tailwind en una subcapa de fx.reset: queda bajo Fluxus sea cual sea el orden de las hojas. */
+@layer fx.reset.alba {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
+
+/* Fluxus no admite `var()` en `font.sans`: la familia del producto va aquí. */
+[data-fx-theme='alba'] {
+  --fx-font-sans: var(--font-sans, system-ui, sans-serif);
+  /* El campo de ALBA es un pozo (reference/03-ui/tokens.md). */
+  --fx-input-bg: var(--fx-surface-sunken);
+}
+/* Controles de Fluxus a la altura de la densidad de ALBA (reference/03-ui/layout-y-componentes.md, «2b»). */
+[data-fx-theme='alba'],
+.density-compact,
+.density-default,
+.density-comfortable {
+  --fx-control-h-md: var(--density-control-height);
+  --fx-button-h: var(--density-control-height);
+}
+/* Las migas de Fluxus no fijan objetivo táctil; en ALBA, 44 px como cualquier enlace (plan/11-ux.md:20). */
+.fx-crumbs__list a,
+.fx-crumbs__list [aria-current] {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-min);
+}
+/* StatCard (components/molecules/stat-card): icono y cifra en fila, la cifra al tamaño de `display`. */
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.stat-card .fx-stat__value {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line-height);
+}
+/* ProgressBar (components/atoms/progress-bar): 8 px, la pista y los tonos de ALBA. */
+.progress-bar {
+  --fx-progress-h: 0.5rem;
+  --fx-progress-track: var(--surface-sunken);
+  --fx-progress-bar: var(--accent-base);
+}
+.progress-bar--on-accent {
+  --fx-progress-track: color-mix(in srgb, var(--text-on-accent) 25%, transparent);
+  --fx-progress-bar: var(--text-on-accent);
+}
+.progress-bar--grow .fx-progress__bar {
+  animation: chart-grow-x var(--duration-normal) var(--easing-enter) both;
+}
+/* Button: icono y texto en fila; el `svg` es `block` (reset de Tailwind) y el `Swap` del rótulo es `inline-block` en línea (lo pone su motor). */
+.alba-button .fx-button__label > [data-fx-current] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--fx-space-2);
+}
+/* Button (components/atoms/button): deshabilitado o cargando cambia el fondo, no la opacidad. */
+.alba-button:is(:disabled, [aria-disabled='true']) {
+  opacity: 1;
+  /* El fondo cambia de golpe; si el color transiciona, el texto blanco queda un momento sobre el gris (cerrar sesión, 6/12). */
+  transition: none;
+  --fx-button-surface: var(--surface-sunken);
+  --fx-button-ink: var(--text-subtle);
+  --fx-button-edge: var(--border-muted);
+}
+.alba-button[data-variant='primary']:is(:disabled, [aria-disabled='true']) {
+  --fx-button-edge: transparent;
+}
+.alba-button[data-variant='ghost']:is(:disabled, [aria-disabled='true']) {
+  --fx-button-surface: transparent;
+  --fx-button-edge: transparent;
+}
+/* Iconos (components/atoms/icon): el chevrón de Fluxus mira abajo; `rotate` se suma al `transform` de Tailwind. */
+.alba-i-left {
+  rotate: 90deg;
+}
+.alba-i-right {
+  rotate: -90deg;
+}
+/* Campo deshabilitado sin opacidad (reference/03-ui/tokens.md). */
+.fx-input:disabled,
+.fx-checkbox:has(> .fx-checkbox__input:disabled),
+.fx-radio:has(> :disabled),
+.fx-file:has(> :disabled) {
+  opacity: 1;
+  color: var(--text-subtle);
+}
+.fx-checkbox__input:disabled + .fx-checkbox__box,
+.fx-radio__input:disabled + .fx-radio__ring {
+  border-color: var(--border-muted);
+  background: var(--surface-sunken);
+  color: var(--text-subtle);
+}
+/* Opciones del examen (AttemptPlayer): cada opción es una tarjeta; la elegida, con borde de acento. */
+.alba-options :is(.fx-radio, .fx-checkbox) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--size-touch-min);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+.alba-options :is(.fx-radio, .fx-checkbox):hover:not(:has(:disabled, :checked)) {
+  border-color: var(--border-default);
+  background-color: var(--surface-sunken);
+}
+.alba-options :is(.fx-radio, .fx-checkbox):has(:checked) {
+  border-color: var(--accent-base);
+  background-color: var(--surface-sunken);
+}
+/* En la revisión (fieldset deshabilitado) el texto se lee igual y lo marcado se ve marcado. */
+.alba-options :is(.fx-radio, .fx-checkbox):has(:disabled) {
+  color: var(--text-default);
+  cursor: default;
+}
+.alba-options .fx-checkbox__input:disabled:checked + .fx-checkbox__box {
+  border-color: var(--accent-base);
+  background: var(--accent-base);
+  color: var(--text-on-accent);
+}
 
 /**
  * Base styles.
@@ -195,87 +350,6 @@ html[data-motion='reduced'] *::after {
   }
 }
 
-/**
- * Motion de un diálogo (23/9, .claude/skills/motion-colombia-estudia): entrada = grow (desde
- * el 96 % con fade, `easing.enter`, `duration.normal`); salida = fade (`easing.exit`,
- * `duration.normal`). Solo `opacity` y `transform`: el desenfoque del velo no se anima, se
- * funde con su opacidad. Radix pone `data-state` y espera al `animationend` antes de
- * desmontar, así que la salida se ve. `prefers-reduced-motion` = corte seco por la regla
- * global de arriba (0,01 ms), en ambos sentidos.
- */
-@keyframes dialog-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes dialog-fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes dialog-grow-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-.dialog-overlay[data-state='open'] {
-  animation: dialog-fade-in var(--duration-normal) var(--easing-enter);
-}
-.dialog-overlay[data-state='closed'] {
-  animation: dialog-fade-out var(--duration-normal) var(--easing-exit);
-}
-.dialog-panel[data-state='open'] {
-  animation: dialog-grow-in var(--duration-normal) var(--easing-enter);
-}
-.dialog-panel[data-state='closed'] {
-  animation: dialog-fade-out var(--duration-normal) var(--easing-exit);
-}
-
-/* La hoja (`Sheet`) y el cajón de navegación del teléfono (`SideNav`): mismo fondo que el
-   diálogo, y entran deslizando desde su borde —es su «grow in»— y salen con fade (25/9). */
-@keyframes sheet-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(1.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes drawer-slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(-1.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-.sheet-panel[data-state='open'] {
-  animation: sheet-slide-in var(--duration-normal) var(--easing-enter);
-}
-.drawer-panel[data-state='open'] {
-  animation: drawer-slide-in var(--duration-normal) var(--easing-enter);
-}
-.sheet-panel[data-state='closed'],
-.drawer-panel[data-state='closed'] {
-  animation: dialog-fade-out var(--duration-normal) var(--easing-exit);
-}
-
-/** Toasts (24/9): mismo grow/fade que el diálogo, sin el centrado; deslizar sigue al dedo. */
 /**
  * Cambio de pregunta en el intento (27/9, motion-colombia-estudia): la pregunta nueva entra
  * con fade (`duration.normal`, `easing.enter`); la anterior sale con corte, que es más
@@ -550,33 +624,6 @@ html[data-motion='reduced'] .motion-inview[data-motion-in] {
  */
 .progress-bar-animated rect:last-child {
   transition: width var(--duration-normal) var(--easing-standard);
-}
-
-@keyframes toast-grow-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.toast-item[data-state='open'] {
-  animation: toast-grow-in var(--duration-normal) var(--easing-enter);
-}
-.toast-item[data-state='closed'] {
-  animation: dialog-fade-out var(--duration-normal) var(--easing-exit);
-}
-.toast-item[data-swipe='move'] {
-  transform: translateX(var(--radix-toast-swipe-move-x));
-}
-.toast-item[data-swipe='cancel'] {
-  transform: translateX(0);
-  transition: transform var(--duration-fast) var(--easing-standard);
-}
-.toast-item[data-swipe='end'] {
-  animation: dialog-fade-out var(--duration-fast) var(--easing-exit);
 }
 
 /**
@@ -856,6 +903,10 @@ html[data-reading-width='narrow'] .contenido {
 /* El visor es oscuro en los dos temas: la imagen manda. El tema no trae negro ni blanco. */
 .visor-fondo {
   background-color: rgb(6 12 24 / 0.9);
+}
+/* El velo es el propio visor (`.visor-fondo`), a pantalla completa. */
+.visor::backdrop {
+  background: transparent;
 }
 .visor {
   color: #fff;

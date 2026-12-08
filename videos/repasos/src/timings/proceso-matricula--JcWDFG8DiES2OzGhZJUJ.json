@@ -1,0 +1,686 @@
+{
+  "tema": "proceso-matricula",
+  "componente": "ALBA",
+  "area": "Matrícula",
+  "titulo": "Así te matriculas",
+  "etiqueta": "Cómo funciona",
+  "cierre": "¡Listo para empezar!",
+  "siguiente": "Escríbenos por WhatsApp",
+  "escenas": [
+    {
+      "id": "s0",
+      "tipo": "portada",
+      "texto": "Así te matriculas en ALBA Futuro Educativo, paso a paso.",
+      "voz": "Así te matriculas en ALBA Futuro Educativo, paso a paso.",
+      "audio": "voz/proceso-matricula/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 10,
+      "voiceFrames": 95,
+      "frames": 123,
+      "chunks": [
+        {
+          "text": "Así te matriculas en ALBA",
+          "from": 0,
+          "to": 41
+        },
+        {
+          "text": "Futuro Educativo, paso a paso.",
+          "from": 41,
+          "to": 91
+        }
+      ],
+      "words": [
+        {
+          "w": "así",
+          "f": 0
+        },
+        {
+          "w": "te",
+          "f": 9
+        },
+        {
+          "w": "matriculas",
+          "f": 12
+        },
+        {
+          "w": "en",
+          "f": 29
+        },
+        {
+          "w": "alba",
+          "f": 33
+        },
+        {
+          "w": "futuro",
+          "f": 40
+        },
+        {
+          "w": "educativo",
+          "f": 51
+        },
+        {
+          "w": "paso",
+          "f": 70
+        },
+        {
+          "w": "a",
+          "f": 78
+        },
+        {
+          "w": "paso",
+          "f": 80
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "tipo": "pasos",
+      "texto": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "voz": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "titulo": "Cuatro pasos",
+      "items": [
+        {
+          "titulo": "Escríbenos",
+          "texto": "WhatsApp o «Conocer mi ruta»",
+          "palabra": "escríbenos"
+        },
+        {
+          "titulo": "Un asesor te responde",
+          "texto": "En minutos, todos los días",
+          "palabra": "asesor"
+        },
+        {
+          "titulo": "Te matriculas",
+          "texto": "La matrícula es gratis",
+          "palabra": "matriculas"
+        },
+        {
+          "titulo": "Empiezas a estudiar",
+          "texto": "Tu acceso llega a tu correo",
+          "palabra": "acceso"
+        }
+      ],
+      "audio": "voz/proceso-matricula/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 10,
+      "voiceFrames": 648,
+      "frames": 676,
+      "chunks": [
+        {
+          "text": "Primero, escríbenos por WhatsApp o llena «Conocer mi",
+          "from": 0,
+          "to": 79
+        },
+        {
+          "text": "ruta» en la página, con tu nombre, tu",
+          "from": 79,
+          "to": 136
+        },
+        {
+          "text": "último grado aprobado y tu ciudad.",
+          "from": 136,
+          "to": 187
+        },
+        {
+          "text": "Un asesor te responde en minutos.",
+          "from": 197,
+          "to": 250
+        },
+        {
+          "text": "Con el certificado de tu último grado te dice en",
+          "from": 253,
+          "to": 324
+        },
+        {
+          "text": "qué ciclo empiezas, sin repetir lo que ya aprobaste.",
+          "from": 324,
+          "to": 401
+        },
+        {
+          "text": "Después te matriculas:",
+          "from": 413,
+          "to": 452
+        },
+        {
+          "text": "la matrícula es gratis.",
+          "from": 458,
+          "to": 497
+        },
+        {
+          "text": "Y recibes en tu correo el acceso a la",
+          "from": 505,
+          "to": 567
+        },
+        {
+          "text": "plataforma para empezar a estudiar a tu ritmo.",
+          "from": 567,
+          "to": 644
+        }
+      ],
+      "words": [
+        {
+          "w": "primero",
+          "f": 0
+        },
+        {
+          "w": "escríbenos",
+          "f": 15
+        },
+        {
+          "w": "por",
+          "f": 31
+        },
+        {
+          "w": "whatsapp",
+          "f": 36
+        },
+        {
+          "w": "o",
+          "f": 49
+        },
+        {
+          "w": "llena",
+          "f": 54
+        },
+        {
+          "w": "conocer",
+          "f": 62
+        },
+        {
+          "w": "mi",
+          "f": 74
+        },
+        {
+          "w": "ruta",
+          "f": 77
+        },
+        {
+          "w": "en",
+          "f": 86
+        },
+        {
+          "w": "la",
+          "f": 89
+        },
+        {
+          "w": "página",
+          "f": 93
+        },
+        {
+          "w": "con",
+          "f": 108
+        },
+        {
+          "w": "tu",
+          "f": 114
+        },
+        {
+          "w": "nombre",
+          "f": 119
+        },
+        {
+          "w": "tu",
+          "f": 130
+        },
+        {
+          "w": "último",
+          "f": 134
+        },
+        {
+          "w": "grado",
+          "f": 144
+        },
+        {
+          "w": "aprobado",
+          "f": 152
+        },
+        {
+          "w": "y",
+          "f": 167
+        },
+        {
+          "w": "tu",
+          "f": 169
+        },
+        {
+          "w": "ciudad",
+          "f": 173
+        },
+        {
+          "w": "un",
+          "f": 197
+        },
+        {
+          "w": "asesor",
+          "f": 202
+        },
+        {
+          "w": "te",
+          "f": 214
+        },
+        {
+          "w": "responde",
+          "f": 217
+        },
+        {
+          "w": "en",
+          "f": 229
+        },
+        {
+          "w": "minutos",
+          "f": 232
+        },
+        {
+          "w": "con",
+          "f": 253
+        },
+        {
+          "w": "el",
+          "f": 259
+        },
+        {
+          "w": "certificado",
+          "f": 261
+        },
+        {
+          "w": "de",
+          "f": 280
+        },
+        {
+          "w": "tu",
+          "f": 283
+        },
+        {
+          "w": "último",
+          "f": 286
+        },
+        {
+          "w": "grado",
+          "f": 296
+        },
+        {
+          "w": "te",
+          "f": 305
+        },
+        {
+          "w": "dice",
+          "f": 309
+        },
+        {
+          "w": "en",
+          "f": 315
+        },
+        {
+          "w": "qué",
+          "f": 318
+        },
+        {
+          "w": "ciclo",
+          "f": 322
+        },
+        {
+          "w": "empiezas",
+          "f": 331
+        },
+        {
+          "w": "sin",
+          "f": 350
+        },
+        {
+          "w": "repetir",
+          "f": 357
+        },
+        {
+          "w": "lo",
+          "f": 370
+        },
+        {
+          "w": "que",
+          "f": 374
+        },
+        {
+          "w": "ya",
+          "f": 377
+        },
+        {
+          "w": "aprobaste",
+          "f": 381
+        },
+        {
+          "w": "después",
+          "f": 413
+        },
+        {
+          "w": "te",
+          "f": 426
+        },
+        {
+          "w": "matriculas",
+          "f": 429
+        },
+        {
+          "w": "la",
+          "f": 458
+        },
+        {
+          "w": "matrícula",
+          "f": 461
+        },
+        {
+          "w": "es",
+          "f": 477
+        },
+        {
+          "w": "gratis",
+          "f": 480
+        },
+        {
+          "w": "y",
+          "f": 505
+        },
+        {
+          "w": "recibes",
+          "f": 511
+        },
+        {
+          "w": "en",
+          "f": 522
+        },
+        {
+          "w": "tu",
+          "f": 525
+        },
+        {
+          "w": "correo",
+          "f": 528
+        },
+        {
+          "w": "el",
+          "f": 539
+        },
+        {
+          "w": "acceso",
+          "f": 542
+        },
+        {
+          "w": "a",
+          "f": 552
+        },
+        {
+          "w": "la",
+          "f": 553
+        },
+        {
+          "w": "plataforma",
+          "f": 557
+        },
+        {
+          "w": "para",
+          "f": 576
+        },
+        {
+          "w": "empezar",
+          "f": 583
+        },
+        {
+          "w": "a",
+          "f": 596
+        },
+        {
+          "w": "estudiar",
+          "f": 598
+        },
+        {
+          "w": "a",
+          "f": 611
+        },
+        {
+          "w": "tu",
+          "f": 614
+        },
+        {
+          "w": "ritmo",
+          "f": 618
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "tipo": "conceptos",
+      "texto": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "voz": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "titulo": "Lo que necesitas",
+      "items": [
+        {
+          "titulo": "16 años o más",
+          "texto": "Con 16 o 17, te acompaña tu acudiente",
+          "palabra": "años"
+        },
+        {
+          "titulo": "Certificado del último grado",
+          "texto": "Mínimo 5.º de primaria",
+          "palabra": "certificado"
+        },
+        {
+          "titulo": "Documento de identidad",
+          "palabra": "documento"
+        }
+      ],
+      "audio": "voz/proceso-matricula/JcWDFG8DiES2OzGhZJUJ/s2.mp3",
+      "lead": 10,
+      "voiceFrames": 434,
+      "frames": 462,
+      "chunks": [
+        {
+          "text": "Para matricularte necesitas tener dieciséis años o",
+          "from": 0,
+          "to": 90
+        },
+        {
+          "text": "más, el certificado de tu último grado",
+          "from": 90,
+          "to": 158
+        },
+        {
+          "text": "aprobado, como mínimo quinto de primaria, y",
+          "from": 158,
+          "to": 235
+        },
+        {
+          "text": "tu documento de identidad.",
+          "from": 235,
+          "to": 282
+        },
+        {
+          "text": "Si tienes dieciséis o diecisiete años,",
+          "from": 292,
+          "to": 363
+        },
+        {
+          "text": "tu acudiente acompaña la matrícula.",
+          "from": 363,
+          "to": 429
+        }
+      ],
+      "words": [
+        {
+          "w": "para",
+          "f": 0
+        },
+        {
+          "w": "matricularte",
+          "f": 8
+        },
+        {
+          "w": "necesitas",
+          "f": 29
+        },
+        {
+          "w": "tener",
+          "f": 44
+        },
+        {
+          "w": "dieciséis",
+          "f": 53
+        },
+        {
+          "w": "años",
+          "f": 67
+        },
+        {
+          "w": "o",
+          "f": 78
+        },
+        {
+          "w": "más",
+          "f": 80
+        },
+        {
+          "w": "el",
+          "f": 100
+        },
+        {
+          "w": "certificado",
+          "f": 105
+        },
+        {
+          "w": "de",
+          "f": 128
+        },
+        {
+          "w": "tu",
+          "f": 132
+        },
+        {
+          "w": "último",
+          "f": 135
+        },
+        {
+          "w": "grado",
+          "f": 147
+        },
+        {
+          "w": "aprobado",
+          "f": 155
+        },
+        {
+          "w": "como",
+          "f": 173
+        },
+        {
+          "w": "mínimo",
+          "f": 181
+        },
+        {
+          "w": "quinto",
+          "f": 192
+        },
+        {
+          "w": "de",
+          "f": 202
+        },
+        {
+          "w": "primaria",
+          "f": 205
+        },
+        {
+          "w": "y",
+          "f": 230
+        },
+        {
+          "w": "tu",
+          "f": 235
+        },
+        {
+          "w": "documento",
+          "f": 240
+        },
+        {
+          "w": "de",
+          "f": 256
+        },
+        {
+          "w": "identidad",
+          "f": 258
+        },
+        {
+          "w": "si",
+          "f": 292
+        },
+        {
+          "w": "tienes",
+          "f": 297
+        },
+        {
+          "w": "dieciséis",
+          "f": 306
+        },
+        {
+          "w": "o",
+          "f": 325
+        },
+        {
+          "w": "diecisiete",
+          "f": 328
+        },
+        {
+          "w": "años",
+          "f": 346
+        },
+        {
+          "w": "tu",
+          "f": 358
+        },
+        {
+          "w": "acudiente",
+          "f": 362
+        },
+        {
+          "w": "acompaña",
+          "f": 377
+        },
+        {
+          "w": "la",
+          "f": 392
+        },
+        {
+          "w": "matrícula",
+          "f": 395
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "tipo": "cierre",
+      "texto": "Escríbenos y empieza hoy.",
+      "voz": "Escríbenos y empieza hoy.",
+      "audio": "voz/proceso-matricula/JcWDFG8DiES2OzGhZJUJ/s3.mp3",
+      "lead": 10,
+      "voiceFrames": 59,
+      "frames": 219,
+      "chunks": [
+        {
+          "text": "Escríbenos y empieza hoy.",
+          "from": 0,
+          "to": 54
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "y",
+          "f": 22
+        },
+        {
+          "w": "empieza",
+          "f": 25
+        },
+        {
+          "w": "hoy",
+          "f": 38
+        }
+      ]
+    }
+  ]
+}

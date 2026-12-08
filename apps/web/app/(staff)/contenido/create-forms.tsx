@@ -19,6 +19,7 @@ import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { apiErrorText } from '@/lib/http/api-error-text';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 export interface ModuleOption {
   id: string;
@@ -153,18 +154,14 @@ export function CreateLessonForm({
         </div>
       </div>
 
-      <div className="flex items-start gap-2">
-        <input
-          id="requiereEntrega"
-          type="checkbox"
-          checked={requiresSubmission}
-          onChange={(event) => setRequiresSubmission(event.target.checked)}
-          className="border-border text-accent-base focus:ring-accent-base mt-0.5 h-6 w-6 rounded"
-        />
-        <label htmlFor="requiereEntrega" className="type-body text-text max-w-reading">
-          {t('formRequiresSubmission')}
-        </label>
-      </div>
+      <Checkbox
+        id="requiereEntrega"
+        checked={requiresSubmission}
+        onChange={(event) => setRequiresSubmission(event.target.checked)}
+        className="max-w-reading"
+      >
+        {t('formRequiresSubmission')}
+      </Checkbox>
 
       <Button type="submit" loading={busy} disabled={title.trim() === ''}>
         {t('createLesson')}

@@ -10,6 +10,7 @@ const tx = {
   invitation: { updateMany: jest.fn() },
   conversation: { deleteMany: jest.fn() },
   accessRequest: { updateMany: jest.fn() },
+  moduleFeedback: { updateMany: jest.fn() },
   auditLog: { create: jest.fn() },
 };
 const db = {

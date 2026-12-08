@@ -20,15 +20,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { CalendarDays, ChevronDown, CircleCheck, Video, ClipboardCheck, Flag } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronDown,
+  CircleCheck,
+  Video,
+  ClipboardCheck,
+  Flag,
+} from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getCalendarForStudent } from '@/features/learn/server/calendar.service';
 import type { CalendarItem } from '@/features/cohorts/server/live-sessions.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/atoms/button';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Calendario' };
 
@@ -71,7 +78,9 @@ export default async function CalendarPage() {
     return (
       <Page>
         <PageHeader title={tc('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -149,7 +158,7 @@ export default async function CalendarPage() {
     }
     if (item.kind === 'ASSESSMENT_DUE' && item.done) {
       return (
-        <Badge variant="success">
+        <Badge tone="success">
           <span className="inline-flex items-center gap-1">
             <CircleCheck aria-hidden className="size-3.5" />
             {tc('done')}
@@ -246,15 +255,17 @@ export default async function CalendarPage() {
 
       {items.length === 0 ? (
         <EmptyState
-          icon={CalendarDays}
+          icon={<CalendarDays />}
           title={tc('empty')}
-          description={tc('emptyHint')}
+          titleAs="p"
           action={
             <Button asChild variant="secondary">
               <Link href="/aprender">{tc('emptyAction')}</Link>
             </Button>
           }
-        />
+        >
+          {tc('emptyHint')}
+        </EmptyState>
       ) : (
         <>
           {access.length > 0 && (

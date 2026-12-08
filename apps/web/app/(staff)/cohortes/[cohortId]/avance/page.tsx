@@ -10,8 +10,10 @@ import { getRequestContext } from '@/lib/authz/request-context';
 import { HOME_AFTER_LOGIN } from '@/lib/authz/routes';
 import { getCohortProgress } from '@/features/cohorts/server/progress.service';
 import { CohortProgressView } from '@/features/cohorts/components/cohort-progress-view';
+import { listBilling } from '@/features/billing/server/billing.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { CohortSections } from '../cohort-sections';
 
 export const metadata: Metadata = { title: 'Avance' };
@@ -31,6 +33,18 @@ export default async function CohortProgressPage({
     getTranslations('crumbs'),
   ]);
   if (!progress) notFound();
+  // La cartera de cada uno (7/12), solo para quien cobra.
+  const accounts =
+    (ctx.capabilities.get('billing.manage')?.length ?? 0) > 0
+      ? new Map(
+          (
+            await listBilling({
+              institutionId: ctx.institution.id,
+              filters: { cohortId, partnerId: null, status: null, q: '' },
+            })
+          ).map((r) => [r.enrollmentId, r.status ?? ('NO_PLAN' as const)])
+        )
+      : undefined;
 
   return (
     <Page wide>
@@ -39,7 +53,8 @@ export default async function CohortProgressPage({
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -59,6 +74,7 @@ export default async function CohortProgressPage({
         progress={progress}
         personLinks
         exportHref={`/api/cohorts/${progress.cohort.id}/export`}
+        accounts={accounts}
       />
     </Page>
   );

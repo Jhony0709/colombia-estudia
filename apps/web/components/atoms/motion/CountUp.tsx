@@ -4,12 +4,16 @@
  * Conteo (6/10, experiencia-colombia-estudia §2): el número sube hasta su valor en
  * `duration.normal`, una vez. El valor final está en el DOM desde el servidor para el lector
  * de pantalla; lo que cambia va `aria-hidden`. Con movimiento reducido, el valor sin más.
+ * Desde la fase 6 de plan/14-fluxus-web.md, el reloj es `clock` de Fluxus.
  */
 
+// Salida suave, cerca de `--easing-enter` (cubic-bezier(0, 0, 0.2, 1)).
+const easeOut = (p: number) => 1 - (1 - p) ** 4;
+
 import { useEffect, useRef, useState } from 'react';
-import { animate } from 'motion';
+import { clock } from '@fluxus-ui/core/base';
 import { motionReduced } from '@/lib/motion/preference';
-import { readDuration, readEasing } from '@/lib/motion/tokens';
+import { readDuration } from '@/lib/motion/tokens';
 
 const format = (value: number, decimals: number) =>
   new Intl.NumberFormat('es-CO', {
@@ -35,12 +39,12 @@ export function CountUp({
     // Con la pestaña oculta no hay frames: el número se quedaría a medias.
     if (motionReduced() || document.hidden || duration === 0 || value === 0) return;
 
-    let controls: ReturnType<typeof animate> | null = null;
+    let controls: ReturnType<typeof clock> | null = null;
     const run = () => {
-      controls = animate(0, value, {
-        duration: duration / 1000,
-        ease: readEasing('--easing-enter'),
-        onUpdate: (latest) => setShown(format(latest, decimals)),
+      controls = clock({
+        duration,
+        onUpdate: (p) => setShown(format(value * easeOut(p), decimals)),
+        onRest: () => setShown(format(value, decimals)),
       });
     };
 

@@ -9,7 +9,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { Menu, MenuItem, MenuSeparator } from '@/components/molecules/menu';

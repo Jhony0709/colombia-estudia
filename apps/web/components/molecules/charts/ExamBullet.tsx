@@ -8,7 +8,7 @@
  */
 
 import Link from 'next/link';
-import { CircleCheck, CircleDashed, CircleAlert, Lock } from 'lucide-react';
+import { CircleCheck, CircleDashed, CircleAlert, Lock } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 
 export type ExamBulletState = 'passed' | 'failed' | 'pending' | 'locked';

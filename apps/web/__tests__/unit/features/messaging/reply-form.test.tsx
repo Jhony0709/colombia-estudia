@@ -77,3 +77,32 @@ it('el hilo pinta el formato de WhatsApp, y el texto plano tal cual', () => {
   rerender(<MessageText text="*Hola*" format={null} />);
   expect(container.querySelector('strong')).toBeNull();
 });
+
+it('una respuesta rápida va a la caja y no pisa lo que ya había (6/12)', async () => {
+  render(
+    <ReplyTargetProvider>
+      <ReplyForm
+        conversationId="conv-1"
+        features={CHANNEL_FEATURES.WHATSAPP}
+        quickReplies={[
+          { id: 'programas', text: 'Cada etapa vale $90.000.' },
+          { id: 'requisitos', text: 'Tener 15 años.' },
+        ]}
+      />
+    </ReplyTargetProvider>
+  );
+  const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
+  const quick = screen.getByRole('group', { name: 'quick.label' });
+  expect(quick.querySelectorAll('button')).toHaveLength(2);
+  await userEvent.click(screen.getByRole('button', { name: 'quick.items.programas' }));
+  expect(area.value).toBe('Cada etapa vale $90.000.');
+  await userEvent.click(screen.getByRole('button', { name: 'quick.items.requisitos' }));
+  expect(area.value).toBe('Cada etapa vale $90.000.\n\nTener 15 años.');
+  // Nada se envía solo: lo manda quien atiende.
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('sin respuestas rápidas no pinta el grupo', () => {
+  setup();
+  expect(screen.queryByRole('group', { name: 'quick.label' })).toBeNull();
+});

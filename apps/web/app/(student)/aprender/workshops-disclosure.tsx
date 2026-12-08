@@ -7,7 +7,7 @@
  */
 
 import { useId, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 
 export function WorkshopsDisclosure({ label, children }: { label: string; children: ReactNode }) {

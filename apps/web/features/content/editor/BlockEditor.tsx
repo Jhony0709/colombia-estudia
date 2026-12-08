@@ -22,7 +22,6 @@
  * autor va a hacer más veces, y no tiene por qué saber que existe un menú para eso.
  */
 
-import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import {
   ArrowDown,
   ArrowUp,
@@ -41,10 +40,11 @@ import {
   Sigma,
   Trash2,
   Video,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@/components/atoms/icon';
 import { useTranslations } from 'next-intl';
 import {
+  Fragment,
   forwardRef,
   useCallback,
   useEffect,
@@ -58,9 +58,10 @@ import {
   type MutableRefObject,
   type RefObject,
 } from 'react';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { FormField, FormInput } from '@/components/atoms/form-field';
 import { MenuItem, MenuSeparator } from '@/components/molecules/menu';
+import { Dropdown, DropdownMenu, DropdownTrigger } from '@/components/molecules/dropdown';
 import { Tooltip } from '@/components/atoms/tooltip';
 import { cn } from '@/lib/utils';
 import {
@@ -82,6 +83,7 @@ import {
   useImageUpload,
 } from '@/lib/media/use-image-upload';
 import { CALLOUT_KINDS, CALLOUT_TITLES, type CalloutKind } from '@colombia-estudia/types/callouts';
+import { Select } from '@fluxus-ui/ui/react';
 
 /* ─────────────────────────── La interfaz pública ─────────────────────────── */
 
@@ -551,7 +553,7 @@ function RowButton({
   onClick,
 }: {
   label: string;
-  Icon: LucideIcon;
+  Icon: IconComponent;
   disabled?: boolean;
   onClick: () => void;
 }) {
@@ -638,18 +640,18 @@ function BlockBody(props: RowProps) {
               }}
             />
           </div>
-          <select
+          <Select
             aria-label={t('headingLevel')}
             value={String(block.level)}
             onChange={(event) =>
               onUpdate(block.id, { level: Number(event.target.value) as 2 | 3 | 4 })
             }
-            className="border-border bg-surface-base text-text type-caption min-h-control rounded-control border px-2"
+            className="w-fit"
           >
             <option value="2">{t('level2')}</option>
             <option value="3">{t('level3')}</option>
             <option value="4">{t('level4')}</option>
-          </select>
+          </Select>
         </div>
       );
     case 'list':
@@ -714,20 +716,20 @@ function BlockBody(props: RowProps) {
               className="type-body-emphasis text-text placeholder:text-text-subtle min-w-0 flex-1 bg-transparent py-1 outline-none"
               onChange={(event) => onUpdate(block.id, { title: event.target.value })}
             />
-            <select
+            <Select
               aria-label={t('calloutKind')}
               value={block.variant}
               onChange={(event) =>
                 onUpdate(block.id, { variant: event.target.value as CalloutKind })
               }
-              className="border-border bg-surface-base text-text type-caption min-h-control rounded-control border px-2"
+              className="w-fit"
             >
               {CALLOUT_KINDS.map((kind) => (
                 <option key={kind} value={kind}>
                   {t(`calloutKinds.${kind}`)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <GrowingTextarea
             value={block.markdown}
@@ -932,7 +934,7 @@ function TextBlock({
     onChange(next.text);
   };
 
-  const tools: Array<{ key: string; label: string; Icon: LucideIcon; run: () => void }> = [
+  const tools: Array<{ key: string; label: string; Icon: IconComponent; run: () => void }> = [
     { key: 'bold', label: t('bold'), Icon: Bold, run: () => wrap('**', '**') },
     { key: 'italic', label: t('italic'), Icon: Italic, run: () => wrap('*', '*') },
     { key: 'code', label: t('code'), Icon: Code, run: () => wrap('`', '`') },
@@ -1069,7 +1071,7 @@ function GrowingTextarea({
 
 /* ─────────────────────────── El medio ─────────────────────────── */
 
-const MEDIA_ICONS: Record<'video' | 'audio' | 'pdf', LucideIcon> = {
+const MEDIA_ICONS: Record<'video' | 'audio' | 'pdf', IconComponent> = {
   video: Video,
   audio: Music,
   pdf: FileText,
@@ -1109,7 +1111,7 @@ function MediaBlock({
         {vimeo !== null && <span className="type-caption text-text-muted">vimeo.com/{vimeo}</span>}
         {minutes !== null && <span className="type-caption text-text-muted">{minutes} min</span>}
         {item && (
-          <Badge variant={item.missingCaptions ? 'warning' : 'success'}>
+          <Badge tone={item.missingCaptions ? 'warning' : 'success'}>
             {item.missingCaptions ? t('mediaBlocked') : t('mediaOk')}
           </Badge>
         )}
@@ -1162,7 +1164,7 @@ function MediaBlock({
 
 /* ─────────────────────────── Añadir un bloque ─────────────────────────── */
 
-const ADDABLE: Array<{ kind: BlockKind; Icon?: LucideIcon }> = [
+const ADDABLE: Array<{ kind: BlockKind; Icon?: IconComponent }> = [
   { kind: 'text' },
   { kind: 'heading' },
   { kind: 'list' },
@@ -1187,32 +1189,29 @@ function AddBlockMenu({
 }) {
   const t = useTranslations('blockEditor');
   return (
-    <Dropdown.Root>
+    <Dropdown>
       <Tooltip label={label}>
-        <Dropdown.Trigger
-          aria-label={label}
-          className="data-[state=open]:bg-surface-sunken rounded-control"
-        >
-          {trigger}
-        </Dropdown.Trigger>
+        <DropdownTrigger>
+          <button
+            type="button"
+            aria-label={label}
+            className="aria-expanded:bg-surface-sunken rounded-control"
+          >
+            {trigger}
+          </button>
+        </DropdownTrigger>
       </Tooltip>
-      <Dropdown.Portal>
-        <Dropdown.Content
-          align="end"
-          sideOffset={4}
-          className="bg-surface-raised border-border-muted rounded-card elevation-floating min-w-48 border p-1"
-        >
-          {ADDABLE.map(({ kind }, index) => (
-            <span key={kind}>
-              {index === 4 && <MenuSeparator />}
-              <MenuItem onSelect={() => onPick(kind)}>
-                {kind === 'media' ? t('addVideo') : t(`kind.${kind}`)}
-              </MenuItem>
-            </span>
-          ))}
-        </Dropdown.Content>
-      </Dropdown.Portal>
-    </Dropdown.Root>
+      <DropdownMenu aria-label={label} align="end">
+        {ADDABLE.map(({ kind }, index) => (
+          <Fragment key={kind}>
+            {index === 4 && <MenuSeparator />}
+            <MenuItem onSelect={() => onPick(kind)}>
+              {kind === 'media' ? t('addVideo') : t(`kind.${kind}`)}
+            </MenuItem>
+          </Fragment>
+        ))}
+      </DropdownMenu>
+    </Dropdown>
   );
 }
 

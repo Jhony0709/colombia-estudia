@@ -355,7 +355,8 @@ de ser una barra. La decisión se toma ahora para no rehacer cada pantalla cuand
 quinto.
 
 **Lo que costaba y se paga**: en el teléfono la navegación queda detrás de un botón, que es
-peor que verla. El cajón es `@radix-ui/react-dialog` y no uno escrito a mano, para no perder
+peor que verla. El cajón es `@radix-ui/react-dialog` (desde el 5/12, el `Sheet` de Fluxus sobre un
+`<dialog>` nativo) y no uno escrito a mano, para no perder
 lo que el patrón APG exige —foco atrapado, `Escape` cierra, el foco vuelve al disparador—, y
 en escritorio la columna sigue siendo CSS sin JavaScript. `usePathname` ya obligaba a que la
 navegación fuera cliente antes de este cambio.
@@ -1289,7 +1290,7 @@ evidencia, las notificaciones, su cuenta, el calendario y las constancias; M2 ex
 actividades; M3 push y tiendas. Detalle: `reference/03-ui/movil.md`.
 
 - **Supera** «sin app móvil: PWA responsive» (9/9) y saca la app de «Fuera del MVP» (14/9).
-- **La web no cambia**: sigue con Radix + Tailwind; Fluxus es solo de la app.
+- **La web no cambia**: sigue con Radix + Tailwind; Fluxus es solo de la app. **SUPERADA el 2/12.**
 - **Sesión**: por token (`Authorization: Bearer`) desde M0, como en don-pepo; la app no usa
   cookies (Jhonny, 27/11, en vez de probar primero la cookie de la web). Tokens en
   `expo-secure-store`; la sesión dura lo que diga la configuración de Supabase.
@@ -1347,6 +1348,192 @@ Solo audio, JPEG/PNG/WebP y MP4/3GP se muestran; lo demás se descarga.
 
 **Descartado**: pedir el archivo a Meta al abrirlo, sin guardarlo (deja de verse cuando Meta lo
 borra); transcribir los audios (otro paso, si hace falta).
+
+## 2026-12-07 — «Terminas en unos 6 meses»; los grados, en julio y en diciembre
+
+**Decisión** (Jhonny, 7/12, con el calendario que dio Kris el 6/12): el sitio y el bot ya no dicen
+«te puedes graduar en 6 meses», sino «puedes terminar en unos 6 meses, y los grados son en julio
+y en diciembre». Los grados de hoy: julio para quien termina en junio, diciembre para quien
+termina en noviembre. El calendario B suma abril (terminar en marzo) desde 2028, y octubre
+(terminar en septiembre), que falta confirmar si también es desde 2028.
+
+**Por qué**: el grado es el siguiente después de terminar. Quien empieza en enero termina en julio,
+después del corte de junio, y se gradúa en diciembre: unos 11 meses, no 6.
+
+**Pendiente**: calcular el grado según la fecha («si empiezas este mes, tu grado podría ser en
+julio de 2027») cuando Kris confirme los cortes y si valen para todos los colegios aliados. La
+resolución del colegio aliado sobre la duración (lámina 15) sigue sin llegar.
+
+## 2026-12-07 — El estudiante llega al asesor en un toque; el equipo atiende con tarjetas en el teléfono
+
+**Decisión** (Jhonny, 7/12: «muestra tarjetas en vez de tablas, los estudiantes deberían también
+poder comunicarse fácilmente con el asesor»):
+
+- **Estudiante**: «Asesor» está en todas sus páginas: en la barra de abajo en el teléfono y en la
+  de arriba desde `lg`. Abre WhatsApp (correo si la institución no tiene teléfono) con un mensaje
+  que **pide asesor** («Hola, soy Ana. Quiero hablar con un asesor sobre mi programa.»), y el bot
+  lo pasa a la bandeja en vez de responder él. Pedir un asesor con todas las letras gana a
+  cualquier otro tema del bot.
+- **Equipo**: en el teléfono (por debajo de `sm`), `/mensajes` y `/solicitudes` son tarjetas, no
+  tablas; desde `sm`, la tabla de siempre.
+
+**Por qué**: el botón de ayuda del estudiante («tengo una pregunta sobre mi programa») caía en
+el tema «programas» del bot, que responde precios de venta, y no en la bandeja; y solo estaba en
+el inicio. En el teléfono, una tabla de tres columnas partía cada celda y dejaba los botones en
+una columna estrecha.
+
+**Descartado**: el enlace en la barra de arriba también en el teléfono (la partía en dos filas,
+109 px en vez de 61); un código de referencia en el mensaje (decisión del 6/12).
+
+## 2026-12-07 — Del nombre a su página: enlaces entre páginas del equipo
+
+**Decisión** (Jhonny, 7/12): en el panel del equipo, el nombre de una persona, su matrícula, su
+cartera o su chat lleva a su página, y cada ficha muestra lo relacionado (los chats de la
+persona, por ejemplo). Es lo que pedía «atajos» el 6/12; los atajos de teclado y el buscador con
+⌘K fueron una lectura mía, no el pedido.
+
+**Regla**: un enlace sale solo si quien mira puede abrir esa página, con la misma capacidad que
+la página pide (`lib/nav/staff-links.ts`); si no, el nombre queda en texto.
+
+## 2026-12-06 — La barra del equipo: Operación arriba — **SUSTITUYE el orden del 19/9**
+
+**Decisión** (Jhonny, 6/12): en la barra lateral del equipo, Operación va justo después de
+Inicio; debajo, Plan de estudios y Contenido (en el orden de creación de un curso, que se
+mantiene dentro de cada grupo) y Administración al final. Solicitudes lleva, como Mensajes,
+cuántas esperan.
+
+**Por qué**: el orden de creación (19/9) se eligió con siete destinos que se veían a la vez. Hoy
+son trece, y en una pantalla de 682 px de alto la mitad de Operación quedaba bajo el pliegue,
+que es donde el equipo pasa el día. Quien arma el plan de estudios lo hace pocas veces; quien
+atiende, todo el día.
+
+**Descartado por ahora**: plegar Plan de estudios, Contenido y Administración (la propuesta del
+lienzo). El grupo de Fluxus (`NavGroup`) no se pliega; hacerlo a mano rompería la navegación
+del cajón. Si hace falta, es un pedido a Fluxus.
+
+## 2026-12-06 — El equipo empieza por la bandeja: cola, conversación y ficha en una pantalla
+
+**Decisión** (Jhonny, 6/12): del juicio al lado del equipo se hace primero la bandeja de tres
+columnas: quién espera (con el tiempo a la vista), la conversación y la ficha del estudiante al
+lado. Por fases, con auditoría al final de cada una, como la portada. Después vendrán el menú con
+«Operación» arriba y el buscador con atajos, y las listas compactas de Personas y Cartera.
+
+**Por qué**: es donde el asesor pasa el día y lo que más pasos le quita. Hoy atender un chat pide
+abrir tres páginas (el chat, la persona y la cartera), y 7 de los 15 chats revisados (9 nov a
+5 dic) no llegaron a hablar con una persona.
+
+**Qué no cambia**: quién puede ver qué. La ficha al lado del chat no muestra datos personales que
+hoy piden abrir `/personas/[code]` (documento, fecha de nacimiento): esa página deja rastro en la
+auditoría y así sigue.
+
+## 2026-12-06 — El mensaje de WhatsApp no lleva referencia
+
+**Decisión** (Jhonny, 6/12): el mensaje que el sitio deja escrito en WhatsApp no lleva la página
+ni la campaña. Se probó una línea corta y a la vista al final («(Ref.: portada · google ·
+bach-dic)») y se retiró el mismo día, al verla: mejor sin referencia a la vista.
+
+**Qué se pierde**: saber de qué página o de qué anuncio sale cada conversación. La medición queda
+en conjunto (cuántos clics a WhatsApp por página y por campaña), en la analítica y no en el chat.
+
+**Sin decidir**: una marca que no se vea (caracteres invisibles en el texto). Daría la referencia
+por conversación, pero la persona enviaría algo que no ve; no se hace sin decidirlo aparte.
+
+## 2026-12-06 — Portada A+B: la acción en la primera pantalla y WhatsApp como barra en el teléfono
+
+**Decisión** (Jhonny, 6/12): la portada combina dos de las tres propuestas del lienzo «Portada
+ALBA: tres propuestas». De la A, la acción y la prueba van en la primera pantalla; de la B, el
+formulario es un toque: «¿Hasta qué grado llegaste?» dice desde dónde sigue la persona y abre
+WhatsApp con el grado ya escrito. En el teléfono, el círculo de WhatsApp pasa a ser una barra fija
+de ancho completo; el logo lleva un punto de aviso (un punto, no un «1»: no hay mensaje sin leer).
+
+**Por qué**: más del 60 % llega por el teléfono, donde la portada medía 14 pantallas y el
+formulario estaba en la 11; y en los chats casi todos preguntan por el precio y por su grado. El
+precio va en la entradilla.
+
+Se hace por fases, con auditoría al final de cada una (`docs/estado.md`). La C (mosaico de
+pruebas) espera a tener opiniones publicadas.
+
+**Descartado**: el formulario de tres campos en el hero (en el teléfono es más fricción que un
+toque; sigue al final de la página); un contador falso en el logo de WhatsApp.
+
+## 2026-12-06 — Opiniones en el sitio: el estudiante autoriza, el equipo elige
+
+**Decisión** (Jhonny, 6/12): las opiniones de la encuesta de etapa pueden salir en la portada,
+firmadas con el primer nombre y la inicial del apellido («Laura M. · Introducción»). Dos llaves:
+el estudiante autoriza (una casilla opcional en la encuesta, solo con comentario, o por escrito por
+WhatsApp o correo y el equipo lo registra en `/cohortes/[cohortId]/opiniones`), y el equipo
+(`cohort.manage`) elige cuáles publica. El promedio público sigue contando todas las respuestas y
+las opiniones solo se ven junto a él (desde 10 respuestas), con la nota «Publicadas con la
+autorización de cada estudiante». Retirar la autorización las quita del sitio; anonimizar a la
+persona también. Todo cambio se audita (`module_feedback.<acción>`).
+
+Para las que ya existen: el equipo pide la autorización por escrito y la registra. Para
+desarrollo, `packages/scripts/seed/opiniones-prueba.ts --ref <ref>` (ids `prueba-op-…`).
+
+**Por qué**: opiniones reales, legibles e indexables (HTML del servidor y `Review` dentro del
+`Course` del JSON-LD), sin publicar el nombre de nadie sin su permiso (Ley 1581) y sin reseñas
+inventadas ni elegidas sin decirlo (Google, 24/7/2026).
+
+**Schema**: `ModuleFeedback.publishConsentAt`, `publishConsentById`, `publishedAt` (migración
+`20261206000000_feedback_publish`). La política de datos suma la finalidad (sección 4).
+
+**Descartado**: publicar sin autorización expresa; nombre completo; publicar todo lo autorizado
+sin elegir; reseñas en la `Organization` (Google no las admite).
+
+## 2026-12-02 — Fluxus también en la web, con la marca ALBA
+
+**Decisión** (Jhonny, 2/12): la web adopta Fluxus (`@fluxus-ui/ui`) todo lo posible y el producto
+toma la marca ALBA aprobada el 5/10, para que web y app sean un solo sistema. El estudio y las
+fases están en `plan/14-fluxus-web.md`.
+
+**Supera** «La web no cambia: sigue con Radix + Tailwind; Fluxus es solo de la app» (27/11).
+Tailwind se queda para componer pantallas; Radix y `motion` salen al terminar.
+
+**PROPUESTAS**, pendientes de Jhonny (detalle en el plan):
+
+- Un solo fichero de tema para web y app, en `packages/design-tokens`.
+
+**La CSP no se abre** (Jhonny, 2/12): Fluxus se adapta para no escribir estilos en línea. El
+mecanismo propuesto está en el plan («CSP: Fluxus sin estilos en línea»).
+
+**Aprobado** (Jhonny, 2/12): Lexend en títulos y Atkinson en lectura, controles y cifras (supera
+en parte «Tipografía: una sola webfont», 17/9).
+
+**Aprobado** (Jhonny, 2/12): la paleta ALBA en el producto, acento `#2563EB`, navy `#0D2B5B` y
+amarillo `#FBBF24`. Supera el acento `#0047BA` y el `brand.yellow` `#F5C400` del 19/9; el rojo
+deja de ser color de marca.
+
+**Por qué**: hoy la marca vive en tres sitios (los tokens del producto, el tema de la app y la
+portada) y el producto sigue con los colores de Colombia Estudia.
+
+**Decidido** (Jhonny, 3/12): un componente de ALBA que sustituye Fluxus se borra cuando ya no lo
+usa nadie; es la excepción a «componentes retirados no se borran» (`DESIGN.md`). El historial de
+git lo conserva. Primeros: `atoms/badge` y `molecules/empty-state`.
+
+**Decidido** (Jhonny, 3/12): `EmptyState` es el de Fluxus tal cual (centrado, sin fondo, título
+de 24 px), con el título en `<p>` (`titleAs="p"`) para no tocar los encabezados de cada pantalla.
+
+**Decidido** (Jhonny, 3/12), fase 3 del plan 14: `FormField` se queda en ALBA con su contrato de
+accesibilidad (ayuda bajo el campo, error con `role="alert"`, `aria-required` sin `required`
+nativo) y sus controles pasan a `Input`, `Select` y `Textarea` de Fluxus; el `Field` de Fluxus no
+se usa. Los controles sueltos pasan a Fluxus, también casillas (`Checkbox`) y radios
+(`RadioGroup`), primero en el equipo; los del estudiante y del área pública esperan a que Fluxus
+pase en un iPhone.
+
+**Decidido** (Jhonny, 3/12), fase 4: `Dialog`, `Menu`, `Tooltip` y `Toast` pasan a Fluxus en lo que
+Fluxus ya cubre; lo que falta se pide a Fluxus y espera a que llegue.
+
+**Decidido** (Jhonny, 5/12), fase 5: el cajón del teléfono del equipo pasa a Fluxus y se piden a
+Fluxus grupos con título y un cajón en estrecho; con Fluxus 0.22 la navegación del equipo es el
+`AppShell` de Fluxus. La del estudiante espera al iPhone.
+
+**Decidido** (Jhonny, 5–6/12), fase 6: pestañas de una ficha sobre `Segmented` de Fluxus; la
+alternancia de vista (`SegmentedControl`) también, con botones; `DataTable` sobre el de Fluxus una
+vez tuvo lo pedido, con la API de ALBA; las fechas del equipo sobre `DatePicker` cuando se pudo
+escribir y borrar; `FileDrop` en importar CSV y en la portada de un programa, no en el botón de
+imagen de un bloque del editor; los iconos del equipo y compartidos a `@fluxus-ui/icons` aunque
+suba la primera carga +2 a +12 kB, con pedido de un módulo por icono; `CircleCheck` → `tick` y
+`Library` → `folder` mientras Fluxus no tenga `circleCheck`.
 
 ## 2026-12-01 — Pagar el siguiente componente en línea, al pedirlo
 

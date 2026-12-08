@@ -19,6 +19,7 @@ jest.mock('@supabase/ssr', () => ({
 
 // Import middleware after mocks
 import { middleware } from '@/middleware';
+import { SITE_VIDEOS } from '@/features/marketing/videos';
 
 describe('middleware', () => {
   beforeEach(() => {
@@ -153,6 +154,49 @@ describe('middleware', () => {
       expect(csp).not.toContain('unsafe-inline');
       // NODE_ENV is 'test' here: unsafe-eval is development-only
       expect(csp).not.toContain('unsafe-eval');
+    });
+
+    // 6/12: GTM del sitio público; sin su ID la CSP no cambia.
+    it('opens the CSP to Google Tag Manager only with NEXT_PUBLIC_GTM_ID', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null } });
+      const plain = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy');
+      expect(plain).not.toContain('google');
+
+      process.env.NEXT_PUBLIC_GTM_ID = 'GTM-ABC123';
+      try {
+        const csp = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy')!;
+        expect(csp).toContain('https://*.google-analytics.com');
+        expect(csp).toContain('https://td.doubleclick.net');
+        expect(csp).not.toContain('unsafe-inline');
+      } finally {
+        delete process.env.NEXT_PUBLIC_GTM_ID;
+      }
+    });
+
+    it('lets YouTube in only when the site has a video', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null } });
+      const plain = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy');
+      expect(plain).not.toContain('youtube');
+
+      SITE_VIDEOS.enroll = 'dQw4w9WgXcQ';
+      try {
+        const csp = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy')!;
+        expect(csp).toContain('https://www.youtube-nocookie.com');
+        expect(csp).toContain('https://i.ytimg.com');
+      } finally {
+        SITE_VIDEOS.enroll = null;
+      }
+    });
+
+    it('ignores a GTM id that is not one', async () => {
+      mockGetUser.mockResolvedValue({ data: { user: null } });
+      process.env.NEXT_PUBLIC_GTM_ID = "GTM-1');alert(1)//";
+      try {
+        const csp = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy');
+        expect(csp).not.toContain('google');
+      } finally {
+        delete process.env.NEXT_PUBLIC_GTM_ID;
+      }
     });
 
     it('sets Strict-Transport-Security', async () => {

@@ -13,8 +13,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { BookOpen, ClipboardCheck, Pin, PinOff } from 'lucide-react';
-import { Badge } from '@/components/atoms/badge';
+import { BookOpen, ClipboardCheck, Pin, PinOff } from '@/components/atoms/icon';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -116,10 +116,10 @@ export function AssignmentRows({ items }: { items: CohortAssignmentItem[] }) {
               )}
               <Icon aria-hidden className="text-text-muted size-4 shrink-0" />
               <span className="type-body text-text min-w-0 flex-1">{item.title}</span>
-              <Badge variant={outdated ? 'warning' : 'neutral'}>
+              <Badge tone={outdated ? 'warning' : 'neutral'}>
                 {t('version', { number: item.assigned.number })}
               </Badge>
-              {item.pinned && <Badge variant="neutral">{t('pinned')}</Badge>}
+              {item.pinned && <Badge tone="neutral">{t('pinned')}</Badge>}
               <Button
                 type="button"
                 variant="quiet"

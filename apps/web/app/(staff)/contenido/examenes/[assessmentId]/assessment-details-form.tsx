@@ -11,7 +11,7 @@
  * ruta que las cohortes están recorriendo.
  */
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/atoms/icon';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';

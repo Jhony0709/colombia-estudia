@@ -13,7 +13,7 @@ import {
   menu,
   TOPICS,
 } from '@/features/messaging/bot';
-import { DEFAULT_FACTS as FACTS } from '@/features/messaging/facts';
+import { ADVISOR_HOURS_TEXT, DEFAULT_FACTS as FACTS } from '@/features/messaging/facts';
 
 const SITE = 'https://alba.test';
 const CTX = {
@@ -52,23 +52,26 @@ describe('answerFor', () => {
     }
   });
 
-  it('el precio sale de los datos: con los de la plataforma cambia el total', () => {
+  // 6/12 (Jhonny, Kris): el precio de cada etapa, nunca un total; depende del grado en que quedó.
+  it('el precio sale de los datos: el de cada etapa, sin total', () => {
     const facts = { ...FACTS, modules: 10, modulePrice: 95_000 };
-    expect(answerFor(CHOICES.programs, { ...CTX, facts })!.text).toContain('$1.300.000');
+    const short = answerFor(CHOICES.programs, { ...CTX, facts })!.text;
+    expect(short).toContain('$95.000 cada una');
+    expect(short).not.toContain('$1.300.000');
     const { text } = answerFor(TOPICS.priceDetail, { ...CTX, facts })!;
-    expect(text).toContain('10 etapas');
-    expect(text).toContain('$1.300.000');
+    expect(text).toContain('$95.000');
+    expect(text).not.toContain('$1.300.000');
+    expect(text).not.toContain('Total');
   });
 
-  it('el precio, corto y con «Ver detalle»; el detalle trae módulos, grado y total (22/11)', () => {
+  it('el precio, corto y con «Ver detalle»; el detalle trae etapa y grado (22/11; sin total, 6/12)', () => {
     const short = answerFor(CHOICES.programs, CTX)!;
     expect(short.text.split('\n').length).toBeLessThanOrEqual(2);
     expect(short.buttons?.[0]?.id).toBe(TOPICS.priceDetail);
     const { text } = answerFor(TOPICS.priceDetail, CTX)!;
-    const total = FACTS.modules * FACTS.modulePrice + FACTS.graduationFee;
-    expect(text).toContain(`$${(FACTS.modules * FACTS.modulePrice).toLocaleString('es-CO')}`);
+    expect(text).toContain(`$${FACTS.modulePrice.toLocaleString('es-CO')}`);
     expect(text).toContain(`$${FACTS.graduationFee.toLocaleString('es-CO')}`);
-    expect(text).toContain(`$${total.toLocaleString('es-CO')}`);
+    expect(text).toContain('depende del grado');
   });
 
   it('enlaces de soporte; crear la cuenta empieza el formulario con la autorización (22/11)', () => {
@@ -92,9 +95,9 @@ describe('answerFor', () => {
   });
 
   it('fuera del horario de asesores, «asesor» dice el horario y el bot sigue (22/11)', () => {
-    expect(answerFor(CHOICES.advisor, CTX)!.text).not.toContain('lunes a sábado');
+    expect(answerFor(CHOICES.advisor, CTX)!.text).not.toContain(ADVISOR_HOURS_TEXT);
     const off = answerFor(CHOICES.advisor, { ...CTX, advisorsOpen: false })!;
-    expect(off.text).toContain('lunes a sábado');
+    expect(off.text).toContain(ADVISOR_HOURS_TEXT);
     expect(off.handoff).toBe(true);
   });
 
@@ -165,6 +168,12 @@ describe('intentFor', () => {
     ['/requisitos', CHOICES.requirements],
     ['/certificado', CHOICES.certificates],
     ['/asesor', CHOICES.advisor],
+    // 7/12: los botones del área del estudiante piden asesor; el nombre no lo desvía.
+    ['Hola, soy Piedad. Quiero hablar con un asesor sobre mi programa.', CHOICES.advisor],
+    [
+      'Hola, soy Ana. Quiero hablar con un asesor para que me asigne mi plan de estudio.',
+      CHOICES.advisor,
+    ],
     ['Mi dirección de correo cambió, ¿cuánto cuesta?', CHOICES.programs],
     // 22/11: lo que se escapaba al menú.
     ['¿Puedo pagar a cuotas?', CHOICES.payments],

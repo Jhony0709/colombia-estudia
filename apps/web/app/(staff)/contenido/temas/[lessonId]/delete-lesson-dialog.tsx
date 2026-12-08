@@ -7,8 +7,7 @@
  * y nadie ha visto. El servidor solo lo permite sin cohortes que lo tengan asignado y sin
  * examen del tema; aquí se dice antes de intentarlo (`usage`) para que el botón explique por
  * qué no, en vez de fallar. La validación extra: escribir el título exacto, como en los
- * borrados irreversibles de GitHub. Mismo diálogo de Radix que «Cerrar sesión», con su
- * motion (`.dialog-overlay` / `.dialog-panel`).
+ * borrados irreversibles de GitHub. Mismo diálogo que «Cerrar sesión» (el `Dialog` de Fluxus).
  */
 
 import { useState } from 'react';

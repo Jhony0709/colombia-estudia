@@ -18,6 +18,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Checkbox } from '@fluxus-ui/ui/react';
 import { formatCueTime, type Cue } from '@/lib/media/webvtt';
 import { cn } from '@/lib/utils';
 import { TRANSCRIPT_PREF_EVENT, transcriptOpenPreference } from './reading-preferences';
@@ -150,15 +151,13 @@ function Transcript({ transcript }: { transcript: TranscriptProps }) {
         <span className="type-caption text-text-muted">{open ? t('hide') : t('show')}</span>
       </summary>
       <div className="border-border-muted flex flex-wrap items-center justify-end gap-2 border-t px-4 py-2">
-        <label className="type-caption min-h-touch inline-flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={textOnly}
-            onChange={(e) => setTextOnly(e.target.checked)}
-            className="border-border size-5 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]"
-          />
+        <Checkbox
+          checked={textOnly}
+          onChange={(e) => setTextOnly(e.target.checked)}
+          className="type-caption min-h-touch"
+        >
           {t('textOnly')}
-        </label>
+        </Checkbox>
       </div>
       <ol
         ref={list}

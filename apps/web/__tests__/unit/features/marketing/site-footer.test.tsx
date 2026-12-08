@@ -43,3 +43,9 @@ it('cada enlace va en su propio <li> y cada página de contenido sale una vez', 
   expect(html).toContain('>Guías</h2>');
   expect(GUIDES).toEqual(['bogota', 'ciclos', 'validar', 'requisitos', 'faq']);
 });
+
+it('el correo puede partir después de la arroba y el enlace lo lleva entero', async () => {
+  const html = renderToStaticMarkup(await SiteFooter({ institution, signedIn: false }));
+  expect(html).toContain('href="mailto:info@alba.test"');
+  expect(html).toContain('info@<wbr/>alba.test');
+});

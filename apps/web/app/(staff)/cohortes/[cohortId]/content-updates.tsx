@@ -9,10 +9,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { BookOpen, ClipboardCheck } from 'lucide-react';
+import { BookOpen, ClipboardCheck } from '@/components/atoms/icon';
 import type { PendingContentUpdate } from '@/features/cohorts/server/cohorts.service';
 import { Alert } from '@/components/atoms/alert';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 
 export function ContentUpdates({
@@ -56,7 +56,7 @@ export function ContentUpdates({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Badge variant="info">{t('count', { count: updates.length })}</Badge>
+        <Badge tone="info">{t('count', { count: updates.length })}</Badge>
         <Button
           variant="secondary"
           loading={busy === 'all'}

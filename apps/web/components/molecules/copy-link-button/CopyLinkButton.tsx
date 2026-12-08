@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import { Check, Link2 } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 
 export function CopyLinkButton({

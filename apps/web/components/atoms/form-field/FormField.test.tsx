@@ -4,8 +4,8 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { FormField, FormInput, FormSelect, useFormField } from './FormField';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { FormDate, FormField, FormInput, FormSelect, useFormField } from './FormField';
 
 // Test component that uses useFormField hook
 function TestInput({ name }: { name: string }) {
@@ -168,7 +168,7 @@ describe('FormInput', () => {
     const input = screen.getByRole('textbox');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-required', 'true');
-    expect(input).toHaveClass('border-status-error-base');
+    expect(input).toHaveClass('fx-input');
   });
 
   it('throws when used outside FormField', () => {
@@ -213,6 +213,7 @@ describe('FormSelect', () => {
     const select = screen.getByLabelText(/Rol/);
     expect(select.tagName).toBe('SELECT');
     expect(select).toHaveAttribute('aria-required', 'true');
+    expect(select).not.toHaveAttribute('required');
     expect(select).toHaveAccessibleDescription('Elige uno');
   });
 
@@ -226,5 +227,48 @@ describe('FormSelect', () => {
     );
 
     expect(screen.getByLabelText(/Rol/)).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('FormDate', () => {
+  it('se escribe en dd/mm/aaaa, envía YYYY-MM-DD y lleva la etiqueta del campo', () => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <FormField label="Inicio" name="startsOn" required>
+        <FormDate name="startsOn" value="" onChange={onChange} />
+      </FormField>
+    );
+
+    const field = screen.getByLabelText(/Inicio/);
+    fireEvent.change(field, { target: { value: '05/12/2026' } });
+    fireEvent.blur(field);
+    expect(onChange).toHaveBeenCalledWith('2026-12-05');
+    expect(container.querySelector('input[type="hidden"][name="startsOn"]')).toBeInTheDocument();
+    // Obligatorio: sin botón de borrar.
+    expect(screen.queryByRole('button', { name: 'Borrar la fecha' })).not.toBeInTheDocument();
+  });
+
+  it('si no es obligatorio, se borra con su botón', () => {
+    const onChange = jest.fn();
+    render(
+      <FormField label="Acceso hasta" name="accessUntil">
+        <FormDate name="accessUntil" value="2026-12-05" onChange={onChange} />
+      </FormField>
+    );
+
+    expect(screen.getByLabelText('Acceso hasta')).toHaveValue('05/12/2026');
+    fireEvent.click(screen.getByRole('button', { name: 'Borrar la fecha' }));
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+  // Pedido 12 (Fluxus 0.25): la fecha de nacimiento del registro la puede llenar el navegador.
+  it('pasa autoComplete al campo y abre el calendario en startAt', () => {
+    render(
+      <FormField label="Fecha de nacimiento" name="birthDate" required>
+        <FormDate name="birthDate" value="" autoComplete="bday" startAt="2010-12" />
+      </FormField>
+    );
+    expect(screen.getByLabelText(/Fecha de nacimiento/)).toHaveAttribute('autocomplete', 'bday');
+    fireEvent.click(screen.getByRole('button', { name: 'Elegir en el calendario' }));
+    expect(screen.getByRole('button', { name: /2010, elegir el mes/ })).toBeInTheDocument();
   });
 });

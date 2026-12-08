@@ -96,7 +96,7 @@ describe('PasswordInput', () => {
   it('forwards hasError prop to input', () => {
     render(<PasswordInput hasError />);
     const input = document.querySelector('input');
-    expect(input).toHaveClass('border-status-error-base');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('forwards ref', () => {
@@ -124,7 +124,7 @@ describe('FormPasswordInput', () => {
     const input = document.querySelector('input')!;
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-required', 'true');
-    expect(input).toHaveClass('border-status-error-base');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('throws when used outside FormField', () => {

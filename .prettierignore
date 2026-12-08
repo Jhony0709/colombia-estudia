@@ -1,2 +1,4 @@
 # Generado por build-native-tokens.mjs (reference/03-ui/movil.md, «Tema»).
 apps/mobile/theme/alba.ts
+# Generado por apps/web/scripts/fluxus-theme.mjs (reference/03-ui/tokens.md, «Fluxus en la web»).
+apps/web/app/fluxus/alba.css

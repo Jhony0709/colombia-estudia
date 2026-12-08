@@ -5,12 +5,11 @@
  * El nombre y el documento ya están en la ficha; aquí no se piden.
  */
 
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
-import { Label } from '@/components/atoms/label';
-import { FormField, FormInput } from '@/components/atoms/form-field';
+import { FormField, FormInput, FormTextarea } from '@/components/atoms/form-field';
 import { Sheet } from '@/components/organisms/sheet';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -18,7 +17,6 @@ import { apiErrorText } from '@/lib/http/api-error-text';
 export function StudyCertificateRequest() {
   const t = useTranslations('learn.certificates.study');
   const { announce } = useAnnounce();
-  const id = useId();
   const [open, setOpen] = useState(false);
   const [documentPlace, setDocumentPlace] = useState('');
   const [reason, setReason] = useState('');
@@ -71,18 +69,16 @@ export function StudyCertificateRequest() {
                 required
               />
             </FormField>
-            <div className="space-y-1.5">
-              <Label htmlFor={`${id}-reason`}>{t('reason')}</Label>
-              <textarea
-                id={`${id}-reason`}
+            <FormField label={t('reason')} name="reason" required>
+              <FormTextarea
+                name="reason"
                 rows={3}
                 maxLength={500}
                 required
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="rounded-control border-border bg-surface-sunken text-text type-body focus:border-accent-base w-full border px-3 py-2"
               />
-            </div>
+            </FormField>
             {error && <Alert severity="error">{error}</Alert>}
             <div className="flex gap-2">
               <Button type="submit" loading={busy} disabled={!ready}>

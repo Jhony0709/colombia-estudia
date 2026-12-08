@@ -19,8 +19,8 @@ import {
   FileUp,
   Lock,
   Video,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@/components/atoms/icon';
 import {
   workshopStart,
   type OutlineItem,
@@ -32,7 +32,7 @@ import { ProgressBar } from '@/components/atoms/progress-bar';
 import { RouteRailFrame } from './route-rail-frame';
 
 /** Icono por forma del ítem: lo que Coursera pone delante de cada uno. */
-export const FORM_ICONS: Record<NonNullable<OutlineItem['form']>, LucideIcon> = {
+export const FORM_ICONS: Record<NonNullable<OutlineItem['form']>, IconComponent> = {
   VIDEO: Video,
   MARKDOWN: BookOpen,
   SUBMISSION: FileUp,

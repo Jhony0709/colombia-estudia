@@ -10,7 +10,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Download, Eye, FileUp, Lock, MoreHorizontal } from 'lucide-react';
+import { Download, Eye, FileUp, Lock, MoreHorizontal } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { Sheet } from '@/components/organisms/sheet';

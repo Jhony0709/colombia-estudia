@@ -9,7 +9,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, within, screen } from 'storybook/test';
-import { Copy, FilePlus, Pencil, Trash2 } from 'lucide-react';
+import { Copy, FilePlus, Pencil, Trash2 } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Dropdown, DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger } from './Dropdown';
 

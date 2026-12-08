@@ -9,10 +9,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { CreditCard, LockOpen, RotateCcw } from 'lucide-react';
+import { CreditCard, LockOpen, RotateCcw } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
+import { Input } from '@/components/atoms/input';
 
 function useSend() {
   const router = useRouter();
@@ -241,12 +242,12 @@ export function PaymentLinkAction({ requestId, amount }: { requestId: string; am
         <span role="status" className="type-caption text-text-muted">
           {done.text}
           {done.url && (
-            <input
+            <Input
               readOnly
               value={done.url}
               aria-label={t('linkReady', { amount })}
               onFocus={(e) => e.currentTarget.select()}
-              className="border-border bg-surface type-caption mt-1 block w-full max-w-xs rounded-[4px] border px-2 py-1"
+              className="type-caption mt-1 max-w-xs"
             />
           )}
         </span>

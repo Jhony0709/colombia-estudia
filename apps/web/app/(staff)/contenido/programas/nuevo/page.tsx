@@ -8,7 +8,8 @@ import { getTranslations } from 'next-intl/server';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { Page, PageHeader } from '@/components/templates/page';
 import { NewProgram } from './new-program';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Nuevo programa' };
 
@@ -22,7 +23,8 @@ export default async function NewProgramPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },

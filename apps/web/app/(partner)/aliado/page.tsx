@@ -17,7 +17,8 @@ import { listOwnAccounts } from '@/features/billing/server/account.service';
 import { DataTable } from '@/components/molecules/data-table';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Mi cohorte' };
@@ -95,11 +96,10 @@ export default async function PartnerPage({
           exportHref={`/api/cohorts/${progress.cohort.id}/export`}
         />
       ) : (
-        <EmptyState
-          title={t('empty')}
-          description={t('emptyHint')}
-          supportEmail={ctx.institution.supportEmail}
-        />
+        <EmptyState title={t('empty')} titleAs="p">
+          {t('emptyHint')}
+          <SupportLine email={ctx.institution.supportEmail} />
+        </EmptyState>
       )}
 
       {/* La cartera de su cohorte, solo si el aliado paga (plan/09 §6). */}
@@ -109,7 +109,7 @@ export default async function PartnerPage({
             caption={t('billingCaption')}
             rows={accounts}
             rowKey={(a) => a.enrollmentId}
-            empty={<EmptyState title={t('billingEmpty')} description="" />}
+            empty={<EmptyState title={t('billingEmpty')} titleAs="p"></EmptyState>}
             columns={[
               { key: 'name', header: t('student'), cell: (a) => a.student.name },
               {

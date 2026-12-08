@@ -29,6 +29,8 @@ const NAV: readonly StudentDefinition[] = [
     label: 'Inicio',
     needs: 'lesson.read',
     section: 'estudiar',
+    // Solo `/aprender`: sin esto, «href/…» lo encendía en Mi ruta, Mis pagos y el resto (6/12).
+    activeUnder: [],
   },
   // Tres destinos a la vista (20/11): qué hago, dónde voy, qué debo. El resto, al menú.
   {

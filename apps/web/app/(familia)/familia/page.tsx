@@ -9,8 +9,9 @@ import { getTranslations, getFormatter } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { listWards } from '@/features/family/server/family.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { ArrowRight, CircleAlert } from 'lucide-react';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { ArrowRight, CircleAlert } from '@/components/atoms/icon';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { ProgressBar } from '@/components/atoms/progress-bar';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 
@@ -114,11 +115,10 @@ export default async function FamilyPage() {
       )}
 
       {wards.length === 0 ? (
-        <EmptyState
-          title={t('empty')}
-          description={t('emptyHint')}
-          supportEmail={ctx.institution.supportEmail}
-        />
+        <EmptyState title={t('empty')} titleAs="p">
+          {t('emptyHint')}
+          <SupportLine email={ctx.institution.supportEmail} />
+        </EmptyState>
       ) : (
         <ul className="motion-stagger grid gap-4 md:grid-cols-2">
           {wards.map((ward) => (

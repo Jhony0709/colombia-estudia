@@ -7,6 +7,7 @@
 const prisma = {
   conversation: {
     findFirst: jest.fn(),
+    findMany: jest.fn(),
     updateMany: jest.fn(),
     update: jest.fn(),
     aggregate: jest.fn(),
@@ -55,6 +56,9 @@ import {
   conversationsPulse,
   getConversation,
   createPersonFromIntake,
+  conversationsOfPerson,
+  latestChatByPerson,
+  listConversations,
   replyToConversation,
   sendFollowUp,
   sendPaymentLink,
@@ -519,5 +523,124 @@ describe('getConversation: archivos del chat', () => {
       },
       null,
     ]);
+  });
+});
+
+describe('listConversations: la cola al lado de un chat (6/12)', () => {
+  const listed = (overrides: Record<string, unknown>) => ({
+    id: 'conv-1',
+    contact: '573001112233',
+    contactName: 'Laura',
+    status: 'WAITING',
+    waitingSince: new Date(NOW.getTime() - 12 * 60_000),
+    lastMessageAt: NOW,
+    person: null,
+    assignedTo: null,
+    messages: [],
+    ...overrides,
+  });
+
+  it('dice desde cuándo espera solo mientras espera, y pide los que se le digan', async () => {
+    prisma.conversation.findMany.mockResolvedValue([
+      listed({}),
+      // Cerrada sin atender: conserva la fecha, pero ya no espera.
+      listed({ id: 'conv-2', status: 'CLOSED' }),
+    ]);
+    const rows = await listConversations({
+      institutionId: 'inst-1',
+      personId: 'staff-1',
+      view: 'waiting',
+      take: 30,
+    });
+    expect(rows.map((r) => [r.waitingSince, r.unattended])).toEqual([
+      ['2026-11-05T14:48:00.000Z', false],
+      [null, true],
+    ]);
+    expect(prisma.conversation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ take: 30, orderBy: { waitingSince: 'asc' } })
+    );
+  });
+
+  it('sin decirle cuántos, los cien de la bandeja', async () => {
+    prisma.conversation.findMany.mockResolvedValue([]);
+    await listConversations({ institutionId: 'inst-1', personId: 'staff-1', view: 'mine' });
+    expect(prisma.conversation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        take: 100,
+        where: { institutionId: 'inst-1', status: 'OPEN', assignedToId: 'staff-1' },
+      })
+    );
+  });
+});
+
+describe('conversationsOfPerson (7/12)', () => {
+  it('los chats de esa persona en la institución, el más reciente primero', async () => {
+    prisma.conversation.findMany.mockResolvedValue([
+      { id: 'conv-2', status: 'OPEN', lastMessageAt: NOW },
+    ]);
+    expect(await conversationsOfPerson({ institutionId: 'inst-1', personId: 'p-7' })).toEqual([
+      { id: 'conv-2', status: 'OPEN', lastMessageAt: NOW.toISOString() },
+    ]);
+    expect(prisma.conversation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { institutionId: 'inst-1', personId: 'p-7' },
+        orderBy: { lastMessageAt: 'desc' },
+      })
+    );
+  });
+});
+
+describe('listConversations: los códigos de la persona y de quien atiende (7/12)', () => {
+  it('van en la fila para enlazar a sus fichas', async () => {
+    prisma.conversation.findMany.mockResolvedValue([
+      {
+        id: 'conv-1',
+        contact: '573001112233',
+        contactName: 'Laura',
+        status: 'OPEN',
+        waitingSince: null,
+        lastMessageAt: NOW,
+        person: { givenName: 'Laura', familyName: 'Gómez', code: 'PER-0007' },
+        assignedTo: { givenName: 'Ana', familyName: 'Ruiz', code: 'PER-0002' },
+        messages: [],
+      },
+    ]);
+    const [row] = await listConversations({
+      institutionId: 'inst-1',
+      personId: 'staff-1',
+      view: 'open',
+    });
+    expect(row).toMatchObject({
+      personName: 'Laura Gómez',
+      personCode: 'PER-0007',
+      assignedToName: 'Ana Ruiz',
+      assignedToCode: 'PER-0002',
+    });
+  });
+});
+
+describe('latestChatByPerson (7/12)', () => {
+  it('el chat más reciente de cada persona, en una sola consulta', async () => {
+    prisma.conversation.findMany.mockResolvedValue([
+      { id: 'conv-9', status: 'WAITING', personId: 'p-1' },
+      { id: 'conv-4', status: 'CLOSED', personId: 'p-2' },
+    ]);
+    const chats = await latestChatByPerson({ institutionId: 'inst-1', personIds: ['p-1', 'p-2'] });
+    expect(chats.get('p-1')).toEqual({ id: 'conv-9', status: 'WAITING' });
+    expect(chats.get('p-2')).toEqual({ id: 'conv-4', status: 'CLOSED' });
+    expect(prisma.conversation.findMany).toHaveBeenCalledTimes(1);
+    expect(prisma.conversation.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { institutionId: 'inst-1', personId: { in: ['p-1', 'p-2'] } },
+        orderBy: { lastMessageAt: 'desc' },
+        distinct: ['personId'],
+      })
+    );
+  });
+
+  it('sin personas no consulta', async () => {
+    prisma.conversation.findMany.mockClear();
+    expect((await latestChatByPerson({ institutionId: 'inst-1', personIds: [] })).size).toBe(0);
+    expect(prisma.conversation.findMany).not.toHaveBeenCalled();
   });
 });

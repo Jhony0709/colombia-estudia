@@ -4,7 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { DataTable } from './DataTable';
-import { EmptyState } from '../empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 
 interface Row {
   id: string;
@@ -46,7 +46,7 @@ export const Default: Story = {
     rows,
     columns,
     rowKey: (row: Row) => row.id,
-    empty: <EmptyState title="Sin matrículas." />,
+    empty: <EmptyState title="Sin matrículas." titleAs="p" />,
   },
 };
 
@@ -57,10 +57,9 @@ export const Empty: Story = {
     columns,
     rowKey: (row: Row) => row.id,
     empty: (
-      <EmptyState
-        title="Aún no hay nadie matriculado."
-        description="Matricula a la primera persona."
-      />
+      <EmptyState title="Aún no hay nadie matriculado." titleAs="p">
+        Matricula a la primera persona.
+      </EmptyState>
     ),
   },
 };

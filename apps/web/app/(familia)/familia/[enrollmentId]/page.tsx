@@ -18,10 +18,11 @@ import { isBoldConfigured } from '@/lib/billing/bold';
 import { checkReturnedPayment } from '@/features/billing/server/account.service';
 import { PaymentReturn } from '@/features/billing/components/payment-return';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { PayButton } from '@/features/billing/components/pay-button';
 
 export const metadata: Metadata = { title: 'Mi familia' };
@@ -76,7 +77,8 @@ export default async function WardPage({
         title={enrollment.student.name}
         description={`${enrollment.cohort.code} · ${enrollment.cohort.name} · ${te(`statuses.${enrollment.status}`)}`}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: t('title'), href: '/familia' }, { label: enrollment.student.name }]}
           />
@@ -97,7 +99,7 @@ export default async function WardPage({
           caption={t('progressCaption')}
           rows={modules}
           rowKey={(m) => String(m.position)}
-          empty={<EmptyState title={t('noLessons')} description="" />}
+          empty={<EmptyState title={t('noLessons')} titleAs="p"></EmptyState>}
           columns={[
             {
               key: 'module',
@@ -119,7 +121,7 @@ export default async function WardPage({
           caption={t('assessmentsCaption')}
           rows={assessments}
           rowKey={(a) => `${a.moduleName}-${a.title}`}
-          empty={<EmptyState title={t('noAssessments')} description="" />}
+          empty={<EmptyState title={t('noAssessments')} titleAs="p"></EmptyState>}
           columns={[
             { key: 'title', header: t('assessment'), cell: (a) => a.title },
             { key: 'module', header: t('module'), cell: (a) => a.moduleName },
@@ -129,7 +131,7 @@ export default async function WardPage({
               numeric: true,
               cell: (a) =>
                 a.best ? (
-                  <Badge variant={a.best.passed ? 'success' : 'warning'}>
+                  <Badge tone={a.best.passed ? 'success' : 'warning'}>
                     {t('bestValue', { percent: a.best.percent })}
                   </Badge>
                 ) : (
@@ -146,7 +148,7 @@ export default async function WardPage({
             caption={t('scoresCaption')}
             rows={scores}
             rowKey={(s) => s.subjectName}
-            empty={<EmptyState title={t('noScores')} description="" />}
+            empty={<EmptyState title={t('noScores')} titleAs="p"></EmptyState>}
             columns={[
               { key: 'subject', header: t('subject'), cell: (s) => s.subjectName },
               {

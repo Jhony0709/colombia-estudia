@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, inView } from 'motion';
+import { play, whenVisible } from './animate';
 import { cn } from '@/lib/utils';
 import { isCompact, isIn, markIn, prefersReducedMotion } from './env';
 import { applyFirstFrame, maskFrames, release, type MaskFrom } from './keyframes';
@@ -38,30 +38,24 @@ export function MaskReveal({
     const outer = ref.current;
     const el = inner.current;
     if (!outer || !el || prefersReducedMotion()) return;
-    const stop = inView(
-      outer,
-      () => {
-        stop();
-        if (isIn(el)) return;
-        const compact = isCompact();
-        const frames = compact ? { opacity: [0, 1] } : { clipPath: maskFrames(from) };
-        applyFirstFrame(el, frames);
-        markIn(el);
-        const options = {
-          duration: motionTokens.duration.slow,
-          delay,
-          ease: motionTokens.easing.expressive,
-        };
-        animate(el, frames, options).then(() => release(el));
-        if (zoom && !compact) {
-          el.querySelectorAll('img').forEach((img) =>
-            animate(img, { scale: [1.04, 1] }, options).then(() => release(img))
-          );
-        }
-      },
-      { amount: motionTokens.amount }
-    );
-    return stop;
+    return whenVisible(outer, motionTokens.amount, () => {
+      if (isIn(el)) return;
+      const compact = isCompact();
+      const frames = compact ? { opacity: [0, 1] } : { clipPath: maskFrames(from) };
+      applyFirstFrame(el, frames);
+      markIn(el);
+      const options = {
+        duration: motionTokens.duration.slow,
+        delay,
+        ease: motionTokens.easing.expressive,
+      };
+      play(el, frames, options).then(() => release(el));
+      if (zoom && !compact) {
+        el.querySelectorAll('img').forEach((img) =>
+          play(img, { scale: [1.04, 1] }, options).then(() => release(img))
+        );
+      }
+    });
   }, [from, zoom, delay]);
 
   return (

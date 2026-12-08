@@ -4,7 +4,7 @@
  */
 
 import { getTranslations } from 'next-intl/server';
-import { FileText } from 'lucide-react';
+import { FileText } from '@/components/atoms/icon';
 
 export async function MessageMedia({
   media,

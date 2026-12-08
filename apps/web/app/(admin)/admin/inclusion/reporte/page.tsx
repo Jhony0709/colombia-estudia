@@ -12,11 +12,14 @@ import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { getInclusionReport } from '@/features/inclusion/server/accommodations.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { FormField, FormInput } from '@/components/atoms/form-field';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { FormDate, FormField } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Reporte de inclusión' };
 
@@ -29,6 +32,7 @@ export default async function InclusionReportPage({
 }) {
   await requireCapability('accommodation.manage');
   const ctx = await getRequestContext();
+  const links = staffLinks(ctx.capabilities);
   const sp = await searchParams;
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const hasta = isDay(first(sp.hasta));
@@ -52,7 +56,8 @@ export default async function InclusionReportPage({
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[{ label: tb('home'), href: '/ingresar' }, { label: t('crumb') }]}
           />
@@ -65,10 +70,10 @@ export default async function InclusionReportPage({
       >
         <div className="flex flex-wrap items-end gap-3">
           <FormField label={t('from')} name="desde">
-            <FormInput name="desde" type="date" defaultValue={report.period.from} />
+            <FormDate name="desde" defaultValue={report.period.from} />
           </FormField>
           <FormField label={t('to')} name="hasta">
-            <FormInput name="hasta" type="date" defaultValue={report.period.to} />
+            <FormDate name="hasta" defaultValue={report.period.to} />
           </FormField>
           <Button type="submit" variant="secondary">
             {t('apply')}
@@ -90,14 +95,18 @@ export default async function InclusionReportPage({
           caption={t('tableCaption')}
           rows={report.rows}
           rowKey={(r) => r.cohortId}
-          empty={<EmptyState title={t('empty')} description={t('emptyHint')} />}
+          empty={
+            <EmptyState title={t('empty')} titleAs="p">
+              {t('emptyHint')}
+            </EmptyState>
+          }
           columns={[
             {
               key: 'cohort',
               header: t('cohort'),
               cell: (r) => (
                 <>
-                  {r.cohortCode}
+                  <EntityLink href={links.cohort(r.cohortId)}>{r.cohortCode}</EntityLink>
                   <span className="type-caption text-text-muted block">{r.cohortName}</span>
                 </>
               ),

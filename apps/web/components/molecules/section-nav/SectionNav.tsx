@@ -1,10 +1,9 @@
 'use client';
 
 /**
- * La navegación interna de una ficha larga (ola 2 UX, 23/9): pestañas en escritorio, un
- * `<select>` en móvil. Cada pestaña es un enlace real (`href`), así que funciona sin
- * JavaScript, se comparte y vuelve con «atrás»; el `select` solo es la misma lista en
- * menos sitio, y sí necesita JavaScript para navegar.
+ * La navegación interna de una ficha larga (ola 2 UX, 23/9). Desde la fase 6 de
+ * plan/14-fluxus-web.md es el `Segmented` de Fluxus. Cada pestaña es un enlace real (`href`),
+ * así que funciona sin JavaScript, se comparte y vuelve con «atrás».
  *
  * No son pestañas ARIA (`role="tab"`): cada destino es una URL con su propio contenido
  * servido, no un panel escondido en la misma página. `aria-current="page"` en la activa.
@@ -12,8 +11,9 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { ArrowUpRight } from '@/components/atoms/icon';
+import { Segmented } from '@fluxus-ui/ui/react';
 import { cn } from '@/lib/utils';
 
 export interface SectionNavItem {
@@ -36,58 +36,43 @@ function isCurrent(item: SectionNavItem, pathname: string, search: string): bool
   return true;
 }
 
-export function SectionNav({ label, items }: { label: string; items: SectionNavItem[] }) {
+export function SectionNav({
+  label,
+  items,
+  rowsOnPhone = false,
+}: {
+  label: string;
+  items: SectionNavItem[];
+  /** En el teléfono, en varias filas en vez de desplazarse de lado: para pocas pestañas cortas. */
+  rowsOnPhone?: boolean;
+}) {
   const pathname = usePathname() ?? '';
   const searchParams = useSearchParams();
   const search = searchParams?.toString() ?? '';
-  const router = useRouter();
   const current = items.find((item) => isCurrent(item, pathname, search)) ?? items[0];
 
   return (
-    <nav aria-label={label} className="border-border-muted -mt-2 border-b">
-      <ul className="hidden flex-wrap gap-x-1 sm:flex">
-        {items.map((item) => {
-          const active = item === current;
-          return (
-            <li key={String(item.href)}>
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'type-label min-h-touch -mb-px inline-flex items-center gap-2 border-b-2 px-3',
-                  'duration-fast ease-standard transition-colors',
-                  active
-                    ? 'border-accent-base text-text'
-                    : 'text-text-muted hover:text-text border-transparent'
-                )}
-              >
-                {item.label}
-                {item.external && <ArrowUpRight aria-hidden className="size-4" />}
-                {item.count !== undefined && item.count > 0 && (
-                  <span className="bg-surface-sunken text-text rounded-pill type-caption px-2 tabular-nums">
-                    {item.count}
-                  </span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <label className="block pb-3 sm:hidden">
-        <span className="sr-only">{label}</span>
-        <select
-          value={String(current?.href ?? '')}
-          onChange={(event) => router.push(event.target.value as Route)}
-          className="border-border bg-surface-base text-text type-body min-h-control rounded-control w-full border px-3"
-        >
-          {items.map((item) => (
-            <option key={String(item.href)} value={String(item.href)}>
-              {item.label}
-              {item.count !== undefined && item.count > 0 ? ` (${item.count})` : ''}
-            </option>
-          ))}
-        </select>
-      </label>
-    </nav>
+    <Segmented
+      label={label}
+      link={Link}
+      // La marca, blanca y con sombra como `SegmentedControl`: la de Fluxus apenas se ve sobre el lienzo gris.
+      className={cn(
+        'border-border-muted [&_[data-fx-indicator]]:bg-surface-base [&_[data-fx-indicator]]:elevation-resting -mt-2 border-b pb-2',
+        rowsOnPhone && 'max-sm:[&_ul]:flex-wrap'
+      )}
+      items={items.map((item) => ({
+        href: String(item.href),
+        label: item.external ? (
+          <>
+            {item.label}
+            <ArrowUpRight aria-hidden className="size-4" />
+          </>
+        ) : (
+          item.label
+        ),
+        count: item.count !== undefined && item.count > 0 ? item.count : undefined,
+        current: item === current,
+      }))}
+    />
   );
 }

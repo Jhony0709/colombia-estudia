@@ -10,10 +10,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Lock, LockOpen } from 'lucide-react';
-import { FormField, FormInput } from '@/components/atoms/form-field';
+import { Lock, LockOpen } from '@/components/atoms/icon';
+import { FormDate, FormField } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Alert } from '@/components/atoms/alert';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -139,7 +139,7 @@ function ModuleRow({
         <div className="flex flex-wrap items-center gap-2">
           {/* 6/10: el estudiante lo pidió desde su ruta; habilitar cierra la solicitud. */}
           {row.requestedAt && row.state === 'LOCKED' && (
-            <Badge variant="info">
+            <Badge tone="info">
               {t('requested', {
                 date: new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' }).format(
                   new Date(row.requestedAt)
@@ -147,7 +147,7 @@ function ModuleRow({
               })}
             </Badge>
           )}
-          <Badge variant={TONE[row.state]}>{t(`state.${row.state}`)}</Badge>
+          <Badge tone={TONE[row.state]}>{t(`state.${row.state}`)}</Badge>
           {canManage && !row.first && !editing && (
             <>
               {!unlocked && (
@@ -212,20 +212,10 @@ function ModuleRow({
           }}
         >
           <FormField label={t('from')} name={ids.from} hint={t('fromHint')}>
-            <FormInput
-              name={ids.from}
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
+            <FormDate name={ids.from} value={from} onChange={setFrom} />
           </FormField>
           <FormField label={t('until')} name={ids.until} hint={t('untilHint')}>
-            <FormInput
-              name={ids.until}
-              type="date"
-              value={until}
-              onChange={(e) => setUntil(e.target.value)}
-            />
+            <FormDate name={ids.until} value={until} onChange={setUntil} />
           </FormField>
           <div className="flex gap-2">
             <Button type="submit" loading={busy}>
@@ -292,7 +282,7 @@ function LessonRow({
           {lesson.title}
         </span>
         <span className="flex items-center gap-2">
-          {lesson.started && <Badge variant="info">{t('lessonStarted')}</Badge>}
+          {lesson.started && <Badge tone="info">{t('lessonStarted')}</Badge>}
           {/* Lo empezado queda abierto: no hay nada que cerrar. */}
           {canManage && !lesson.started && (
             <Button

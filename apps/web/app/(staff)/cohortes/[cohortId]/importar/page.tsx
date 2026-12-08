@@ -12,7 +12,8 @@ import { getCohortDetail } from '@/features/cohorts/server/enrollments.service';
 import { Page, PageHeader } from '@/components/templates/page';
 import { Alert } from '@/components/atoms/alert';
 import { ImportWizard } from './import-wizard';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Importar matrículas' };
 
@@ -41,7 +42,8 @@ export default async function ImportPage({ params }: { params: Params }) {
         title={t('title')}
         description={t('subtitle', { cohort: `${cohort.code} — ${cohort.name}` })}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },

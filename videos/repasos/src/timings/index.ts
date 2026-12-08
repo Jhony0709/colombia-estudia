@@ -31,20 +31,22 @@ import t29 from './el-siglo-xx-y-el-mundo-actual--JcWDFG8DiES2OzGhZJUJ.json';
 import t30 from './evolucion-biologica-y-seleccion-natural--JcWDFG8DiES2OzGhZJUJ.json';
 import t31 from './literatura-latinoamericana-movimientos--JcWDFG8DiES2OzGhZJUJ.json';
 import t32 from './pronombres-personales-y-verbo-to-be--JcWDFG8DiES2OzGhZJUJ.json';
-import t33 from './economia-y-actividades-economicas--JcWDFG8DiES2OzGhZJUJ.json';
-import t34 from './expresiones-algebraicas--JcWDFG8DiES2OzGhZJUJ.json';
-import t35 from './los-generos-literarios--JcWDFG8DiES2OzGhZJUJ.json';
-import t36 from './organizacion-de-los-seres-vivos--JcWDFG8DiES2OzGhZJUJ.json';
-import t37 from './biotecnologia-genetica-y-futuro--JcWDFG8DiES2OzGhZJUJ.json';
-import t38 from './comunicacion-y-textos-argumentativos--JcWDFG8DiES2OzGhZJUJ.json';
-import t39 from './estado-economia-y-sociedad--JcWDFG8DiES2OzGhZJUJ.json';
-import t40 from './funciones-y-modelacion-matematica--JcWDFG8DiES2OzGhZJUJ.json';
-import t41 from './introduccion-al-pensamiento-filosofico--JcWDFG8DiES2OzGhZJUJ.json';
-import t42 from './present-simple--JcWDFG8DiES2OzGhZJUJ.json';
-import t43 from './educacion-financiera-y-emprendimiento--JcWDFG8DiES2OzGhZJUJ.json';
-import t44 from './energia-trabajo-y-potencia--JcWDFG8DiES2OzGhZJUJ.json';
-import t45 from './lenguaje-comunicacion-y-realidad-social--JcWDFG8DiES2OzGhZJUJ.json';
-import t46 from './ser-humano-libertad-y-existencia--JcWDFG8DiES2OzGhZJUJ.json';
+import t33 from './proceso-matricula--JcWDFG8DiES2OzGhZJUJ.json';
+import t34 from './proceso-pago--JcWDFG8DiES2OzGhZJUJ.json';
+import t35 from './economia-y-actividades-economicas--JcWDFG8DiES2OzGhZJUJ.json';
+import t36 from './expresiones-algebraicas--JcWDFG8DiES2OzGhZJUJ.json';
+import t37 from './los-generos-literarios--JcWDFG8DiES2OzGhZJUJ.json';
+import t38 from './organizacion-de-los-seres-vivos--JcWDFG8DiES2OzGhZJUJ.json';
+import t39 from './biotecnologia-genetica-y-futuro--JcWDFG8DiES2OzGhZJUJ.json';
+import t40 from './comunicacion-y-textos-argumentativos--JcWDFG8DiES2OzGhZJUJ.json';
+import t41 from './estado-economia-y-sociedad--JcWDFG8DiES2OzGhZJUJ.json';
+import t42 from './funciones-y-modelacion-matematica--JcWDFG8DiES2OzGhZJUJ.json';
+import t43 from './introduccion-al-pensamiento-filosofico--JcWDFG8DiES2OzGhZJUJ.json';
+import t44 from './present-simple--JcWDFG8DiES2OzGhZJUJ.json';
+import t45 from './educacion-financiera-y-emprendimiento--JcWDFG8DiES2OzGhZJUJ.json';
+import t46 from './energia-trabajo-y-potencia--JcWDFG8DiES2OzGhZJUJ.json';
+import t47 from './lenguaje-comunicacion-y-realidad-social--JcWDFG8DiES2OzGhZJUJ.json';
+import t48 from './ser-humano-libertad-y-existencia--JcWDFG8DiES2OzGhZJUJ.json';
 
 export const TIMINGS = {
   'estadistica-y-probabilidad--JcWDFG8DiES2OzGhZJUJ': t0,
@@ -80,18 +82,20 @@ export const TIMINGS = {
   'evolucion-biologica-y-seleccion-natural--JcWDFG8DiES2OzGhZJUJ': t30,
   'literatura-latinoamericana-movimientos--JcWDFG8DiES2OzGhZJUJ': t31,
   'pronombres-personales-y-verbo-to-be--JcWDFG8DiES2OzGhZJUJ': t32,
-  'economia-y-actividades-economicas--JcWDFG8DiES2OzGhZJUJ': t33,
-  'expresiones-algebraicas--JcWDFG8DiES2OzGhZJUJ': t34,
-  'los-generos-literarios--JcWDFG8DiES2OzGhZJUJ': t35,
-  'organizacion-de-los-seres-vivos--JcWDFG8DiES2OzGhZJUJ': t36,
-  'biotecnologia-genetica-y-futuro--JcWDFG8DiES2OzGhZJUJ': t37,
-  'comunicacion-y-textos-argumentativos--JcWDFG8DiES2OzGhZJUJ': t38,
-  'estado-economia-y-sociedad--JcWDFG8DiES2OzGhZJUJ': t39,
-  'funciones-y-modelacion-matematica--JcWDFG8DiES2OzGhZJUJ': t40,
-  'introduccion-al-pensamiento-filosofico--JcWDFG8DiES2OzGhZJUJ': t41,
-  'present-simple--JcWDFG8DiES2OzGhZJUJ': t42,
-  'educacion-financiera-y-emprendimiento--JcWDFG8DiES2OzGhZJUJ': t43,
-  'energia-trabajo-y-potencia--JcWDFG8DiES2OzGhZJUJ': t44,
-  'lenguaje-comunicacion-y-realidad-social--JcWDFG8DiES2OzGhZJUJ': t45,
-  'ser-humano-libertad-y-existencia--JcWDFG8DiES2OzGhZJUJ': t46,
+  'proceso-matricula--JcWDFG8DiES2OzGhZJUJ': t33,
+  'proceso-pago--JcWDFG8DiES2OzGhZJUJ': t34,
+  'economia-y-actividades-economicas--JcWDFG8DiES2OzGhZJUJ': t35,
+  'expresiones-algebraicas--JcWDFG8DiES2OzGhZJUJ': t36,
+  'los-generos-literarios--JcWDFG8DiES2OzGhZJUJ': t37,
+  'organizacion-de-los-seres-vivos--JcWDFG8DiES2OzGhZJUJ': t38,
+  'biotecnologia-genetica-y-futuro--JcWDFG8DiES2OzGhZJUJ': t39,
+  'comunicacion-y-textos-argumentativos--JcWDFG8DiES2OzGhZJUJ': t40,
+  'estado-economia-y-sociedad--JcWDFG8DiES2OzGhZJUJ': t41,
+  'funciones-y-modelacion-matematica--JcWDFG8DiES2OzGhZJUJ': t42,
+  'introduccion-al-pensamiento-filosofico--JcWDFG8DiES2OzGhZJUJ': t43,
+  'present-simple--JcWDFG8DiES2OzGhZJUJ': t44,
+  'educacion-financiera-y-emprendimiento--JcWDFG8DiES2OzGhZJUJ': t45,
+  'energia-trabajo-y-potencia--JcWDFG8DiES2OzGhZJUJ': t46,
+  'lenguaje-comunicacion-y-realidad-social--JcWDFG8DiES2OzGhZJUJ': t47,
+  'ser-humano-libertad-y-existencia--JcWDFG8DiES2OzGhZJUJ': t48,
 };

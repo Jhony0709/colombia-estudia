@@ -11,8 +11,8 @@ import { getTranslations } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { listNotifications } from '@/features/notifications/server/notifications.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { BellOff } from 'lucide-react';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { BellOff } from '@/components/atoms/icon';
 import { NotificationList } from '@/components/organisms/notification-list';
 
 export const metadata: Metadata = { title: 'Notificaciones' };
@@ -25,7 +25,9 @@ export default async function StudentNotificationsPage() {
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -43,7 +45,9 @@ export default async function StudentNotificationsPage() {
       />
       <PageSection title={t('listTitle')} id="lista">
         {items.length === 0 ? (
-          <EmptyState icon={BellOff} title={t('emptyTitle')} description={t('emptyHint')} />
+          <EmptyState icon={<BellOff />} title={t('emptyTitle')} titleAs="p">
+            {t('emptyHint')}
+          </EmptyState>
         ) : (
           <NotificationList items={items} unread={unread} />
         )}

@@ -16,10 +16,12 @@ import AxeBuilder from '@axe-core/playwright';
 
 async function expectNoA11yViolations(page: import('@playwright/test').Page) {
   // axe mide el estado asentado: a media entrada (hero) el texto está semitransparente.
+  // Las que van con el scroll (la línea de «Así funciona») no terminan solas: no se esperan.
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
+        .filter((a) => a.timeline instanceof DocumentTimeline)
         .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
         .map((a) => a.finished.catch(() => undefined))
     )
@@ -46,6 +48,18 @@ test.describe('Portada', () => {
     expect(overflow).toBe(false);
   });
 
+  test('a 320 px (un teléfono estrecho o un 400 % de zoom) tampoco, y pasa axe', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    );
+    expect(overflow).toBe(false);
+    await expectNoA11yViolations(page);
+  });
+
   test('las preguntas frecuentes se abren con teclado', async ({ page }) => {
     await page.goto('/');
     const first = page.locator('details.site-faq').first();
@@ -59,6 +73,29 @@ test.describe('Login', () => {
   test('pasa axe y el foco empieza en el título', async ({ page }) => {
     await page.goto('/auth/login');
     await expect(page.locator('input[name="email"]')).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+});
+
+test.describe('Registro', () => {
+  // 6/12: la fecha de nacimiento es el `DatePicker` de Fluxus; nada se envía al servidor.
+  test('el primer paso y la fecha de nacimiento pasan axe, también con el calendario', async ({
+    page,
+  }) => {
+    await page.goto('/registro');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/crea tu cuenta/i);
+    await expectNoA11yViolations(page);
+
+    await page.getByRole('textbox', { name: /^Nombre/ }).fill('Prueba');
+    await page.getByRole('textbox', { name: /^Apellido/ }).fill('Axe');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    const birth = page.getByRole('textbox', { name: /Fecha de nacimiento/ });
+    await expect(birth).toBeVisible();
+    await expect(birth).toHaveAttribute('autocomplete', 'bday');
+    await expectNoA11yViolations(page);
+
+    await page.getByRole('button', { name: 'Elegir en el calendario' }).click();
+    await expect(page.getByRole('button', { name: /elegir el mes/ })).toBeVisible();
     await expectNoA11yViolations(page);
   });
 });

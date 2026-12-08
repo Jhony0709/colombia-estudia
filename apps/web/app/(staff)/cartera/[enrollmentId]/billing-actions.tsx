@@ -12,7 +12,7 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useFormatter } from 'next-intl';
-import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { useAnnounce } from '@/lib/a11y/announce';
@@ -211,12 +211,7 @@ export function CreatePlan({
           />
         </FormField>
         <FormField label={t('firstDueOn')} name="firstDueOn" required>
-          <FormInput
-            name="firstDueOn"
-            type="date"
-            value={firstDueOn}
-            onChange={(e) => setFirstDueOn(e.target.value)}
-          />
+          <FormDate name="firstDueOn" value={firstDueOn} onChange={setFirstDueOn} />
         </FormField>
         <FormField label={t('periodicity')} name="periodicity">
           <FormSelect
@@ -427,12 +422,7 @@ export function RegisterPayment({
           </FormSelect>
         </FormField>
         <FormField label={t('paidAt')} name="paidAt" required>
-          <FormInput
-            name="paidAt"
-            type="date"
-            value={paidAt}
-            onChange={(e) => setPaidAt(e.target.value)}
-          />
+          <FormDate name="paidAt" value={paidAt} onChange={setPaidAt} />
         </FormField>
         <FormField label={t('reference')} name="reference" hint={t('referenceHint')}>
           <FormInput
@@ -565,12 +555,7 @@ export function EditInstallment({
         />
       </FormField>
       <FormField label={t('dueOn')} name={`due-${installment.id}`}>
-        <FormInput
-          name={`due-${installment.id}`}
-          type="date"
-          value={dueOn}
-          onChange={(e) => setDueOn(e.target.value)}
-        />
+        <FormDate name={`due-${installment.id}`} value={dueOn} onChange={setDueOn} />
       </FormField>
       <Button type="submit" loading={busy}>
         {t('save')}
@@ -705,12 +690,11 @@ export function SignAgreement({
             />
           </FormField>
           <FormField label={t('rowDueOn', { n: i + 1 })} name={`d-${i}`}>
-            <FormInput
+            <FormDate
               name={`d-${i}`}
-              type="date"
               value={r.dueOn}
-              onChange={(e) =>
-                setRows(rows.map((x, j) => (j === i ? { ...x, dueOn: e.target.value } : x)))
+              onChange={(value) =>
+                setRows(rows.map((x, j) => (j === i ? { ...x, dueOn: value } : x)))
               }
             />
           </FormField>

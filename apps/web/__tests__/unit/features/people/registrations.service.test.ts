@@ -16,6 +16,7 @@ import type { EnrollmentProgress } from '@/features/cohorts/server/progress.serv
 const intro = (over: Partial<EnrollmentProgress>): EnrollmentProgress => ({
   enrollmentId: 'e1',
   personId: 'p1',
+  cohortId: 'c1',
   cohortCode: 'INTRO-2026',
   programName: 'Introducción',
   status: 'ACTIVE',

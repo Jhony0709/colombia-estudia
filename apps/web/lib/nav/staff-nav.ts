@@ -10,7 +10,7 @@ import type { Capability, Scope } from '@colombia-estudia/domain';
 
 /**
  * Un destino de la navegación de staff. **Es un dato, no un componente**: el componente que
- * lo pinta se llama `NavItem` (`components/atoms/nav-item`), y compartir nombre con él hacía
+ * lo pinta se llama `NavItem` (el de Fluxus, `@fluxus-ui/ui/markup`), y compartir nombre con él hacía
  * que un archivo no pudiera usar los dos.
  */
 export interface NavDestination {
@@ -53,19 +53,30 @@ const STAFF_CAPABILITIES: readonly Capability[] = [
 ];
 
 /**
- * El orden de la pantalla es **el orden en que se crea un curso** (Jhonny, 19/9), que es el
- * que impone el modelo: un programa y un taller antes que un tema (`Lesson.subjectId` y
- * `moduleId` son obligatorios), los temas y evaluaciones publicados antes de abrir una
- * cohorte (`openCohort` falla si falta alguna versión publicada), y la cohorte antes que las
- * matrículas. Leer la barra de arriba abajo enseña el modelo sin abrir la ayuda.
- *
- * Hasta el 19/9 el orden era «el trabajo diario primero»: Personas y Cohortes arriba. Se
- * cambia porque con siete destinos visibles a la vez, bajar dos grupos no cuesta nada,
- * mientras que no entender por qué una cohorte no abre cuesta una tarde.
+ * El orden de la pantalla (Jhonny, 6/12): **Operación arriba**, justo después de Inicio, y
+ * debajo el plan de estudios y el contenido en el orden en que se crea un curso; al final, la
+ * configuración. Del 19/9 al 6/12 mandaba el orden de creación de punta a punta (programa antes
+ * que tema, tema publicado antes que cohorte) porque los destinos cabían a la vez; con trece y
+ * una pantalla de 682 px, la mitad de Operación quedaba bajo el pliegue, y es donde el equipo
+ * pasa el día: chats y solicitudes esperan a alguien. Dentro de cada grupo no cambia nada.
  */
 const NAV: readonly NavDefinition[] = [
   // Ola 3 (23/9): la pantalla de situación, arriba del todo y para todo el staff.
   { href: '/inicio', label: 'Inicio', capability: 'staff', section: 'inicio' },
+  // Lo que piden los estudiantes (6/10): matricularse en un curso de pago o seguir al
+  // siguiente componente. Primero de Operación: es lo que alguien está esperando.
+  { href: '/solicitudes', label: 'Solicitudes', capability: 'cohort.manage', section: 'operacion' },
+  // Los chats de WhatsApp (5/11): lo que el bot no resuelve y espera a un asesor.
+  { href: '/mensajes', label: 'Mensajes', capability: 'cohort.manage', section: 'operacion' },
+  { href: '/cohortes', label: 'Cohortes', capability: 'cohort.manage', section: 'operacion' },
+  { href: '/personas', label: 'Personas', capability: 'people.manage', section: 'operacion' },
+  { href: '/cartera', label: 'Cartera', capability: 'billing.manage', section: 'operacion' },
+  {
+    href: '/admin/inclusion/reporte',
+    label: 'Inclusión',
+    capability: 'accommodation.manage',
+    section: 'operacion',
+  },
   // Nombres del modelo de negocio (7/10): programa → componente → taller → tema → cuestionario.
   {
     href: '/contenido/programas',
@@ -85,20 +96,6 @@ const NAV: readonly NavDefinition[] = [
     label: 'Cuestionarios',
     capability: 'lesson.author',
     section: 'contenido',
-  },
-  // Lo que piden los estudiantes (6/10): matricularse en un curso de pago o seguir al
-  // siguiente componente. Primero de Operación: es lo que alguien está esperando.
-  { href: '/solicitudes', label: 'Solicitudes', capability: 'cohort.manage', section: 'operacion' },
-  // Los chats de WhatsApp (5/11): lo que el bot no resuelve y espera a un asesor.
-  { href: '/mensajes', label: 'Mensajes', capability: 'cohort.manage', section: 'operacion' },
-  { href: '/cohortes', label: 'Cohortes', capability: 'cohort.manage', section: 'operacion' },
-  { href: '/personas', label: 'Personas', capability: 'people.manage', section: 'operacion' },
-  { href: '/cartera', label: 'Cartera', capability: 'billing.manage', section: 'operacion' },
-  {
-    href: '/admin/inclusion/reporte',
-    label: 'Inclusión',
-    capability: 'accommodation.manage',
-    section: 'operacion',
   },
   {
     href: '/admin/institucion',

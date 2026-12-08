@@ -37,6 +37,8 @@ import {
   type Question,
   type QuestionType,
 } from './question-model';
+import { Select, Textarea } from '@fluxus-ui/ui/react';
+import { Input } from '@/components/atoms/input';
 
 /** Un aviso del validador ya traducido, atado a la pregunta que lo causa. */
 export interface QuestionIssue {
@@ -44,9 +46,6 @@ export interface QuestionIssue {
   fix: string | null;
   blocking: boolean;
 }
-
-const FIELD_CLASS =
-  'border-border bg-surface-base text-text type-body min-h-touch rounded-control w-full border px-3';
 
 export function QuestionsBuilder({
   draft,
@@ -96,12 +95,12 @@ export function QuestionsBuilder({
           {t('instructionsLabel')}
         </label>
         <p className="type-caption text-text-muted max-w-reading">{t('instructionsHint')}</p>
-        <textarea
+        <Textarea
           id={instructionsId}
           rows={2}
           value={draft.instructions}
           onChange={(event) => onChange({ ...draft, instructions: event.target.value })}
-          className="border-border bg-surface-base text-text type-body rounded-control mt-1 w-full border p-3"
+          className="mt-1"
         />
       </div>
 
@@ -260,12 +259,12 @@ function QuestionCard({
         <label htmlFor={textId} className="type-label text-text block">
           {t('questionText')}
         </label>
-        <textarea
+        <Textarea
           id={textId}
           rows={2}
           value={question.text}
           onChange={(event) => onChange({ ...question, text: event.target.value })}
-          className="border-border bg-surface-base text-text type-body rounded-control mt-1 w-full border p-3"
+          className="mt-1"
         />
       </div>
 
@@ -274,25 +273,25 @@ function QuestionCard({
           <label htmlFor={typeId} className="type-label text-text block">
             {t('questionType')}
           </label>
-          <select
+          <Select
             id={typeId}
             value={question.type}
             onChange={(event) => onChange(withType(question, event.target.value as QuestionType))}
-            className={`${FIELD_CLASS} mt-1`}
+            className="mt-1"
           >
             {QUESTION_TYPES.map((type) => (
               <option key={type} value={type}>
                 {t(`type.${type}`)}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="w-28">
           <label htmlFor={`puntos-${question.code}`} className="type-label text-text block">
             {t('questionPoints')}
           </label>
-          <input
+          <Input
             id={`puntos-${question.code}`}
             type="number"
             min={1}
@@ -302,7 +301,7 @@ function QuestionCard({
             onChange={(event) =>
               onChange({ ...question, points: Math.max(1, Number(event.target.value) || 1) })
             }
-            className={`${FIELD_CLASS} mt-1`}
+            className="mt-1"
           />
         </div>
       </div>
@@ -357,7 +356,7 @@ function QuestionCard({
                     </label>
                   )}
 
-                  <input
+                  <Input
                     value={option.text}
                     readOnly={fixed}
                     aria-label={t('optionNumber', { number: position + 1 })}
@@ -369,7 +368,7 @@ function QuestionCard({
                         ),
                       })
                     }
-                    className={`${FIELD_CLASS} ${fixed ? 'text-text-muted' : ''}`}
+                    className={fixed ? 'text-text-muted' : undefined}
                   />
 
                   {/* Con dos opciones no se puede quitar ninguna: una pregunta de elección
@@ -420,13 +419,12 @@ function QuestionCard({
           <ul className="space-y-2">
             {correct.map((accepted, position) => (
               <li key={position} className="flex items-center gap-2">
-                <input
+                <Input
                   value={accepted}
                   aria-label={t('keyAnswerNumber', { number: position + 1 })}
                   onChange={(event) =>
                     onAnswer(correct.map((a, i) => (i === position ? event.target.value : a)))
                   }
-                  className={FIELD_CLASS}
                 />
                 <Button
                   type="button"
@@ -455,12 +453,12 @@ function QuestionCard({
             {t('keyFeedback')}
           </label>
           <p className="type-caption text-text-muted max-w-reading">{t('keyFeedbackHint')}</p>
-          <textarea
+          <Textarea
             id={feedbackId}
             rows={2}
             value={answer?.feedback ?? ''}
             onChange={(event) => onAnswer(correct, event.target.value)}
-            className="border-border bg-surface-base text-text type-body rounded-control mt-1 w-full border p-3"
+            className="mt-1"
           />
         </details>
       )}

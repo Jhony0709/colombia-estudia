@@ -7,7 +7,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Reply } from 'lucide-react';
+import { Reply } from '@/components/atoms/icon';
 
 export interface ReplyTarget {
   id: string;
@@ -39,7 +39,7 @@ export function QuoteButton(target: ReplyTarget) {
         setTarget(target);
         document.getElementById('chat-reply')?.focus();
       }}
-      className="type-caption text-text-link inline-flex items-center gap-1 underline-offset-4 hover:underline"
+      className="type-caption text-text-link inline-flex min-h-6 items-center gap-1 underline-offset-4 hover:underline"
     >
       <Reply aria-hidden className="size-3.5 shrink-0" />
       {t('quote')}

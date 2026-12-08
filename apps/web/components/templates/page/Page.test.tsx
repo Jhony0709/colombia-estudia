@@ -22,6 +22,12 @@ describe('PageHeader', () => {
     expect(screen.getByText('Operaciones')).toBeInTheDocument();
     expect(screen.getByText('Quién está.')).toBeInTheDocument();
   });
+
+  it('can leave the description for sm and up', () => {
+    render(<PageHeader title="Mensajes" description="Los chats." descriptionFromSm />);
+
+    expect(screen.getByText('Los chats.')).toHaveClass('hidden', 'sm:block');
+  });
 });
 
 describe('PageSection', () => {

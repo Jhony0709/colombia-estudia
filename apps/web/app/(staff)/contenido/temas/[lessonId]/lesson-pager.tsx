@@ -17,7 +17,7 @@
  * dice el lector de pantalla es que no hay tema anterior/siguiente.
  */
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/atoms/icon';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';

@@ -18,7 +18,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { ArrowRight, Award } from 'lucide-react';
+import { ArrowRight, Award } from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import {
   listCertificatesForStudent,
@@ -27,9 +27,9 @@ import {
 } from '@/features/certificates/server/certificates.service';
 import { listMyEnrollments } from '@/features/learn/server/cohort.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { CopyLinkButton } from '@/components/molecules/copy-link-button';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { BrandLogo } from '@/components/atoms/brand-logo';
 import { BrandWave } from '@/components/atoms/brand-wave';
 import { Button } from '@/components/atoms/button';
@@ -52,7 +52,9 @@ export default async function CertificatesPage() {
     return (
       <Page>
         <PageHeader title={tc('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -95,15 +97,17 @@ export default async function CertificatesPage() {
 
       {ordered.length === 0 ? (
         <EmptyState
-          icon={Award}
+          icon={<Award />}
           title={tc('empty')}
-          description={tc('emptyHint')}
+          titleAs="p"
           action={
             <Button asChild variant="secondary">
               <Link href="/aprender">{tc('goHome')}</Link>
             </Button>
           }
-        />
+        >
+          {tc('emptyHint')}
+        </EmptyState>
       ) : (
         <ul className="motion-stagger m-0 grid list-none gap-5 p-0 md:grid-cols-2">
           {ordered.map((c) => (
@@ -202,7 +206,7 @@ async function CertificateCard({
         <div className="relative space-y-3 p-5 pb-3 text-center">
           <div className="flex items-center justify-between gap-3">
             <BrandLogo variant="horizontal" alt="" className="h-6" />
-            <Badge variant={revoked ? 'error' : c.kind === 'PROGRAM' ? 'success' : 'info'}>
+            <Badge tone={revoked ? 'danger' : c.kind === 'PROGRAM' ? 'success' : 'info'}>
               {revoked
                 ? tc('revoked')
                 : c.kind === 'PROGRAM'

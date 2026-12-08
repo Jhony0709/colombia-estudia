@@ -10,7 +10,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 import {
   Dropdown,

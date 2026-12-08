@@ -37,7 +37,7 @@ import { VisorImagen } from '@/components/organisms/visor-imagen';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/atoms/alert';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { SegmentedControl, type SegmentedOption } from '@/components/molecules/segmented-control';
@@ -53,9 +53,10 @@ import { MediaSettingsDialog, useLessonMedia } from './lesson-media';
 import { LessonActivity, type ActivityAccepts } from './lesson-activity';
 import { IMAGE_MAX_MB, imageFilesFrom, useImageUpload } from '@/lib/media/use-image-upload';
 import { BlockEditor, type BlockEditorHandle } from '@/features/content/editor/BlockEditor';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { LessonPager } from './lesson-pager';
-import { Code, LayoutList } from 'lucide-react';
+import { Code, LayoutList } from '@/components/atoms/icon';
 import { pendingChecks, ReadinessPanel, type ReadinessCheck } from '../../readiness-panel';
 import { PublishedLine } from '../../published-line';
 import { EditorLayout } from '../../editor-layout';
@@ -65,6 +66,8 @@ import {
   suggestedMinutes,
 } from '@/features/content/editor/text-hints';
 import type { LessonReadiness } from '@/features/content/server/readiness.service';
+import { Checkbox, Textarea } from '@fluxus-ui/ui/react';
+import { Input } from '@/components/atoms/input';
 
 type EditorView = 'blocks' | 'markdown';
 
@@ -518,7 +521,8 @@ export function LessonEditor({
         title={header.title}
         back={
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Breadcrumb
+            <Breadcrumbs
+              link={Link}
               label={tc('label')}
               items={[
                 { label: tc('home'), href: '/ingresar' },
@@ -569,7 +573,7 @@ export function LessonEditor({
         trabajo está a salvo (plan/07:36).
       */}
       <div className="-mt-6 flex flex-wrap items-center gap-3">
-        <Badge variant={header.hasPublished ? 'info' : 'neutral'}>
+        <Badge tone={header.hasPublished ? 'info' : 'neutral'}>
           {t('versionLine', { number: header.number })}
         </Badge>
         <p role="status" className="type-caption text-text-muted">
@@ -635,7 +639,8 @@ export function LessonEditor({
             />
           ) : (
             <div className="space-y-2">
-              <textarea
+              <Textarea
+                mono
                 ref={markdownArea}
                 aria-labelledby="editor-texto"
                 aria-describedby="editor-markdown-hint"
@@ -661,7 +666,7 @@ export function LessonEditor({
                   event.preventDefault();
                   void pasteImagesIntoMarkdown(files);
                 }}
-                className="border-border bg-surface-base text-text rounded-control min-h-[24rem] w-full resize-y border px-3 py-2 font-mono text-[0.875rem] leading-relaxed"
+                className="min-h-[24rem] leading-relaxed"
               />
               <p id="editor-markdown-hint" className="type-caption text-text-muted">
                 {t('view.markdownHint')}
@@ -679,7 +684,7 @@ export function LessonEditor({
             <label htmlFor={minutesId} className="type-label text-text block">
               {t('minutesLabel')}
             </label>
-            <input
+            <Input
               id={minutesId}
               type="number"
               min={1}
@@ -690,7 +695,7 @@ export function LessonEditor({
                 setMinutes(event.target.value);
                 setDirty(true);
               }}
-              className="border-border bg-surface-base text-text type-body min-h-control rounded-control mt-1 w-40 border px-3"
+              className="mt-1 w-40"
             />
             {minutesHint !== null && String(minutesHint) !== minutes.trim() && (
               <p className="type-caption text-text-muted mt-1">
@@ -858,21 +863,17 @@ export function LessonEditor({
               </p>
             )}
 
-            <div className="flex items-start gap-2">
-              <input
-                id="reabre"
-                type="checkbox"
-                checked={reopens}
-                onChange={(event) => {
-                  setReopens(event.target.checked);
-                  setDirty(true);
-                }}
-                className="border-border text-accent-base focus:ring-accent-base mt-0.5 h-6 w-6 rounded"
-              />
-              <label htmlFor="reabre" className="type-body text-text max-w-reading">
-                {t('reopensLabel')}
-              </label>
-            </div>
+            <Checkbox
+              id="reabre"
+              checked={reopens}
+              onChange={(event) => {
+                setReopens(event.target.checked);
+                setDirty(true);
+              }}
+              className="max-w-reading"
+            >
+              {t('reopensLabel')}
+            </Checkbox>
           </>
         )}
       </Dialog>

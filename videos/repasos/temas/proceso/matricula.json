@@ -1,0 +1,75 @@
+{
+  "tema": "proceso-matricula",
+  "componente": "ALBA",
+  "area": "Matrícula",
+  "titulo": "Así te matriculas",
+  "etiqueta": "Cómo funciona",
+  "cierre": "¡Listo para empezar!",
+  "siguiente": "Escríbenos por WhatsApp",
+  "escenas": [
+    {
+      "id": "s0",
+      "tipo": "portada",
+      "texto": "Así te matriculas en ALBA Futuro Educativo, paso a paso.",
+      "voz": "Así te matriculas en ALBA Futuro Educativo, paso a paso."
+    },
+    {
+      "id": "s1",
+      "tipo": "pasos",
+      "texto": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "voz": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "titulo": "Cuatro pasos",
+      "items": [
+        {
+          "titulo": "Escríbenos",
+          "texto": "WhatsApp o «Conocer mi ruta»",
+          "palabra": "escríbenos"
+        },
+        {
+          "titulo": "Un asesor te responde",
+          "texto": "En minutos, todos los días",
+          "palabra": "asesor"
+        },
+        {
+          "titulo": "Te matriculas",
+          "texto": "La matrícula es gratis",
+          "palabra": "matriculas"
+        },
+        {
+          "titulo": "Empiezas a estudiar",
+          "texto": "Tu acceso llega a tu correo",
+          "palabra": "acceso"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "tipo": "conceptos",
+      "texto": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "voz": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "titulo": "Lo que necesitas",
+      "items": [
+        {
+          "titulo": "16 años o más",
+          "texto": "Con 16 o 17, te acompaña tu acudiente",
+          "palabra": "años"
+        },
+        {
+          "titulo": "Certificado del último grado",
+          "texto": "Mínimo 5.º de primaria",
+          "palabra": "certificado"
+        },
+        {
+          "titulo": "Documento de identidad",
+          "palabra": "documento"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "tipo": "cierre",
+      "texto": "Escríbenos y empieza hoy.",
+      "voz": "Escríbenos y empieza hoy."
+    }
+  ]
+}

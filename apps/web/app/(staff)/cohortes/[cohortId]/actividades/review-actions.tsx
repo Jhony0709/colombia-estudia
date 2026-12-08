@@ -16,7 +16,7 @@ import { Alert } from '@/components/atoms/alert';
 import { Label } from '@/components/atoms/label';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
-import { cn } from '@/lib/utils';
+import { Textarea } from '@fluxus-ui/ui/react';
 
 export function ReviewActions({
   cohortId,
@@ -77,7 +77,7 @@ export function ReviewActions({
     <form onSubmit={onSubmit} noValidate className="space-y-3">
       <div className="space-y-1.5">
         <Label htmlFor={id}>{t('feedbackLabel')}</Label>
-        <textarea
+        <Textarea
           id={id}
           name="feedback"
           value={feedback}
@@ -86,11 +86,6 @@ export function ReviewActions({
           maxLength={4_000}
           disabled={busy !== null}
           aria-describedby={`${id}-hint`}
-          className={cn(
-            'rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2',
-            'focus:border-accent-base duration-fast ease-standard transition-colors',
-            busy !== null && 'text-text-subtle cursor-not-allowed'
-          )}
         />
         <p id={`${id}-hint`} className="type-caption text-text-muted">
           {t('feedbackHint')}

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { DataTable } from './DataTable';
 
 interface Row {
@@ -64,12 +64,46 @@ describe('DataTable', () => {
       />
     );
 
-    expect(screen.getByRole('columnheader', { name: 'Código' })).toHaveClass(
-      'hidden',
-      'md:table-cell'
+    // Desde la fase 6 la mide la tabla (consulta de contenedor de Fluxus), no la ventana.
+    expect(screen.getByRole('columnheader', { name: 'Código' })).toHaveAttribute(
+      'data-fx-hide-below',
+      '32'
     );
-    expect(screen.getByRole('cell', { name: '1' })).toHaveClass('hidden', 'md:table-cell');
-    expect(screen.getByRole('columnheader', { name: 'Nombre' })).not.toHaveClass('hidden');
+    expect(screen.getByRole('cell', { name: '1' })).toHaveAttribute('data-fx-hide-below', '32');
+    expect(screen.getByRole('columnheader', { name: 'Nombre' })).not.toHaveAttribute(
+      'data-fx-hide-below'
+    );
+  });
+
+  it('abre la fila que dice quien la usa y le avisa de la que se pulsa', () => {
+    const onToggle = jest.fn();
+    render(
+      <DataTable<Row>
+        caption="Personas"
+        rows={[
+          { id: '1', name: 'Ana' },
+          { id: '2', name: 'Luis' },
+        ]}
+        columns={columns}
+        rowKey={(row) => row.id}
+        empty={<p>vacío</p>}
+        expandable={{
+          isExpanded: (row) => row.id === '1',
+          onToggle,
+          content: (row) => <p>Detalle de {row.name}</p>,
+          label: (row, expanded) => `${expanded ? 'Cerrar' : 'Abrir'} ${row.name}`,
+        }}
+      />
+    );
+
+    expect(screen.getByText('Detalle de Ana')).toBeInTheDocument();
+    expect(screen.queryByText('Detalle de Luis')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir Luis' }));
+    expect(onToggle).toHaveBeenCalledWith({ id: '2', name: 'Luis' });
+    expect(screen.getByRole('button', { name: 'Cerrar Ana' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('renders the empty state instead of an empty grid', () => {

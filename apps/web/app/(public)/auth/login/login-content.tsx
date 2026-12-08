@@ -21,7 +21,7 @@ import { FormField, FormInput } from '@/components/atoms/form-field';
 import { FormPasswordInput } from '@/components/atoms/password-input';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
-import { ArrowRight, LockKeyhole, Mail } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Mail } from '@/components/atoms/icon';
 import { HOME_AFTER_LOGIN } from '@/lib/authz/routes';
 
 export default function LoginContent() {

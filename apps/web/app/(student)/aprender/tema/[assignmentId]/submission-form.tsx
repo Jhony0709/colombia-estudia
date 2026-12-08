@@ -29,10 +29,11 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useFormatter } from 'next-intl';
-import { CircleCheck, Clock, FileText, RotateCcw } from 'lucide-react';
+import { CircleCheck, Clock, FileText, RotateCcw } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { Label } from '@/components/atoms/label';
+import { Textarea } from '@fluxus-ui/ui/react';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
 import { cn } from '@/lib/utils';
@@ -385,7 +386,7 @@ export function SubmissionForm({
                   <span className="text-text-muted mr-1 tabular-nums">{index + 1}.</span>
                   {prompt}
                 </Label>
-                <textarea
+                <Textarea
                   id={`${ids.text}-${index}`}
                   name={`answer-${index}`}
                   value={answers[index] ?? ''}
@@ -396,11 +397,7 @@ export function SubmissionForm({
                   aria-required={!file}
                   disabled={busy}
                   aria-describedby={error ? ids.error : undefined}
-                  className={cn(
-                    'rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2',
-                    'focus:border-accent-base duration-fast ease-standard transition-colors',
-                    busy && 'text-text-subtle cursor-not-allowed'
-                  )}
+                  size="md"
                 />
               </li>
             ))}
@@ -413,7 +410,7 @@ export function SubmissionForm({
         {wantsText && (
           <div className="space-y-1.5">
             <Label htmlFor={ids.text}>{t('textLabel')}</Label>
-            <textarea
+            <Textarea
               id={ids.text}
               name="text"
               value={text}
@@ -422,11 +419,7 @@ export function SubmissionForm({
               maxLength={20_000}
               disabled={busy}
               aria-describedby={error ? ids.error : undefined}
-              className={cn(
-                'rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2',
-                'focus:border-accent-base duration-fast ease-standard transition-colors',
-                busy && 'text-text-subtle cursor-not-allowed'
-              )}
+              size="md"
             />
             <p className="type-caption text-text-muted">
               {t(`textHint.${accepts}` as 'textHint.TEXT')}

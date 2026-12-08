@@ -28,6 +28,8 @@ test.describe('Auth flows', () => {
     await expect(page.locator('input[name="email"]')).toBeVisible();
 
     // Focus starts on the h1 (tabindex=-1); Tab reaches the email field
+    // Sin esperar al foco, un Tab antes de hidratar empieza desde el body (falló en reduced-motion, 6/12).
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('input[name="email"]')).toBeFocused();
     await page.keyboard.type('student@example.com');
@@ -59,6 +61,7 @@ test.describe('Auth flows', () => {
 
     // Wait for the form to be ready
     await expect(page.locator('input[name="email"]')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 
     await page.keyboard.press('Tab');
     await page.keyboard.type('admin@example.com');

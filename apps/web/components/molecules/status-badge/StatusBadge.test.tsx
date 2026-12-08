@@ -25,21 +25,21 @@ describe('StatusBadge', () => {
   it('pone la palabra del dominio y el tono que le corresponde', () => {
     render(<StatusBadge domain="account" status="OVERDUE" />);
     const badge = screen.getByText('Con cuota vencida');
-    expect(badge).toHaveClass('text-status-error-base');
+    expect(badge).toHaveAttribute('data-tone', 'danger');
   });
 
   it('la misma enumeración se lee igual en cualquier pantalla', () => {
     render(<StatusBadge domain="cohort" status="OPEN" />);
-    expect(screen.getByText('Abierta')).toHaveClass('text-status-success-base');
+    expect(screen.getByText('Abierta')).toHaveAttribute('data-tone', 'success');
   });
 
   it('una entrega devuelta va en singular, no con la etiqueta del filtro', () => {
     render(<StatusBadge domain="submission" status="RETURNED" />);
-    expect(screen.getByText('Devuelta')).toHaveClass('text-status-warning-base');
+    expect(screen.getByText('Devuelta')).toHaveAttribute('data-tone', 'warning');
   });
 
   it('un estado que la tabla no conoce sale en neutro y con la clave, sin romper', () => {
     render(<StatusBadge domain="cohort" status="SUSPENDED" />);
-    expect(screen.getByText('SUSPENDED')).toHaveClass('text-text-muted');
+    expect(screen.getByText('SUSPENDED')).toHaveAttribute('data-tone', 'neutral');
   });
 });

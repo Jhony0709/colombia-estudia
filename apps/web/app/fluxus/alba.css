@@ -1,0 +1,166 @@
+/* Generado por apps/web/scripts/fluxus-theme.mjs desde apps/mobile/theme/alba.tokens.json: no se edita a mano. */
+@layer fx.tokens {
+  [data-fx-theme='alba'] {
+    --fx-accent-h: 263;
+    --fx-neutral-h: 258;
+    --fx-neutral-c: .012;
+    --fx-accent-9: oklch(.5461 .2152 262.88);
+    --fx-accent-10: oklch(.4882 .2172 264.38);
+    --fx-surface-page: oklch(.9695 .0045 258.32);
+    --fx-surface-base: oklch(1 0 89.88);
+    --fx-surface-raised: oklch(1 0 89.88);
+    --fx-surface-sunken: oklch(.9478 .0091 258.34);
+    --fx-text: oklch(.1941 .0297 257.53);
+    --fx-text-muted: oklch(.4622 .0417 255.04);
+    --fx-text-disabled: oklch(.5018 .0369 255.69);
+    --fx-text-accent: oklch(.4882 .2172 264.38);
+    --fx-text-on-accent: oklch(1 0 89.88);
+    --fx-border: oklch(.9139 .0139 258.35);
+    --fx-border-control: oklch(.5752 .0384 257.87);
+    --fx-focus-ring: oklch(.2979 .0934 259.61);
+    --fx-focus-width: 3px;
+    --fx-focus-offset: 3px;
+    --fx-state-success-solid: oklch(.4945 .1285 149.95);
+    --fx-state-success-subtle: oklch(.9624 .0434 156.74);
+    --fx-state-success-text: oklch(.4945 .1285 149.95);
+    --fx-state-warning-solid: oklch(.5292 .1392 48.69);
+    --fx-state-warning-subtle: oklch(.9619 .058 95.62);
+    --fx-state-warning-text: oklch(.5292 .1392 48.69);
+    --fx-state-danger-solid: oklch(.5155 .1943 27.52);
+    --fx-state-danger-subtle: oklch(.9456 .0241 17.59);
+    --fx-state-danger-text: oklch(.5155 .1943 27.52);
+    --fx-state-info-solid: oklch(.4882 .2172 264.38);
+    --fx-state-info-subtle: oklch(.9319 .0316 255.59);
+    --fx-state-info-text: oklch(.4882 .2172 264.38);
+    --fx-radius-card: var(--fx-radius-4);
+    --fx-font-weight-medium: 600;
+    --fx-font-weight-bold: 700;
+    --fx-type-caption-size: .8125rem;
+    --fx-type-label-size: .875rem;
+    --fx-type-label-weight: var(--fx-font-weight-medium);
+    --fx-type-body-size: 1rem;
+    --fx-type-title-size: 1.125rem;
+    --fx-type-heading-size: 1.5rem;
+    --fx-type-heading-weight: var(--fx-font-weight-medium);
+    --fx-type-display-size: 1.875rem;
+    --fx-button-fg: var(--fx-text-on-accent);
+    --fx-card-radius: var(--fx-radius-card);
+    --fx-app-surface-note: oklch(.9687 .0332 88.06);
+    --fx-app-status-locked-base: oklch(.5231 .0279 254.08);
+    --fx-app-status-locked-muted: oklch(.957 .0063 255.48);
+    --fx-app-status-locked-on-base: oklch(1 0 89.88);
+    --fx-app-brand-yellow: oklch(.8369 .1644 84.43);
+    --fx-app-brand-on-yellow: oklch(.1941 .0297 257.53);
+    --fx-app-brand-navy: oklch(.2979 .0934 259.61);
+    --fx-app-brand-blue: oklch(.5461 .2152 262.88);
+    --fx-app-brand-sky: oklch(.7137 .1434 254.62);
+    --fx-app-brand-on-navy: oklch(1 0 89.88);
+    --fx-app-brand-on-navy-muted: oklch(.8823 .0571 254.13);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-fx-mode])[data-fx-theme='alba'],
+    :root:not([data-fx-mode]) [data-fx-theme='alba'] {
+      --fx-accent-9: oklch(.7137 .1434 254.62);
+      --fx-accent-10: oklch(.8091 .0956 251.81);
+      --fx-surface-page: oklch(.1831 .0309 263.38);
+      --fx-surface-base: oklch(.2346 .0338 261.53);
+      --fx-surface-raised: oklch(.2833 .039 259.37);
+      --fx-surface-sunken: oklch(.2085 .0329 260.28);
+      --fx-text: oklch(.9785 .0045 258.32);
+      --fx-text-muted: oklch(.7549 .0321 254.36);
+      --fx-text-disabled: oklch(.7549 .0321 254.36);
+      --fx-text-accent: oklch(.7137 .1434 254.62);
+      --fx-text-on-accent: oklch(.1719 .0281 257.96);
+      --fx-border: oklch(.3338 .038 257.78);
+      --fx-border-control: oklch(.6346 .0399 256.01);
+      --fx-focus-ring: oklch(.7137 .1434 254.62);
+      --fx-state-success-solid: oklch(.7588 .1766 153.69);
+      --fx-state-success-subtle: oklch(.2941 .0594 156.96);
+      --fx-state-success-text: oklch(.7588 .1766 153.69);
+      --fx-state-warning-solid: oklch(.8204 .1503 81.49);
+      --fx-state-warning-subtle: oklch(.2965 .0533 82.4);
+      --fx-state-warning-text: oklch(.8204 .1503 81.49);
+      --fx-state-danger-solid: oklch(.6959 .1645 22.29);
+      --fx-state-danger-subtle: oklch(.2419 .0683 23.73);
+      --fx-state-danger-text: oklch(.6959 .1645 22.29);
+      --fx-state-info-solid: oklch(.7137 .1434 254.62);
+      --fx-state-info-subtle: oklch(.3147 .0896 258.89);
+      --fx-state-info-text: oklch(.7137 .1434 254.62);
+      --fx-button-fg: var(--fx-text-on-accent);
+      --fx-app-surface-note: oklch(.2965 .0533 82.4);
+      --fx-app-status-locked-base: oklch(.7422 .0292 253.29);
+      --fx-app-status-locked-muted: oklch(.2584 .0295 259.07);
+      --fx-app-status-locked-on-base: oklch(.1719 .0281 257.96);
+    }
+    }
+  [data-fx-theme='alba'][data-fx-mode='dark'],
+  [data-fx-mode='dark'] [data-fx-theme='alba'],
+  [data-fx-theme='alba'] [data-fx-mode='dark'] {
+    --fx-accent-9: oklch(.7137 .1434 254.62);
+    --fx-accent-10: oklch(.8091 .0956 251.81);
+    --fx-surface-page: oklch(.1831 .0309 263.38);
+    --fx-surface-base: oklch(.2346 .0338 261.53);
+    --fx-surface-raised: oklch(.2833 .039 259.37);
+    --fx-surface-sunken: oklch(.2085 .0329 260.28);
+    --fx-text: oklch(.9785 .0045 258.32);
+    --fx-text-muted: oklch(.7549 .0321 254.36);
+    --fx-text-disabled: oklch(.7549 .0321 254.36);
+    --fx-text-accent: oklch(.7137 .1434 254.62);
+    --fx-text-on-accent: oklch(.1719 .0281 257.96);
+    --fx-border: oklch(.3338 .038 257.78);
+    --fx-border-control: oklch(.6346 .0399 256.01);
+    --fx-focus-ring: oklch(.7137 .1434 254.62);
+    --fx-state-success-solid: oklch(.7588 .1766 153.69);
+    --fx-state-success-subtle: oklch(.2941 .0594 156.96);
+    --fx-state-success-text: oklch(.7588 .1766 153.69);
+    --fx-state-warning-solid: oklch(.8204 .1503 81.49);
+    --fx-state-warning-subtle: oklch(.2965 .0533 82.4);
+    --fx-state-warning-text: oklch(.8204 .1503 81.49);
+    --fx-state-danger-solid: oklch(.6959 .1645 22.29);
+    --fx-state-danger-subtle: oklch(.2419 .0683 23.73);
+    --fx-state-danger-text: oklch(.6959 .1645 22.29);
+    --fx-state-info-solid: oklch(.7137 .1434 254.62);
+    --fx-state-info-subtle: oklch(.3147 .0896 258.89);
+    --fx-state-info-text: oklch(.7137 .1434 254.62);
+    --fx-button-fg: var(--fx-text-on-accent);
+    --fx-app-surface-note: oklch(.2965 .0533 82.4);
+    --fx-app-status-locked-base: oklch(.7422 .0292 253.29);
+    --fx-app-status-locked-muted: oklch(.2584 .0295 259.07);
+    --fx-app-status-locked-on-base: oklch(.1719 .0281 257.96);
+  }
+  [data-fx-theme='alba'][data-fx-mode='light'],
+  [data-fx-mode='light'] [data-fx-theme='alba'],
+  [data-fx-theme='alba'] [data-fx-mode='light'] {
+    --fx-accent-9: oklch(.5461 .2152 262.88);
+    --fx-accent-10: oklch(.4882 .2172 264.38);
+    --fx-surface-page: oklch(.9695 .0045 258.32);
+    --fx-surface-base: oklch(1 0 89.88);
+    --fx-surface-raised: oklch(1 0 89.88);
+    --fx-surface-sunken: oklch(.9478 .0091 258.34);
+    --fx-text: oklch(.1941 .0297 257.53);
+    --fx-text-muted: oklch(.4622 .0417 255.04);
+    --fx-text-disabled: oklch(.5018 .0369 255.69);
+    --fx-text-accent: oklch(.4882 .2172 264.38);
+    --fx-text-on-accent: oklch(1 0 89.88);
+    --fx-border: oklch(.9139 .0139 258.35);
+    --fx-border-control: oklch(.5752 .0384 257.87);
+    --fx-focus-ring: oklch(.2979 .0934 259.61);
+    --fx-state-success-solid: oklch(.4945 .1285 149.95);
+    --fx-state-success-subtle: oklch(.9624 .0434 156.74);
+    --fx-state-success-text: oklch(.4945 .1285 149.95);
+    --fx-state-warning-solid: oklch(.5292 .1392 48.69);
+    --fx-state-warning-subtle: oklch(.9619 .058 95.62);
+    --fx-state-warning-text: oklch(.5292 .1392 48.69);
+    --fx-state-danger-solid: oklch(.5155 .1943 27.52);
+    --fx-state-danger-subtle: oklch(.9456 .0241 17.59);
+    --fx-state-danger-text: oklch(.5155 .1943 27.52);
+    --fx-state-info-solid: oklch(.4882 .2172 264.38);
+    --fx-state-info-subtle: oklch(.9319 .0316 255.59);
+    --fx-state-info-text: oklch(.4882 .2172 264.38);
+    --fx-button-fg: var(--fx-text-on-accent);
+    --fx-app-surface-note: oklch(.9687 .0332 88.06);
+    --fx-app-status-locked-base: oklch(.5231 .0279 254.08);
+    --fx-app-status-locked-muted: oklch(.957 .0063 255.48);
+    --fx-app-status-locked-on-base: oklch(1 0 89.88);
+  }
+}

@@ -2,7 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
-import { THEME_COOKIE, themeClass, themeColorScheme, toTheme } from '@/lib/theme/theme';
+import {
+  THEME_COOKIE,
+  themeClass,
+  themeColorScheme,
+  themeFxMode,
+  toTheme,
+} from '@/lib/theme/theme';
 import { MOTION_COOKIE, toMotionPreference } from '@/lib/motion/preference';
 import { AnnounceProvider } from '@/lib/a11y/announce';
 import { AccessibilityPreferencesProvider } from '@/lib/a11y/preferences-provider';
@@ -14,6 +20,7 @@ import { StyleNonce } from '@/lib/csp/style-nonce';
 import { siteUrl } from '@/lib/seo/site-url';
 import { WebAnalytics } from '@/lib/observability/web-analytics';
 import { atkinson } from './fonts/sans';
+import { lexend } from './fonts/site';
 import './globals.css';
 
 /**
@@ -81,8 +88,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // al stack del sistema y nada se rompe.
     <html
       lang="es-CO"
-      className={`${atkinson.variable} ${themeClass(theme)}`.trim()}
+      className={`${atkinson.variable} ${lexend.variable} ${themeClass(theme)}`.trim()}
       data-motion={motion === 'reduced' ? 'reduced' : undefined}
+      // El mismo aviso para Fluxus (plan/14-fluxus-web.md).
+      data-fx-motion={motion === 'reduced' ? 'reduced' : undefined}
+      data-fx-theme="alba"
+      data-fx-mode={themeFxMode(theme)}
     >
       <body>
         <NextIntlClientProvider messages={messages}>

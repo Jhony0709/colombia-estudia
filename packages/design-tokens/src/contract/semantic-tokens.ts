@@ -62,7 +62,10 @@ export interface SemanticColorTokens {
   brand: {
     yellow: string;
     onYellow: string;
-    red: string;
+    navy: string;
+    onNavy: string;
+    onNavyMuted: string;
+    sky: string;
   };
 }
 

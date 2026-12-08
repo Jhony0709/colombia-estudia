@@ -12,16 +12,21 @@
  * Composición: marca → destinos de «Estudiar» como pestañas → a la derecha, campana con
  * contador (desde el 5/10 abre los últimos avisos: `NotificationMenu`) y el menú de la
  * persona (iniciales) con «Mi historial», el tema y «Cerrar sesión».
- * Por debajo de `md` las pestañas bajan a una segunda fila con desplazamiento horizontal:
+ * Por debajo de `md` las pestañas bajan a una segunda fila:
  * siempre en el DOM, siempre alcanzables con teclado, sin cajón. Salvo con
  * `primaryNav="desktop"` (27/9): el área del estudiante tiene barra de pestañas abajo por
  * debajo de `lg` (`StudentTabBar`) y los mismos tres destinos arriba y abajo eran ruido
  * (Jhonny lo vio en el móvil). `(familia)` no tiene barra abajo y conserva la fila.
+ *
+ * Desde la fase 6 de plan/14-fluxus-web.md las pestañas son el `TopBar` de Fluxus (la marca del
+ * destino actual se desliza); la marca y la cuenta siguen fuera del `<nav>`, como antes.
  */
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { TopBar } from '@fluxus-ui/ui/react';
+import { NavItem } from '@fluxus-ui/ui/markup';
 import { LogoutDialog } from '@/components/organisms/logout-dialog';
 import {
   Award,
@@ -29,13 +34,15 @@ import {
   ChevronDown,
   Library,
   LogOut,
+  Mail,
+  MessageCircle,
   Monitor,
   Moon,
   Sun,
   Users,
   Wallet,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@/components/atoms/icon';
 import { SpaceSwitcher } from '@/components/molecules/space-switcher';
 import { NotificationMenu } from '@/components/organisms/notification-menu';
 import type { Space } from '@/lib/nav/spaces';
@@ -60,7 +67,7 @@ import { cn } from '@/lib/utils';
  */
 
 /** Icono de cada destino de «Mi historial»; uno nuevo sin icono sale sin él, no rompe. */
-const PERSONAL_ICONS: Record<string, LucideIcon> = {
+const PERSONAL_ICONS: Record<string, IconComponent> = {
   '/aprender/resultados': BarChart3,
   '/aprender/certificados': Award,
   '/aprender/mi-cuenta': Wallet,
@@ -68,7 +75,7 @@ const PERSONAL_ICONS: Record<string, LucideIcon> = {
   '/familia': Users,
 };
 
-const THEME_ICONS: Record<Theme, LucideIcon> = { light: Sun, dark: Moon, system: Monitor };
+const THEME_ICONS: Record<Theme, IconComponent> = { light: Sun, dark: Moon, system: Monitor };
 
 const initialsOf = (name: string) =>
   name
@@ -88,6 +95,7 @@ export function StudentTopNav({
   homeHref = '/aprender',
   notificationsHref = '/aprender/notificaciones',
   primaryNav = 'always',
+  advisor = null,
 }: {
   institutionName: string;
   items: NavDestination[];
@@ -100,6 +108,8 @@ export function StudentTopNav({
   notificationsHref?: string;
   /** `desktop`: los destinos solo desde `lg`; por debajo los pone la barra de pestañas. */
   primaryNav?: 'always' | 'desktop';
+  /** Escribir a un asesor desde cualquier página (7/12): WhatsApp si hay teléfono, correo si no. */
+  advisor?: { href: string; external: boolean } | null;
 }) {
   const currentPath = usePathname() as string | null;
   const router = useRouter();
@@ -119,38 +129,48 @@ export function StudentTopNav({
       <div className="max-w-site mx-auto flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 sm:px-6">
         <SpaceSwitcher institutionName={institutionName} spaces={spaces} homeHref={homeHref} />
 
-        <nav
-          aria-label="Principal"
+        <TopBar
+          label="Principal"
+          // Bajo `md` (familia), segunda fila. Sin desplazamiento propio: sus dos destinos caben, y un
+          // `overflow` en la lista recortaba el anillo de foco (7/12).
           className={cn(
-            'order-last w-full md:order-none md:w-auto md:flex-1',
-            primaryNav === 'desktop' && 'hidden lg:block'
+            'order-last w-full p-0 md:order-none md:w-auto md:flex-1',
+            primaryNav === 'desktop' && 'hidden lg:flex'
           )}
         >
-          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
-            {primary.map((item) => {
-              const active = isActive(currentPath, item);
-              return (
-                <li key={item.href} className="shrink-0">
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'rounded-control min-h-touch type-label inline-flex items-center px-3',
-                      'duration-fast ease-standard transition-colors',
-                      active
-                        ? 'bg-surface-sunken text-text'
-                        : 'text-text-muted hover:bg-surface-sunken hover:text-text'
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+          {primary.map((item) => (
+            <NavItem
+              key={item.href}
+              as={Link}
+              href={item.href}
+              current={isActive(currentPath, item)}
+            >
+              {item.label}
+            </NavItem>
+          ))}
+        </TopBar>
 
         <div className="ml-auto flex items-center gap-1">
+          {advisor && (
+            <a
+              href={advisor.href}
+              {...(advisor.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              aria-label={
+                advisor.external
+                  ? 'Escribir a un asesor por WhatsApp (se abre en una pestaña nueva)'
+                  : 'Escribir a un asesor por correo'
+              }
+              // Desde `lg`: por debajo va en la barra de abajo, y aquí partía la barra en dos filas.
+              className="text-text hover:bg-surface-sunken rounded-control min-h-touch type-label hidden items-center gap-1.5 px-2 lg:inline-flex"
+            >
+              {advisor.external ? (
+                <MessageCircle aria-hidden className="size-5 shrink-0" />
+              ) : (
+                <Mail aria-hidden className="size-5 shrink-0" />
+              )}
+              Asesor
+            </a>
+          )}
           <NotificationMenu href={notificationsHref} unread={unreadNotifications} />
 
           <Dropdown>

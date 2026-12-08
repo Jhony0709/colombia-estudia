@@ -21,6 +21,13 @@ export interface ContactLink {
   external: boolean;
 }
 
+/** El mismo contacto con otro mensaje ya escrito (6/12): WhatsApp cambia `?text=`; el correo, el cuerpo. */
+export function withMessage(contact: ContactLink, message: string): ContactLink {
+  const base = contact.href.split('?')[0];
+  const key = contact.external ? 'text' : 'body';
+  return { ...contact, href: `${base}?${key}=${encodeURIComponent(message.trim())}` };
+}
+
 /** La acción principal de toda la portada: WhatsApp si hay teléfono, correo si no. */
 export function primaryContact(phone: string | null, email: string, message?: string): ContactLink {
   const wa = whatsappUrl(phone, message);

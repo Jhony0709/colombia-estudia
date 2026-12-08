@@ -15,7 +15,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Dialog, DialogClose } from '@/components/organisms/dialog';
-import { LogOut } from 'lucide-react';
+import { LogOut } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { cn } from '@/lib/utils';
 

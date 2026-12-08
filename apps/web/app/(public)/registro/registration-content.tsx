@@ -11,10 +11,10 @@
  * política no se enseña y se dice que operación completará la matrícula.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { FormPasswordInput } from '@/components/atoms/password-input';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
@@ -50,6 +50,15 @@ function ageFromIso(iso: string): number | null {
     (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() < birth.getUTCDate());
   if (beforeBirthday) age -= 1;
   return age;
+}
+
+/** El calendario de la fecha de nacimiento: hasta hoy y 120 años atrás; abre en la edad mínima. */
+function birthDateRange(now: Date) {
+  const ago = (years: number) =>
+    new Date(Date.UTC(now.getUTCFullYear() - years, now.getUTCMonth(), now.getUTCDate()))
+      .toISOString()
+      .slice(0, 10);
+  return { min: ago(120), max: ago(0), startAt: ago(MIN_STUDENT_AGE).slice(0, 7) };
 }
 
 /** Qué paso pregunta cada campo que puede rechazar el servidor. */
@@ -125,6 +134,7 @@ export default function RegistrationContent({
     setValues((prev) => ({ ...prev, [key]: value }));
 
   const age = ageFromIso(values.birthDate);
+  const birthRange = useMemo(() => birthDateRange(new Date()), []);
   const isMinor = age !== null && age < 18;
   const given = values.givenName.trim();
 
@@ -246,12 +256,15 @@ export default function RegistrationContent({
             : null,
       field: () => (
         <FormField label={t('birthDate')} name="birthDate" required hint={t('birthDateHint')}>
-          <FormInput
+          {/* Fluxus 0.25 (pedido 12): se escribe o se salta a mes y año; abre en la edad mínima. */}
+          <FormDate
             name="birthDate"
-            type="date"
             autoComplete="bday"
+            min={birthRange.min}
+            max={birthRange.max}
+            startAt={birthRange.startAt}
             value={values.birthDate}
-            onChange={(e) => set('birthDate', e.target.value)}
+            onChange={(value) => set('birthDate', value)}
           />
         </FormField>
       ),

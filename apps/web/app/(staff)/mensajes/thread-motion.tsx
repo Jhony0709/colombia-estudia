@@ -2,12 +2,21 @@
 
 /**
  * Entrada de las burbujas del chat (5/11): lo que ya estaba al abrir aparece quieto; lo que
- * llega después entra con un resorte corto desde su lado. Con movimiento reducido, solo fundido.
+ * llega después entra desde su lado. Desde la fase 6 de plan/14-fluxus-web.md es `staggerIn` de
+ * Fluxus, que con movimiento reducido no anima.
  */
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion } from 'motion/react';
-import { useMotionReduced } from '@/lib/motion/use-motion-reduced';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { staggerIn } from '@fluxus-ui/core/base';
+import { cn } from '@/lib/utils';
 
 const OpenedContext = createContext<{ current: boolean }>({ current: false });
 
@@ -34,20 +43,17 @@ export function ThreadItem({
 }) {
   const opened = useContext(OpenedContext);
   const [isNew] = useState(() => opened.current);
-  const reduced = useMotionReduced();
+  const item = useRef<HTMLLIElement>(null);
+  // Antes de pintar: sin esto la burbuja se ve un fotograma en su sitio y luego salta.
+  useLayoutEffect(() => {
+    if (isNew && item.current) void staggerIn([item.current], { fromY: 16, fromScale: 0.96 });
+  }, [isNew]);
   return (
-    <motion.li
-      className={className}
-      style={{ transformOrigin: inbound ? 'bottom left' : 'bottom right' }}
-      initial={isNew ? (reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }) : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
-        reduced
-          ? { duration: 0.15 }
-          : { type: 'spring', stiffness: 420, damping: 30, mass: 0.7, opacity: { duration: 0.2 } }
-      }
+    <li
+      ref={item}
+      className={cn(inbound ? 'origin-bottom-left' : 'origin-bottom-right', className)}
     >
       {children}
-    </motion.li>
+    </li>
   );
 }

@@ -35,6 +35,8 @@ export interface SubmissionRow {
   status: SubmissionStatusFilter;
   studentId: string;
   studentName: string;
+  /** La matrícula de quien entregó: su nombre lleva a ella (7/12). */
+  enrollmentId: string;
   cohortId: string;
   cohortCode: string;
   lessonId: string;
@@ -158,7 +160,7 @@ export async function listSubmissions({
       reviewedAt: true,
       reviewedBy: { select: { givenName: true, familyName: true } },
       enrollment: {
-        select: { student: { select: { id: true, givenName: true, familyName: true } } },
+        select: { id: true, student: { select: { id: true, givenName: true, familyName: true } } },
       },
       assignment: {
         select: {
@@ -174,6 +176,7 @@ export async function listSubmissions({
     status: r.status as SubmissionStatusFilter,
     studentId: r.enrollment.student.id,
     studentName: fullName(r.enrollment.student),
+    enrollmentId: r.enrollment.id,
     cohortId: r.assignment.cohortId,
     cohortCode: r.assignment.cohort.code,
     lessonId: r.assignment.lesson.id,
@@ -210,7 +213,7 @@ export async function getSubmission({
       reviewedBy: { select: { givenName: true, familyName: true } },
       file: { select: { providerRef: true, status: true } },
       enrollment: {
-        select: { student: { select: { id: true, givenName: true, familyName: true } } },
+        select: { id: true, student: { select: { id: true, givenName: true, familyName: true } } },
       },
       assignment: {
         select: {
@@ -241,6 +244,7 @@ export async function getSubmission({
     status: r.status as SubmissionStatusFilter,
     studentId: r.enrollment.student.id,
     studentName: fullName(r.enrollment.student),
+    enrollmentId: r.enrollment.id,
     cohortId: r.assignment.cohortId,
     cohortCode: r.assignment.cohort.code,
     lessonId: r.assignment.lesson.id,

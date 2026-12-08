@@ -27,11 +27,21 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useFormatter } from 'next-intl';
-import { Clock, EyeOff, Eye, CircleCheck, Circle, ArrowRight, RotateCcw } from 'lucide-react';
+import {
+  Clock,
+  EyeOff,
+  Eye,
+  CircleCheck,
+  Circle,
+  ArrowRight,
+  RotateCcw,
+} from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Dialog, DialogClose } from '@/components/organisms/dialog';
 import { Alert } from '@/components/atoms/alert';
-import { Badge } from '@/components/atoms/badge';
+import { Input } from '@/components/atoms/input';
+import { Badge } from '@fluxus-ui/ui/markup';
+import { Checkbox, RadioGroup } from '@fluxus-ui/ui/react';
 import { CountUp, ResultMoment } from '@/components/atoms/motion';
 import { ProgressBar } from '@/components/atoms/progress-bar';
 import { StickyActionBar } from '@/components/organisms/sticky-action-bar';
@@ -692,9 +702,6 @@ function Timer({
 
 // ─────────────────────────── una pregunta ───────────────────────────
 
-const CONTROL =
-  'border-border text-accent-base size-5 shrink-0 cursor-pointer accent-[var(--accent-base)]';
-
 function Question({
   question: q,
   index,
@@ -763,64 +770,57 @@ function Question({
           <label htmlFor={`${id}-text`} className="sr-only">
             {t('yourAnswer')}
           </label>
-          <input
+          <Input
             id={`${id}-text`}
-            type="text"
             value={typeof value === 'string' ? value : ''}
             readOnly={readOnly}
             onChange={(e) => onChange?.(e.target.value, true)}
             autoComplete="off"
-            className="rounded-control border-border bg-surface-sunken text-text type-body min-h-touch focus:border-accent-base w-full border px-3 py-2"
           />
         </div>
       ) : (
-        <ul className="mt-3 space-y-2">
-          {options.map((opt) => {
-            const optionId = `${id}-${opt.code}`;
-            const checked =
-              q.type === 'multiple_choice'
-                ? Array.isArray(value) && value.includes(opt.code)
-                : value === opt.code;
-            return (
-              <li key={opt.code}>
-                {/* El texto de la etiqueta es HTML ya saneado (`textHtml`, 27/9) dentro del
-                    `<span>`; el linter no ve texto y avisa, pero el `<label>` sí lo tiene. */}
-                {/* eslint-disable-next-line jsx-a11y/label-has-associated-control */}
-                <label
-                  htmlFor={optionId}
-                  className={cn(
-                    'rounded-control min-h-touch duration-fast ease-standard flex cursor-pointer items-center gap-3 border px-3 py-2 transition-colors',
-                    checked
-                      ? 'border-accent-base bg-surface-sunken'
-                      : 'border-border-muted hover:border-border hover:bg-surface-sunken'
-                  )}
-                >
-                  <input
-                    id={optionId}
-                    type={q.type === 'multiple_choice' ? 'checkbox' : 'radio'}
+        // Cada opción es una tarjeta (`.alba-options`, globals.css); el texto es HTML ya saneado (`textHtml`, 27/9).
+        <div className="alba-options mt-3">
+          {q.type === 'multiple_choice' ? (
+            <div className="grid gap-2">
+              {options.map((opt) => {
+                const chosen = Array.isArray(value) ? value : [];
+                return (
+                  <Checkbox
+                    key={opt.code}
                     name={`${id}-${q.code}`}
                     value={opt.code}
-                    checked={checked}
-                    readOnly={readOnly}
+                    checked={chosen.includes(opt.code)}
                     onChange={() => {
                       if (!onChange) return;
-                      if (q.type === 'multiple_choice') {
-                        const set = new Set(Array.isArray(value) ? value : []);
-                        if (set.has(opt.code)) set.delete(opt.code);
-                        else set.add(opt.code);
-                        onChange([...set]);
-                      } else {
-                        onChange(opt.code);
-                      }
+                      const set = new Set(chosen);
+                      if (set.has(opt.code)) set.delete(opt.code);
+                      else set.add(opt.code);
+                      onChange([...set]);
                     }}
-                    className={CONTROL}
-                  />
+                  >
+                    <span
+                      className="type-body"
+                      dangerouslySetInnerHTML={{ __html: opt.textHtml }}
+                    />
+                  </Checkbox>
+                );
+              })}
+            </div>
+          ) : (
+            <RadioGroup
+              name={`${id}-${q.code}`}
+              value={typeof value === 'string' ? value : ''}
+              onChange={(next) => onChange?.(next)}
+              options={options.map((opt) => ({
+                value: opt.code,
+                label: (
                   <span className="type-body" dangerouslySetInnerHTML={{ __html: opt.textHtml }} />
-                </label>
-              </li>
-            );
-          })}
-        </ul>
+                ),
+              }))}
+            />
+          )}
+        </div>
       )}
 
       {review && q.feedbackHtml && (
@@ -909,7 +909,7 @@ function AttemptReview({ attempt }: { attempt: AttemptView }) {
                 <>
                   {' '}
                   <span className="motion-enter motion-order-2 inline-block">
-                    <Badge variant="success">{t('result.passed')}</Badge>
+                    <Badge tone="success">{t('result.passed')}</Badge>
                   </span>
                 </>
               )}

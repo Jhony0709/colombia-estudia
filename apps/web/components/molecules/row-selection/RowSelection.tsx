@@ -8,6 +8,7 @@
  */
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 interface RowSelectionValue {
   selected: ReadonlySet<string>;
@@ -53,21 +54,12 @@ export function useRowSelection(): RowSelectionValue {
   return ctx;
 }
 
-const BOX =
-  'border-border text-accent-base focus-visible:outline-focus size-5 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]';
-
 /** Casilla de una fila. `label` es el nombre de la persona/cosa: «Seleccionar Ana Pérez». */
 export function SelectRowCell({ id, label }: { id: string; label: string }) {
   const { isSelected, toggle } = useRowSelection();
   return (
     <span className="min-h-touch min-w-touch -m-2 inline-flex items-center justify-center p-2">
-      <input
-        type="checkbox"
-        className={BOX}
-        checked={isSelected(id)}
-        onChange={() => toggle(id)}
-        aria-label={label}
-      />
+      <Checkbox checked={isSelected(id)} onChange={() => toggle(id)} aria-label={label} />
     </span>
   );
 }
@@ -80,13 +72,9 @@ export function SelectAllCell({ ids, label }: { ids: string[]; label: string }) 
   const some = count > 0 && !all;
   return (
     <span className="min-h-touch min-w-touch -m-2 inline-flex items-center justify-center p-2">
-      <input
-        type="checkbox"
-        className={BOX}
+      <Checkbox
         checked={all}
-        ref={(el) => {
-          if (el) el.indeterminate = some;
-        }}
+        indeterminate={some}
         onChange={() => setMany(ids, !all)}
         aria-label={label}
       />

@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, Award, CircleCheck } from 'lucide-react';
+import { ArrowRight, Award, CircleCheck } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { BrandWave } from '@/components/atoms/brand-wave';
 

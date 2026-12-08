@@ -15,6 +15,7 @@ const schema = z.object({
   clarity: score,
   support: score.nullable(),
   comment: z.string().trim().max(FEEDBACK_COMMENT_MAX).nullable(),
+  publishConsent: z.boolean().optional(),
 });
 type Input = z.infer<typeof schema>;
 

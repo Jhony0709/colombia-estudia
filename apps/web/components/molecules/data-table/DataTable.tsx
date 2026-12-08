@@ -7,10 +7,12 @@
  * horizontal scroll container so a dense table reflows at 320 px without pushing the page
  * sideways. The container is focusable and labelled, because a scrollable region that only
  * a mouse can reach is not reachable (WCAG 2.1.1).
+ *
+ * Desde la fase 6 de plan/14-fluxus-web.md es el `DataTable` de Fluxus con la API de ALBA.
  */
 
 import type { ReactNode } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { DataTable as FxDataTable } from '@fluxus-ui/ui/react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -45,15 +47,13 @@ export interface DataTableColumn<T> {
   /**
    * Se oculta por debajo de ese ancho (4/10): en el teléfono la tabla enseña lo que identifica
    * la fila y lo que se hace con ella; el resto vive en la ficha. Nunca la primera columna.
+   * Desde la fase 6 mide la tabla, no la ventana (`HIDE_BELOW`).
    */
   hideBelow?: 'sm' | 'md' | 'lg';
 }
 
-const HIDE_BELOW = {
-  sm: 'hidden sm:table-cell',
-  md: 'hidden md:table-cell',
-  lg: 'hidden lg:table-cell',
-} as const;
+/** Ancho de la tabla, en rem, por debajo del cual se oculta: `md` a 768 px sin columna lateral, `lg` en un portátil. */
+const HIDE_BELOW = { sm: 24, md: 32, lg: 48 } as const;
 
 export interface DataTableProps<T> {
   /** Describes the table for someone who cannot see it. Not decorative. */
@@ -97,107 +97,56 @@ export function DataTable<T>({
   expandable,
   align = 'top',
 }: DataTableProps<T>) {
-  const alignClass = align === 'middle' ? 'align-middle' : 'align-top';
   if (rows.length === 0) {
     return <>{empty}</>;
   }
 
+  const byKey = new Map(rows.map((row) => [rowKey(row), row]));
+  const expanded = expandable ? rows.filter(expandable.isExpanded).map(rowKey) : undefined;
+
   return (
-    // El contenedor con scroll tiene que poder recibir foco de teclado: si no, quien
-    // navega con teclado no puede desplazar la tabla (WCAG 2.1.1, y es exactamente lo
-    // que exige la regla `scrollable-region-focusable` de axe, que corre en pa11y).
-    // `jsx-a11y/no-noninteractive-tabindex` no conoce este caso —su lista blanca solo
-    // trae `tabpanel`—, asi que la regla se desactiva aqui y solo aqui. Quitar el
-    // tabIndex callaria al linter a cambio de romper el acceso por teclado.
-    <div
-      role="region"
-      aria-label={caption}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
+    <FxDataTable
+      caption={<span className="sr-only">{caption}</span>}
+      columns={columns.map((column) => ({
+        key: column.key,
+        header: column.header,
+        headerLabel: column.headerLabel,
+        narrow: column.narrow,
+        hideBelow: column.hideBelow && HIDE_BELOW[column.hideBelow],
+      }))}
+      rows={rows.map((row) => ({
+        key: rowKey(row),
+        cells: Object.fromEntries(
+          columns.map((column) => [
+            column.key,
+            column.numeric ? (
+              <span className="type-data">{column.cell(row)}</span>
+            ) : (
+              column.cell(row)
+            ),
+          ])
+        ),
+      }))}
+      density={compactRows ? 'compact' : 'comfortable'}
+      valign={align}
+      {...(expandable && {
+        expand: (row) => expandable.content(byKey.get(row.key) as T),
+        expandLabel: (row, open) => expandable.label(byKey.get(row.key) as T, open),
+        expanded,
+        // Fluxus da la lista nueva; ALBA avisa de la fila que cambió.
+        onExpandedChange: (keys) => {
+          const changed = [
+            ...keys.filter((k) => !expanded?.includes(k)),
+            ...(expanded ?? []).filter((k) => !keys.includes(k)),
+          ];
+          for (const key of changed) expandable.onToggle(byKey.get(key) as T);
+        },
+      })}
+      // ALBA parte las celdas (Fluxus no) salvo las estrechas; sin tarjeta con `plain`, con sombra si la hay.
       className={cn(
-        'overflow-x-auto',
-        !plain &&
-          'bg-surface-base border-border-muted rounded-card elevation-resting border px-5 py-1'
+        '[&_td:not([data-narrow])]:whitespace-normal',
+        plain ? 'rounded-none border-0 bg-transparent' : 'elevation-resting'
       )}
-    >
-      <table className="w-full border-collapse text-left">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr className="border-border border-b">
-            {expandable && (
-              <th scope="col" className="w-px px-2 py-3 first:pl-0">
-                <span className="sr-only">{caption}</span>
-              </th>
-            )}
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                scope="col"
-                aria-label={column.headerLabel}
-                className={cn(
-                  'type-overline text-text-muted px-2 py-3 uppercase first:pl-0 last:pr-0',
-                  column.narrow && 'w-px whitespace-nowrap',
-                  column.hideBelow && HIDE_BELOW[column.hideBelow]
-                )}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const key = rowKey(row);
-            const expanded = expandable ? expandable.isExpanded(row) : false;
-            const childId = `${key}-expanded`;
-            return [
-              <tr key={key} className={cn('border-border', alignClass, !expanded && 'border-b')}>
-                {expandable && (
-                  <td className={cn('w-px px-2 first:pl-0', compactRows ? 'py-1' : 'py-2')}>
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      aria-controls={expanded ? childId : undefined}
-                      onClick={() => expandable.onToggle(row)}
-                      className="text-text-muted hover:bg-surface-sunken hover:text-text rounded-control min-h-touch min-w-touch inline-flex items-center justify-center"
-                    >
-                      {expanded ? (
-                        <ChevronDown className="size-4" aria-hidden="true" />
-                      ) : (
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                      )}
-                      <span className="sr-only">{expandable.label(row, expanded)}</span>
-                    </button>
-                  </td>
-                )}
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={cn(
-                      'text-text px-2 first:pl-0 last:pr-0',
-                      compactRows ? 'py-2' : 'py-3',
-                      column.numeric ? 'type-data' : 'type-body',
-                      column.narrow && 'w-px whitespace-nowrap',
-                      column.hideBelow && HIDE_BELOW[column.hideBelow]
-                    )}
-                  >
-                    {column.cell(row)}
-                  </td>
-                ))}
-              </tr>,
-              expandable && expanded ? (
-                // La fila hija: a todo lo ancho, con fondo hundido para que se lea como
-                // «lo de dentro» de la fila de arriba y no como una fila más.
-                <tr key={childId} id={childId} className="border-border border-b">
-                  <td colSpan={columns.length + 1} className="bg-surface-canvas px-3 py-4">
-                    {expandable.content(row)}
-                  </td>
-                </tr>
-              ) : null,
-            ];
-          })}
-        </tbody>
-      </table>
-    </div>
+    />
   );
 }

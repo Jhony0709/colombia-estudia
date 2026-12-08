@@ -17,6 +17,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/atoms/button';
 import { FormField, FormInput } from '@/components/atoms/form-field';
 import { hasOptions, type AnswerKeyDraft, type Question } from './question-model';
+import { Textarea } from '@fluxus-ui/ui/react';
 
 export function AnswerKeyBuilder({
   questions,
@@ -177,12 +178,12 @@ function KeyCard({
           {t('keyFeedback')}
         </label>
         <p className="type-caption text-text-muted max-w-reading">{t('keyFeedbackHint')}</p>
-        <textarea
+        <Textarea
           id={feedbackId}
           rows={2}
           value={entry?.feedback ?? ''}
           onChange={(event) => onSet(correct, event.target.value)}
-          className="border-border bg-surface-sunken text-text type-body rounded-control mt-1 w-full border p-3"
+          className="mt-1"
         />
       </div>
     </div>

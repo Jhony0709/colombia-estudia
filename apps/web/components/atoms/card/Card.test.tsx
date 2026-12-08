@@ -80,7 +80,7 @@ describe('Card', () => {
     );
 
     const card = container.querySelector('section');
-    expect(card).toHaveClass('border');
+    expect(card).toHaveClass('fx-card');
     expect(card).toHaveClass('elevation-resting');
     expect(card?.className).not.toMatch(/elevation-(floating|modal)/);
   });

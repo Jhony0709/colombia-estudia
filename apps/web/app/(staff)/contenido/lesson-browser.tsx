@@ -30,8 +30,8 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { cn } from '@/lib/utils';
@@ -211,9 +211,13 @@ export function LessonBrowser({
 
       {groups.length === 0 ? (
         lessons.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyHint')} />
+          <EmptyState title={t('emptyTitle')} titleAs="p">
+            {t('emptyHint')}
+          </EmptyState>
         ) : (
-          <EmptyState title={t('noMatchesTitle')} description={t('noMatchesHint')} />
+          <EmptyState title={t('noMatchesTitle')} titleAs="p">
+            {t('noMatchesHint')}
+          </EmptyState>
         )
       ) : (
         <DataTable<ModuleGroup>
@@ -330,9 +334,9 @@ function LessonRows({ group }: { group: ModuleGroup }) {
           */
           cell: (lesson) =>
             lesson.latestStatus === null ? (
-              <Badge variant="neutral">{t('statusNone')}</Badge>
+              <Badge tone="neutral">{t('statusNone')}</Badge>
             ) : (
-              <Badge variant={lesson.hasPublished ? 'success' : 'neutral'}>
+              <Badge tone={lesson.hasPublished ? 'success' : 'neutral'}>
                 {t(
                   `status.${lesson.hasPublished && lesson.latestStatus === 'DRAFT' ? 'DRAFT_OVER_PUBLISHED' : lesson.latestStatus}`,
                   { number: lesson.latestNumber ?? 0 }

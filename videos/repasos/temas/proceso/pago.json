@@ -1,0 +1,88 @@
+{
+  "tema": "proceso-pago",
+  "componente": "ALBA",
+  "area": "Pagos",
+  "titulo": "Así pagas tus etapas",
+  "etiqueta": "Cómo funciona",
+  "cierre": "¡Así de fácil!",
+  "siguiente": "Pregúntale a tu asesor",
+  "escenas": [
+    {
+      "id": "s0",
+      "tipo": "portada",
+      "texto": "Así pagas tus etapas en ALBA Futuro Educativo.",
+      "voz": "Así pagas tus etapas en ALBA Futuro Educativo."
+    },
+    {
+      "id": "s1",
+      "tipo": "conceptos",
+      "texto": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "voz": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "titulo": "Cómo se paga",
+      "items": [
+        {
+          "titulo": "Matrícula gratis",
+          "palabra": "matrícula"
+        },
+        {
+          "titulo": "Pagas por etapas",
+          "texto": "Según el último grado que aprobaste",
+          "palabra": "etapas"
+        },
+        {
+          "titulo": "Derechos de grado",
+          "texto": "Al terminar",
+          "palabra": "derechos"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "tipo": "pasos",
+      "texto": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "voz": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "titulo": "Pagar una etapa",
+      "items": [
+        {
+          "titulo": "Entra a la plataforma",
+          "palabra": "entra"
+        },
+        {
+          "titulo": "Pide la siguiente etapa",
+          "texto": "Marca «Quiero pagar en línea»",
+          "palabra": "marca"
+        },
+        {
+          "titulo": "Paga en línea",
+          "texto": "Tarjeta, PSE o Nequi",
+          "palabra": "tarjeta"
+        },
+        {
+          "titulo": "Se habilita sola",
+          "texto": "Cuando se confirma el pago",
+          "palabra": "habilita"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "tipo": "conceptos",
+      "texto": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "voz": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "titulo": "¿Necesitas un plan?",
+      "items": [
+        {
+          "titulo": "Plan de pagos",
+          "texto": "Lo acuerdas con tu asesor",
+          "palabra": "plan"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "tipo": "cierre",
+      "texto": "Cualquier duda, escríbenos por WhatsApp.",
+      "voz": "Cualquier duda, escríbenos por WhatsApp."
+    }
+  ]
+}

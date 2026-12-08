@@ -15,6 +15,7 @@ import { Alert } from '@/components/atoms/alert';
 import { PageSection } from '@/components/templates/page';
 import { apiErrorText } from '@/lib/http/api-error-text';
 import type { WhatsAppSettings } from '@/features/admin/server/whatsapp-settings.service';
+import { Textarea } from '@fluxus-ui/ui/react';
 
 export function WhatsAppForm({ settings }: { settings: WhatsAppSettings }) {
   const t = useTranslations('admin.whatsapp');
@@ -71,14 +72,13 @@ export function WhatsAppForm({ settings }: { settings: WhatsAppSettings }) {
         </FormField>
         <div className="space-y-1.5">
           <Label htmlFor="whatsapp-agents">{t('agents')}</Label>
-          <textarea
+          <Textarea
             id="whatsapp-agents"
             name="agentPhones"
             rows={4}
             value={agents}
             onChange={(e) => setAgents(e.target.value)}
             aria-describedby="whatsapp-agents-hint"
-            className="rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2"
           />
           <p id="whatsapp-agents-hint" className="type-caption text-text-muted m-0">
             {t('agentsHint')}

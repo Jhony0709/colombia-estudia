@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SideNav } from './SideNav';
 import { TooltipProvider } from '@/components/atoms/tooltip';
@@ -87,6 +87,37 @@ describe('SideNav', () => {
   });
 
   describe('el cajón del teléfono', () => {
+    // jsdom no evalúa la consulta de contenedor de Fluxus: se simula el ancho de teléfono mostrando la barra.
+    let narrow: HTMLStyleElement;
+    beforeEach(() => {
+      narrow = document.createElement('style');
+      narrow.textContent = '.fx-shell__bar { display: flex; }';
+      document.head.append(narrow);
+    });
+    afterEach(() => narrow.remove());
+
+    it('pone en la barra lo que espera, con su número, y nada si no espera nada', () => {
+      render(
+        <TooltipProvider>
+          <SideNav
+            institutionName="Colombia Estudia"
+            items={[
+              { href: '/mensajes', label: 'Mensajes', count: 3 },
+              { href: '/solicitudes', label: 'Solicitudes', count: 0 },
+            ]}
+            personName="Ana Gómez"
+            theme="light"
+          />
+        </TooltipProvider>
+      );
+
+      expect(screen.getByRole('link', { name: 'Mensajes: 3 esperando' })).toHaveAttribute(
+        'href',
+        '/mensajes'
+      );
+      expect(screen.queryByRole('link', { name: /Solicitudes:/ })).not.toBeInTheDocument();
+    });
+
     it('no está abierto de entrada', () => {
       renderNav();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -95,7 +126,7 @@ describe('SideNav', () => {
     it('se abre desde el botón y lleva dentro los mismos destinos', async () => {
       renderNav();
 
-      await userEvent.click(screen.getByRole('button', { name: 'Abrir la navegación' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Navegación' }));
 
       const drawer = screen.getByRole('dialog');
       expect(within(drawer).getByRole('link', { name: 'Personas' })).toBeInTheDocument();
@@ -105,13 +136,14 @@ describe('SideNav', () => {
     it('se cierra con Escape y devuelve el foco al botón que lo abrió', async () => {
       renderNav();
 
-      const trigger = screen.getByRole('button', { name: 'Abrir la navegación' });
+      const trigger = screen.getByRole('button', { name: 'Navegación' });
       await userEvent.click(trigger);
       expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-      await userEvent.keyboard('{Escape}');
+      // jsdom no implementa el Escape del `<dialog>`: el navegador lanza `cancel`, que es lo que escucha Fluxus.
+      fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
 
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       expect(trigger).toHaveFocus();
     });
 
@@ -121,12 +153,12 @@ describe('SideNav', () => {
       // `onClick` del `div`, y por eso está aquí.
       renderNav();
 
-      await userEvent.click(screen.getByRole('button', { name: 'Abrir la navegación' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Navegación' }));
       const drawer = screen.getByRole('dialog');
 
       await userEvent.click(within(drawer).getByRole('link', { name: 'Personas' }));
 
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
   });
 });

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Eye, RotateCcw } from 'lucide-react';
+import { Eye, RotateCcw } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Dialog, DialogClose } from '@/components/organisms/dialog';
 import { useToast } from '@/components/organisms/toaster';

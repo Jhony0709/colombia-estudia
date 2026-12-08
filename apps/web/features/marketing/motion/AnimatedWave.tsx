@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, inView } from 'motion';
+import { play, whenVisible } from './animate';
 import { cn } from '@/lib/utils';
 import { isCompact, isIn, markIn, prefersReducedMotion } from './env';
 import { applyFirstFrame, release } from './keyframes';
@@ -37,46 +37,40 @@ export function AnimatedWave({
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    const stop = inView(
-      el,
-      () => {
-        stop();
-        if (isIn(el)) return;
-        if (isCompact()) {
-          markIn(el);
-          return;
-        }
-        const options = {
-          duration: motionTokens.duration.wave,
-          ease: motionTokens.easing.expressive,
-        };
-        if (mode === 'separator') {
-          el.style.opacity = '0.6';
-          el.style.transform = 'scaleX(0.92)';
-          markIn(el);
-          animate(el, { opacity: [0.6, 1], scaleX: [0.92, 1] }, options).then(() => release(el));
-          return;
-        }
-        if (mode === 'draw') {
-          markIn(el);
-          el.querySelectorAll<SVGPathElement>('.alba-wave__stroke').forEach((path, i) => {
-            animate(
-              path,
-              { strokeDashoffset: [1, 0] },
-              { ...options, delay: i * motionTokens.stagger.loose }
-            );
-          });
-          return;
-        }
+    return whenVisible(el, mode === 'separator' ? 0.5 : motionTokens.amount, () => {
+      if (isIn(el)) return;
+      if (isCompact()) {
         markIn(el);
-        el.querySelectorAll<SVGElement>('.alba-wave__trail').forEach((trail) => {
-          applyFirstFrame(trail, { y: [24] });
-          animate(trail, { y: [24, 0] }, options).then(() => release(trail));
+        return;
+      }
+      const options = {
+        duration: motionTokens.duration.wave,
+        ease: motionTokens.easing.expressive,
+      };
+      if (mode === 'separator') {
+        el.style.opacity = '0.6';
+        el.style.transform = 'scaleX(0.92)';
+        markIn(el);
+        play(el, { opacity: [0.6, 1], scaleX: [0.92, 1] }, options).then(() => release(el));
+        return;
+      }
+      if (mode === 'draw') {
+        markIn(el);
+        el.querySelectorAll<SVGPathElement>('.alba-wave__stroke').forEach((path, i) => {
+          play(
+            path,
+            { strokeDashoffset: [1, 0] },
+            { ...options, delay: i * motionTokens.stagger.loose }
+          );
         });
-      },
-      { amount: mode === 'separator' ? 0.5 : motionTokens.amount }
-    );
-    return stop;
+        return;
+      }
+      markIn(el);
+      el.querySelectorAll<SVGElement>('.alba-wave__trail').forEach((trail) => {
+        applyFirstFrame(trail, { y: [24] });
+        play(trail, { y: [24, 0] }, options).then(() => release(trail));
+      });
+    });
   }, [mode]);
 
   return (

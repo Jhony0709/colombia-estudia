@@ -11,6 +11,12 @@ const prisma = {
 const mockSendText = jest.fn();
 
 jest.mock('server-only', () => ({}));
+// Desde el 6/12 los asesores atienden 24/7: lo de fuera de horario se prueba cerrándolo a mano.
+let mockClosed = false;
+jest.mock('@/features/messaging/facts', () => {
+  const actual = jest.requireActual('@/features/messaging/facts');
+  return { ...actual, advisorsOpen: (now: Date) => !mockClosed && actual.advisorsOpen(now) };
+});
 jest.mock('@/lib/db/tenant', () => ({
   get prisma() {
     return prisma;
@@ -115,11 +121,13 @@ describe('runWaitingReminders', () => {
 
 describe('horario de asesores (22/11)', () => {
   it('fuera del horario no manda recordatorios, pero sí cierra lo vencido', async () => {
+    mockClosed = true;
     prisma.conversation.findMany.mockResolvedValue([row(0)]);
     // Domingo 15/11 a las 3 p. m. en Bogotá.
     const report = await runWaitingReminders(new Date('2026-11-15T20:00:00.000Z'));
     expect(report.sent).toBe(0);
     expect(mockSendText).not.toHaveBeenCalled();
     expect(prisma.conversation.updateMany).toHaveBeenCalled();
+    mockClosed = false;
   });
 });

@@ -4,12 +4,12 @@ import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck } from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getModuleFeedbackContext } from '@/features/feedback/server/feedback.service';
 import { listMyPendingRequests } from '@/features/requests/server/requests.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { ModuleFeedbackFlow } from './module-feedback-flow';
 import { PreviewStrip } from '../../../../../preview-strip';
@@ -56,7 +56,8 @@ export default async function ModuleFeedbackPage({
       <Page enter>
         <PageHeader
           back={
-            <Breadcrumb
+            <Breadcrumbs
+              link={Link}
               label={tc('label')}
               items={[
                 { label: tc('home'), href: '/aprender' },

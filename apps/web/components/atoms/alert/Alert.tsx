@@ -7,35 +7,20 @@
  */
 
 import type { ReactNode } from 'react';
-import { CheckCircle, AlertTriangle, XCircle, Info } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Message } from '@fluxus-ui/ui/markup';
+import { CheckCircle, AlertTriangle, XCircle, Info } from '@/components/atoms/icon';
 
 export type AlertSeverity = 'success' | 'warning' | 'error' | 'info';
 
+// El tono de Fluxus y el icono de ALBA: la forma del icono dice la severidad sin depender del color (3/12).
 const severityConfig: Record<
   AlertSeverity,
-  { role: 'alert' | 'status'; bg: string; Icon: typeof Info }
+  { tone: 'success' | 'warning' | 'danger' | 'info'; Icon: typeof Info }
 > = {
-  success: {
-    role: 'status',
-    bg: 'bg-status-success-muted',
-    Icon: CheckCircle,
-  },
-  warning: {
-    role: 'status',
-    bg: 'bg-status-warning-muted',
-    Icon: AlertTriangle,
-  },
-  error: {
-    role: 'alert',
-    bg: 'bg-status-error-muted',
-    Icon: XCircle,
-  },
-  info: {
-    role: 'status',
-    bg: 'bg-status-info-muted',
-    Icon: Info,
-  },
+  success: { tone: 'success', Icon: CheckCircle },
+  warning: { tone: 'warning', Icon: AlertTriangle },
+  error: { tone: 'danger', Icon: XCircle },
+  info: { tone: 'info', Icon: Info },
 };
 
 export interface AlertProps {
@@ -47,26 +32,16 @@ export interface AlertProps {
   className?: string;
 }
 
-/**
- * Alert component for status messages.
- *
- * Features:
- * - Four severity levels: success, warning, error, info
- * - Error uses role="alert" (assertive), others use role="status" (polite)
- * - Icon + text for redundant visual indication (not color alone)
- * - Respects design tokens for colors
- */
+/** `Message` de Fluxus pone el rol: `alert` si es `danger`, `status` en lo demás. */
 export function Alert({ severity, children, className }: AlertProps) {
-  const config = severityConfig[severity];
-  const Icon = config.Icon;
+  const { tone, Icon } = severityConfig[severity];
 
   return (
-    <div
-      role={config.role}
-      className={cn('rounded-card flex gap-3 p-4', config.bg, 'text-text', className)}
-    >
-      <Icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
-      <div className="type-body">{children}</div>
-    </div>
+    <Message tone={tone} className={className}>
+      <div className="flex gap-3">
+        <Icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+        <div className="type-body">{children}</div>
+      </div>
+    </Message>
   );
 }

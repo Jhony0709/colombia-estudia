@@ -7,12 +7,13 @@
 
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { ArrowRight, CircleCheck, Lock, Play } from 'lucide-react';
+import { ArrowRight, CircleCheck, Lock, Play } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 import type { CohortOutline, OutlineModule } from '@/features/learn/server/cohort.service';
 import { workshopStart, type SequencedItem } from '@/features/learn/server/outline';
 import { PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { ProgressBar } from '@/components/atoms/progress-bar';
 import { Button } from '@/components/atoms/button';
 import { CoverImage } from '@/components/atoms/cover-image';
@@ -60,14 +61,13 @@ export async function RouteSection({
   if (gate) {
     return (
       <PageSection title={title} id="ruta">
-        <EmptyState
-          title={t(`gate.${gate.kind}.title`)}
-          description={t(`gate.${gate.kind}.body`, {
+        <EmptyState title={t(`gate.${gate.kind}.title`)} titleAs="p">
+          {t(`gate.${gate.kind}.body`, {
             date:
               'startsOn' in gate ? gate.startsOn : 'accessUntil' in gate ? gate.accessUntil : '',
           })}
-          supportEmail={supportEmail}
-        />
+          <SupportLine email={supportEmail} />
+        </EmptyState>
       </PageSection>
     );
   }
@@ -75,7 +75,9 @@ export async function RouteSection({
   return (
     <PageSection title={title} id="ruta">
       {modules.length === 0 ? (
-        <EmptyState title={t('emptyTitle')} description={t('emptyHint')} />
+        <EmptyState title={t('emptyTitle')} titleAs="p">
+          {t('emptyHint')}
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {shownModules.map((module) => (

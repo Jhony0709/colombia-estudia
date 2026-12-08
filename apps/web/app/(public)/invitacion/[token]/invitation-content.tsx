@@ -10,6 +10,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { Checkbox } from '@fluxus-ui/ui/react';
 import { FormField } from '@/components/atoms/form-field';
 import { FormPasswordInput } from '@/components/atoms/password-input';
 import { Button } from '@/components/atoms/button';
@@ -254,25 +255,21 @@ export default function InvitationContent({
           }}
           className="space-y-4"
         >
-          <label className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={acceptsPolicy}
-              onChange={(e) => setAcceptsPolicy(e.target.checked)}
-              className="border-border text-accent-base focus:ring-accent-base mt-1 h-5 w-5 rounded"
-            />
-            <span className="type-body text-text">
-              {t('acceptPolicy')}{' '}
-              <a
-                href={dataPolicyUrl ?? '/politica-de-datos'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-text-link underline"
-              >
-                {t('viewPolicy')}
-              </a>
-            </span>
-          </label>
+          <Checkbox
+            checked={acceptsPolicy}
+            onChange={(e) => setAcceptsPolicy(e.target.checked)}
+            className="type-body text-text"
+          >
+            {t('acceptPolicy')}{' '}
+            <a
+              href={dataPolicyUrl ?? '/politica-de-datos'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-text-link underline"
+            >
+              {t('viewPolicy')}
+            </a>
+          </Checkbox>
 
           <div className="pt-2">
             <Button type="submit" loading={loading} disabled={!acceptsPolicy} className="w-full">

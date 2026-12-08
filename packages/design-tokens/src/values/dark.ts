@@ -2,16 +2,9 @@
  * Dark theme color values.
  * SSOT: reference/03-ui/tokens.md
  *
- * Rediseño del 18/9, mismo tono (214°) que el claro.
- *
- * `accent.base` **no puede ser el azul de marca (#0047BA) aquí**: sobre un lienzo oscuro da
- * 2.33:1 y un azul marino no se ve. Es el mismo tono subido de luminosidad, con texto oscuro encima, que es como el acento
- * funciona en oscuro.
- *
- * El tema oscuro era el frágil: `border.default / surface.base` daba **3.07 con un mínimo de
- * 3**, a una centésima de fallar. Ahora da 4.87. Holgura mínima del tema: +1.87 (antes +0.07).
+ * Mismo tono que el claro (214°). El acento es el azul claro ALBA, `#60A5FA`, con texto oscuro
+ * encima: el `#2563EB` del claro no se ve sobre un lienzo oscuro.
  */
-
 import type { SemanticColorTokens } from '../contract/semantic-tokens';
 
 export const darkColors: SemanticColorTokens = {
@@ -29,12 +22,12 @@ export const darkColors: SemanticColorTokens = {
     // se usa para deshabilitado, que tiene que seguir siendo legible.
     subtle: '#A2B1C4',
     onAccent: '#08101C',
-    link: '#8FB6F0',
+    link: '#60A5FA',
   },
   accent: {
-    base: '#8FB6F0',
-    hover: '#B0CCF6',
-    active: '#CFE0FA',
+    base: '#60A5FA',
+    hover: '#93C5FD',
+    active: '#BFDBFE',
   },
   border: {
     default: '#7B8CA3',
@@ -57,7 +50,7 @@ export const darkColors: SemanticColorTokens = {
       onBase: '#08101C',
     },
     info: {
-      base: '#8FB6F0',
+      base: '#60A5FA',
       muted: '#12305E',
       onBase: '#08101C',
     },
@@ -73,12 +66,15 @@ export const darkColors: SemanticColorTokens = {
     },
   },
   focus: {
-    ring: '#8FB6F0',
+    ring: '#60A5FA',
   },
   brand: {
     // Los mismos en los dos temas: son la marca, no colores semánticos.
-    yellow: '#F5C400',
+    yellow: '#FBBF24',
     onYellow: '#0C1522',
-    red: '#D72638',
+    navy: '#0D2B5B',
+    onNavy: '#FFFFFF',
+    onNavyMuted: '#BFDBFE',
+    sky: '#60A5FA',
   },
 };

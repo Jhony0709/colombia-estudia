@@ -24,9 +24,11 @@ describe('Button', () => {
   it('un primario deshabilitado deja de llevar el fondo del acento', () => {
     render(<Button disabled>Crear</Button>);
 
+    // El fondo lo apaga `.alba-button:is(:disabled, [aria-disabled='true'])` en globals.css.
     const button = screen.getByRole('button', { name: 'Crear' });
-    expect(button).toHaveClass('bg-surface-sunken');
-    expect(button).not.toHaveClass('bg-accent-base');
+    expect(button).toHaveClass('alba-button');
+    expect(button).toHaveAttribute('data-variant', 'primary');
+    expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -38,15 +40,15 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Quitar' });
-    expect(button).toHaveClass('text-text-subtle');
-    expect(button).not.toHaveClass('bg-surface-sunken');
+    expect(button).toHaveAttribute('data-variant', 'ghost');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('cargando también apaga el fondo: no se puede pulsar', () => {
     render(<Button loading>Guardar</Button>);
 
     const button = screen.getByRole('button');
-    expect(button).toHaveClass('bg-surface-sunken');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('aria-busy', 'true');
   });
 
@@ -58,6 +60,11 @@ describe('Button', () => {
   it('renders as button by default', () => {
     render(<Button>Click</Button>);
     expect(screen.getByRole('button')).toBeInTheDocument();
+  });
+
+  it('sin `type` es `submit`, como un botón nativo (Fluxus pondría `button`)', () => {
+    render(<Button>Guardar</Button>);
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
   });
 
   it('is keyboard accessible with Enter', async () => {
@@ -128,7 +135,7 @@ describe('Button', () => {
 
     const link = screen.getByRole('link', { name: /Enlace/ });
     expect(link).toHaveAttribute('aria-busy', 'true');
-    expect(link.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(link.querySelector('.fx-spinner')).toBeInTheDocument();
     expect(link).toHaveTextContent('Enlace');
   });
 
@@ -154,8 +161,8 @@ describe('Button', () => {
     render(<Button loading>Enviando</Button>);
     const button = screen.getByRole('button');
 
-    // Spinner is present (aria-hidden span with animate-spin)
-    const spinner = button.querySelector('.animate-spin');
+    // Spinner is present (the Fluxus one)
+    const spinner = button.querySelector('.fx-spinner');
     expect(spinner).toBeInTheDocument();
 
     // Children are still visible
@@ -175,23 +182,19 @@ describe('Button', () => {
   });
 
   describe('variants', () => {
-    it('primary has bg-accent-base', () => {
-      render(<Button variant="primary">Primary</Button>);
-      expect(screen.getByRole('button')).toHaveClass('bg-accent-base');
+    it('primary is the default and the Fluxus primary', () => {
+      render(<Button>Primary</Button>);
+      expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'primary');
     });
 
-    it('secondary has bg-surface-base and border', () => {
+    it('secondary is the Fluxus secondary', () => {
       render(<Button variant="secondary">Secondary</Button>);
-      const button = screen.getByRole('button');
-      expect(button).toHaveClass('bg-surface-base');
-      expect(button).toHaveClass('border');
+      expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'secondary');
     });
 
-    it('quiet has no background until hover', () => {
+    it('quiet is the Fluxus ghost: no background until hover', () => {
       render(<Button variant="quiet">Quiet</Button>);
-      const button = screen.getByRole('button');
-      expect(button).not.toHaveClass('bg-accent-base');
-      expect(button).not.toHaveClass('bg-surface-base');
+      expect(screen.getByRole('button')).toHaveAttribute('data-variant', 'ghost');
     });
   });
 
@@ -211,11 +214,11 @@ describe('Button', () => {
 
     it('los tamanos se diferencian solo en el relleno', () => {
       const { unmount } = render(<Button size="default">Default</Button>);
-      expect(screen.getByRole('button')).toHaveClass('px-4', 'py-2');
+      expect(screen.getByRole('button')).toHaveClass('px-4');
       unmount();
 
       render(<Button size="lg">Large</Button>);
-      expect(screen.getByRole('button')).toHaveClass('px-6', 'py-3');
+      expect(screen.getByRole('button')).toHaveClass('px-6');
     });
   });
 

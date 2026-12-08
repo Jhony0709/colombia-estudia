@@ -17,7 +17,7 @@ import { Label } from '@/components/atoms/label';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
-import { cn } from '@/lib/utils';
+import { Checkbox, Textarea } from '@fluxus-ui/ui/react';
 
 export interface AccommodationFormValues {
   extraTimeFactor: number;
@@ -91,21 +91,19 @@ export function AccommodationForm({
     label: string;
     hint: string;
   }) => (
-    <div className="flex items-start gap-3">
-      <input
+    <div>
+      <Checkbox
         id={`${id}-${field}`}
-        type="checkbox"
         checked={values[field]}
         onChange={(e) => set(field, e.target.checked)}
         aria-describedby={`${id}-${field}-hint`}
-        className="border-border mt-1 size-5 shrink-0 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]"
-      />
-      <div>
-        <Label htmlFor={`${id}-${field}`}>{label}</Label>
-        <p id={`${id}-${field}-hint`} className="type-caption text-text-muted m-0">
-          {hint}
-        </p>
-      </div>
+        className="type-body-emphasis"
+      >
+        {label}
+      </Checkbox>
+      <p id={`${id}-${field}-hint`} className="type-caption text-text-muted m-0 ps-[1.625rem]">
+        {hint}
+      </p>
     </div>
   );
 
@@ -151,7 +149,7 @@ export function AccommodationForm({
 
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-notes`}>{t('notes')}</Label>
-        <textarea
+        <Textarea
           id={`${id}-notes`}
           name="notes"
           rows={4}
@@ -159,10 +157,6 @@ export function AccommodationForm({
           value={values.notes ?? ''}
           onChange={(e) => set('notes', e.target.value)}
           aria-describedby={`${id}-notes-hint`}
-          className={cn(
-            'rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2',
-            'focus:border-accent-base duration-fast ease-standard transition-colors'
-          )}
         />
         <p id={`${id}-notes-hint`} className="type-caption text-text-muted m-0">
           {t('notesHint')}

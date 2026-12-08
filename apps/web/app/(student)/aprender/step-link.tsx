@@ -5,7 +5,7 @@
 
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import type { StepNeighbour } from '@/features/learn/server/outline';
 

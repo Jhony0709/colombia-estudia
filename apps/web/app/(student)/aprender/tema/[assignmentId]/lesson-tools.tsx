@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Flag, MoreHorizontal, Settings2 } from 'lucide-react';
+import { Flag, MoreHorizontal, Settings2 } from '@/components/atoms/icon';
 import {
   Dropdown,
   DropdownItem,

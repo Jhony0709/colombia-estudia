@@ -16,6 +16,7 @@
  */
 
 import { lexend } from '@/app/fonts/site';
+import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { cn } from '@/lib/utils';
 import { primaryContact } from './contact-links';
@@ -31,6 +32,12 @@ import { ProcessTimeline } from './sections/process-timeline';
 import { ValueStrip } from './sections/value-strip';
 import { Faq, type LandingPrices } from './sections/faq';
 import { FinalCta } from './sections/final-cta';
+import { RouteForm } from './route-form';
+import { GradePicker } from './grade-picker';
+import { Gtm } from './gtm';
+import { Ratings } from './sections/ratings';
+import type { PublicRating } from '@/features/feedback/server/public-rating.service';
+import { gradePickerCopy, routeFormCopy } from './route-form-copy';
 import { SiteFooter } from './sections/site-footer';
 import { FloatingContact } from './sections/floating-contact';
 import { StructuredData } from './structured-data';
@@ -47,12 +54,16 @@ export async function Landing({
   institution,
   signedIn,
   prices,
+  rating = null,
 }: {
   institution: LandingInstitution;
   signedIn: boolean;
   prices: LandingPrices;
+  /** La encuesta de las etapas (6/12); `null` con menos de 10 respuestas. */
+  rating?: PublicRating | null;
 }) {
   const t = await getTranslations('landing');
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   // El mensaje pre-escrito del chat (28/9): el teléfono sigue saliendo de la institución.
   const contact = primaryContact(
     institution.supportPhone,
@@ -70,7 +81,11 @@ export async function Landing({
       <SiteHeader signedIn={signedIn} />
       <StickyHeaderShadow />
       <main id="contenido">
-        <Hero />
+        <Hero
+          modulePrice={prices.modulePrice}
+          rating={rating}
+          picker={<GradePicker contact={contact} copy={await gradePickerCopy()} />}
+        />
         <AdultLearning />
         <WaveSeparator from="white" to="tint" variant="fall" accent="blue" origin="left" />
         <Programs contact={contact} />
@@ -79,13 +94,26 @@ export async function Landing({
         <WaveSeparator from="navy" to="white" variant="fall" accent="blue" origin="left" />
         <ProcessTimeline />
         <ValueStrip />
+        {rating && <Ratings rating={rating} />}
         <Faq contact={contact} prices={prices} />
-        <FinalCta contact={contact} signedIn={signedIn} />
+        <FinalCta
+          contact={contact}
+          signedIn={signedIn}
+          form={
+            <RouteForm
+              phone={institution.supportPhone}
+              email={institution.supportEmail}
+              copy={await routeFormCopy()}
+              tone="dark"
+            />
+          }
+        />
       </main>
       <SiteFooter institution={institution} signedIn={signedIn} />
       <FloatingContact contact={contact} />
       <MotionRoot />
-      <StructuredData institution={institution} prices={prices} />
+      <StructuredData institution={institution} prices={prices} rating={rating} />
+      <Gtm nonce={nonce} />
     </div>
   );
 }

@@ -20,6 +20,8 @@ export interface FeedbackInput {
   /** Nulo: no necesitó la atención. */
   support: number | null;
   comment: string | null;
+  /** Autoriza publicar el comentario con su nombre (6/12); sin comentario no cuenta. */
+  publishConsent?: boolean;
 }
 
 export interface ModuleFeedbackContext {
@@ -166,6 +168,7 @@ export async function submitModuleFeedback({
         clarity: input.clarity,
         support: input.support,
         comment,
+        publishConsentAt: input.publishConsent && comment ? now : null,
         createdAt: now,
       },
       select: { id: true, createdAt: true },
@@ -246,6 +249,12 @@ export interface FeedbackEntry {
   /** ISO */
   createdAt: string;
   low: boolean;
+  /** ISO: autorizó publicarla (6/12). */
+  publishConsentAt: string | null;
+  /** La autorización la registró el equipo (llegó por WhatsApp o correo), no la encuesta. */
+  consentByStaff: boolean;
+  /** ISO: está en el sitio. */
+  publishedAt: string | null;
 }
 
 export interface ModuleFeedbackSummary {
@@ -277,6 +286,9 @@ interface FeedbackRow {
   support: number | null;
   comment: string | null;
   createdAt: Date;
+  publishConsentAt: Date | null;
+  publishConsentById: string | null;
+  publishedAt: Date | null;
 }
 
 const average = (values: number[]): number | null =>
@@ -316,6 +328,9 @@ export function summarizeFeedback(
           comment: row.comment,
           createdAt: row.createdAt.toISOString(),
           low,
+          publishConsentAt: row.publishConsentAt?.toISOString() ?? null,
+          consentByStaff: row.publishConsentById !== null,
+          publishedAt: row.publishedAt?.toISOString() ?? null,
         },
       ];
     });
@@ -369,6 +384,9 @@ export async function getCohortFeedback({
         support: true,
         comment: true,
         createdAt: true,
+        publishConsentAt: true,
+        publishConsentById: true,
+        publishedAt: true,
         enrollment: { select: { student: { select: { givenName: true, familyName: true } } } },
       },
     }),

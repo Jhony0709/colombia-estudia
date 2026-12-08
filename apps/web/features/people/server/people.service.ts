@@ -541,7 +541,7 @@ export interface PersonDetail {
     relationship: string;
     hasAccount: boolean;
   }>;
-  wards: Array<{ id: string; name: string; relationship: string }>;
+  wards: Array<{ id: string; code: string; name: string; relationship: string }>;
   /** Ley 1581: fecha de anonimización, si la hubo. La ficha lo dice y no ofrece nada más. */
   anonymizedAt: string | null;
   consents: Array<{

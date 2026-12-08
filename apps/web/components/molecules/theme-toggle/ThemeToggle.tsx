@@ -19,7 +19,7 @@
  * cambiaría hasta recargar, que no es lo que espera nadie que pulsa un botón.
  */
 
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from '@/components/atoms/icon';
 import { useState } from 'react';
 import type { Theme } from '@/lib/theme/theme';
 import { applyTheme, THEME_OPTIONS } from '@/lib/theme/apply-theme';

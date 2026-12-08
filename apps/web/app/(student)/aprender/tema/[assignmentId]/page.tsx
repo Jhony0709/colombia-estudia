@@ -16,13 +16,14 @@ import { getTranslations, getFormatter } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getLessonForStudent, type LessonNeighbour } from '@/features/learn/server/lesson.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { Alert } from '@/components/atoms/alert';
 import { Button } from '@/components/atoms/button';
 import { StickyActionBar } from '@/components/organisms/sticky-action-bar';
 import { Escenas } from '@/components/organisms/escenas';
 import { VisorImagen } from '@/components/organisms/visor-imagen';
-import { ArrowDown, CircleCheck, Target } from 'lucide-react';
+import { ArrowDown, CircleCheck, Target } from '@/components/atoms/icon';
 import { Callout } from '@/components/atoms/callout';
 import { requiredReadingSeconds } from '@colombia-estudia/domain';
 import { EvidenceRecorder } from './evidence-recorder';
@@ -80,7 +81,9 @@ export default async function LessonPage({
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -101,22 +104,22 @@ export default async function LessonPage({
               ? t(`gate.${view.gate.cohort.kind}.title`)
               : t(`lesson.gate.${view.gate.kind}.title`)
           }
-          description={
-            view.gate.kind === 'COHORT'
-              ? t(`gate.${view.gate.cohort.kind}.body`, {
-                  date:
-                    'startsOn' in view.gate.cohort
-                      ? view.gate.cohort.startsOn
-                      : 'accessUntil' in view.gate.cohort
-                        ? view.gate.cohort.accessUntil
-                        : '',
-                })
-              : view.gate.kind === 'BLOCKED'
-                ? t('blockedBy', { title: view.gate.blockedBy })
-                : t(`lesson.gate.${view.gate.kind}.body`)
-          }
-          supportEmail={ctx.institution.supportEmail}
-        />
+          titleAs="p"
+        >
+          {view.gate.kind === 'COHORT'
+            ? t(`gate.${view.gate.cohort.kind}.body`, {
+                date:
+                  'startsOn' in view.gate.cohort
+                    ? view.gate.cohort.startsOn
+                    : 'accessUntil' in view.gate.cohort
+                      ? view.gate.cohort.accessUntil
+                      : '',
+              })
+            : view.gate.kind === 'BLOCKED'
+              ? t('blockedBy', { title: view.gate.blockedBy })
+              : t(`lesson.gate.${view.gate.kind}.body`)}
+          <SupportLine email={ctx.institution.supportEmail} />
+        </EmptyState>
         <p className="type-body">
           <Link
             href="/aprender"

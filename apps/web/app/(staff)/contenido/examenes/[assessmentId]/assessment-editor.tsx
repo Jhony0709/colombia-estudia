@@ -23,7 +23,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { PageHeader } from '@/components/templates/page';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
@@ -47,11 +47,14 @@ import {
   type AnswerKeyDraft,
   type AssessmentDraft,
 } from './question-model';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { pendingChecks, ReadinessPanel, type ReadinessCheck } from '../../readiness-panel';
 import { PublishedLine } from '../../published-line';
 import { EditorLayout } from '../../editor-layout';
 import type { AssessmentReadiness } from '@/features/content/server/readiness.service';
+import { Select } from '@fluxus-ui/ui/react';
+import { Input } from '@/components/atoms/input';
 
 interface Issue {
   rule?: string;
@@ -393,7 +396,8 @@ export function AssessmentEditor({
         overline={`${header.code} · ${header.kindLabel}`}
         title={header.title}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },
@@ -424,7 +428,7 @@ export function AssessmentEditor({
       />
 
       <div className="-mt-6 flex flex-wrap items-center gap-3">
-        <Badge variant={header.hasPublished ? 'info' : 'neutral'}>
+        <Badge tone={header.hasPublished ? 'info' : 'neutral'}>
           {t('versionLine', { number: header.number })}
         </Badge>
         <p role="status" className="type-caption text-text-muted">
@@ -652,14 +656,14 @@ function NumberField({
   return (
     <label className="type-label text-text block">
       {label}
-      <input
+      <Input
         type="number"
         inputMode="numeric"
         min={min}
         max={max}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="border-border bg-surface-base text-text type-body min-h-touch rounded-control mt-1 block border px-3"
+        className="mt-1 w-40"
       />
     </label>
   );
@@ -679,17 +683,17 @@ function SelectField({
   return (
     <label className="type-label text-text block">
       {label}
-      <select
+      <Select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="border-border bg-surface-base text-text type-body min-h-touch rounded-control mt-1 block border px-3"
+        className="mt-1 w-fit"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

@@ -22,6 +22,7 @@ import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { PageSection } from '@/components/templates/page';
 import { apiErrorText } from '@/lib/http/api-error-text';
+import { Input } from '@/components/atoms/input';
 
 /**
  * Las fechas llegan **ya formateadas desde el servidor**, y no como ISO para formatear aquí.
@@ -166,12 +167,12 @@ export function PersonInvitation({
           {/* Un `input` de solo lectura y no un `<p>`: se selecciona entero con un clic, se
               copia con el teclado y un lector de pantalla lo lee como un valor, no como
               prosa. */}
-          <input
+          <Input
             readOnly
             value={fresh.inviteUrl}
             aria-label={t('linkLabel')}
             onFocus={(event) => event.target.select()}
-            className="border-border bg-surface-base text-text type-caption rounded-control w-full border p-2 font-mono"
+            className="type-caption font-mono"
           />
 
           <div className="flex flex-wrap items-center gap-3">

@@ -17,7 +17,7 @@ import { Button } from '@/components/atoms/button';
 import { Page, PageHeader } from '@/components/templates/page';
 import { PageHelp } from '@/components/organisms/page-help';
 import { ProgramsManager } from './programs-manager';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Programas' };
 
@@ -37,7 +37,8 @@ export default async function ProgramsPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('programs') }]}
           />

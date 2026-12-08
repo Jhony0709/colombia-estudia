@@ -17,10 +17,11 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
-import { Info } from 'lucide-react';
+import { Info } from '@/components/atoms/icon';
 import { Label } from '../label';
 import { Tooltip } from '../tooltip';
 import { Input, type InputProps } from '../input';
+import { DatePicker, Select as FxSelect, Textarea as FxTextarea } from '@fluxus-ui/ui/react';
 import { cn } from '@/lib/utils';
 
 // ─────────────────────────── Context ───────────────────────────
@@ -187,7 +188,10 @@ FormInput.displayName = 'FormInput';
 
 // ─────────────────────────── FormSelect ───────────────────────────
 
-export interface FormSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> {
+export interface FormSelectProps extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  'id' | 'size'
+> {
   /** Field name (for form submission) */
   name: string;
   /** Options to render */
@@ -201,26 +205,14 @@ export interface FormSelectProps extends Omit<SelectHTMLAttributes<HTMLSelectEle
  * autofill already knows. Same wiring as FormInput (id, describedby, invalid, required).
  */
 export const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
-  ({ name, className, children, ...props }, ref) => {
-    const fieldProps = useFormField();
-    const { hasError, ...aria } = fieldProps;
+  ({ name, children, ...props }, ref) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { hasError, ...aria } = useFormField();
 
     return (
-      <select
-        ref={ref}
-        name={name}
-        {...aria}
-        {...props}
-        className={cn(
-          'rounded-control bg-surface-sunken w-full border px-3 py-2',
-          'type-body text-text min-h-touch',
-          'duration-fast ease-standard transition-colors',
-          hasError ? 'border-status-error-base' : 'border-border',
-          className
-        )}
-      >
+      <FxSelect ref={ref} name={name} {...aria} {...props} size="md">
         {children}
-      </select>
+      </FxSelect>
     );
   }
 );
@@ -240,26 +232,66 @@ export interface FormTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextA
  * el texto: para un párrafo o dos, no para un editor.
  */
 export const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(
-  ({ name, className, ...props }, ref) => {
-    const fieldProps = useFormField();
-    const { hasError, ...aria } = fieldProps;
+  ({ name, ...props }, ref) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { hasError, ...aria } = useFormField();
 
-    return (
-      <textarea
-        ref={ref}
-        name={name}
-        {...aria}
-        {...props}
-        className={cn(
-          'rounded-control bg-surface-sunken w-full border px-3 py-2',
-          'type-body text-text',
-          'duration-fast ease-standard transition-colors',
-          hasError ? 'border-status-error-base' : 'border-border',
-          className
-        )}
-      />
-    );
+    return <FxTextarea ref={ref} name={name} {...aria} {...props} size="md" />;
   }
 );
 
 FormTextarea.displayName = 'FormTextarea';
+
+// ─────────────────────────── FormDate ───────────────────────────
+
+export interface FormDateProps {
+  /** Field name (for form submission): va en un `<input type="hidden">`. */
+  name: string;
+  /** YYYY-MM-DD; `''` es vacío. */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  min?: string;
+  max?: string;
+  /** Sin valor, el mes en que abre el calendario: YYYY-MM-DD o YYYY-MM. */
+  startAt?: string;
+  /** `bday` deja que el navegador la llene (fecha de nacimiento). */
+  autoComplete?: string;
+  disabled?: boolean;
+}
+
+/**
+ * Fecha (fase 6 de plan/14-fluxus-web.md): el `DatePicker` de Fluxus, que se escribe
+ * (dd/mm/aaaa o YYYY-MM-DD) o se elige en el calendario. Si el campo no es obligatorio se
+ * puede borrar con su botón; vaciar el texto también lo vacía.
+ */
+export function FormDate({ value, defaultValue, ...props }: FormDateProps) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { hasError, ...aria } = useFormField();
+
+  return (
+    <DatePicker
+      {...aria}
+      {...props}
+      value={value === undefined ? undefined : value || null}
+      defaultValue={defaultValue || null}
+      locale="es-CO"
+      editable
+      clearable={!aria['aria-required']}
+      placeholder="dd/mm/aaaa"
+      labels={{
+        open: 'Elegir en el calendario',
+        clear: 'Borrar la fecha',
+        previous: 'Mes anterior',
+        next: 'Mes siguiente',
+        month: 'elegir el mes',
+        year: 'elegir el año',
+        previousYear: 'Año anterior',
+        nextYear: 'Año siguiente',
+        previousYears: 'Años anteriores',
+        nextYears: 'Años siguientes',
+      }}
+      size="md"
+    />
+  );
+}

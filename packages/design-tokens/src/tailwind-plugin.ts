@@ -53,10 +53,13 @@ function generateColorVars(colors: SemanticColorTokens): Record<string, string> 
   // Focus
   vars['--focus-ring'] = colors.focus.ring;
 
-  // Brand (decorativo, fuera del contrato de contraste)
+  // Brand: el amarillo es decorativo; el texto sobre amarillo y sobre navy sí está en el contrato.
   vars['--brand-yellow'] = colors.brand.yellow;
   vars['--brand-on-yellow'] = colors.brand.onYellow;
-  vars['--brand-red'] = colors.brand.red;
+  vars['--brand-navy'] = colors.brand.navy;
+  vars['--brand-on-navy'] = colors.brand.onNavy;
+  vars['--brand-on-navy-muted'] = colors.brand.onNavyMuted;
+  vars['--brand-sky'] = colors.brand.sky;
 
   return vars;
 }
@@ -86,6 +89,9 @@ export const designTokensPlugin = plugin(
         cuatro líneas a 30 px en el teléfono, y el h1 no es lo que se lee, es lo que orienta.
     */
     const typographyVars = {
+      // Lexend en los títulos (2/12): `--font-site` lo define apps/web/app/fonts/site.ts. Sin
+      // ella, la familia del producto.
+      '--font-heading': 'var(--font-site, var(--font-sans, ui-sans-serif)), system-ui, sans-serif',
       '--type-display-size': 'clamp(1.5rem, 1.1rem + 1.6vw, 1.875rem)',
       '--type-display-line-height': '1.25',
       '--type-display-weight': '700',
@@ -269,20 +275,27 @@ export const designTokensPlugin = plugin(
     // Typography utility classes
     addUtilities({
       '.type-display': {
+        fontFamily: 'var(--font-heading)',
         letterSpacing: 'var(--type-display-letter-spacing)',
         fontSize: 'var(--type-display-size)',
         lineHeight: 'var(--type-display-line-height)',
         fontWeight: 'var(--type-display-weight)',
       },
       '.type-heading': {
+        fontFamily: 'var(--font-heading)',
         fontSize: 'var(--type-heading-size)',
         lineHeight: 'var(--type-heading-line-height)',
         fontWeight: 'var(--type-heading-weight)',
       },
       '.type-subheading': {
+        fontFamily: 'var(--font-heading)',
         fontSize: 'var(--type-subheading-size)',
         lineHeight: 'var(--type-subheading-line-height)',
         fontWeight: 'var(--type-subheading-weight)',
+      },
+      // Lexend no trae `tnum` (apps/web/app/fonts/sans.ts): una cifra tabular vuelve a Atkinson.
+      '.type-display.tabular-nums, .type-heading.tabular-nums, .type-subheading.tabular-nums': {
+        fontFamily: 'var(--font-sans, ui-sans-serif), system-ui, sans-serif',
       },
       '.type-body': {
         fontSize: 'var(--type-body-size)',
@@ -470,7 +483,10 @@ export const designTokensPlugin = plugin(
         brand: {
           yellow: 'var(--brand-yellow)',
           'on-yellow': 'var(--brand-on-yellow)',
-          red: 'var(--brand-red)',
+          navy: 'var(--brand-navy)',
+          'on-navy': 'var(--brand-on-navy)',
+          'on-navy-muted': 'var(--brand-on-navy-muted)',
+          sky: 'var(--brand-sky)',
         },
       },
       // El eje de familia, que hasta hoy no estaba tokenizado: la app heredaba en

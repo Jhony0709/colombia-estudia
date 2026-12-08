@@ -2,15 +2,17 @@
  * Indicador: un número con su etiqueta y un icono. Solo el valor actual, sin «+12 % vs. mes
  * anterior» (decisión 19/9: sin histórico no hay variación honesta). El número va en rol
  * `data` (dígitos tabulares) y la etiqueta es el nombre accesible del bloque.
+ * Desde el 3/12, sobre `Card` y `Stat` de Fluxus (plan/14-fluxus-web.md); la cifra conserva su tamaño.
  */
 
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/atoms/icon';
 import Link from 'next/link';
+import { Card, Stat } from '@fluxus-ui/ui/markup';
 
 export interface StatCardProps {
   label: string;
   value: number;
-  icon: LucideIcon;
+  icon: IconComponent;
   /** Si el indicador lleva a la lista filtrada que lo explica. */
   href?: string;
   /** Tono del icono; `warning` para lo que pide acción (vencidas, en mora). */
@@ -33,22 +35,20 @@ export function StatCard({ label, value, icon: Icon, href, tone = 'info' }: Stat
       >
         <Icon aria-hidden="true" className="size-5" />
       </span>
-      <span className="min-w-0">
-        <span className="type-caption text-text-muted block">{label}</span>
-        <span className="type-display text-text block tabular-nums">
-          {new Intl.NumberFormat('es-CO').format(value)}
-        </span>
-      </span>
+      <Stat
+        className="min-w-0"
+        label={label}
+        value={new Intl.NumberFormat('es-CO').format(value)}
+      />
     </>
   );
-  const shell =
-    'bg-surface-base border-border-muted rounded-card elevation-resting flex items-center gap-4 border p-3 sm:p-5';
+  // `data-link` es el atributo que la hoja de Fluxus usa para las tarjetas enlace; `LinkCard` es de cliente.
   return href ? (
-    <Link href={href} className={`${shell} hover:bg-surface-sunken transition-colors`}>
+    <Card as={Link} href={href} data-link="" className="stat-card">
       {body}
-    </Link>
+    </Card>
   ) : (
-    <div className={shell}>{body}</div>
+    <Card className="stat-card">{body}</Card>
   );
 }
 

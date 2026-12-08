@@ -3,25 +3,27 @@
  * SSOT: routes.md (§Operaciones), plan/09 §6.
  */
 
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations, getFormatter } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { getAccount } from '@/features/billing/server/billing.service';
+import { conversationsOfPerson } from '@/features/messaging/server/conversations.service';
+import { staffLinks } from '@/lib/nav/staff-links';
 import { currentPriceFor, listProgramPrices } from '@/features/billing/server/prices.service';
 import { listCohortFormOptions } from '@/features/cohorts/server/cohorts.service';
 import { listModuleAccess } from '@/features/cohorts/server/module-access.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 import { Alert } from '@/components/atoms/alert';
-import { Wallet, TriangleAlert, CalendarClock, CircleCheck } from 'lucide-react';
+import { Wallet, TriangleAlert, CalendarClock, CircleCheck } from '@/components/atoms/icon';
 import {
   CreatePlan,
   RegisterPayment,
@@ -32,6 +34,8 @@ import {
 } from './billing-actions';
 
 export const metadata: Metadata = { title: 'Cartera de la matrícula' };
+
+const LINK = 'text-text-link min-h-touch inline-flex items-center underline underline-offset-4';
 
 export default async function EnrollmentBillingPage({
   params,
@@ -50,6 +54,22 @@ export default async function EnrollmentBillingPage({
     getFormatter(),
   ]);
   if (!account) notFound();
+
+  const links = staffLinks(ctx.capabilities);
+  // El chat más reciente de la persona, si quien mira puede abrirlo.
+  const [chat] =
+    (ctx.capabilities.get('cohort.manage')?.length ?? 0) > 0
+      ? await conversationsOfPerson({
+          institutionId: ctx.institution.id,
+          personId: account.student.id,
+        })
+      : [];
+  const enrollmentHref = links.enrollment({
+    cohortId: account.cohort.id,
+    id: account.enrollmentId,
+  });
+  const personHref = links.person(account.student.code);
+  const chatHref = links.chat(chat?.id);
 
   // Los componentes de la ruta, para decir qué abre cada cuota (20/11). Nunca para un menor.
   const access =
@@ -97,7 +117,8 @@ export default async function EnrollmentBillingPage({
             : t('statuses.NO_PLAN')
         }
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -107,12 +128,25 @@ export default async function EnrollmentBillingPage({
           />
         }
         action={
-          <Link
-            href={`/cohortes/${account.cohort.id}/matriculas/${account.enrollmentId}`}
-            className="text-text-link min-h-touch inline-flex items-center underline underline-offset-4"
-          >
-            {t('enrollmentLink')}
-          </Link>
+          // Los saltos de una cartera (7/12): a la matrícula, a la persona y a su chat, cada uno
+          // solo si quien mira puede abrirlo.
+          <div className="flex flex-wrap items-center gap-x-4">
+            {enrollmentHref && (
+              <Link href={enrollmentHref as Route} className={LINK}>
+                {t('enrollmentLink')}
+              </Link>
+            )}
+            {personHref && (
+              <Link href={personHref as Route} className={LINK}>
+                {t('personLink')}
+              </Link>
+            )}
+            {chatHref && (
+              <Link href={chatHref as Route} className={LINK}>
+                {t('chatLink')}
+              </Link>
+            )}
+          </div>
         }
       />
 
@@ -166,7 +200,7 @@ export default async function EnrollmentBillingPage({
               caption={t('installmentsCaption')}
               rows={account.installments}
               rowKey={(i) => i.id}
-              empty={<EmptyState title={t('noInstallments')} description="" />}
+              empty={<EmptyState title={t('noInstallments')} titleAs="p"></EmptyState>}
               columns={[
                 {
                   key: 'position',
@@ -207,7 +241,7 @@ export default async function EnrollmentBillingPage({
                   narrow: true,
                   cell: (i) =>
                     i.overdue ? (
-                      <Badge variant="error">{t('installment.overdue')}</Badge>
+                      <Badge tone="danger">{t('installment.overdue')}</Badge>
                     ) : (
                       <StatusBadge domain="installment" status={i.status} />
                     ),
@@ -239,7 +273,11 @@ export default async function EnrollmentBillingPage({
               caption={t('paymentsCaption')}
               rows={account.payments}
               rowKey={(p) => p.id}
-              empty={<EmptyState title={t('noPayments')} description={t('noPaymentsHint')} />}
+              empty={
+                <EmptyState title={t('noPayments')} titleAs="p">
+                  {t('noPaymentsHint')}
+                </EmptyState>
+              }
               columns={[
                 { key: 'paidAt', header: t('payment.paidAt'), cell: (p) => when(p.paidAt) },
                 {
@@ -274,12 +312,12 @@ export default async function EnrollmentBillingPage({
                   cell: (p) =>
                     p.voidedAt ? (
                       <>
-                        <Badge variant="neutral">{t('payment.voidedBadge')}</Badge>
+                        <Badge tone="neutral">{t('payment.voidedBadge')}</Badge>
                         <span className="type-caption text-text-muted block">{p.voidReason}</span>
                       </>
                     ) : p.confirmedAt ? (
                       <>
-                        <Badge variant="success">{t('payment.confirmedBadge')}</Badge>
+                        <Badge tone="success">{t('payment.confirmedBadge')}</Badge>
                         {p.confirmedByName && (
                           <span className="type-caption text-text-muted block">
                             {p.confirmedByName}
@@ -287,7 +325,7 @@ export default async function EnrollmentBillingPage({
                         )}
                       </>
                     ) : (
-                      <Badge variant="warning">{t('payment.unconfirmedBadge')}</Badge>
+                      <Badge tone="warning">{t('payment.unconfirmedBadge')}</Badge>
                     ),
                 },
                 {
@@ -313,7 +351,7 @@ export default async function EnrollmentBillingPage({
                     <div>
                       <p className="type-body-emphasis m-0">
                         <Badge
-                          variant={
+                          tone={
                             a.status === 'ACTIVE'
                               ? 'warning'
                               : a.status === 'FULFILLED'

@@ -10,14 +10,15 @@ import Link from 'next/link';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { CircleAlert, CircleCheck } from 'lucide-react';
-import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { CircleAlert, CircleCheck } from '@/components/atoms/icon';
+import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { Sheet } from '@/components/organisms/sheet';
 import { apiErrorText } from '@/lib/http/api-error-text';
 import { cn } from '@/lib/utils';
 import type { EnrollmentPreview } from '@/features/cohorts/server/enrollments.service';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 function useEnrollmentMutation() {
   const router = useRouter();
@@ -296,16 +297,13 @@ export function EnrollSheet({
               <ul className="m-0 list-none space-y-1 p-0">
                 {later.map((m) => (
                   <li key={m.id} className="flex items-center gap-2">
-                    <input
+                    <Checkbox
                       id={`unlock-${m.id}`}
-                      type="checkbox"
                       checked={unlock.includes(m.id)}
                       onChange={(e) => toggle(m.id, e.target.checked)}
-                      className="size-5"
-                    />
-                    <label htmlFor={`unlock-${m.id}`} className="type-body text-text">
+                    >
                       {t('moduleOption', { position: m.position, name: m.name })}
-                    </label>
+                    </Checkbox>
                   </li>
                 ))}
               </ul>
@@ -549,11 +547,10 @@ export function EnrollmentActions({
             required
             hint={t('newAccessUntilHint')}
           >
-            <FormInput
+            <FormDate
               name={`accessUntil-${enrollmentId}`}
-              type="date"
               value={accessUntil}
-              onChange={(e) => setAccessUntil(e.target.value)}
+              onChange={setAccessUntil}
             />
           </FormField>
           <div className="flex gap-2">

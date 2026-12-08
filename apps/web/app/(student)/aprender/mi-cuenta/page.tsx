@@ -15,13 +15,14 @@ import { checkReturnedPayment, listOwnAccounts } from '@/features/billing/server
 import { PaymentReturn } from '@/features/billing/components/payment-return';
 import { isBoldConfigured } from '@/lib/billing/bold';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { DataTable } from '@/components/molecules/data-table';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { AccountSummary } from '@/features/billing/components/account-summary';
 import { getPolicy } from '@/features/admin/server/policies.service';
 import { PayButton } from './pay-button';
-import { LockOpen } from 'lucide-react';
+import { LockOpen } from '@/components/atoms/icon';
 
 export const metadata: Metadata = { title: 'Mis pagos' };
 
@@ -70,11 +71,10 @@ export default async function MyAccountPage({
       <PaymentReturn outcome={returned} />
 
       {accounts.length === 0 ? (
-        <EmptyState
-          title={t('empty')}
-          description={t('emptyHint')}
-          supportEmail={ctx.institution.supportEmail}
-        />
+        <EmptyState title={t('empty')} titleAs="p">
+          {t('emptyHint')}
+          <SupportLine email={ctx.institution.supportEmail} />
+        </EmptyState>
       ) : (
         accounts.map((a) => {
           type Installment = (typeof a.installments)[number];
@@ -127,7 +127,7 @@ export default async function MyAccountPage({
                   caption={t('installmentsCaption')}
                   rows={a.installments.filter((i) => i.status !== 'VOID')}
                   rowKey={(i) => i.id}
-                  empty={<EmptyState title={t('noInstallments')} description="" />}
+                  empty={<EmptyState title={t('noInstallments')} titleAs="p"></EmptyState>}
                   columns={[
                     {
                       key: 'position',
@@ -158,9 +158,9 @@ export default async function MyAccountPage({
                       header: t('status'),
                       cell: (i) => (
                         <Badge
-                          variant={
+                          tone={
                             i.overdue
-                              ? 'error'
+                              ? 'danger'
                               : i.status === 'PAID'
                                 ? 'success'
                                 : i.status === 'PARTIALLY_PAID'
@@ -182,7 +182,7 @@ export default async function MyAccountPage({
                     caption={t('paymentsCaption')}
                     rows={a.payments.filter((p) => !p.voidedAt)}
                     rowKey={(p) => p.id}
-                    empty={<EmptyState title={t('noPayments')} description="" />}
+                    empty={<EmptyState title={t('noPayments')} titleAs="p"></EmptyState>}
                     columns={[
                       { key: 'paidAt', header: t('paidAt'), cell: (p) => when(p.paidAt) },
                       {
@@ -202,7 +202,7 @@ export default async function MyAccountPage({
                         key: 'state',
                         header: t('status'),
                         cell: (p) => (
-                          <Badge variant={p.confirmedAt ? 'success' : 'warning'}>
+                          <Badge tone={p.confirmedAt ? 'success' : 'warning'}>
                             {p.confirmedAt ? t('confirmed') : t('processing')}
                           </Badge>
                         ),

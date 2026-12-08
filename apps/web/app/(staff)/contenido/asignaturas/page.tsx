@@ -13,7 +13,8 @@ import { listCurriculum } from '@/features/admin/server/curriculum.service';
 import { Page, PageHeader } from '@/components/templates/page';
 import { PageHelp } from '@/components/organisms/page-help';
 import { SubjectsManager } from './subjects-manager';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 
 export const metadata: Metadata = { title: 'Talleres' };
 
@@ -33,7 +34,8 @@ export default async function SubjectsPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('subjects') }]}
           />

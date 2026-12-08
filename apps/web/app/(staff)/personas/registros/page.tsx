@@ -14,13 +14,16 @@ import {
   REGISTRATION_PERIODS,
   type RegistrationRow,
 } from '@/features/people/server/registrations.service';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { ProgressBar } from '@/components/atoms/progress-bar';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
 import { ProgressSummary } from '../progress-summary';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Registros' };
 
@@ -29,6 +32,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export default async function RegistrationsPage({ searchParams }: { searchParams: SearchParams }) {
   await requireCapability('people.manage');
   const ctx = await getRequestContext();
+  const links = staffLinks(ctx.capabilities);
   const period = parseRegistrationPeriod((await searchParams).dias);
 
   const [funnel, t, tc, format] = await Promise.all([
@@ -43,7 +47,9 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
     <Page wide>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
+            label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },
               { label: tc('people'), href: '/personas' },
@@ -111,11 +117,10 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
         rows={funnel.rows}
         rowKey={(row) => row.personId}
         empty={
-          <EmptyState
-            title={t('empty')}
-            description={t('emptyHint')}
-            supportEmail={ctx.institution.supportEmail}
-          />
+          <EmptyState title={t('empty')} titleAs="p">
+            {t('emptyHint')}
+            <SupportLine email={ctx.institution.supportEmail} />
+          </EmptyState>
         }
         columns={[
           {
@@ -145,7 +150,7 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
             header: t('step'),
             cell: (row) => (
               <Badge
-                variant={
+                tone={
                   row.step === 'enrolled'
                     ? 'success'
                     : row.step === 'registered'
@@ -163,7 +168,7 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
             header: t('intro'),
             cell: (row) =>
               row.intro ? (
-                <ProgressSummary progress={row.intro} />
+                <ProgressSummary progress={row.intro} compact={{ name: row.name }} />
               ) : (
                 <span className="type-caption text-text-muted">{t('noIntro')}</span>
               ),
@@ -174,9 +179,15 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
             header: t('paid'),
             cell: (row) =>
               row.paid ? (
-                <span className="type-caption text-text">
+                <EntityLink
+                  href={links.enrollment({
+                    cohortId: row.paid.cohortId,
+                    id: row.paid.enrollmentId,
+                  })}
+                  className="type-caption"
+                >
                   {row.paid.programName} · {row.paid.cohortCode}
-                </span>
+                </EntityLink>
               ) : (
                 '—'
               ),

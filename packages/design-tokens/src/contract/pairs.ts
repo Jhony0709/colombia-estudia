@@ -59,7 +59,8 @@ export const contrastPairs: ContrastPair[] = [
   ['border.default', 'surface.base', 3],
 
   /*
-    La píldora de estado (`atoms/badge`): el color del estado sobre su propio fondo suave.
+    La píldora de estado (`Badge` de Fluxus desde el 2/12, `state.*.text` sobre `state.*.subtle`):
+    el color del estado sobre su propio fondo suave.
 
     Entra al contrato el 18/9 por la misma razón por la que entró `text.subtle` sobre
     `surface.sunken`: era una combinación que la interfaz usaba y que nadie vigilaba. `warning`
@@ -75,4 +76,6 @@ export const contrastPairs: ContrastPair[] = [
   // El CTA de la web pública (19/9): lo único escrito sobre el amarillo de marca. Entra al
   // contrato porque es texto de verdad, no decoración; 11.15 en los dos temas.
   ['brand.onYellow', 'brand.yellow', 4.5],
+  ['brand.onNavy', 'brand.navy', 4.5],
+  ['brand.onNavyMuted', 'brand.navy', 4.5],
 ];

@@ -26,6 +26,9 @@
       "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": [
         "@colombia-estudia/types",
+        "@fluxus-ui/core",
+        "@fluxus-ui/icons",
+        "@fluxus-ui/react",
         "@tiptap/extension-image",
         "@tiptap/extension-table",
         "@tiptap/extension-task-item",
@@ -60,13 +63,6 @@
     }
   },
   "ignoreDependencies": [
-    "@radix-ui/react-dialog",
-    "@radix-ui/react-dropdown-menu",
-    "@radix-ui/react-select",
-    "@radix-ui/react-tabs",
-    "@radix-ui/react-toast",
-    "@radix-ui/react-tooltip",
-    "@radix-ui/react-visually-hidden",
     "@tanstack/react-query",
     "date-fns-tz",
     "pino-pretty",

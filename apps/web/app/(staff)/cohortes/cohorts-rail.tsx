@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { CalendarClock, History } from 'lucide-react';
+import { CalendarClock, History } from '@/components/atoms/icon';
 import type { UpcomingCohort } from '@/features/cohorts/server/cohorts.service';
 import type { RecentActivity } from '@/lib/audit/recent-activity';
 import { ActivityFeed, RailCard } from '@/components/molecules/rail';

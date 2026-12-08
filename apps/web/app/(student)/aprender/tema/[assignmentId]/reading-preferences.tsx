@@ -10,10 +10,11 @@
  * hay panel y el tema se lee con los valores por defecto, que ya cumplen.
  */
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Checkbox } from '@fluxus-ui/ui/react';
 import { Sheet } from '@/components/organisms/sheet';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/molecules/segmented-control';
 import { applyMotionPreference, type MotionPreference } from '@/lib/motion/preference';
 
 type Size = 'base' | 'lg' | 'xl';
@@ -152,18 +153,14 @@ export function ReadingPreferences({
             applyMotionPreference(next);
           }}
         />
-        <label className="min-h-touch flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={prefs.transcriptOpen}
-            onChange={(event) => update({ transcriptOpen: event.target.checked })}
-            className="border-border mt-1 size-5 cursor-pointer rounded-[4px] border accent-[var(--accent-base)]"
-          />
-          <span className="type-body text-text">
-            {t('transcriptOpen')}
-            <span className="type-caption text-text-muted block">{t('transcriptOpenHint')}</span>
-          </span>
-        </label>
+        <Checkbox
+          checked={prefs.transcriptOpen}
+          onChange={(event) => update({ transcriptOpen: event.target.checked })}
+          className="min-h-touch type-body text-text"
+        >
+          {t('transcriptOpen')}
+          <span className="type-caption text-text-muted block">{t('transcriptOpenHint')}</span>
+        </Checkbox>
       </div>
     </Sheet>
   );
@@ -180,31 +177,13 @@ function Group<T extends string>({
   options: Array<{ value: T; label: string }>;
   onChange: (v: T) => void;
 }) {
-  const id = useId();
+  // El nombre visible es el mismo que lleva el grupo para el lector; en un teléfono las opciones largas parten línea.
   return (
-    <fieldset className="flex flex-wrap items-center gap-2">
-      <legend className="type-caption text-text-muted float-left mr-2">{label}</legend>
-      {options.map((o) => (
-        <label
-          key={o.value}
-          className={cn(
-            'rounded-pill min-h-touch type-label inline-flex cursor-pointer items-center border px-3',
-            value === o.value
-              ? 'border-accent-base bg-surface-sunken text-text'
-              : 'border-border text-text-muted'
-          )}
-        >
-          <input
-            type="radio"
-            name={`${id}-${label}`}
-            value={o.value}
-            checked={value === o.value}
-            onChange={() => onChange(o.value)}
-            className="sr-only"
-          />
-          {o.label}
-        </label>
-      ))}
-    </fieldset>
+    <div className="space-y-1">
+      <span aria-hidden="true" className="type-caption text-text-muted block">
+        {label}
+      </span>
+      <SegmentedControl label={label} value={value} options={options} onChange={onChange} wrap />
+    </div>
   );
 }

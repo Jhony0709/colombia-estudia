@@ -14,7 +14,7 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from '@/components/atoms/icon';
 import { BrandLogo } from '@/components/atoms/brand-logo';
 import {
   Dropdown,

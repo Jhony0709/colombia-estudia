@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { StoryVisual } from '../brand/story-visual';
 import { CtaLink } from '../cta-link';
@@ -37,7 +37,7 @@ export async function Stories({ contact }: { contact: ContactLink }) {
             <ArrowRight aria-hidden="true" className="size-4" />
           </CtaLink>
         </Reveal>
-        <StoryVisual className="mx-auto w-full max-w-[28rem] lg:-mr-10 lg:max-w-none xl:-mr-20" />
+        <StoryVisual className="mx-auto w-full max-w-[16rem] sm:max-w-[28rem] lg:-mr-10 lg:max-w-none xl:-mr-20" />
       </SiteContainer>
     </section>
   );

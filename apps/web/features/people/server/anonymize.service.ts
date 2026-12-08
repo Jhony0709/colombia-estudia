@@ -80,6 +80,11 @@ export async function anonymizePerson({
       where: { personId: person.id },
       data: { whatsappId: null, whatsappAt: null },
     });
+    // Sin nombre no hay opinión que firmar: se retira del sitio y la autorización (6/12).
+    await tx.moduleFeedback.updateMany({
+      where: { enrollment: { studentId: person.id } },
+      data: { publishConsentAt: null, publishConsentById: null, publishedAt: null },
+    });
     await tx.auditLog.create({
       data: {
         institutionId,

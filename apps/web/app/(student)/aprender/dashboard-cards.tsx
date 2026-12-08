@@ -9,7 +9,14 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { ArrowRight, CalendarDays, Clock, MessageCircle, Mail, Target } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock,
+  MessageCircle,
+  Mail,
+  Target,
+} from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/atoms/button';
 import { ProgressBar } from '@/components/atoms/progress-bar';

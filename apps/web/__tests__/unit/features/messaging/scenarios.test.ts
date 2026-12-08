@@ -182,6 +182,8 @@ beforeEach(() => {
   mockAudit.mockReset();
   mockMarkRead.mockClear();
   mockNotify.mockReset();
+  // Los escenarios son del bot (sin él, inbound.service.test.ts).
+  process.env.WHATSAPP_BOT = 'on';
 });
 
 describe('escenarios', () => {
@@ -192,7 +194,7 @@ describe('escenarios', () => {
     expect(replies[0]!.body).toContain('Qué bueno que quieras terminar');
     expect(replies[0]!.body).not.toContain('$');
 
-    expect((await taps('Precios y pagos')).replies[0]!.body).toContain('$890.000');
+    expect((await taps('Precios y pagos')).replies[0]!.body).toContain('$90.000 cada una');
     expect((await taps('Crear mi cuenta')).replies[0]!.body).toContain('politica-de-datos');
     expect((await taps('Sí, autorizo')).replies[0]!.body).toContain('mayor de edad');
     await says('si');
@@ -275,7 +277,7 @@ describe('escenarios', () => {
     await taps('Sí, autorizo');
     // Un botón de un mensaje anterior que no es del formulario: lo saca y responde eso.
     const old = await says('Precios y pagos', 'programas');
-    expect(old.replies[0]!.body).toContain('$890.000');
+    expect(old.replies[0]!.body).toContain('$90.000 cada una');
     expect(store.conv!.intakeKind).toBeNull();
   });
 
@@ -382,7 +384,8 @@ describe('escenarios', () => {
     store.conv!.status = 'CLOSED';
     store.conv!.assignedToId = 'staff-1';
     const r = await says('¿Cuánto dura?');
-    expect(r.replies[0]!.body).toContain('6 meses');
+    expect(r.replies[0]!.body).toContain('terminar en unos 6 meses');
+    expect(r.replies[0]!.body).toContain('Los grados son en julio y en diciembre');
     expect(store.conv!.status).toBe('BOT');
   });
 

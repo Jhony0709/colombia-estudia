@@ -66,6 +66,14 @@ del sistema, así que si la variable no existe nada se rompe. `data` depende de 
 `tnum` de la fuente — verificarla antes de cambiar de familia
 (`apps/web/app/fonts/README.md`).
 
+**Títulos** (`font.heading`, 2/12): Lexend en `display`, `heading` y `subheading`, la letra de la
+marca ALBA; Atkinson en todo lo demás (lectura, controles, cifras), que es donde importan la
+legibilidad y `tnum`. En la web es `--font-heading`, que apunta a la Lexend de
+`apps/web/app/fonts/site.ts` y cae a `--font-sans` si no carga; en la app, `LEXEND` de
+`apps/mobile/src/ui/brand.tsx`. Pesos: 700 en `display`, 600 en `heading` y `subheading`.
+Una cifra en un rol de título lleva `tabular-nums` y entonces vuelve a Atkinson
+(`.type-heading.tabular-nums` y sus pares, en el plugin): Lexend no tiene `tnum`.
+
 **Interlineado**: rampa monótona, el texto grande se aprieta y el pequeño se abre —
 `display` 1.2 · `heading` 1.25 · `subheading` 1.3 · `body` 1.5 · `data` 1.5 ·
 `caption` 1.5 · `label` 1.4 · `overline` 1.4. Ratios, nunca valores absolutos: el
@@ -104,50 +112,48 @@ anotarlos en un comentario es lo que dejó `text.subtle / surface.sunken` en 1.0
 meses. Al añadirlos, `status.success.base` y `status.warning.base` bajaron un escalón en
 claro: daban 4.57 y 4.51 sobre un mínimo de 4.5.
 
-## Marca (19/9)
+## Marca ALBA (2/12)
 
-El manual de marca de Colombia Estudia fija Azul Principal `#0047BA`, Azul Oscuro `#0D2E6E`,
-Amarillo Inspiración `#F5C400`, Rojo Impulso `#D72638`, Gris Claro `#F3F5F8` y la familia
-Lexend. Lo que entra al producto, y lo que no, con el motivo:
+La marca es ALBA Futuro Educativo (tablero aprobado el 5/10, `docs/brand/alba-brand-board.png`);
+el producto la adopta el 2/12 (PRODUCT_DECISIONS.md, «Fluxus también en la web, con la marca
+ALBA»). Sustituye a la paleta de Colombia Estudia del 19/9 (`#0047BA`, `#0D2E6E`, `#F5C400`,
+`#D72638`).
 
-- **`accent.base` claro = `#0047BA`** (8.04 sobre blanco). `hover` `#0052D6`; `active` es el
-  Azul Oscuro `#0D2E6E`. `text.link` va con el acento. Sustituye al `#123B7A` del 18/9.
-- **`status.info` claro = el mismo azul que el acento.** Dos azules casi iguales conviviendo
-  (`#1D4ED8` daba 1.20:1 contra `#0047BA`) era peor que uno; la píldora se distingue del botón
-  por la forma.
-- **`focus.ring` claro = `#0D2E6E`.** El anillo lleva `outline-offset: 3px`, nunca está sobre
-  el botón sino sobre la superficie: lo que se mide es anillo / superficies (12.86 sobre
-  blanco), y por eso puede ser de la familia del acento. El amarillo quedó descartado como
-  anillo: 1.64 sobre blanco.
-- **`surface.canvas` claro = `#F3F5F8`**, el Gris Claro del manual; `surface.sunken` baja a
-  `#EAEEF4` para seguir un escalón por debajo.
-- **El tema oscuro no cambia.** `#0047BA` sobre `#0B1220` da 2.33:1; `#8FB6F0` es el mismo
-  tono (214° frente a 217°) a la luminosidad que el fondo exige.
-- **`brand.yellow` `#F5C400`** entra como token de marca, igual en los dos temas: logo,
-  subrayado corto bajo el título de área (`PageHeader`) y **fondo del CTA de la web pública**
-  (`Button variant="brand"`, solo en `features/marketing`). Lo único que se escribe encima es
-  `brand.onYellow` `#0C1522` (11.15, en el contrato). Nunca texto, icono ni único indicador
-  de estado, y nunca CTA dentro de la app: un botón amarillo ahí se leería como aviso
-  (`warning.muted`, `surface.note` viven en esa familia). `brand.red` `#D72638` es solo del
-  logo y de las formas decorativas de la portada (`brand-shapes.tsx`).
-- **El rojo `#D72638` no entra.** Un error no es un momento de marca y el `#BE1D1D` actual
-  tiene más holgura (5.27 sobre `error.muted`; el del manual daría 4.20 y fallaría).
-- **El logo (19/9)** vive en `apps/web/public/brand/` y se pinta con `atoms/brand-logo`: a
-  color en claro y la variante blanca del manual en oscuro, elegidas por CSS (`only-light` /
-  `only-dark`, dos utilidades del plugin que cubren `.dark` y `.theme-system`). Sin sombra,
-  sin contenedor, sin rotar, como manda el manual. Ojo: los colores del PNG (`#002C80`,
-  `#CC001C`, `#F8BC00`) no son los del manual; ver `docs/brand/README.md`.
-- **Lexend no entra**: Atkinson Hyperlegible Next se queda por `tnum` (decisión 17/9). Lexend
-  es de la marca (logo, web pública), no del producto.
-- **La web pública tiene piel propia** (Jhonny, 19/9): `apps/web/features/marketing/site.css`
-  bajo `.site`, con Lexend y su propia escala, paleta del manual y radios; no sigue estos
-  tokens al pie de la letra porque es la presentación ante un posible alumno. Del plugin usa
-  solo `max-w-site` (1240 px), `theme-light-scope` (siempre clara; hace que `--focus-ring` y
-  `only-*` resuelvan) y `brand.*` para el logo. Comparte lo no negociable: AA, foco visible,
-  44 px, HTML semántico. Dentro del producto `display` sigue en 30 px y el marco en 64rem.
+| Token               | Claro     | Oscuro    | De dónde sale                                                                     |
+| ------------------- | --------- | --------- | --------------------------------------------------------------------------------- |
+| `accent.base`       | `#2563EB` | `#60A5FA` | Azul ALBA; en oscuro, el azul claro del tablero                                   |
+| `accent.hover`      | `#1D4ED8` | `#93C5FD` | Un paso más oscuro en claro (el blanco encima gana contraste)                     |
+| `accent.active`     | `#0D2B5B` | `#BFDBFE` | Navy ALBA                                                                         |
+| `text.link`         | `#1D4ED8` | `#60A5FA` | El azul de `#2563EB` da 4.44 sobre `surface.sunken`: el link sube un paso         |
+| `status.info.base`  | `#1D4ED8` | `#60A5FA` | Lo mismo: `#2563EB` sobre `#DBEAFE` da 4.24                                       |
+| `status.info.muted` | `#DBEAFE` | `#12305E` |                                                                                   |
+| `focus.ring`        | `#0D2B5B` | `#60A5FA` | Navy: misma familia que el acento, otra luminosidad                               |
+| `brand.navy`        | `#0D2B5B` | igual     | Cabeceras de marca y bloques oscuros                                              |
+| `brand.onNavy`      | `#FFFFFF` | igual     | Texto sobre navy (13.87)                                                          |
+| `brand.onNavyMuted` | `#BFDBFE` | igual     | Texto secundario sobre navy (9.76)                                                |
+| `brand.sky`         | `#60A5FA` | igual     | Solo en las olas y formas de la marca                                             |
+| `brand.yellow`      | `#FBBF24` | igual     | Amarillo Sol: logo, subrayado corto bajo el título de área, CTA de la web pública |
+| `brand.onYellow`    | `#0C1522` | igual     | Lo único que se escribe sobre el amarillo (10.98)                                 |
 
-Contrato tras el cambio: 36 pares × 2 temas (el 36.º es `brand.onYellow / brand.yellow`), 0 fallos; holgura mínima en claro +0.53
-(`status.warning.base / status.warning.muted`, 5.03, sin cambio), en oscuro +1.22.
+- **El `#3B82F6` del tablero no entra**: da 3.68:1 sobre blanco (`docs/brand/README.md`).
+- **El amarillo** sigue las reglas del 19/9: nunca texto, icono ni único indicador de estado, y
+  nunca CTA dentro de la app (1.67 sobre blanco).
+- **El rojo deja de ser de marca**: `brand.red` sale del contrato. Los errores siguen con
+  `status.error`.
+- **Los neutros no cambian**: salen del tono 214°, a 7° del azul ALBA (221°), y ya pasan el
+  contrato. `surface.canvas` sigue en `#F3F5F8`, entre el `#F8FAFC` de la portada y el Gris Nube
+  `#E5EAF2` del tablero.
+- **El logo** vive en `apps/web/public/brand/` (`alba-*`, ver `docs/brand/README.md`) y se pinta
+  con `atoms/brand-logo`: a color en claro y blanco en oscuro (`only-light` / `only-dark`).
+- **La web pública tiene piel propia** (19/9): `apps/web/features/marketing/site.css` bajo `.site`,
+  con Lexend y su escala; comparte lo no negociable (AA, foco visible, 44 px, HTML semántico).
+
+Contrato tras el cambio: 38 pares × 2 temas (entran `brand.onNavy / brand.navy` y
+`brand.onNavyMuted / brand.navy`), 0 fallos.
+
+**Historia.** 19/9: paleta del manual de Colombia Estudia (`#0047BA`, Azul Oscuro `#0D2E6E`,
+`#F5C400`, `#D72638`) y Lexend fuera del producto por `tnum`. 2/12: paleta ALBA y Lexend en
+títulos.
 
 ## Tema (18/9)
 
@@ -189,12 +195,14 @@ Añadidos el 8/10 (pedido de Jhonny) para el resultado del cuestionario: `durati
 layout raíz y pone `data-motion="reduced"` en `<html>` desde el servidor, como el tema; la
 misma regla de corte seco de `prefers-reduced-motion` aplica bajo ese atributo.
 
-## Tema nativo (27/11)
+## Tema nativo (27/11; generado desde el 2/12)
 
-La app (`reference/03-ui/movil.md`) usa estos mismos valores con los nombres de Fluxus:
-`apps/mobile/theme/alba.tokens.json`, de donde se genera `apps/mobile/theme/alba.ts`. Los
-colores van en OKLCH y vuelven al hex exacto de `packages/design-tokens/src/values` en los dos
-modos; `apps/mobile/__tests__/theme.test.ts` lo comprueba.
+La app (`reference/03-ui/movil.md`) usa estos mismos valores con los nombres de Fluxus. **La fuente
+es `packages/design-tokens/src/values`**; `pnpm --filter @colombia-estudia/scripts theme:native`
+reescribe los colores de `apps/mobile/theme/alba.tokens.json` (OKLCH que vuelve al mismo hex) y la
+semilla del acento, y `pnpm --filter mobile theme` genera `apps/mobile/theme/alba.ts`.
+`apps/mobile/__tests__/theme.test.ts` comprueba que coinciden. Nadie edita los colores del JSON a
+mano.
 
 | ALBA                                 | Fluxus                                                |
 | ------------------------------------ | ----------------------------------------------------- |
@@ -214,12 +222,45 @@ modos; `apps/mobile/__tests__/theme.test.ts` lo comprueba.
 | `status.error.*`                     | `state.danger.*`                                      |
 
 - Sin sitio en Fluxus, en el mismo tema bajo `app.`: `surface.note`, `status.locked.*` y
-  `brand.*` (`onBase` y `onYellow` se escriben `on-base` y `on-yellow`). `accent.active` no pasa:
+  `brand.*`, en kebab (`onBase` → `on-base`, `onNavyMuted` → `on-navy-muted`). `app.brand.blue`
+  es `accent.base` del claro. `accent.active` no pasa:
   los botones de Fluxus marcan la pulsación con escala.
 - Tipografía: los tamaños de la escala de arriba (13, 14, 16, 18, 24 y 30); pesos 400, 600 y
   700; `label` y `heading` en 600. Radio de tarjeta 16, de control 8; objetivo táctil 44.
 - El validador de Fluxus pasa; avisa de `accent.11` fuera de sRGB en oscuro, un paso derivado
   que ALBA no usa.
+
+## Fluxus en la web (2/12)
+
+Los componentes de Fluxus (`@fluxus-ui/ui`, `plan/14-fluxus-web.md`) pintan con estos mismos
+valores, por la misma cadena que la app:
+
+- **Tema.** `apps/web/app/fluxus/alba.css` se genera desde `apps/mobile/theme/alba.tokens.json`
+  con `pnpm --filter @colombia-estudia/web theme:fluxus` (`apps/web/scripts/fluxus-theme.mjs`,
+  `--check` para comprobar; `__tests__/unit/theme/fluxus-theme.test.ts` falla si no coincide).
+  Orden al cambiar un color: `values/*.ts` → `theme:native` → `pnpm --filter mobile theme` →
+  `theme:fluxus`. Nadie edita `alba.css` a mano.
+- **Modo por atributo, no `light-dark()`.** `tokens-attr.css` y el tema en modo `attribute`: así
+  Fluxus no depende de Safari 17.5. `<html>` lleva `data-fx-theme="alba"` y `data-fx-mode`
+  (`light`, `dark`, o sin atributo con «el tema de mi equipo»), lo mismo que la clase de ALBA
+  (`lib/theme/theme.ts`, `themeFxMode`; `applyTheme` cambia los dos).
+- **Capas y orden.** Todo Fluxus entra por `@import` al principio de `globals.css`:
+  `tokens-attr.css`, `fluxus/alba.css`, `engine.css`, `scales.css` y la hoja de cada componente
+  que ya se use (`spinner.css` va con `button.css`: es el «cargando»). No en `app/layout.tsx`:
+  Next no garantiza el orden entre imports de JavaScript. Tampoco el de las hojas en producción:
+  pone las del paquete antes que las propias, así que una capa nueva de ALBA (como la antigua
+  `alba.base`) quedaría por encima de Fluxus. `__tests__/unit/theme/fluxus-theme.test.ts` vigila
+  el orden de los `@import` y que no haya capas propias fuera de `fx.*`.
+- **Reset de Tailwind.** `@tailwind base` va en `@layer fx.reset.alba`, una subcapa del reset de
+  Fluxus: queda por debajo de todo Fluxus en cualquier orden de hojas (cada hoja de Fluxus declara
+  `fx.reset` primero, y los estilos directos de una capa ganan a sus subcapas). Las utilidades de
+  Tailwind (sin capa) siguen ganando, así que un `className` sobre un componente de Fluxus lo
+  ajusta. No se usa `styles.css` (toda la librería).
+- **Letra.** Fluxus no admite `var()` en `font.sans`: `--fx-font-sans` apunta a `--font-sans`
+  (Atkinson) en `globals.css`.
+- **Alturas.** `--fx-control-h-md` y `--fx-button-h` siguen a `--density-control-height`
+  (`globals.css`), en `<html>` y en cada clase de densidad: 44 px por defecto, 36 en
+  `density-compact`, 48 en `density-comfortable`. `size="sm"` de Fluxus no se usa: baja de 44.
 
 ## Prohibido
 

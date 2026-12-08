@@ -6,12 +6,11 @@
  * emergencia no ocupa sitio al pie de cada tema.
  */
 
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
-import { Label } from '@/components/atoms/label';
-import { FormField, FormSelect } from '@/components/atoms/form-field';
+import { FormField, FormSelect, FormTextarea } from '@/components/atoms/form-field';
 import { Sheet } from '@/components/organisms/sheet';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
@@ -35,7 +34,6 @@ export function ReportProblem({
 }) {
   const t = useTranslations('learn.report');
   const { announce } = useAnnounce();
-  const id = useId();
   const [reason, setReason] = useState<(typeof REASONS)[number]>('CONTENT_ERROR');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
@@ -84,17 +82,15 @@ export function ReportProblem({
               ))}
             </FormSelect>
           </FormField>
-          <div className="space-y-1.5">
-            <Label htmlFor={`${id}-details`}>{t('details')}</Label>
-            <textarea
-              id={`${id}-details`}
+          <FormField label={t('details')} name="details">
+            <FormTextarea
+              name="details"
               rows={3}
               maxLength={1_000}
               value={details}
               onChange={(e) => setDetails(e.target.value)}
-              className="rounded-control border-border bg-surface-sunken text-text type-body focus:border-accent-base w-full border px-3 py-2"
             />
-          </div>
+          </FormField>
           {error && <Alert severity="error">{error}</Alert>}
           <div className="flex gap-2">
             <Button type="submit" loading={busy}>

@@ -13,17 +13,23 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { ArrowRight, ChartColumn, CircleCheck, ClipboardList, History } from 'lucide-react';
+import {
+  ArrowRight,
+  ChartColumn,
+  CircleCheck,
+  ClipboardList,
+  History,
+} from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import {
   getResultsForStudent,
   type ResultsForStudent,
 } from '@/features/learn/server/attempt.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
 import { ExamBulletBar } from '@/components/molecules/charts/ExamBullet';
-import { Badge, type BadgeVariant } from '@/components/atoms/badge';
+import { Badge, type Tone } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { cn } from '@/lib/utils';
 import { WorkshopsDisclosure } from '../workshops-disclosure';
@@ -35,7 +41,7 @@ type Attempt = ResultsForStudent['attempts'][number];
 type Score = ResultsForStudent['scores'][number];
 type ProgramState = ResultsForStudent['programs'][number]['state'];
 
-const STATE_VARIANT: Record<ProgramState, BadgeVariant> = {
+const STATE_VARIANT: Record<ProgramState, Tone> = {
   ACTIVE: 'info',
   COMPLETED: 'success',
   CLOSED: 'neutral',
@@ -55,7 +61,9 @@ export default async function ResultsPage() {
     return (
       <Page>
         <PageHeader title={tr('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -71,15 +79,17 @@ export default async function ResultsPage() {
       <Page enter>
         <PageHeader title={tr('title')} description={tr('description')} />
         <EmptyState
-          icon={ChartColumn}
+          icon={<ChartColumn />}
           title={tr('empty')}
-          description={tr('emptyHint')}
+          titleAs="p"
           action={
             <Button asChild variant="secondary">
               <Link href="/aprender">{tr('goHome')}</Link>
             </Button>
           }
-        />
+        >
+          {tr('emptyHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -155,7 +165,7 @@ export default async function ResultsPage() {
         return (
           <section key={section.cohortId} aria-labelledby={headingId} className="space-y-5">
             <header className="space-y-1">
-              <Badge variant={STATE_VARIANT[section.state]}>{tr(`state.${section.state}`)}</Badge>
+              <Badge tone={STATE_VARIANT[section.state]}>{tr(`state.${section.state}`)}</Badge>
               <h2 id={headingId} className="type-heading text-text m-0 text-balance">
                 {section.programName}
               </h2>

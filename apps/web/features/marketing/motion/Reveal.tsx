@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
-import { animate, inView } from 'motion';
+import { play, whenVisible } from './animate';
 import { cn } from '@/lib/utils';
 import { isIn, markIn, prefersReducedMotion } from './env';
 import { applyFirstFrame, release, revealKeyframes, type RevealVariant } from './keyframes';
@@ -40,23 +40,15 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    const stop = inView(
-      el,
-      () => {
-        stop();
-        if (isIn(el)) return;
-        const frames = revealKeyframes(variant, distance);
-        applyFirstFrame(el, frames);
-        markIn(el);
-        animate(el, frames, {
-          duration,
-          delay,
-          ease: motionTokens.easing.standard,
-        }).then(() => release(el));
-      },
-      { amount: motionTokens.amount }
-    );
-    return stop;
+    return whenVisible(el, motionTokens.amount, () => {
+      if (isIn(el)) return;
+      const frames = revealKeyframes(variant, distance);
+      applyFirstFrame(el, frames);
+      markIn(el);
+      play(el, frames, { duration, delay, ease: motionTokens.easing.standard }).then(() =>
+        release(el)
+      );
+    });
   }, [variant, delay, distance, duration]);
 
   return (

@@ -11,7 +11,7 @@ export interface Facts {
   certificateBusinessDays: number;
   minAge: number;
   months: number;
-  /** Fecha de grado: «por definir» hasta que se agregue a la plataforma. */
+  /** Cuándo son los grados, para «los grados son en …»; nulo, no se dice. */
   graduation: string | null;
 }
 
@@ -23,18 +23,19 @@ export const DEFAULT_FACTS: Facts = {
   certificateBusinessDays: 3,
   minAge: 16,
   months: 6,
-  graduation: null,
+  // Kris, 6/12: julio para quien termina en junio, diciembre para quien termina en noviembre.
+  graduation: 'julio y en diciembre',
 };
 
 /** Pesos colombianos: `$890.000`. */
 export const cop = (n: number) => `$${n.toLocaleString('es-CO')}`;
 
 /**
- * Horario de los asesores (22/11): el bot atiende 24/7; las personas, en este horario de Bogotá.
- * PROPUESTA de Jhonny por confirmar: lunes a sábado, 8:00 a 18:00.
+ * Horario de los asesores, en hora de Bogotá. Desde el 6/12 (Jhonny): todos los días, a toda hora;
+ * antes, lunes a sábado de 8:00 a 18:00. Con esto los avisos fuera de horario no salen.
  */
-export const ADVISOR_HOURS = { days: [1, 2, 3, 4, 5, 6], from: 8, to: 18 };
-export const ADVISOR_HOURS_TEXT = 'de lunes a sábado, de 8:00 a. m. a 6:00 p. m.';
+export const ADVISOR_HOURS = { days: [0, 1, 2, 3, 4, 5, 6], from: 0, to: 24 };
+export const ADVISOR_HOURS_TEXT = 'todos los días, a cualquier hora';
 
 /** ¿Hay asesores en este momento? Bogotá es UTC−5 todo el año (sin horario de verano). */
 export function advisorsOpen(now: Date): boolean {

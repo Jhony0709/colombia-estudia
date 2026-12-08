@@ -292,6 +292,7 @@
         "hint": "PNG, JPG o WebP de hasta {mb} MB. Se ve en «Cursos abiertos», recortada a 16:9.",
         "uploading": "Subiendo la imagen…",
         "remove": "Quitar imagen",
+        "refused": "No se admite:",
         "errors": {
           "type": "Solo se admiten PNG, JPG o WebP.",
           "size": "La imagen pesa más de {mb} MB.",
@@ -422,6 +423,10 @@
     "roleError": "No se pudo cambiar el rol.",
     "add": "Añadir",
     "enrollments": "Matrículas",
+    "chats": {
+      "title": "Chats de WhatsApp",
+      "open": "Chat · último mensaje el {date}"
+    },
     "noEnrollments": "Sin matrículas.",
     "accessUntil": "acceso hasta {date}",
     "openEnrollment": "Ver la matrícula",
@@ -433,6 +438,7 @@
     "noGuardianship": "Sin acudencias registradas.",
     "guardianIs": "{name} es su acudiente ({relationship}).",
     "wardIs": "Es acudiente de {name} ({relationship}).",
+    "wardIsLinked": "Es acudiente de <link>{name}</link> ({relationship}).",
     "consents": "Consentimientos",
     "noConsents": "Sin consentimientos registrados.",
     "consentLine": "Versión {version} · {channel} · firmado por {signedBy} el {date}",
@@ -559,6 +565,7 @@
       "module": "Componente {index} de {total}: {name}",
       "done": "{total, plural, one {Completó el componente} other {Completó los # componentes}}",
       "percent": "{percent} % de los temas",
+      "percentShort": "{percent} %",
       "lastActivity": "Última actividad: {date}",
       "noActivity": "Sin actividad todavía",
       "atRisk": "En riesgo",
@@ -567,8 +574,12 @@
       "manual": "{count, plural, one {# tema marcado a mano o importado} other {# temas marcados a mano o importados}} (aparte)",
       "noLessons": "Sin temas asignados",
       "none": "Sin matrícula",
-      "more": "{count, plural, one {y # matrícula más} other {y # matrículas más}}"
-    }
+      "more": "{count, plural, one {y # matrícula más} other {y # matrículas más}}",
+      "seeMore": "Ver más",
+      "seeMoreOf": "del avance de {name}"
+    },
+    "quickFilters": "Filtros rápidos",
+    "quickAll": "Todas"
   },
   "cohorts": {
     "title": "Cohortes",
@@ -587,6 +598,11 @@
     "accessUntil": "Acceso hasta",
     "accessUntilHint": "Opcional. Si la pones, el acceso de todas las matrículas vence ese día. Si no, cada persona tiene los días de acceso del programa desde que se matricula.",
     "enrollments": "Matrículas",
+    "row": {
+      "average": "Avance {percent} %",
+      "atRisk": "{count, plural, one {# en riesgo} other {# en riesgo}}",
+      "overdue": "{count, plural, one {# con cuota vencida} other {# con cuota vencida}}"
+    },
     "actions": "Acciones",
     "progression": "Progresión",
     "progressionHint": "Lineal obliga a seguir el orden de los temas; libre deja elegir.",
@@ -791,6 +807,9 @@
     "student": "Estudiante",
     "status": "Estado",
     "accessUntil": "Acceso hasta",
+    "progress": "Avance",
+    "billing": "Cartera",
+    "chat": "Ver su chat",
     "actions": "Acciones",
     "minor": "Menor de edad al matricularse",
     "extend": "Prorrogar",
@@ -872,7 +891,8 @@
     "confirm": "Importar",
     "imported": "Listo: {count, plural, one {se importó 1 persona} other {se importaron # personas}} ({created, plural, one {1 nueva} other {# nuevas}}, {reused, plural, one {1 reutilizada} other {# reutilizadas}}).",
     "genericError": "No se pudo completar la acción. Inténtalo otra vez.",
-    "noFileChosen": "Ningún archivo elegido"
+    "noFileChosen": "Ningún archivo elegido",
+    "fileRefused": "No se admite:"
   },
   "notifications": {
     "overline": "Tu cuenta",
@@ -1408,7 +1428,7 @@
       "title": "Tu plan de estudio",
       "body": "Comunícate con un tutor para que te asigne el plan de estudio si estás interesado.",
       "cta": "Escribir a un tutor",
-      "message": "Hola, soy {name}. Quiero que me asignen mi plan de estudio."
+      "message": "Hola, soy {name}. Quiero hablar con un asesor para que me asigne mi plan de estudio."
     },
     "keepLearning": {
       "overline": "Terminaste {program}",
@@ -1573,7 +1593,7 @@
       "contact": "Escribir a soporte",
       "contactWhatsApp": "Escribir por WhatsApp",
       "newTab": "(se abre en una pestaña nueva)",
-      "helpMessage": "Hola, soy {name} y tengo una pregunta sobre mi programa."
+      "helpMessage": "Hola, soy {name}. Quiero hablar con un asesor sobre mi programa."
     },
     "startHere": {
       "title": "Empieza por aquí",
@@ -2582,16 +2602,16 @@
       "faq": "Preguntas",
       "login": "Ingresar",
       "enter": "Ir a mi cuenta",
-      "start": "Comenzar",
+      "start": "Conocer mi ruta",
       "menuOpen": "Abrir el menú",
       "menuClose": "Cerrar el menú"
     },
     "hero": {
-      "eyebrow": "Tu esfuerzo sigue contando",
+      "eyebrow": "Bachillerato para adultos",
       "titleA": "Tu historia también",
       "titleB": "puede continuar.",
-      "lead": "Termina tu bachillerato con un programa flexible, cercano y pensado para tu vida de hoy.",
-      "ctaPrimary": "Conoce los programas",
+      "lead": "No empiezas de cero: sigues desde el último grado que aprobaste. Matrícula gratis y {modulePrice} por etapa.",
+      "rating": "{value} de 5 según nuestros estudiantes",
       "ctaSecondary": "Cómo funciona",
       "benefitsLabel": "Lo que encuentras",
       "benefits": {
@@ -2632,7 +2652,7 @@
     "programs": {
       "eyebrow": "Programas",
       "title": "Encuentra el camino que se adapta a ti.",
-      "link": "Quiero matricularme",
+      "link": "Conocer mi ruta",
       "featured": {
         "bachillerato": {
           "name": "Bachillerato acelerado",
@@ -2651,7 +2671,7 @@
         "tutor": {
           "title": "Tutor y acompañamiento",
           "tags": ["Tutor profesional", "Seguimiento"],
-          "body": "Un tutor resuelve tus dudas y te acompaña en cada ciclo, y nuestro asistente de WhatsApp te responde las 24 horas.",
+          "body": "Un tutor resuelve tus dudas y te acompaña en cada ciclo, y nuestros asesores te atienden por WhatsApp.",
           "cta": "Cómo funciona el acompañamiento"
         },
         "diploma": {
@@ -2668,7 +2688,7 @@
       "titleB": "Empiezas desde donde estás.",
       "body1": "Trabajo, familia, responsabilidades… la vida no se detiene.",
       "body2": "En ALBA creemos en tu historia y te damos las herramientas para que sigas construyendo tu futuro.",
-      "cta": "Cuéntanos tu historia",
+      "cta": "Escribir por WhatsApp",
       "whatsappMessage": "Hola 👋 Quiero retomar mis estudios y terminar mi bachillerato."
     },
     "process": {
@@ -2717,10 +2737,16 @@
       "titleB": "la pena resolver.",
       "lead": "¿Tienes otra duda? Escríbenos y te respondemos.",
       "write": "Escríbenos",
+      "ask": "Preguntar esto por WhatsApp",
+      "askMessage": "Hola 👋 Tengo una pregunta: {question}",
       "items": {
-        "work": {
-          "q": "¿Puedo estudiar si trabajo?",
-          "a": "Sí. El programa es 100 % en línea y está disponible las 24 horas: estudias en los ratos que te deja el trabajo, desde el celular o el computador."
+        "enroll": {
+          "q": "¿Cómo me inscribo y qué necesito?",
+          "a": "Necesitas tener 16 años o más, el certificado del último grado que aprobaste (mínimo 5.º de primaria) y tu documento de identidad. Nos escribes por WhatsApp, revisamos tu certificado, te decimos en qué ciclo empiezas y te matriculas."
+        },
+        "campus": {
+          "q": "¿Tienen sede? ¿Puedo estudiar presencial?",
+          "a": "No tenemos una sede de atención al público: toda la operación es 100 % virtual. Te atendemos por WhatsApp y por correo, y estudias en la plataforma."
         },
         "schedule": {
           "q": "¿Necesito conectarme a una hora fija?",
@@ -2739,11 +2765,12 @@
           "a": "Sí. Es bachillerato por ciclos para adultos, regulado por el Decreto 3011 de 1997, hoy recogido en el Decreto 1075 de 2015 del Ministerio de Educación Nacional. El programa se dicta en convenio con instituciones educativas autorizadas y el título queda registrado ante el Ministerio."
         },
         "price": {
-          "q": "¿Cuánto cuesta?",
-          "a": "La matrícula es gratis y pagas por etapas de {modulePrice}. El bachillerato completo, con derechos de grado, cuesta {total}. Pagas con tarjeta, PSE o Nequi, o acuerdas un plan de pagos con un asesor; pregúntanos también por becas o cupones."
+          "q": "¿Cuánto cuesta el bachillerato?",
+          "a": "La matrícula es gratis y pagas por etapas de {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste. Pagas con tarjeta, PSE o Nequi, o acuerdas un plan de pagos con un asesor; pregúntanos también por becas o cupones."
         }
       },
       "more": {
+        "enroll": "Ver los requisitos",
         "route": "Cómo funcionan los ciclos",
         "legal": "Quiénes somos",
         "price": "Ver el detalle de precios"
@@ -2753,8 +2780,43 @@
       "eyebrow": "Tu próximo capítulo",
       "titleA": "Tu próximo comienzo",
       "titleB": "puede ser hoy.",
-      "cta": "Quiero conocer mi ruta",
-      "ctaSecondary": "Hablar con orientación"
+      "ctaSecondary": "Escribir por WhatsApp",
+      "reply": "Un asesor te responde por WhatsApp en minutos, todos los días."
+    },
+    "videos": {
+      "title": "Míralo en video",
+      "play": "Ver video",
+      "items": {
+        "enroll": "Cómo te matriculas",
+        "payment": "Cómo pagas una etapa"
+      }
+    },
+    "ratings": {
+      "eyebrow": "Opiniones",
+      "title": "Lo que dicen quienes estudian con nosotros",
+      "courseName": "Bachillerato por ciclos para jóvenes y adultos",
+      "courseDescription": "Termina el bachillerato por ciclos, en línea y a tu ritmo, desde el último grado que aprobaste.",
+      "source": "Los estudiantes de ALBA califican el programa con {value} de 5: es el promedio de la encuesta que contestan al terminar cada etapa.",
+      "score": "{value} de 5",
+      "reviewsTitle": "En sus palabras",
+      "reviewsNote": "Publicadas con la autorización de cada estudiante. El promedio de arriba cuenta todas las respuestas, no solo estas.",
+      "reviewBy": "{name} · {module}",
+      "scores": {
+        "usefulness": "Los talleres",
+        "understanding": "Los temas",
+        "clarity": "Las actividades",
+        "support": "La atención"
+      }
+    },
+    "routeForm": {
+      "name": "Tu nombre",
+      "grade": "Último grado que aprobaste",
+      "gradePlaceholder": "Elige uno",
+      "grades": ["5.º de primaria", "6.º", "7.º", "8.º", "9.º", "10.º", "No estoy seguro"],
+      "city": "Ciudad",
+      "submit": "Conocer mi ruta",
+      "message": "Hola 👋 Soy {name}, de {city}. Mi último grado aprobado es {grade}. Quiero conocer mi ruta para terminar el bachillerato.",
+      "mailSubject": "Quiero conocer mi ruta"
     },
     "footer": {
       "tagline": "Aprender es avanzar.",
@@ -2775,7 +2837,24 @@
     },
     "fab": {
       "label": "¿Tienes dudas? Escríbenos",
-      "short": "Escríbenos"
+      "short": "Escríbenos",
+      "bar": "Escribir por WhatsApp",
+      "barFrom": "Conocer mi ruta desde {next}.º",
+      "barReply": "Un asesor te responde en minutos, todos los días."
+    },
+    "gradePicker": {
+      "question": "¿Hasta qué grado llegaste?",
+      "hint": "Toca el último grado que aprobaste.",
+      "summaryOne": "Sigues desde {next}.º: te falta 1 grado.",
+      "summaryMany": "Sigues desde {next}.º: te faltan {count} grados.",
+      "cta": "Conocer mi ruta",
+      "ctaFrom": "Conocer mi ruta desde {next}.º",
+      "message": "Hola 👋 Aprobé {grade}.º y quiero conocer mi ruta para terminar el bachillerato.",
+      "pathLabel": "Tu camino hasta el diploma",
+      "done": "ya lo aprobaste",
+      "todo": "te falta",
+      "diploma": "Diploma",
+      "reply": "Se abre WhatsApp con tu mensaje listo."
     }
   },
   "crumbs": {
@@ -3011,7 +3090,8 @@
       "revoked": "Constancia {code} revocada.",
       "error": "No se pudo revocar. Inténtalo de nuevo."
     },
-    "billingLink": "Ver la cartera"
+    "billingLink": "Ver la cartera",
+    "chatLink": "Ver el chat"
   },
   "cohortProgress": {
     "title": "Avance",
@@ -3039,6 +3119,7 @@
     "manualNote": "+{count} a mano o importados",
     "assessments": "Aprobadas / presentadas",
     "lastActivity": "Última conexión",
+    "billing": "Cartera",
     "never": "Sin conexión registrada",
     "atRiskLabel": "En riesgo: 14 días o más sin conectarse"
   },
@@ -3174,11 +3255,14 @@
     "paidOfTotal": "Pagado / total",
     "overdue": "Vencido",
     "next": "Próxima cuota",
+    "progress": "Avance",
     "nextValue": "{date} · {amount}",
     "paidBy": "Paga {name}",
     "payer": "Pagador: {name}",
     "noPayer": "sin pagador",
     "enrollmentLink": "Ver la matrícula",
+    "personLink": "Ver la persona",
+    "chatLink": "Ver el chat",
     "minorNotice": "Estudiante menor de edad: la cartera es del acudiente y nunca condiciona su acceso al contenido.",
     "total": "Total del plan",
     "paid": "Pagado",
@@ -3321,7 +3405,9 @@
       "cancelConfirm": "Cancelar el acuerdo",
       "cancelled": "Acuerdo cancelado.",
       "error": "No se pudo procesar el acuerdo."
-    }
+    },
+    "quickFilters": "Filtros rápidos",
+    "quickAll": "Todas"
   },
   "policies": {
     "overline": "Administración",
@@ -3653,11 +3739,11 @@
     },
     "kind": {
       "ENROLL": "Inscribirse en {program}",
-      "ENROLLContext": "{cohort} · entra por {module}",
+      "ENROLLContext": "<link>{cohort}</link> · entra por {module}",
       "UNLOCK": "Habilitar {module}",
-      "UNLOCKContext": "{program} · {cohort}",
+      "UNLOCKContext": "{program} · <link>{cohort}</link>",
       "ATTEMPT": "Otra oportunidad en {title}",
-      "ATTEMPTContext": "{module} · {cohort}",
+      "ATTEMPTContext": "{module} · <link>{cohort}</link>",
       "wroteOnWhatsApp": "Escribió por WhatsApp"
     },
     "context": {
@@ -3757,6 +3843,7 @@
           "Contarte sobre nuevos programas y jornadas de matrícula. Puedes pedir en cualquier momento que dejemos de hacerlo.",
           "Proteger la plataforma, prevenir fraudes y diagnosticar errores.",
           "Conocer tu opinión al terminar cada componente, con tu nombre, para mejorar los cursos y escribirte si algo no funcionó.",
+          "Publicar tu opinión en nuestra página, con tu primer nombre y la inicial de tu apellido, solo si lo autorizas expresamente. Puedes retirar esa autorización cuando quieras.",
           "Elaborar estadísticas agregadas, que no identifican a nadie, para mejorar el servicio.",
           "Cumplir obligaciones legales, contables y tributarias, y atender requerimientos de autoridades competentes."
         ]
@@ -3939,7 +4026,9 @@
       "count": "{count} de {max}",
       "skip": "Omitir",
       "empty": "Sin comentarios",
-      "tooLong": "Escribe hasta {max} caracteres."
+      "tooLong": "Escribe hasta {max} caracteres.",
+      "consent": "Autorizo publicar mi opinión en la página de ALBA con mi primer nombre y la inicial de mi apellido.",
+      "consentAnswer": "Autorizaste publicarla con tu nombre."
     },
     "ready": "Gracias, {name}. ¿Enviamos tu opinión?",
     "missing": "Falta esta respuesta.",
@@ -3984,7 +4073,34 @@
     "low": "Nota baja",
     "notNeeded": "No la necesitó",
     "noComment": "Sin comentario",
-    "viewEnrollment": "Ver la matrícula de {name}"
+    "viewEnrollment": "Ver la matrícula de {name}",
+    "publication": {
+      "status": {
+        "none": "Sin autorización para publicar",
+        "consented": "Autorizó publicarla",
+        "published": "En el sitio"
+      },
+      "byStudent": "Lo marcó en la encuesta.",
+      "byStaff": "La registró el equipo.",
+      "consent": "Registrar autorización",
+      "consentNamed": "Registrar la autorización de {name}",
+      "confirmText": "Confirma solo si {name} autorizó por escrito (WhatsApp o correo) publicar esta opinión en el sitio con su primer nombre y la inicial de su apellido.",
+      "confirm": "Sí, lo autorizó",
+      "cancel": "Cancelar",
+      "publish": "Publicar en el sitio",
+      "publishNamed": "Publicar en el sitio la opinión de {name}",
+      "unpublish": "Quitar del sitio",
+      "unpublishNamed": "Quitar del sitio la opinión de {name}",
+      "withdraw": "Retirar autorización",
+      "withdrawNamed": "Retirar la autorización de {name}",
+      "done": {
+        "consent": "Autorización de {name} registrada.",
+        "withdraw": "Autorización de {name} retirada.",
+        "publish": "La opinión de {name} está en el sitio.",
+        "unpublish": "La opinión de {name} ya no está en el sitio."
+      },
+      "error": "No se pudo guardar. Intenta de nuevo."
+    }
   },
   "registrations": {
     "title": "Registros",
@@ -4029,7 +4145,7 @@
     "home": "Inicio",
     "overline": "Operación",
     "title": "Mensajes",
-    "description": "Los chats de WhatsApp. El bot saluda y responde lo básico; cuando alguien pide un asesor, espera aquí hasta que lo tomas. Quien lo toma es quien responde, hasta cerrarlo.",
+    "description": "Los chats de WhatsApp. Con el bot apagado, cada chat nuevo espera aquí hasta que lo tomas; con el bot, cuando alguien pide un asesor. Quien lo toma es quien responde, hasta cerrarlo.",
     "tabs": {
       "label": "Mensajes",
       "waiting": "Esperando",
@@ -4059,6 +4175,35 @@
     "emptyHint": "Cuando alguien pida un asesor por WhatsApp, aparece en «Esperando» y les llega un aviso a quienes atienden.",
     "nobody": "Nadie",
     "student": "En la plataforma: {name}",
+    "rail": {
+      "label": "Chats: {view}",
+      "all": "Ver todos",
+      "waiting": "{count, plural, one {# chat espera asesor} other {# chats esperan asesor}}"
+    },
+    "file": {
+      "label": "Ficha de {name}",
+      "show": "Ver ficha",
+      "person": "Persona",
+      "open": "Abrir su ficha",
+      "unlinked": "Este número no está enlazado con nadie de la plataforma.",
+      "enrollment": "Matrícula",
+      "noEnrollment": "No tiene matrícula.",
+      "more": "{count, plural, one {y # matrícula más} other {y # matrículas más}}",
+      "openEnrollment": "Abrir la matrícula",
+      "account": "Cartera",
+      "pending": "Pendiente",
+      "overdue": "Vencido",
+      "openAccount": "Abrir la cartera"
+    },
+    "shortcuts": {
+      "move": "cambiar de chat",
+      "reply": "responder",
+      "take": "tomar el chat",
+      "close": "cerrarlo",
+      "disable": "Desactivar atajos",
+      "enable": "Activar atajos de teclado",
+      "off": "Atajos de teclado desactivados."
+    },
     "intake": {
       "ENROLL": "Datos de inscripción",
       "CERTIFICATE": "Solicitud de certificado",
@@ -4081,6 +4226,7 @@
       "takenBy": "Lo atiende {name}.",
       "takenByOther": "Lo atiende {name}. Solo responde quien lo tomó.",
       "back": "Volver a mensajes",
+      "next": "Siguiente en la cola",
       "buttons": "Botones del mensaje",
       "media": {
         "audio": "Descargar el audio",
@@ -4130,7 +4276,19 @@
       "anotherButton": "Otro botón",
       "followUp": "Enviar plantilla para retomar",
       "followUpSent": "Plantilla enviada. Cuando responda, puedes escribirle.",
-      "followUpHint": "WhatsApp solo deja escribirle con una plantilla aprobada. Se envía una vez al día."
+      "followUpHint": "WhatsApp solo deja escribirle con una plantilla aprobada. Se envía una vez al día.",
+      "quick": {
+        "label": "Respuestas rápidas",
+        "items": {
+          "programas": "Precio",
+          "detalle_precio": "Detalle del precio",
+          "pagos": "Formas de pago",
+          "requisitos": "Requisitos",
+          "legal": "Validez del título",
+          "sede": "Virtual y sede",
+          "duracion": "Duración"
+        }
+      }
     }
   },
   "sitePages": {
@@ -4142,10 +4300,9 @@
       "sources": "Fuentes",
       "related": "Sigue leyendo",
       "ctaTitle": "Cuéntanos en qué grado quedaste",
-      "ctaBody": "Con ese dato te decimos desde dónde sigues y qué te falta para graduarte.",
+      "ctaBody": "Con ese dato te decimos desde dónde sigues y qué te falta para graduarte. Un asesor te responde por WhatsApp en minutos, todos los días.",
       "whatsapp": "Escribir por WhatsApp",
       "write": "Escribir por correo",
-      "register": "Crear cuenta",
       "enter": "Ir a mi cuenta",
       "contactTitle": "Canales de atención",
       "contactWhatsapp": "WhatsApp",
@@ -4232,7 +4389,7 @@
         },
         {
           "q": "¿Cuánto cuesta?",
-          "a": "Escríbenos y te contamos el valor, las becas o cupones disponibles y las formas de pago."
+          "a": "La matrícula es gratis y cada etapa cuesta {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste: escríbenos y te decimos cuáles te faltan, las becas o cupones disponibles y las formas de pago."
         },
         {
           "q": "¿El título es válido en Colombia?",
@@ -4258,7 +4415,7 @@
     "ciclos": {
       "nav": "Bachillerato por ciclos",
       "meta": {
-        "title": "Bachillerato por ciclos: qué es y cómo funciona",
+        "title": "Bachillerato por ciclos: qué es",
         "description": "Qué son los ciclos (CLEI), a qué grados equivale cada uno y cómo saber en cuál empiezas para terminar tu bachillerato siendo adulto."
       },
       "eyebrow": "Modalidad",
@@ -4358,7 +4515,7 @@
     "validar": {
       "nav": "Validar el bachillerato",
       "meta": {
-        "title": "Validar el bachillerato: ICFES o por ciclos",
+        "title": "Cómo validar el bachillerato",
         "description": "Cómo validar el bachillerato en Colombia: el examen de validación del ICFES o el bachillerato por ciclos. Requisitos, diferencias y cuál te conviene."
       },
       "eyebrow": "Guía",
@@ -4462,12 +4619,12 @@
     "precio": {
       "nav": "Precios",
       "meta": {
-        "title": "¿Cuánto cuesta el bachillerato virtual?",
-        "description": "Matrícula gratis y pagas por etapas de {modulePrice}. El bachillerato completo, con derechos de grado, cuesta {total}. Formas de pago y planes."
+        "title": "¿Cuánto cuesta el bachillerato?",
+        "description": "Matrícula gratis y pagas por etapas de {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste. Formas de pago y planes."
       },
       "eyebrow": "Precios",
       "h1": "¿Cuánto cuesta terminar el bachillerato?",
-      "lead": "En ALBA la matrícula es gratis y pagas por etapas: {modulePrice} cada una. El bachillerato completo, con derechos de grado, cuesta {total}, y te puedes graduar en {months} meses.",
+      "lead": "En ALBA la matrícula es gratis y pagas por etapas: {modulePrice} cada una. Cuántas pagas depende del último grado que aprobaste. Puedes terminar en unos {months} meses, y los grados son en {graduation}.",
       "whatsappMessage": "Hola 👋 Quiero saber cuánto me cuesta terminar el bachillerato.",
       "sections": [
         {
@@ -4479,9 +4636,8 @@
             "rows": [
               ["Matrícula", "Gratis"],
               ["Cada etapa", "{modulePrice}"],
-              ["{modules} etapas", "{stages}"],
-              ["Derechos de grado, al terminar", "{graduationFee}"],
-              ["Total", "{total}"]
+              ["Etapas que pagas", "Las que te faltan desde tu último grado aprobado"],
+              ["Derechos de grado, al terminar", "{graduationFee}"]
             ]
           }
         },
@@ -4534,7 +4690,7 @@
     "requisitos": {
       "nav": "Requisitos",
       "meta": {
-        "title": "Requisitos para terminar el bachillerato",
+        "title": "Requisitos para el bachillerato",
         "description": "Qué necesitas para terminar tu bachillerato por ciclos: edad, documentos y cómo conseguir el certificado del último grado aprobado."
       },
       "eyebrow": "Paso a paso",
@@ -4571,7 +4727,7 @@
           "id": "inscripcion",
           "title": "Cómo te inscribes",
           "items": [
-            "Nos escribes por WhatsApp o creas tu cuenta en la plataforma.",
+            "Nos escribes por WhatsApp o llenas «Conocer mi ruta»: un asesor te responde en minutos.",
             "Revisamos tu certificado y te decimos en qué ciclo empiezas.",
             "Te matriculas y empiezas a estudiar en línea, a tu ritmo."
           ]
@@ -4598,7 +4754,7 @@
     "faq": {
       "nav": "Preguntas frecuentes",
       "meta": {
-        "title": "Preguntas frecuentes sobre el bachillerato",
+        "title": "Bachillerato: preguntas frecuentes",
         "description": "Respuestas cortas sobre el bachillerato por ciclos de ALBA: requisitos, validez del título, horarios, costos, certificados y soporte."
       },
       "eyebrow": "Dudas",
@@ -4637,7 +4793,7 @@
         },
         {
           "q": "¿Cuánto cuesta?",
-          "a": "Escríbenos y te contamos el valor, las becas o cupones disponibles y las formas de pago."
+          "a": "La matrícula es gratis y cada etapa cuesta {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste: escríbenos y te decimos cuáles te faltan, las becas o cupones disponibles y las formas de pago."
         },
         {
           "q": "¿Cómo pido un certificado de estudio?",

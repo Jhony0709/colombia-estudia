@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
-import { CalendarClock, CalendarDays, DoorOpen, Users } from 'lucide-react';
+import { CalendarClock, CalendarDays, DoorOpen, Users } from '@/components/atoms/icon';
 import {
   getCohortStats,
   listCohorts,
@@ -23,10 +23,13 @@ import {
 } from '@/features/cohorts/server/cohorts.service';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
+import { Badge } from '@fluxus-ui/ui/markup';
+import { cohortOverviews } from '@/features/cohorts/server/cohort-overview.service';
 import { Button } from '@/components/atoms/button';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { FilterChips, type FilterChip } from '@/components/molecules/filter-chips';
 import { WithRail } from '@/components/molecules/rail';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
@@ -84,6 +87,17 @@ export default async function CohortsPage({ searchParams }: { searchParams: Sear
     listRecentCohortActivity({ institutionId }),
     getTranslations('cohorts'),
   ]);
+  const tCrumbs = await getTranslations('crumbs');
+  const can = (c: Parameters<typeof ctx.capabilities.get>[0]) =>
+    (ctx.capabilities.get(c)?.length ?? 0) > 0;
+  // Cómo va cada una (7/12): lo básico, y cada cifra lleva a donde se ve entera.
+  const overview = await cohortOverviews({
+    institutionId,
+    cohortIds: cohorts.map((c) => c.id),
+    progress: can('progress.read.cohort'),
+    billing: can('billing.manage'),
+    now,
+  });
   const filtered = Boolean(status || filters.programId || filters.q);
   const programName = (id: string) => options.programs.find((p) => p.id === id)?.code ?? id;
   const chips: FilterChip[] = [];
@@ -110,7 +124,11 @@ export default async function CohortsPage({ searchParams }: { searchParams: Sear
     <Page wide>
       <PageHeader
         back={
-          <Breadcrumb items={[{ label: t('home'), href: '/ingresar' }, { label: t('title') }]} />
+          <Breadcrumbs
+            link={Link}
+            label={tCrumbs('label')}
+            items={[{ label: t('home'), href: '/ingresar' }, { label: t('title') }]}
+          />
         }
         overline={t('overline')}
         title={t('title')}
@@ -205,11 +223,10 @@ export default async function CohortsPage({ searchParams }: { searchParams: Sear
           rows={cohorts}
           rowKey={(cohort) => cohort.id}
           empty={
-            <EmptyState
-              title={filtered ? t('emptyFiltered') : t('empty')}
-              description={filtered ? t('emptyFilteredHint') : t('emptyHint')}
-              supportEmail={ctx.institution.supportEmail}
-            />
+            <EmptyState title={filtered ? t('emptyFiltered') : t('empty')} titleAs="p">
+              {filtered ? t('emptyFilteredHint') : t('emptyHint')}
+              <SupportLine email={ctx.institution.supportEmail} />
+            </EmptyState>
           }
           columns={[
             {
@@ -252,7 +269,34 @@ export default async function CohortsPage({ searchParams }: { searchParams: Sear
               hideBelow: 'lg',
               header: t('enrollments'),
               numeric: true,
-              cell: (cohort) => cohort.enrollmentCount,
+              cell: (cohort) => {
+                const o = overview.get(cohort.id);
+                return (
+                  <span className="flex flex-col items-end gap-1">
+                    <span>{cohort.enrollmentCount}</span>
+                    {o?.average !== null && o?.average !== undefined && (
+                      <Link
+                        href={`/cohortes/${cohort.id}/avance`}
+                        className="type-caption text-text-link underline underline-offset-4"
+                      >
+                        {t('row.average', { percent: o.average })}
+                      </Link>
+                    )}
+                    {o && (Boolean(o.atRisk) || Boolean(o.overdue)) && (
+                      <span className="flex flex-wrap justify-end gap-1">
+                        {o.atRisk ? (
+                          <Badge tone="warning">{t('row.atRisk', { count: o.atRisk })}</Badge>
+                        ) : null}
+                        {o.overdue ? (
+                          <Link href={`/cartera?cohorte=${cohort.id}&estado=OVERDUE`}>
+                            <Badge tone="danger">{t('row.overdue', { count: o.overdue })}</Badge>
+                          </Link>
+                        ) : null}
+                      </span>
+                    )}
+                  </span>
+                );
+              },
             },
             {
               key: 'status',

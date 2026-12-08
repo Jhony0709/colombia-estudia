@@ -12,10 +12,10 @@
  * alternativo y el `<img>` va con `alt=""` (WCAG 1.1.1, contenido decorativo).
  */
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { FileDrop } from '@fluxus-ui/ui/react';
 import { Button } from '@/components/atoms/button';
-import { Label } from '@/components/atoms/label';
 import { IMAGE_ACCEPT, IMAGE_MAX_MB, useImageUpload } from '@/lib/media/use-image-upload';
 
 export interface CoverValue {
@@ -34,9 +34,9 @@ export function CoverImageField({
   disabled?: boolean;
 }) {
   const t = useTranslations('admin.curriculum.cover');
-  const inputId = useId();
-  const input = useRef<HTMLInputElement>(null);
   const { upload, busy } = useImageUpload();
+  // Vacío tras cada subida: la imagen se ve arriba y se puede elegir el mismo archivo otra vez.
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [localUrl, setLocalUrl] = useState<string | null>(null);
 
@@ -46,7 +46,7 @@ export function CoverImageField({
   const pick = async (file: File) => {
     setError(null);
     const outcome = await upload(file);
-    if (input.current) input.current.value = '';
+    setFiles([]);
     if (!outcome.ok) {
       setError(
         outcome.error === 'type'
@@ -63,7 +63,6 @@ export function CoverImageField({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={inputId}>{t('label')}</Label>
       {value.previewUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- URL firmada de Storage o blob local.
         <img
@@ -72,34 +71,29 @@ export function CoverImageField({
           className="bg-surface-muted rounded-card aspect-[16/9] w-full max-w-sm object-cover"
         />
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <input
-          ref={input}
-          id={inputId}
-          type="file"
-          accept={IMAGE_ACCEPT}
+      <FileDrop
+        files={files}
+        name="cover"
+        label={t('label')}
+        hint={busy ? t('uploading') : t('hint', { mb: IMAGE_MAX_MB })}
+        refusedLabel={t('refused')}
+        accept={IMAGE_ACCEPT}
+        disabled={disabled || busy}
+        onFiles={(picked) => {
+          setFiles(picked);
+          if (picked[0]) void pick(picked[0]);
+        }}
+      />
+      {value.mediaAssetId && (
+        <Button
+          type="button"
+          variant="quiet"
           disabled={disabled || busy}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void pick(file);
-          }}
-          className="type-body text-text block max-w-full"
-          aria-describedby={`${inputId}-hint`}
-        />
-        {value.mediaAssetId && (
-          <Button
-            type="button"
-            variant="quiet"
-            disabled={disabled || busy}
-            onClick={() => onChange({ mediaAssetId: null, previewUrl: null })}
-          >
-            {t('remove')}
-          </Button>
-        )}
-      </div>
-      <p id={`${inputId}-hint`} className="type-caption text-text-muted m-0">
-        {busy ? t('uploading') : t('hint', { mb: IMAGE_MAX_MB })}
-      </p>
+          onClick={() => onChange({ mediaAssetId: null, previewUrl: null })}
+        >
+          {t('remove')}
+        </Button>
+      )}
       {error && (
         <p role="alert" className="type-caption text-status-error-base m-0">
           {error}

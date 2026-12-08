@@ -10,10 +10,11 @@
  */
 
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Inbox } from 'lucide-react';
+import { Inbox } from '@/components/atoms/icon';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { getRequestContext } from '@/lib/authz/request-context';
 import {
@@ -22,12 +23,17 @@ import {
   type StaffRequestRow,
 } from '@/features/requests/server/requests.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { SectionNav } from '@/components/molecules/section-nav';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { CardList } from '@/components/molecules/card-list';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { componentOffer } from '@/features/billing/server/component-charge.service';
+import { progressByEnrollment } from '@/features/cohorts/server/progress.service';
+import { ProgressSummary } from '../personas/progress-summary';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 import { EnrollSheet } from '../cohortes/[cohortId]/enrollment-actions';
 import {
   DismissAction,
@@ -56,6 +62,8 @@ export default async function RequestsPage({
     getTranslations('requests'),
     getFormatter(),
   ]);
+  const tCrumbs = await getTranslations('crumbs');
+  const links = staffLinks(ctx.capabilities);
   // Lo que costaría cobrar cada componente pedido (1/12), solo a quien puede cobrar.
   const canCharge = !closed && (ctx.capabilities.get('billing.manage')?.length ?? 0) > 0;
   const offers = new Map(
@@ -72,6 +80,16 @@ export default async function RequestsPage({
     )
   );
 
+  // El avance de cada matrícula que pide algo (7/12): habilitar el siguiente componente se
+  // decide mirando cómo va en el actual. Solo para quien puede ver el avance.
+  const enrollmentIds = rows.flatMap((r) => (r.enrollmentId ? [r.enrollmentId] : []));
+  const rowProgress =
+    !closed &&
+    enrollmentIds.length > 0 &&
+    (ctx.capabilities.get('progress.read.cohort')?.length ?? 0) > 0
+      ? await progressByEnrollment({ institutionId, enrollmentIds, now })
+      : null;
+
   const when = (iso: string) => (
     <time
       dateTime={iso}
@@ -81,6 +99,12 @@ export default async function RequestsPage({
     </time>
   );
 
+  // El código de la cohorte, enlazado a ella si quien mira puede abrirla (7/12).
+  const cohortLink = (row: StaffRequestRow) =>
+    function CohortCode(chunks: ReactNode) {
+      return <EntityLink href={links.cohort(row.cohort.id)}>{chunks}</EntityLink>;
+    };
+
   const what = (row: StaffRequestRow) =>
     row.kind === 'ENROLL' ? (
       <>
@@ -88,7 +112,11 @@ export default async function RequestsPage({
           {t('kind.ENROLL', { program: row.cohort.programName })}
         </span>
         <span className="type-caption text-text-muted block">
-          {t('kind.ENROLLContext', { cohort: row.cohort.code, module: row.module.name })}
+          {t.rich('kind.ENROLLContext', {
+            cohort: row.cohort.code,
+            module: row.module.name,
+            link: cohortLink(row),
+          })}
         </span>
       </>
     ) : row.kind === 'ATTEMPT' ? (
@@ -97,7 +125,11 @@ export default async function RequestsPage({
           {t('kind.ATTEMPT', { title: row.assessment?.title ?? row.module.name })}
         </span>
         <span className="type-caption text-text-muted block">
-          {t('kind.ATTEMPTContext', { module: row.module.name, cohort: row.cohort.code })}
+          {t.rich('kind.ATTEMPTContext', {
+            module: row.module.name,
+            cohort: row.cohort.code,
+            link: cohortLink(row),
+          })}
         </span>
         {row.whatsappAt && (
           <span className="type-caption text-text-muted block">
@@ -111,29 +143,47 @@ export default async function RequestsPage({
           {t('kind.UNLOCK', { module: row.module.name })}
         </span>
         <span className="type-caption text-text-muted block">
-          {t('kind.UNLOCKContext', { program: row.cohort.programName, cohort: row.cohort.code })}
+          {t.rich('kind.UNLOCKContext', {
+            program: row.cohort.programName,
+            cohort: row.cohort.code,
+            link: cohortLink(row),
+          })}
         </span>
       </>
     );
 
   // Lo que hace falta saber para decidir, sin abrir otra pantalla.
   const context = (row: StaffRequestRow) => {
+    const progress = row.enrollmentId ? rowProgress?.get(row.enrollmentId) : undefined;
+    return (
+      <>
+        {billingContext(row)}
+        {progress && (
+          <span className="mt-2 block">
+            <ProgressSummary progress={progress} compact={{ name: row.person.name }} />
+          </span>
+        )}
+      </>
+    );
+  };
+
+  const billingContext = (row: StaffRequestRow) => {
     if (row.kind === 'ENROLL') {
       if (row.person.isMinor && !row.person.hasGuardian) {
-        return <Badge variant="warning">{t('context.minorNoGuardian')}</Badge>;
+        return <Badge tone="warning">{t('context.minorNoGuardian')}</Badge>;
       }
       return <span className="type-caption text-text-muted">{t('context.noEnrollment')}</span>;
     }
     if (!row.billing)
       return <span className="type-caption text-text-muted">{t('context.noPlan')}</span>;
-    if (row.billing.overdue === 0) return <Badge variant="success">{t('context.upToDate')}</Badge>;
+    if (row.billing.overdue === 0) return <Badge tone="success">{t('context.upToDate')}</Badge>;
     return (
-      <Link
-        href={`/cartera/${row.enrollmentId}` as Route}
-        className="text-text-link type-caption underline underline-offset-4"
+      <EntityLink
+        href={row.enrollmentId ? links.account(row.enrollmentId) : null}
+        className="type-caption"
       >
         {t('context.overdue', { count: row.billing.overdue })}
-      </Link>
+      </EntityLink>
     );
   };
 
@@ -222,13 +272,53 @@ export default async function RequestsPage({
     </span>
   );
 
+  // En el teléfono, cada solicitud es una tarjeta: quién y desde cuándo, qué pide, lo que hace
+  // falta para decidir y los botones a todo lo ancho.
+  const card = (row: StaffRequestRow) => (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <EntityLink
+          href={links.person(row.person.code)}
+          className="type-body-emphasis min-h-touch inline-flex items-center"
+        >
+          {row.person.name}
+        </EntityLink>
+        <span className="type-caption text-text-muted min-h-touch inline-flex shrink-0 items-center">
+          {when(row.createdAt)}
+        </span>
+      </div>
+      <div>{what(row)}</div>
+      {closed ? (
+        outcome(row)
+      ) : (
+        <>
+          <div>{context(row)}</div>
+          {actions(row)}
+        </>
+      )}
+    </>
+  );
+  const caption = closed ? t('captionClosed') : t('caption');
+  const empty = (
+    <EmptyState icon={<Inbox />} title={closed ? t('emptyClosed') : t('empty')} titleAs="p">
+      {closed ? undefined : t('emptyHint')}
+    </EmptyState>
+  );
+
   return (
     <Page wide>
       <PageHeader
-        back={<Breadcrumb items={[{ label: t('home'), href: '/inicio' }, { label: t('title') }]} />}
+        back={
+          <Breadcrumbs
+            link={Link}
+            label={tCrumbs('label')}
+            items={[{ label: t('home'), href: '/inicio' }, { label: t('title') }]}
+          />
+        }
         overline={t('overline')}
         title={t('title')}
         description={t('description')}
+        descriptionFromSm
       />
       <SectionNav
         label={t('tabs.label')}
@@ -237,44 +327,68 @@ export default async function RequestsPage({
           { href: '/solicitudes?seccion=cerradas' as Route, label: t('tabs.closed') },
         ]}
       />
-      <DataTable
-        caption={closed ? t('captionClosed') : t('caption')}
-        rows={rows}
-        rowKey={(row) => row.id}
-        align="top"
-        empty={
-          <EmptyState
-            icon={Inbox}
-            title={closed ? t('emptyClosed') : t('empty')}
-            description={closed ? undefined : t('emptyHint')}
-          />
-        }
-        columns={[
-          {
-            key: 'person',
-            header: t('columns.person'),
-            cell: (row) => (
-              <Link
-                href={`/personas/${row.person.code}` as Route}
-                className="text-text-link type-body-emphasis underline underline-offset-4"
-              >
-                {row.person.name}
-              </Link>
-            ),
-          },
-          { key: 'what', header: t('columns.what'), cell: what },
-          {
-            key: 'when',
-            header: t('columns.when'),
-            cell: (row) => when(row.createdAt),
-            hideBelow: 'md',
-          },
-          closed
-            ? { key: 'outcome', header: t('columns.outcome'), cell: outcome }
-            : { key: 'context', header: t('columns.context'), cell: context, hideBelow: 'lg' },
-          ...(closed ? [] : [{ key: 'actions', header: t('columns.actions'), cell: actions }]),
-        ]}
-      />
+      {rows.length === 0 ? (
+        empty
+      ) : (
+        <>
+          <CardList label={caption} rows={rows} rowKey={(row) => row.id} card={card} />
+          <div className="hidden sm:block">
+            <DataTable
+              caption={caption}
+              rows={rows}
+              rowKey={(row) => row.id}
+              align="top"
+              empty={empty}
+              columns={[
+                {
+                  key: 'person',
+                  header: t('columns.person'),
+                  cell: (row) => (
+                    <EntityLink href={links.person(row.person.code)} className="type-body-emphasis">
+                      {row.person.name}
+                    </EntityLink>
+                  ),
+                },
+                {
+                  key: 'what',
+                  header: t('columns.what'),
+                  // Sin las columnas «Desde» y «Para decidir» (tabla estrecha, en una tableta), van aquí.
+                  cell: (row) => (
+                    <>
+                      {what(row)}
+                      <span className="type-caption text-text-muted block [@container_fx-table_(min-width:32rem)]:hidden">
+                        {when(row.createdAt)}
+                      </span>
+                      {!closed && (
+                        <span className="mt-2 block [@container_fx-table_(min-width:48rem)]:hidden">
+                          {context(row)}
+                        </span>
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  key: 'when',
+                  header: t('columns.when'),
+                  cell: (row) => when(row.createdAt),
+                  hideBelow: 'md',
+                },
+                closed
+                  ? { key: 'outcome', header: t('columns.outcome'), cell: outcome }
+                  : {
+                      key: 'context',
+                      header: t('columns.context'),
+                      cell: context,
+                      hideBelow: 'lg',
+                    },
+                ...(closed
+                  ? []
+                  : [{ key: 'actions', header: t('columns.actions'), cell: actions }]),
+              ]}
+            />
+          </div>
+        </>
+      )}
     </Page>
   );
 }

@@ -24,6 +24,7 @@ queda hecho → criterio de salida**. Los criterios de salida son los de
 | [`11-ux.md`](11-ux.md)                                               | Principios, flujos clave con estados, móvil, formularios, carga y error, offline, copy                                | Transversal |
 | [`12-calidad-y-proceso.md`](12-calidad-y-proceso.md)                 | Git, PR, revisión, DoD, pirámide de pruebas, ADRs, releases                                                           | Transversal |
 | [`13-seo.md`](13-seo.md)                                             | Búsquedas objetivo, páginas públicas, plantilla, guías, presencia local, medición                                     | 7           |
+| [`14-fluxus-web.md`](14-fluxus-web.md)                               | Fluxus en la web y la marca ALBA en el producto: lo que hay, lo que bloquea, mapa de componentes y fases              | Transversal |
 
 ## Cómo se usa
 

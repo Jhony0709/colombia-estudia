@@ -9,7 +9,8 @@ import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { getPolicy } from '@/features/admin/server/policies.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { Alert } from '@/components/atoms/alert';
 import { PolicyForm } from './policy-form';
 
@@ -30,7 +31,8 @@ export default async function PoliciesPage() {
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[{ label: tb('home'), href: '/ingresar' }, { label: t('crumb') }]}
           />

@@ -8,7 +8,7 @@
  * y operación ni siquiera sabe si hay ajustes (ajustes-razonables.md: «no segrega»).
  */
 
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations, getFormatter } from 'next-intl/server';
@@ -21,18 +21,22 @@ import {
   listAccommodationHistory,
 } from '@/features/inclusion/server/accommodations.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 import { ProgressOverride } from './progress-override';
 import { ModuleAccess } from './module-access';
 import { AccommodationForm } from './accommodation-form';
 import { RevokeCertificate } from './revoke-certificate';
 import { listCertificatesForEnrollment } from '@/features/certificates/server/certificates.service';
+import { conversationsOfPerson } from '@/features/messaging/server/conversations.service';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Matrícula' };
+
+const LINK = 'text-text-link min-h-touch inline-flex items-center underline underline-offset-4';
 
 export default async function EnrollmentDetailPage({
   params,
@@ -62,6 +66,15 @@ export default async function EnrollmentDetailPage({
     getFormatter(),
   ]);
   if (!detail) notFound();
+
+  const links = staffLinks(ctx.capabilities);
+  // El chat más reciente de la persona, si quien mira puede abrirlo.
+  const [chat] = can('cohort.manage')
+    ? await conversationsOfPerson({ institutionId, personId: detail.student.id })
+    : [];
+  const personHref = links.person(detail.student.code);
+  const accountHref = links.account(detail.id);
+  const chatHref = links.chat(chat?.id);
 
   const moduleAccess = await listModuleAccess({ institutionId, enrollmentId });
   const inclusion = can('accommodation.manage');
@@ -98,7 +111,8 @@ export default async function EnrollmentDetailPage({
             : ''
         }`}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -109,26 +123,25 @@ export default async function EnrollmentDetailPage({
           />
         }
         action={
-          can('cohort.manage') ? (
-            // Los dos saltos de una matrícula (4/10): a la persona y a su cartera. La cartera era
-            // una sección entera con un solo enlace al final de la página.
-            <div className="flex flex-wrap items-center gap-x-4">
-              <Link
-                href={`/personas/${detail.student.code}`}
-                className="text-text-link min-h-touch inline-flex items-center underline underline-offset-4"
-              >
+          // Los saltos de una matrícula (4/10; 7/12): a la persona, a su cartera y a su chat,
+          // cada uno solo si quien mira puede abrirlo.
+          <div className="flex flex-wrap items-center gap-x-4">
+            {personHref && (
+              <Link href={personHref as Route} className={LINK}>
                 {t('personLink')}
               </Link>
-              {can('billing.manage') && (
-                <Link
-                  href={`/cartera/${detail.id}`}
-                  className="text-text-link min-h-touch inline-flex items-center underline underline-offset-4"
-                >
-                  {t('billingLink')}
-                </Link>
-              )}
-            </div>
-          ) : undefined
+            )}
+            {accountHref && (
+              <Link href={accountHref as Route} className={LINK}>
+                {t('billingLink')}
+              </Link>
+            )}
+            {chatHref && (
+              <Link href={chatHref as Route} className={LINK}>
+                {t('chatLink')}
+              </Link>
+            )}
+          </div>
         }
       />
 
@@ -166,7 +179,11 @@ export default async function EnrollmentDetailPage({
           caption={t('lessonsCaption')}
           rows={detail.lessons}
           rowKey={(l) => l.assignmentId}
-          empty={<EmptyState title={t('noLessons')} description={t('noLessonsHint')} />}
+          empty={
+            <EmptyState title={t('noLessons')} titleAs="p">
+              {t('noLessonsHint')}
+            </EmptyState>
+          }
           columns={[
             {
               key: 'title',
@@ -228,7 +245,11 @@ export default async function EnrollmentDetailPage({
           caption={t('assessmentsCaption')}
           rows={detail.assessments}
           rowKey={(a) => a.assignmentId}
-          empty={<EmptyState title={t('noAssessments')} description={t('noAssessmentsHint')} />}
+          empty={
+            <EmptyState title={t('noAssessments')} titleAs="p">
+              {t('noAssessmentsHint')}
+            </EmptyState>
+          }
           columns={[
             {
               key: 'title',
@@ -280,7 +301,7 @@ export default async function EnrollmentDetailPage({
                 );
                 const percent = Math.round(best * 100) / 100;
                 const passed = a.passPercent === null ? true : percent >= a.passPercent;
-                return <Badge variant={passed ? 'success' : 'warning'}>{percent} %</Badge>;
+                return <Badge tone={passed ? 'success' : 'warning'}>{percent} %</Badge>;
               },
             },
           ]}

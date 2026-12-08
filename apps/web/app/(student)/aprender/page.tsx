@@ -34,10 +34,11 @@ import {
   type MyEnrollment,
   type OutlineModule,
 } from '@/features/learn/server/cohort.service';
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight, CalendarDays } from '@/components/atoms/icon';
 import { FORM_ICONS, formOf, hrefFor, itemMeta } from './route-rail';
 import { Page, PageHeader } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { Button } from '@/components/atoms/button';
 import { PrimaryActionTracker } from '@/components/molecules/primary-action-tracker';
 import { EnrollmentSwitcher } from './enrollment-switcher';
@@ -61,7 +62,9 @@ export default async function LearnPage({
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -100,11 +103,10 @@ export default async function LearnPage({
       <Page wide>
         <PageHeader title={t('greeting', { name: ctx.person.givenName })} />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-          <EmptyState
-            title={t('gate.NO_ENROLLMENT.title')}
-            description={t('gate.NO_ENROLLMENT.body')}
-            supportEmail={ctx.institution.supportEmail}
-          />
+          <EmptyState title={t('gate.NO_ENROLLMENT.title')} titleAs="p">
+            {t('gate.NO_ENROLLMENT.body')}
+            <SupportLine email={ctx.institution.supportEmail} />
+          </EmptyState>
           <aside className="min-w-0" aria-label={t('aside.label')}>
             {help}
           </aside>

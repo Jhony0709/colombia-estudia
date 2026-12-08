@@ -15,9 +15,10 @@ import { getTranslations, getFormatter } from 'next-intl/server';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getAssessmentForStudent } from '@/features/learn/server/attempt.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { Alert } from '@/components/atoms/alert';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { StartAttempt } from './start-attempt';
 import { RequestAttempt } from './request-attempt';
 import { businessPhone } from '@/lib/whatsapp/cloud-api';
@@ -32,8 +33,8 @@ import {
   Eye,
   ListChecks,
   Target,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@/components/atoms/icon';
 
 const load = cache(async (institutionId: string, personId: string, assignmentId: string) =>
   getAssessmentForStudent({ institutionId, personId, assignmentId })
@@ -66,7 +67,9 @@ export default async function AssessmentPage({
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -84,22 +87,22 @@ export default async function AssessmentPage({
               ? t(`gate.${view.gate.cohort.kind}.title`)
               : t(`lesson.gate.${view.gate.kind}.title`)
           }
-          description={
-            view.gate.kind === 'COHORT'
-              ? t(`gate.${view.gate.cohort.kind}.body`, {
-                  date:
-                    'startsOn' in view.gate.cohort
-                      ? view.gate.cohort.startsOn
-                      : 'accessUntil' in view.gate.cohort
-                        ? view.gate.cohort.accessUntil
-                        : '',
-                })
-              : view.gate.kind === 'BLOCKED'
-                ? t('blockedBy', { title: view.gate.blockedBy })
-                : t(`lesson.gate.${view.gate.kind}.body`)
-          }
-          supportEmail={ctx.institution.supportEmail}
-        />
+          titleAs="p"
+        >
+          {view.gate.kind === 'COHORT'
+            ? t(`gate.${view.gate.cohort.kind}.body`, {
+                date:
+                  'startsOn' in view.gate.cohort
+                    ? view.gate.cohort.startsOn
+                    : 'accessUntil' in view.gate.cohort
+                      ? view.gate.cohort.accessUntil
+                      : '',
+              })
+            : view.gate.kind === 'BLOCKED'
+              ? t('blockedBy', { title: view.gate.blockedBy })
+              : t(`lesson.gate.${view.gate.kind}.body`)}
+          <SupportLine email={ctx.institution.supportEmail} />
+        </EmptyState>
         <BackLink label={t('lesson.backToOutline')} />
       </Page>
     );
@@ -262,7 +265,7 @@ export default async function AssessmentPage({
                     </div>
                     <div className="flex items-center gap-3">
                       {attempt.score ? (
-                        <Badge variant={attempt.score.passed ? 'success' : 'warning'}>
+                        <Badge tone={attempt.score.passed ? 'success' : 'warning'}>
                           {ta('scoreValue', {
                             value: attempt.score.value,
                             max: attempt.score.max,
@@ -270,7 +273,7 @@ export default async function AssessmentPage({
                           })}
                         </Badge>
                       ) : (
-                        <Badge variant={attempt.status === 'IN_PROGRESS' ? 'info' : 'neutral'}>
+                        <Badge tone={attempt.status === 'IN_PROGRESS' ? 'info' : 'neutral'}>
                           {ta(`status.${attempt.status}`)}
                         </Badge>
                       )}
@@ -312,7 +315,7 @@ export default async function AssessmentPage({
   );
 }
 
-function Fact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+function Fact({ icon: Icon, label, value }: { icon: IconComponent; label: string; value: string }) {
   return (
     <div className="flex items-start gap-2">
       <Icon aria-hidden className="text-text-muted mt-0.5 size-4 shrink-0" />

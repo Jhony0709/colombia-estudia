@@ -26,6 +26,8 @@ import { buildStudentNav } from '@/lib/nav/student-nav';
 import { buildSpaces } from '@/lib/nav/spaces';
 import { countUnread } from '@/features/notifications/server/notifications.service';
 import { hasResults } from '@/features/learn/server/attempt.service';
+import { primaryContact } from '@/features/marketing/contact-links';
+import { getTranslations } from 'next-intl/server';
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStudentSession();
@@ -35,6 +37,17 @@ export default async function StudentLayout({ children }: { children: React.Reac
     : [0, false];
   const nav = buildStudentNav(ctx.capabilities, { hasResults: results });
   const theme = toTheme((await cookies()).get(THEME_COOKIE)?.value);
+  // El asesor, a un toque desde cualquier página; el mensaje pide asesor y el bot lo pasa a la bandeja.
+  const t = await getTranslations('learn.aside');
+  const phone = ctx.institution.supportPhone ?? null;
+  const advisor =
+    ctx.person && (phone || ctx.institution.supportEmail)
+      ? primaryContact(
+          phone,
+          ctx.institution.supportEmail,
+          t('helpMessage', { name: ctx.person.givenName })
+        )
+      : null;
 
   return (
     <div className="min-h-screen">
@@ -46,6 +59,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
         personName={ctx.person ? `${ctx.person.givenName} ${ctx.person.familyName}` : null}
         unreadNotifications={unread}
         primaryNav="desktop"
+        advisor={advisor}
       />
       <ConnectivityBanner />
       {/* `pb-20` bajo `lg` (27/9): la barra de pestañas es fija y el final de la pantalla no
@@ -53,7 +67,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
       <main id="contenido" className="min-w-0 pb-20 lg:pb-0">
         {children}
       </main>
-      <StudentTabBar items={nav} />
+      <StudentTabBar items={nav} advisor={advisor} />
     </div>
   );
 }

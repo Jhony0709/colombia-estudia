@@ -3,12 +3,12 @@
 /**
  * Parallax de lo decorativo, nunca de texto (5/10): el elemento se desplaza `distance` px
  * mientras su sección cruza la pantalla. Rango pequeño (±40 px). Solo en escritorio con ratón y
- * sin movimiento reducido; en el teléfono no hay. `scroll()` de Motion usa ScrollTimeline del
- * navegador cuando existe: va por el compositor, no por JavaScript en cada fotograma.
+ * sin movimiento reducido; en el teléfono no hay. Desde la fase 6 (sin `motion`) se calcula en un
+ * `requestAnimationFrame` por scroll, no en el compositor: es un `transform` de un solo elemento.
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, scroll } from 'motion';
+import { onScrollProgress } from './animate';
 import { cn } from '@/lib/utils';
 import { canParallax } from './env';
 
@@ -31,10 +31,18 @@ export function Parallax({
     const el = ref.current;
     if (!el || !canParallax()) return;
     const section = el.closest('section') ?? el;
-    return scroll(animate(el, { y: [0, distance] }, { ease: 'linear' }), {
-      target: section,
-      offset: ['start start', 'end start'],
-    });
+    // De `start start` a `end start`: del borde de arriba de la sección arriba de la pantalla a su borde de abajo.
+    const stop = onScrollProgress(
+      section,
+      (rect) => -rect.top / rect.height,
+      (progress) => {
+        el.style.transform = `translateY(${progress * distance}px)`;
+      }
+    );
+    return () => {
+      stop();
+      el.style.transform = '';
+    };
   }, [distance]);
 
   return (

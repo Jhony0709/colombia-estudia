@@ -20,6 +20,7 @@ import { Button } from '@/components/atoms/button';
 import { Dialog, DialogClose } from '@/components/organisms/dialog';
 import { Alert } from '@/components/atoms/alert';
 import { apiErrorText } from '@/lib/http/api-error-text';
+import { Checkbox, Textarea } from '@fluxus-ui/ui/react';
 
 export interface MediaItem {
   mediaAssetId: string;
@@ -194,12 +195,12 @@ export function MediaSettingsDialog({
               {t('videoTranscript')}
             </label>
             <p className="type-caption text-text-muted max-w-reading">{t('videoTranscriptHint')}</p>
-            <textarea
+            <Textarea
               id={`transcript-${item.mediaAssetId}`}
               rows={5}
               value={transcript}
               onChange={(event) => setTranscript(event.target.value)}
-              className="border-border bg-surface-base text-text type-body rounded-control mt-1 w-full border p-3"
+              className="mt-1"
             />
           </div>
 
@@ -207,22 +208,15 @@ export function MediaSettingsDialog({
               afirmación de quien la marca y no como un ajuste: la API de Vimeo no distingue
               unos subtítulos automáticos de unos escritos a mano, y por oEmbed ni se ven. */}
           {item.kind === 'VIDEO' && (
-            <div className="min-h-touch flex items-start gap-3 py-1">
-              <input
-                id={`reviewed-${item.mediaAssetId}`}
-                type="checkbox"
-                checked={reviewed}
-                onChange={(event) => setReviewed(event.target.checked)}
-                className="border-border text-accent-base focus:ring-accent-base mt-0.5 h-6 w-6 shrink-0 rounded"
-              />
-              <label
-                htmlFor={`reviewed-${item.mediaAssetId}`}
-                className="type-body text-text max-w-reading cursor-pointer"
-              >
-                {t('videoReviewed')}
-                <span className="type-caption text-text-muted block">{t('videoReviewedHint')}</span>
-              </label>
-            </div>
+            <Checkbox
+              id={`reviewed-${item.mediaAssetId}`}
+              checked={reviewed}
+              onChange={(event) => setReviewed(event.target.checked)}
+              className="max-w-reading py-1"
+            >
+              {t('videoReviewed')}
+              <span className="type-caption text-text-muted block">{t('videoReviewedHint')}</span>
+            </Checkbox>
           )}
         </>
       )}

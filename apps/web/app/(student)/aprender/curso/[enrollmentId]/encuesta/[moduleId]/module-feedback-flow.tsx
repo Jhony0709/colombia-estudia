@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { Checkbox } from '@fluxus-ui/ui/react';
+import { ArrowRight, CircleCheck } from '@/components/atoms/icon';
 import {
   ConversationalForm,
   type ConversationStep,
@@ -51,6 +52,7 @@ export function ModuleFeedbackFlow({
   });
   const [supportSkipped, setSupportSkipped] = useState(false);
   const [comment, setComment] = useState('');
+  const [publishConsent, setPublishConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jumpTo, setJumpTo] = useState<{ id: string; token: number; error: string } | null>(null);
@@ -119,7 +121,11 @@ export function ModuleFeedbackFlow({
       id: 'comment',
       section: t('sections.comment'),
       prompt: t('comment.prompt'),
-      answer: comment.trim() ? comment.trim() : t('comment.empty'),
+      answer: comment.trim()
+        ? publishConsent
+          ? `${comment.trim()} · ${t('comment.consentAnswer')}`
+          : comment.trim()
+        : t('comment.empty'),
       validate: () =>
         comment.trim().length > FEEDBACK_COMMENT_MAX
           ? t('comment.tooLong', { max: FEEDBACK_COMMENT_MAX })
@@ -140,6 +146,16 @@ export function ModuleFeedbackFlow({
           <p className="type-caption text-text-muted m-0 text-right tabular-nums">
             {t('comment.count', { count: comment.length, max: FEEDBACK_COMMENT_MAX })}
           </p>
+          {/* Opcional y solo con comentario (6/12): el equipo elige luego cuáles salen en el sitio. */}
+          {comment.trim() && (
+            <Checkbox
+              checked={publishConsent}
+              onChange={(e) => setPublishConsent(e.target.checked)}
+              className="type-caption min-h-touch"
+            >
+              {t('comment.consent')}
+            </Checkbox>
+          )}
         </div>
       ),
     },
@@ -169,6 +185,7 @@ export function ModuleFeedbackFlow({
             clarity: scores.clarity,
             support: supportSkipped ? null : scores.support,
             comment: comment.trim() ? comment.trim() : null,
+            publishConsent: publishConsent && !!comment.trim(),
           }),
         }
       );

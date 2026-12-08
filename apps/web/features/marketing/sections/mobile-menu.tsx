@@ -8,7 +8,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from '@/components/atoms/icon';
 
 export interface MenuLink {
   href: string;

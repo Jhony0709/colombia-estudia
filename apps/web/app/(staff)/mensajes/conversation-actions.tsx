@@ -5,7 +5,7 @@
  * refresca la página: el hilo lo pinta el servidor.
  */
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -18,16 +18,17 @@ import {
   Send,
   Strikethrough,
   X,
-} from 'lucide-react';
+} from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { Input } from '@/components/atoms/input';
 import { Label } from '@/components/atoms/label';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
-import { cn } from '@/lib/utils';
 import type { ChannelFeatures } from '@/features/messaging/channels';
+import type { QuickReply } from '@/features/messaging/quick-replies';
 import { MessageText } from './message-text';
 import { useReplyTarget } from './reply-target';
+import { Textarea } from '@fluxus-ui/ui/react';
 
 function usePost(conversationId: string) {
   const t = useTranslations('messaging.actions');
@@ -81,7 +82,12 @@ export function TakeAction({ conversationId }: { conversationId: string }) {
   const { busy, error, post } = usePost(conversationId);
   return (
     <div className="space-y-2">
-      <Button type="button" loading={busy} onClick={() => void post('take', t('taken'))}>
+      <Button
+        type="button"
+        loading={busy}
+        data-shortcut="take"
+        onClick={() => void post('take', t('taken'))}
+      >
         {t('take')}
       </Button>
       <ErrorText error={error} />
@@ -102,9 +108,12 @@ const MARKS = [
 export function ReplyForm({
   conversationId,
   features,
+  quickReplies = [],
 }: {
   conversationId: string;
   features: ChannelFeatures;
+  /** Lo que dice el bot sobre cada tema, para ponerlo en la caja y ajustarlo (6/12). */
+  quickReplies?: QuickReply[];
 }) {
   const t = useTranslations('messaging.actions');
   const { busy, error, post } = usePost(conversationId);
@@ -140,6 +149,12 @@ export function ReplyForm({
     });
   };
 
+  // Al final de lo escrito, con un renglón en blanco: no pisa lo que ya había.
+  const insert = (reply: string) => {
+    setText((current) => (current.trim() ? `${current.trimEnd()}\n\n${reply}` : reply));
+    requestAnimationFrame(() => area.current?.focus());
+  };
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!text.trim()) return;
@@ -173,10 +188,32 @@ export function ReplyForm({
             type="button"
             onClick={() => setTarget(null)}
             aria-label={t('cancelQuote')}
-            className="text-text-muted hover:text-text shrink-0"
+            className="text-text-muted hover:text-text rounded-control inline-flex size-8 shrink-0 items-center justify-center"
           >
             <X aria-hidden className="size-4" />
           </button>
+        </div>
+      )}
+      {quickReplies.length > 0 && (
+        <div
+          role="group"
+          aria-label={t('quick.label')}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span aria-hidden="true" className="type-caption text-text-muted w-full">
+            {t('quick.label')}
+          </span>
+          {quickReplies.map((reply) => (
+            <button
+              key={reply.id}
+              type="button"
+              onClick={() => insert(reply.text)}
+              disabled={busy}
+              className="rounded-pill border-border-muted text-text hover:bg-surface-sunken type-caption min-h-8 border px-3"
+            >
+              {t(`quick.items.${reply.id}`)}
+            </button>
+          ))}
         </div>
       )}
       {features.format === 'whatsapp' && (
@@ -196,7 +233,7 @@ export function ReplyForm({
           ))}
         </div>
       )}
-      <textarea
+      <Textarea
         ref={area}
         id="chat-reply"
         name="body"
@@ -219,10 +256,6 @@ export function ReplyForm({
         maxLength={4_000}
         disabled={busy}
         aria-describedby="chat-reply-hint"
-        className={cn(
-          'rounded-control border-border bg-surface-sunken text-text type-body w-full border px-3 py-2',
-          'focus:border-accent-base duration-fast ease-standard transition-colors'
-        )}
       />
       <p id="chat-reply-hint" className="type-caption text-text-muted m-0">
         {t(features.format === 'whatsapp' ? 'replyHintFormat' : 'replyHint')}
@@ -261,7 +294,7 @@ export function ReplyForm({
                     setButtons(next.length ? next : null);
                   }}
                   aria-label={t('removeButton', { n: i + 1 })}
-                  className="text-text-muted hover:text-text shrink-0"
+                  className="text-text-muted hover:text-text rounded-control inline-flex size-8 shrink-0 items-center justify-center"
                 >
                   <X aria-hidden className="size-4" />
                 </button>
@@ -308,16 +341,26 @@ export function CloseAction({ conversationId }: { conversationId: string }) {
   const t = useTranslations('messaging.actions');
   const { busy, error, post } = usePost(conversationId);
   const [confirming, setConfirming] = useState(false);
+  const confirm = useRef<HTMLSpanElement>(null);
+  // El foco pasa a confirmar: el botón que lo tenía ya no está.
+  useEffect(() => {
+    if (confirming) confirm.current?.querySelector('button')?.focus();
+  }, [confirming]);
 
   if (!confirming) {
     return (
-      <Button type="button" variant="quiet" onClick={() => setConfirming(true)}>
+      <Button
+        type="button"
+        variant="quiet"
+        data-shortcut="close"
+        onClick={() => setConfirming(true)}
+      >
         {t('close')}
       </Button>
     );
   }
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span ref={confirm} className="inline-flex flex-wrap items-center gap-2">
       <Button
         type="button"
         variant="secondary"

@@ -14,7 +14,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 
 export async function HomeHero({

@@ -12,7 +12,7 @@
  */
 
 import { useTranslations } from 'next-intl';
-import { Loader2, RotateCcw } from 'lucide-react';
+import { Loader2, RotateCcw } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import type { RequestPhase } from '@/lib/net/slow-request';
 

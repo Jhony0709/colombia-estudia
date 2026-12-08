@@ -6,7 +6,7 @@
  * se entere; la cookie es lo que hace que la próxima carga ya venga bien.
  */
 
-import { THEME_COOKIE, themeClass, type Theme } from './theme';
+import { THEME_COOKIE, themeClass, themeFxMode, type Theme } from './theme';
 
 /** Un año. El tema no es una sesión: quien lo elige no quiere volver a elegirlo en marzo. */
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -16,6 +16,9 @@ export function applyTheme(next: Theme): void {
   html.classList.remove('dark', 'theme-system');
   const className = themeClass(next);
   if (className) html.classList.add(className);
+  const fxMode = themeFxMode(next);
+  if (fxMode) html.dataset.fxMode = fxMode;
+  else delete html.dataset.fxMode;
 
   // `SameSite=Lax` y sin `Secure` para que siga funcionando en `http://localhost`. No lleva
   // nada de nadie: es el nombre de un tema.

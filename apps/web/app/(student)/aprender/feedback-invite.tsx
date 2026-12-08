@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, MessageSquareText } from 'lucide-react';
+import { ArrowRight, MessageSquareText } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 
 export async function FeedbackInvite({

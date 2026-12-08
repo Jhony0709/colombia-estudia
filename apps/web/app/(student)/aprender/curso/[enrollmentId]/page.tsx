@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, Award, ChartColumn } from 'lucide-react';
+import { ArrowRight, Award, ChartColumn } from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getCohortOutline } from '@/features/learn/server/cohort.service';
 import { listMyPendingRequests } from '@/features/requests/server/requests.service';
@@ -19,7 +19,7 @@ import { componentOffer } from '@/features/billing/server/component-charge.servi
 import { getFeedbackInvite } from '@/features/feedback/server/feedback.service';
 import { Page, PageHeader } from '@/components/templates/page';
 import { ResultMoment } from '@/components/atoms/motion';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { HelpCard } from '../../dashboard-cards';
 import { FeedbackInvite } from '../../feedback-invite';
@@ -67,7 +67,8 @@ export default async function CoursePage({
       <Page wide>
         <PageHeader
           back={
-            <Breadcrumb
+            <Breadcrumbs
+              link={Link}
               label={tc('label')}
               items={[{ label: tc('home'), href: '/aprender' }, { label: cohort.programName }]}
             />

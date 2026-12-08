@@ -8,10 +8,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleAlert, CircleCheck } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { Sheet } from '@/components/organisms/sheet';
@@ -446,30 +446,27 @@ export function NewCohortForm({ options }: { options: CohortFormOptions }) {
           </FormField>
 
           <FormField label={t('startsOn')} name="startsOn" required>
-            <FormInput
+            <FormDate
               name="startsOn"
-              type="date"
               value={values.startsOn}
-              onChange={(e) => setValues((v) => ({ ...v, startsOn: e.target.value }))}
+              onChange={(value) => setValues((v) => ({ ...v, startsOn: value }))}
             />
           </FormField>
 
           <FormField label={t('endsOn')} name="endsOn" required>
-            <FormInput
+            <FormDate
               name="endsOn"
-              type="date"
               value={values.endsOn}
-              onChange={(e) => setValues((v) => ({ ...v, endsOn: e.target.value }))}
+              onChange={(value) => setValues((v) => ({ ...v, endsOn: value }))}
             />
           </FormField>
 
           <FormField label={t('accessUntil')} name="accessUntil" hint={t('accessUntilHint')}>
-            <FormInput
+            <FormDate
               name="accessUntil"
-              type="date"
               value={values.accessUntil}
               min={values.endsOn || undefined}
-              onChange={(e) => setValues((v) => ({ ...v, accessUntil: e.target.value }))}
+              onChange={(value) => setValues((v) => ({ ...v, accessUntil: value }))}
             />
           </FormField>
 

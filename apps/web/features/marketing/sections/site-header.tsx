@@ -1,15 +1,15 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { AlbaLogo } from '../brand/alba-logo';
 import { MobileMenu, type MenuLink } from './mobile-menu';
 
 /**
  * Cabecera fija (ALBA, 5/10): logo a la izquierda, cinco anclas centradas y, a la derecha,
- * «Ingresar» y «Comenzar →» (registro público). 76 px en escritorio y 64 en el teléfono, donde
- * las anclas no se comprimen: van en el menú. Con sesión, «Comenzar» no aplica y «Ingresar»
- * lleva a la cuenta.
+ * «Ingresar» y «Conocer mi ruta →» (el formulario del cierre; antes, «Comenzar» al registro). 76 px
+ * en escritorio y 64 en el teléfono, donde las anclas no se comprimen: van en el menú. Con sesión
+ * no aplica y «Ingresar» lleva a la cuenta.
  */
 export async function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const t = await getTranslations('landing.nav');
@@ -23,7 +23,7 @@ export async function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const login = signedIn
     ? { href: '/ingresar', label: t('enter') }
     : { href: '/auth/login', label: t('login') };
-  const start = signedIn ? null : { href: '/registro', label: t('start') };
+  const start = signedIn ? null : { href: '/#mi-ruta', label: t('start') };
 
   return (
     <header className="site-header">

@@ -83,7 +83,7 @@ export interface AgreementView {
 
 export interface AccountView {
   enrollmentId: string;
-  student: { id: string; name: string; isMinor: boolean };
+  student: { id: string; code: string; name: string; isMinor: boolean };
   cohort: { id: string; code: string; name: string; programId: string; programName: string };
   /** El grado por el que entró (25/9), para sugerir el precio de lista. */
   entryGrade: number | null;
@@ -235,7 +235,7 @@ export async function getAccount({
       id: true,
       isMinorAtEnrollment: true,
       entryGrade: true,
-      student: { select: { id: true, givenName: true, familyName: true } },
+      student: { select: { id: true, code: true, givenName: true, familyName: true } },
       cohort: {
         select: {
           id: true,
@@ -357,6 +357,7 @@ export async function getAccount({
     enrollmentId: e.id,
     student: {
       id: e.student.id,
+      code: e.student.code,
       name: `${e.student.givenName} ${e.student.familyName}`,
       isMinor: e.isMinorAtEnrollment,
     },

@@ -11,10 +11,11 @@ const KEY = 'alba.fab.quiet';
 
 export function FabQuiet() {
   useEffect(() => {
-    const fab = document.querySelector<HTMLElement>('.site-fab');
-    if (!fab) return;
+    // El botón flotante (escritorio) y el de la barra (teléfono).
+    const fabs = [...document.querySelectorAll<HTMLElement>('.site-fab, [data-wa-pulse]')];
+    if (fabs.length === 0) return;
     const quiet = () => {
-      fab.setAttribute('data-quiet', '');
+      fabs.forEach((fab) => fab.setAttribute('data-quiet', ''));
       try {
         window.sessionStorage.setItem(KEY, '1');
       } catch {
@@ -22,13 +23,16 @@ export function FabQuiet() {
       }
     };
     try {
-      if (window.sessionStorage.getItem(KEY) === '1') fab.setAttribute('data-quiet', '');
+      if (window.sessionStorage.getItem(KEY) === '1') quiet();
     } catch {
       // Ídem.
     }
     const events = ['pointerenter', 'focus', 'click'] as const;
-    events.forEach((name) => fab.addEventListener(name, quiet, { once: true }));
-    return () => events.forEach((name) => fab.removeEventListener(name, quiet));
+    fabs.forEach((fab) =>
+      events.forEach((name) => fab.addEventListener(name, quiet, { once: true }))
+    );
+    return () =>
+      fabs.forEach((fab) => events.forEach((name) => fab.removeEventListener(name, quiet)));
   }, []);
   return null;
 }

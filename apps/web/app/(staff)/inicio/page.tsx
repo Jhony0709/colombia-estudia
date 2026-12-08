@@ -12,7 +12,7 @@ import type { Metadata } from 'next';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { ArrowRight, CircleAlert, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck } from '@/components/atoms/icon';
 import type { Capability } from '@colombia-estudia/domain';
 import { requireStaffSession } from '@/lib/authz/staff';
 import { getRequestContext } from '@/lib/authz/request-context';

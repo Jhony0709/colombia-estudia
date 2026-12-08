@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
-import { animate, inView } from 'motion';
+import { play, whenVisible } from './animate';
 import { cn } from '@/lib/utils';
 import { isIn, markIn, prefersReducedMotion } from './env';
 import { applyFirstFrame, release, revealKeyframes, type RevealVariant } from './keyframes';
@@ -36,34 +36,26 @@ export function Stagger({
   useEffect(() => {
     const root = ref.current;
     if (!root || prefersReducedMotion()) return;
-    const stop = inView(
-      root,
-      () => {
-        stop();
-        if (isIn(root)) return;
-        const items = Array.from(root.children) as HTMLElement[];
-        const frames = revealKeyframes(variant, distance);
-        items.forEach((item) => applyFirstFrame(item, frames));
-        markIn(root);
-        items.forEach((item, i) => {
-          const delay = i * step;
-          animate(item, frames, {
-            duration,
-            delay,
-            ease: motionTokens.easing.standard,
-          }).then(() => release(item));
-          item.querySelectorAll<HTMLElement>('[data-mo-icon]').forEach((icon) => {
-            animate(
-              icon,
-              { scale: [0.92, 1] },
-              { duration, delay, ease: motionTokens.easing.standard }
-            ).then(() => release(icon));
-          });
+    return whenVisible(root, motionTokens.amount, () => {
+      if (isIn(root)) return;
+      const items = Array.from(root.children) as HTMLElement[];
+      const frames = revealKeyframes(variant, distance);
+      items.forEach((item) => applyFirstFrame(item, frames));
+      markIn(root);
+      items.forEach((item, i) => {
+        const delay = i * step;
+        play(item, frames, { duration, delay, ease: motionTokens.easing.standard }).then(() =>
+          release(item)
+        );
+        item.querySelectorAll<HTMLElement>('[data-mo-icon]').forEach((icon) => {
+          play(
+            icon,
+            { scale: [0.92, 1] },
+            { duration, delay, ease: motionTokens.easing.standard }
+          ).then(() => release(icon));
         });
-      },
-      { amount: motionTokens.amount }
-    );
-    return stop;
+      });
+    });
   }, [variant, step, distance, duration]);
 
   return (

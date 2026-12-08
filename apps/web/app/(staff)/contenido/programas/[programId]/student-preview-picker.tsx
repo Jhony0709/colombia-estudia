@@ -7,7 +7,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Eye } from 'lucide-react';
+import { Eye } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import {
   Dropdown,

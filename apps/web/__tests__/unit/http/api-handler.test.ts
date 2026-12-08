@@ -161,6 +161,34 @@ describe('apiHandler', () => {
       expect(body.error.code).toBe('FORBIDDEN_ORIGIN');
     });
 
+    it('allows a POST from the LAN address that next dev reports as localhost', async () => {
+      const handler = apiHandler({})(async () => ({ ok: true }));
+
+      const req = createRequest('POST', '/api/test', {
+        body: {},
+        headers: {
+          host: '192.168.1.12:3030',
+          origin: 'http://192.168.1.12:3030',
+          'sec-fetch-site': 'same-origin',
+        },
+      });
+      const res = await handler(req);
+
+      expect(res.status).toBe(200);
+    });
+
+    it('still rejects another origin on that same host', async () => {
+      const handler = apiHandler({})(async () => ({ ok: true }));
+
+      const req = createRequest('POST', '/api/test', {
+        body: {},
+        headers: { host: '192.168.1.12:3030', origin: 'http://evil.com' },
+      });
+      const res = await handler(req);
+
+      expect(res.status).toBe(403);
+    });
+
     it('allows same-origin POST', async () => {
       const handler = apiHandler({})(async () => ({ ok: true }));
 

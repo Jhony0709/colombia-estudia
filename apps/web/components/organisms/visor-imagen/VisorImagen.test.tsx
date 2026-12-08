@@ -43,8 +43,9 @@ it('abre la imagen con su pie y su texto alternativo, acerca y se cierra', async
   expect(dialog.querySelector('output')).toHaveTextContent('150 %');
   fireEvent.keyDown(dialog.querySelector('.visor-lienzo')!, { key: '0' });
   expect(dialog.querySelector('output')).toHaveTextContent('100 %');
-  fireEvent.keyDown(dialog, { key: 'Escape' });
-  expect(screen.queryByRole('dialog')).toBeNull();
+  // jsdom no implementa el Escape del `<dialog>`: el navegador lanza `cancel`, que es lo que escucha Fluxus.
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() =>
     expect(document.activeElement).toBe(document.querySelector('.contenido .visor-abrir'))
   );

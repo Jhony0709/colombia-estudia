@@ -14,7 +14,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { Inbox, RotateCcw, CircleCheck, FileText, Eye, Info } from 'lucide-react';
+import { Inbox, RotateCcw, CircleCheck, FileText, Eye, Info } from '@/components/atoms/icon';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import {
@@ -28,9 +28,10 @@ import {
   type SubmissionStatusFilter,
 } from '@/features/cohorts/server/submissions.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { FilterChips, type FilterChip } from '@/components/molecules/filter-chips';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
 import { WithRail, RailCard } from '@/components/molecules/rail';
@@ -39,6 +40,8 @@ import { Button } from '@/components/atoms/button';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 import { ReviewActions } from './review-actions';
 import { CohortSections } from '../cohort-sections';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Actividades' };
 
@@ -88,6 +91,7 @@ export default async function SubmissionsPage({
   const { cohortId } = await params;
   const filters = parseFilters(await searchParams);
   const institutionId = ctx.institution.id;
+  const links = staffLinks(ctx.capabilities);
 
   const [cohort, counts, lessons, rows, open, t, tb, format] = await Promise.all([
     getSubmissionsCohortHeader({ institutionId, cohortId }),
@@ -132,7 +136,8 @@ export default async function SubmissionsPage({
         title={t('title')}
         description={t('description')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -181,7 +186,13 @@ export default async function SubmissionsPage({
             <RailCard id="actividad-abierta" title={t('rail.openTitle')} icon={Eye} tone="info">
               <div className="space-y-3">
                 <div>
-                  <p className="type-label">{open.studentName}</p>
+                  <p className="type-label">
+                    <EntityLink
+                      href={links.enrollment({ cohortId: open.cohortId, id: open.enrollmentId })}
+                    >
+                      {open.studentName}
+                    </EntityLink>
+                  </p>
                   <p className="type-caption text-text-muted">
                     {open.moduleName} · {open.lessonTitle}
                   </p>
@@ -318,9 +329,11 @@ export default async function SubmissionsPage({
           empty={
             <EmptyState
               title={filters.status === 'SUBMITTED' ? t('emptyPending') : t('empty')}
-              description={lessons.length === 0 ? t('emptyNoLessons') : t('emptyHint')}
-              supportEmail={ctx.institution.supportEmail}
-            />
+              titleAs="p"
+            >
+              {lessons.length === 0 ? t('emptyNoLessons') : t('emptyHint')}
+              <SupportLine email={ctx.institution.supportEmail} />
+            </EmptyState>
           }
           columns={[
             {

@@ -1,5 +1,5 @@
 {
-  "$description": "ALBA Futuro Educativo para @fluxus-ui/native. Cada color es el exacto de packages/design-tokens/src/values/light.ts y dark.ts, convertido con fluxus/packages/ui/scripts/hex-to-oklch.mjs (vuelve al mismo hex). Equivalencias en reference/03-ui/tokens.md, «Tema nativo».",
+  "$description": "ALBA Futuro Educativo para @fluxus-ui/native. Los colores los escribe packages/scripts/theme/native.ts desde packages/design-tokens/src/values: no se editan a mano. Equivalencias en reference/03-ui/tokens.md, «Tema nativo».",
   "$extensions": {
     "dev.fluxus": {
       "name": "alba",
@@ -9,10 +9,10 @@
   "seed": {
     "accent": {
       "h": {
-        "$value": 261
+        "$value": 263
       },
       "c": {
-        "$value": 0.19
+        "$value": 0.17
       }
     },
     "neutral": {
@@ -128,13 +128,13 @@
     "accent": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.4421, 0.1915, 261.04]
+        "components": [0.4882, 0.2172, 264.38]
       },
       "$extensions": {
         "dev.fluxus": {
           "dark": {
             "colorSpace": "oklch",
-            "components": [0.7697, 0.0938, 258.13]
+            "components": [0.7137, 0.1434, 254.62]
           }
         }
       }
@@ -158,13 +158,13 @@
     "9": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.4421, 0.1915, 261.04]
+        "components": [0.5461, 0.2152, 262.88]
       },
       "$extensions": {
         "dev.fluxus": {
           "dark": {
             "colorSpace": "oklch",
-            "components": [0.7697, 0.0938, 258.13]
+            "components": [0.7137, 0.1434, 254.62]
           }
         }
       }
@@ -172,13 +172,13 @@
     "10": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.4892, 0.2137, 261.17]
+        "components": [0.4882, 0.2172, 264.38]
       },
       "$extensions": {
         "dev.fluxus": {
           "dark": {
             "colorSpace": "oklch",
-            "components": [0.8388, 0.0665, 258.36]
+            "components": [0.8091, 0.0956, 251.81]
           }
         }
       }
@@ -218,13 +218,13 @@
     "ring": {
       "$value": {
         "colorSpace": "oklch",
-        "components": [0.3216, 0.1178, 261.84]
+        "components": [0.2979, 0.0934, 259.61]
       },
       "$extensions": {
         "dev.fluxus": {
           "dark": {
             "colorSpace": "oklch",
-            "components": [0.7697, 0.0938, 258.13]
+            "components": [0.7137, 0.1434, 254.62]
           }
         }
       }
@@ -379,13 +379,13 @@
       "solid": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.4421, 0.1915, 261.04]
+          "components": [0.4882, 0.2172, 264.38]
         },
         "$extensions": {
           "dev.fluxus": {
             "dark": {
               "colorSpace": "oklch",
-              "components": [0.7697, 0.0938, 258.13]
+              "components": [0.7137, 0.1434, 254.62]
             }
           }
         }
@@ -393,7 +393,7 @@
       "subtle": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.9254, 0.0284, 261.48]
+          "components": [0.9319, 0.0316, 255.59]
         },
         "$extensions": {
           "dev.fluxus": {
@@ -407,13 +407,13 @@
       "text": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.4421, 0.1915, 261.04]
+          "components": [0.4882, 0.2172, 264.38]
         },
         "$extensions": {
           "dev.fluxus": {
             "dark": {
               "colorSpace": "oklch",
-              "components": [0.7697, 0.0938, 258.13]
+              "components": [0.7137, 0.1434, 254.62]
             }
           }
         }
@@ -557,7 +557,7 @@
       "yellow": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8396, 0.1716, 90.43]
+          "components": [0.8369, 0.1644, 84.43]
         }
       },
       "on-yellow": {
@@ -566,28 +566,22 @@
           "components": [0.1941, 0.0297, 257.53]
         }
       },
-      "red": {
-        "$value": {
-          "colorSpace": "oklch",
-          "components": [0.57, 0.209, 22.65]
-        }
-      },
       "navy": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.3216, 0.1178, 261.84]
+          "components": [0.2979, 0.0934, 259.61]
         }
       },
       "blue": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.4421, 0.1915, 261.04]
+          "components": [0.5461, 0.2152, 262.88]
         }
       },
       "sky": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.6231, 0.188, 259.81]
+          "components": [0.7137, 0.1434, 254.62]
         }
       },
       "on-navy": {
@@ -599,7 +593,7 @@
       "on-navy-muted": {
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8791, 0.0395, 261.51]
+          "components": [0.8823, 0.0571, 254.13]
         }
       }
     }

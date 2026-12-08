@@ -15,15 +15,15 @@ import {
   type AssessmentListItem,
 } from '@/features/content/server/assessments.service';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
 import { PageHelp } from '@/components/organisms/page-help';
 import { listCurriculum } from '@/features/admin/server/curriculum.service';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
-import { CircleCheck, ClipboardList, FileQuestionMark, ListChecks } from 'lucide-react';
+import { CircleCheck, ClipboardList, FileQuestionMark, ListChecks } from '@/components/atoms/icon';
 
 export const metadata: Metadata = { title: 'Cuestionarios' };
 
@@ -44,7 +44,8 @@ export default async function AssessmentsPage() {
     <Page>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[{ label: tc('home'), href: '/ingresar' }, { label: tc('assessments') }]}
           />
@@ -94,10 +95,9 @@ export default async function AssessmentsPage() {
           rowKey={(assessment) => assessment.id}
           rows={assessments}
           empty={
-            <EmptyState
-              title={t('emptyAssessmentsTitle')}
-              description={t('emptyAssessmentsHint')}
-            />
+            <EmptyState title={t('emptyAssessmentsTitle')} titleAs="p">
+              {t('emptyAssessmentsHint')}
+            </EmptyState>
           }
           columns={[
             {
@@ -150,9 +150,9 @@ export default async function AssessmentsPage() {
               // el color solo lo hace visible de lejos.
               cell: (a) =>
                 a.latestStatus === null ? (
-                  <Badge variant="neutral">{t('statusNone')}</Badge>
+                  <Badge tone="neutral">{t('statusNone')}</Badge>
                 ) : (
-                  <Badge variant={a.hasPublished ? 'success' : 'neutral'}>
+                  <Badge tone={a.hasPublished ? 'success' : 'neutral'}>
                     {t(
                       `status.${a.hasPublished && a.latestStatus === 'DRAFT' ? 'DRAFT_OVER_PUBLISHED' : a.latestStatus}`,
                       { number: a.latestNumber ?? 0 }

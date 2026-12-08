@@ -4,7 +4,7 @@
 
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Clock3, History } from 'lucide-react';
+import { Clock3, History } from '@/components/atoms/icon';
 import type { ExpiringInvitation, PeopleActivity } from '@/features/people/server/people.service';
 import { ActivityFeed, RailCard } from '@/components/molecules/rail';
 

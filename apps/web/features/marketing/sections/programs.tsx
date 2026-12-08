@@ -1,5 +1,6 @@
+import { cn } from '@/lib/utils';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, Award, BookOpen, Compass, UsersRound } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, Compass, UsersRound } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { PhotoMask } from '../brand/photo-mask';
 import { FEATURED_PROGRAM, PROGRAM_SERVICES } from '../content';
@@ -36,11 +37,8 @@ export async function Programs({ contact }: { contact: ContactLink }) {
               {t('title')}
             </h2>
           </div>
-          <a
-            href={contact.href}
-            {...external}
-            className="site-btn site-btn--secondary site-btn--sm"
-          >
+          {/* «Conocer mi ruta» (6/12): el formulario del cierre, no un chat más. */}
+          <a href="#contacto" className="site-btn site-btn--secondary site-btn--sm">
             {t('link')}
             <ArrowRight aria-hidden="true" className="size-4" />
           </a>
@@ -77,15 +75,19 @@ export async function Programs({ contact }: { contact: ContactLink }) {
           {PROGRAM_SERVICES.map(({ key, href }) => {
             const Icon = SERVICE_ICON[key];
             return (
-              <li key={key} className="site-card site-card--lg site-lift flex flex-col gap-4 p-6">
-                <Icon aria-hidden="true" className="size-8 text-[var(--site-blue)]" />
+              <li
+                key={key}
+                className="site-card site-card--lg site-lift site-service grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-1 p-5 sm:flex sm:flex-col sm:gap-4 sm:p-6"
+              >
+                <Icon aria-hidden="true" className="row-span-2 size-8 text-[var(--site-blue)]" />
                 <h3 className="site-h3 m-0">{t(`services.${key}.title`)}</h3>
-                <Tags tags={t.raw(`services.${key}.tags`) as string[]} />
-                <p className="site-small m-0">{t(`services.${key}.body`)}</p>
+                {/* En el teléfono es una fila (icono, texto, flecha), sin etiquetas: mide la mitad. */}
+                <Tags tags={t.raw(`services.${key}.tags`) as string[]} className="hidden sm:flex" />
+                <p className="site-small col-start-2 m-0">{t(`services.${key}.body`)}</p>
                 <a
                   href={href}
                   aria-label={t(`services.${key}.cta`)}
-                  className="site-round mt-auto border border-[var(--site-line)] text-[var(--site-blue)] hover:border-[var(--site-blue)]"
+                  className="site-round col-start-3 row-span-2 row-start-1 self-center border border-[var(--site-line)] text-[var(--site-blue)] hover:border-[var(--site-blue)] sm:mt-auto sm:self-auto"
                 >
                   <ArrowRight aria-hidden="true" className="size-5" />
                 </a>
@@ -98,9 +100,9 @@ export async function Programs({ contact }: { contact: ContactLink }) {
   );
 }
 
-function Tags({ tags }: { tags: string[] }) {
+function Tags({ tags, className = 'flex' }: { tags: string[]; className?: string }) {
   return (
-    <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+    <ul className={cn('m-0 list-none flex-wrap gap-2 p-0', className)}>
       {tags.map((tag) => (
         <li key={tag} className="site-tag">
           {tag}

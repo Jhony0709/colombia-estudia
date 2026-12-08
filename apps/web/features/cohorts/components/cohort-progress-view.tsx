@@ -1,7 +1,8 @@
 /**
  * El avance de una cohorte en pantalla: métricas arriba, tabla por estudiante debajo.
  * Lo comparten `/cohortes/[id]/avance` (staff) y `/aliado` (contacto del aliado): los
- * mismos números, y la única diferencia es qué enlaces hay (el aliado no navega a personas).
+ * mismos números, y la única diferencia es qué enlaces hay (el aliado no navega a personas) y,
+ * desde el 7/12, la cartera de cada uno, que solo ve quien cobra en `/avance`.
  * SSOT: reportes.md, plan/08 §7.
  *
  * Server Component sin estado: recibe el resultado de `getCohortProgress` ya calculado.
@@ -9,22 +10,27 @@
 
 import Link from 'next/link';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { Users, Activity, TriangleAlert, ClipboardCheck } from 'lucide-react';
+import { Users, Activity, TriangleAlert, ClipboardCheck } from '@/components/atoms/icon';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
-import { Badge } from '@/components/atoms/badge';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { Badge } from '@fluxus-ui/ui/markup';
+import type { AccountStatus } from '@colombia-estudia/domain';
+import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
 import type { CohortProgress, CohortProgressRow } from '../server/progress.service';
 
 export async function CohortProgressView({
   progress,
   personLinks,
   exportHref,
+  accounts,
 }: {
   progress: CohortProgress;
   /** Enlazar cada fila a `/cohortes/[id]/matriculas/[e]`: solo staff. */
   personLinks: boolean;
   exportHref: string;
+  /** El estado de cartera por matrícula, enlazado a `/cartera/[e]`: solo para quien cobra. */
+  accounts?: Map<string, AccountStatus | 'NO_PLAN'>;
 }) {
   const t = await getTranslations('cohortProgress');
   const format = await getFormatter();
@@ -89,7 +95,11 @@ export async function CohortProgressView({
         caption={t('tableCaption')}
         rows={progress.rows}
         rowKey={(r) => r.enrollmentId}
-        empty={<EmptyState title={t('empty')} description={t('emptyHint')} />}
+        empty={
+          <EmptyState title={t('empty')} titleAs="p">
+            {t('emptyHint')}
+          </EmptyState>
+        }
         columns={[
           {
             key: 'name',
@@ -112,7 +122,7 @@ export async function CohortProgressView({
             narrow: true,
             cell: (r) => (
               <Badge
-                variant={
+                tone={
                   r.status === 'ACTIVE' ? 'success' : r.status === 'COMPLETED' ? 'info' : 'neutral'
                 }
               >
@@ -157,6 +167,23 @@ export async function CohortProgressView({
               </>
             ),
           },
+          ...(accounts
+            ? [
+                {
+                  key: 'billing',
+                  hideBelow: 'lg' as const,
+                  header: t('billing'),
+                  cell: (r: CohortProgressRow) => (
+                    <Link href={`/cartera/${r.enrollmentId}`}>
+                      <StatusBadge
+                        domain="account"
+                        status={accounts.get(r.enrollmentId) ?? 'NO_PLAN'}
+                      />
+                    </Link>
+                  ),
+                },
+              ]
+            : []),
         ]}
       />
     </div>

@@ -17,6 +17,7 @@ import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { PageSection } from '@/components/templates/page';
 import type { InstitutionSettings } from '@/features/admin/server/institution.service';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 /*
   Los lienzos contra los que se juzga el color de marca.
@@ -252,19 +253,16 @@ export function InstitutionForm({ settings }: { settings: InstitutionSettings })
       <PageSection id="acceso" title={t('accessSection')} card>
         {/* MFA como ajuste (Jhonny, 29/9): antes era fijo para ADMIN/OPERATIONS. Apagarlo no
             borra los factores ya configurados; solo deja de exigirlos al entrar. */}
-        <label className="border-border rounded-control max-w-reading flex cursor-pointer items-start gap-3 border p-3">
-          <input
-            type="checkbox"
+        <div className="border-border rounded-control max-w-reading border p-3">
+          <Checkbox
             name="requireStaffMfa"
             checked={requireStaffMfa}
             onChange={(event) => setRequireStaffMfa(event.target.checked)}
-            className="mt-1"
-          />
-          <span className="type-body text-text block">
+          >
             {t('requireStaffMfa')}
             <span className="type-caption text-text-muted block">{t('requireStaffMfaHint')}</span>
-          </span>
-        </label>
+          </Checkbox>
+        </div>
         {!requireStaffMfa && <Alert severity="warning">{t('requireStaffMfaOff')}</Alert>}
       </PageSection>
 

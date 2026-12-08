@@ -605,16 +605,22 @@ model AccessRequest {
 /// con nombre para poder ayudar a quien dice que no entendió. Una por matrícula y componente.
 /// SQL: cada nota entre 1 y 5; `support` nulo = no necesitó la atención.
 model ModuleFeedback {
-  id            String   @id @default(cuid())
-  institutionId String
-  enrollmentId  String
-  moduleId      String
-  usefulness    Int
-  understanding Int
-  clarity       Int
-  support       Int?
-  comment       String?
-  createdAt     DateTime @default(now())
+  id                 String    @id @default(cuid())
+  institutionId      String
+  enrollmentId       String
+  moduleId           String
+  usefulness         Int
+  understanding      Int
+  clarity            Int
+  support            Int?
+  comment            String?
+  createdAt          DateTime  @default(now())
+  /// Autorizó publicar el comentario con su nombre (6/12).
+  publishConsentAt   DateTime?
+  /// Quién registró una autorización dada por fuera de la encuesta; nulo: el estudiante.
+  publishConsentById String?
+  /// El equipo la eligió para el sitio; exige autorización y comentario.
+  publishedAt        DateTime?
 
   institution Institution @relation(fields: [institutionId], references: [id])
   enrollment  Enrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)

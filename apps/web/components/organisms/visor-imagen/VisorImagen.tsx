@@ -7,17 +7,18 @@
  *
  * Como `Escenas`, trabaja sobre el HTML ya saneado: envuelve cada `img` de `.contenido` en un
  * botón (sin JS, la imagen sigue ahí, quieta). No es `Dialog`: no tiene acciones ni panel, ocupa
- * la pantalla, como `Sheet` ocupa un lado. Radix pone el foco dentro, cierra con Escape y lo
- * devuelve al botón.
+ * la pantalla, como `Sheet` ocupa un lado. Desde la fase 6 de plan/14-fluxus-web.md es un
+ * `<dialog>` nativo con `useDialog` de Fluxus sin disparador (foco dentro, Escape) y el foco
+ * vuelve al botón.
  *
  * Acercar: botones, rueda, doble clic, pellizco o las teclas + y −; con zoom se arrastra o se
  * mueve con las flechas. 0 vuelve a ajustar.
  */
 
-import * as RadixDialog from '@radix-ui/react-dialog';
-import { Minus, Plus, Scan, X } from 'lucide-react';
+import { useDialog } from '@fluxus-ui/react/base';
+import { Minus, Plus, Scan, X } from '@/components/atoms/icon';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 
 interface Shown {
   src: string;
@@ -73,7 +74,7 @@ function fromCenter(el: HTMLElement, clientX: number, clientY: number) {
 export function VisorImagen({ watch }: { watch?: string } = {}) {
   const t = useTranslations('learn.lesson.viewer');
   const [shown, setShown] = useState<Shown | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const { dialogRef, open } = useDialog();
   const openLabel = t('open');
 
   useEffect(() => {
@@ -90,7 +91,8 @@ export function VisorImagen({ watch }: { watch?: string } = {}) {
       const button = (event.target as Element | null)?.closest?.('.contenido .visor-abrir');
       const img = button?.querySelector('img');
       if (!button || !img) return;
-      opener.current = button as HTMLElement;
+      // Fluxus crece desde lo enfocado y le devuelve el foco; en Safari un clic no enfoca el botón.
+      (button as HTMLElement).focus({ preventScroll: true });
       const caption = button.closest('figure.figura')?.querySelector('figcaption')?.textContent;
       setShown({ src: img.currentSrc || img.src, alt: img.alt, caption: caption?.trim() ?? '' });
     };
@@ -98,40 +100,47 @@ export function VisorImagen({ watch }: { watch?: string } = {}) {
     return () => document.removeEventListener('click', onClick);
   }, [watch, openLabel]);
 
+  const ids = useId();
+
+  useEffect(() => {
+    if (shown) open();
+  }, [shown, open]);
+
   const title = shown ? shown.caption || shown.alt || t('untitled') : '';
   const describe = Boolean(shown?.caption && shown.alt);
 
   return (
-    <RadixDialog.Root open={shown !== null} onOpenChange={(open) => !open && setShown(null)}>
-      <RadixDialog.Portal>
-        <RadixDialog.Overlay className="visor-fondo dialog-overlay fixed inset-0 z-40 backdrop-blur-sm" />
-        <RadixDialog.Content
-          {...(describe ? {} : { 'aria-describedby': undefined })}
-          // Sin `Trigger`, Radix no sabe a dónde devolver el foco: al botón de la imagen.
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            opener.current?.focus();
-          }}
-          className="visor dialog-overlay fixed inset-0 z-50 flex flex-col"
-        >
+    <dialog
+      ref={dialogRef}
+      // El contenido se queda mientras se encoge y se va al cerrarse del todo.
+      onClose={() => setShown(null)}
+      aria-labelledby={`${ids}-t`}
+      aria-describedby={describe ? `${ids}-d` : undefined}
+      className="visor visor-fondo fixed inset-0 m-0 h-full max-h-none w-full max-w-none p-0 backdrop-blur-sm open:flex open:flex-col"
+    >
+      {shown && (
+        <>
           <div className="flex items-start justify-between gap-4 px-4 py-3">
-            <RadixDialog.Title className="type-body-emphasis line-clamp-2 min-w-0 pt-2">
+            <h2 id={`${ids}-t`} className="type-body-emphasis line-clamp-2 min-w-0 pt-2">
               {title}
-            </RadixDialog.Title>
-            <RadixDialog.Close className="visor-boton">
+            </h2>
+            <button type="button" className="visor-boton" data-fx-close>
               <X aria-hidden="true" className="h-5 w-5" />
               <span className="sr-only">{t('close')}</span>
-            </RadixDialog.Close>
+            </button>
           </div>
-          {shown && <Lienzo key={shown.src} src={shown.src} alt={shown.alt} />}
+          <Lienzo key={shown.src} src={shown.src} alt={shown.alt} />
           {describe && (
-            <RadixDialog.Description className="visor-suave type-caption max-h-24 overflow-y-auto px-4 pb-4">
-              {shown?.alt}
-            </RadixDialog.Description>
+            <p
+              id={`${ids}-d`}
+              className="visor-suave type-caption max-h-24 overflow-y-auto px-4 pb-4"
+            >
+              {shown.alt}
+            </p>
           )}
-        </RadixDialog.Content>
-      </RadixDialog.Portal>
-    </RadixDialog.Root>
+        </>
+      )}
+    </dialog>
   );
 }
 

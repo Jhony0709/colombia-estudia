@@ -9,7 +9,7 @@ import type { LandingInstitution } from '../landing';
 /**
  * Pie compacto (ALBA, 5/10): logo y lema, «Explora», «Soporte» y «Legal» con enlaces que
  * existen, y la línea de derechos. Sin redes ni centro de ayuda: no hay ninguno que enlazar
- * todavía. Deja sitio abajo para el botón flotante en el teléfono.
+ * todavía. En el teléfono la barra de WhatsApp va debajo (`sticky`), sin taparlo.
  */
 
 // Las páginas de contenido por columna (23/11); una nueva sin columna cae en «Guías».
@@ -30,12 +30,13 @@ export async function SiteFooter({
   const pages = await getTranslations('sitePages');
   const wa = whatsappUrl(institution.supportPhone);
   const year = new Date().getFullYear();
+  const [user, domain] = institution.supportEmail.split('@');
   const link =
     'site-small min-h-touch inline-flex items-center hover:text-[var(--site-blue)] hover:underline';
   return (
-    <footer className="border-t border-[var(--site-line)] bg-[var(--site-bg)] pb-24 sm:pb-0">
-      <SiteContainer className="grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
-        <div className="space-y-3">
+    <footer className="border-t border-[var(--site-line)] bg-[var(--site-bg)]">
+      <SiteContainer className="grid grid-cols-2 gap-8 py-12 lg:grid-cols-[minmax(0,1.2fr)_repeat(4,minmax(0,1fr))]">
+        <div className="col-span-2 space-y-3 lg:col-span-1">
           <AlbaLogo className="h-10" />
           <p className="site-small m-0 max-w-xs">{t('footer.tagline')}</p>
         </div>
@@ -68,8 +69,12 @@ export async function SiteFooter({
               {t('footer.write')}
             </a>
           )}
-          <a href={`mailto:${institution.supportEmail}`} className={`${link} break-all`}>
-            {institution.supportEmail}
+          <a href={`mailto:${institution.supportEmail}`} className={link}>
+            {/* Si no cabe en la columna, parte después de la arroba antes que en mitad de un nombre. */}
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {user}@<wbr />
+              {domain}
+            </span>
           </a>
           {SUPPORT.map((key) => (
             <Link key={key} href={pathOf(key)} className={link}>

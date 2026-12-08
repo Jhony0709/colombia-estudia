@@ -36,7 +36,7 @@ export interface RegistrationRow {
   registeredAt: string;
   step: RegistrationStep;
   intro: EnrollmentProgress | null;
-  paid: { cohortCode: string; programName: string } | null;
+  paid: { enrollmentId: string; cohortId: string; cohortCode: string; programName: string } | null;
 }
 
 export interface RegistrationFunnel {
@@ -123,6 +123,7 @@ export async function getRegistrationFunnel({
           orderBy: { enrolledAt: 'desc' },
           select: {
             id: true,
+            cohortId: true,
             cohort: { select: { code: true, program: { select: { name: true, pricing: true } } } },
           },
         },
@@ -167,7 +168,12 @@ export async function getRegistrationFunnel({
           step: furthestStep(facts),
           intro,
           paid: paid
-            ? { cohortCode: paid.cohort.code, programName: paid.cohort.program.name }
+            ? {
+                enrollmentId: paid.id,
+                cohortId: paid.cohortId,
+                cohortCode: paid.cohort.code,
+                programName: paid.cohort.program.name,
+              }
             : null,
         } satisfies RegistrationRow,
       };

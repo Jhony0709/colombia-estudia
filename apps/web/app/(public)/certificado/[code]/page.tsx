@@ -14,7 +14,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { CircleX, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { CircleX, ShieldAlert, ShieldCheck } from '@/components/atoms/icon';
 import { getPublicCertificate } from '@/features/certificates/server/certificates.service';
 import { BrandLogo } from '@/components/atoms/brand-logo';
 import { BrandWave } from '@/components/atoms/brand-wave';

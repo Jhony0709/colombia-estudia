@@ -15,7 +15,7 @@ import { useTranslations, useFormatter } from 'next-intl';
 import { FormField, FormInput } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
 
@@ -274,8 +274,7 @@ export function LiveSessions({
             {archived.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <Badge variant="neutral">{t('archivedBadge')}</Badge> {s.title} ·{' '}
-                  {when(s.startsAt)}
+                  <Badge tone="neutral">{t('archivedBadge')}</Badge> {s.title} · {when(s.startsAt)}
                 </span>
                 <Button variant="quiet" onClick={() => void toggleArchive(s)} disabled={busy}>
                   {t('restore')}

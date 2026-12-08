@@ -54,15 +54,16 @@ const copy = messages.sitePages as unknown as Record<string, { h1: string; lead:
 // Lo que las páginas con datos de la plataforma (23/11) reciben en producción.
 const VALUES: Record<string, Record<string, string | number | null>> = {
   precio: {
-    modules: 10,
     modulePrice: '$90.000',
-    stages: '$900.000',
     graduationFee: '$350.000',
-    total: '$1.250.000',
     months: 6,
+    graduation: 'julio y en diciembre',
     certificatePrice: '$11.000',
     certificateBusinessDays: 3,
   },
+  // «¿Cuánto cuesta?» lleva el precio de cada etapa (6/12).
+  faq: { modulePrice: '$90.000' },
+  bogota: { modulePrice: '$90.000' },
   nosotros: {
     name: 'ALBA Futuro Educativo',
     legalName: null,
@@ -80,7 +81,9 @@ describe.each(SITE_PAGES.map((page) => [page.key, page.path] as const))('%s', (k
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html.indexOf(copy[key]!.lead.slice(0, 30))).toBeLessThan(html.indexOf('<h2'));
     expect(html).toContain('https://wa.me/573010000000?text=');
-    expect(html).toContain('href="/registro"');
+    // «Conocer mi ruta» en vez de «Crear cuenta» (6/12, lámina 20).
+    expect(html).toContain('site-route-form');
+    expect(html).not.toContain('href="/registro"');
     expect(html).toContain('Revisado el 19 de noviembre de 2026');
   });
 
@@ -118,11 +121,25 @@ it('contacto dice dónde está y a quién atiende', async () => {
   expect(html).toContain('"addressLocality":"Bogotá"');
 });
 
-it('precios: los valores de la plataforma, sin llaves sueltas', async () => {
+// 6/12 (Jhonny): el precio de cada etapa siempre a la vista; el total depende del grado, no se publica.
+it.each(['precio', 'faq', 'bogota'] as const)(
+  '%s: el precio de cada etapa, sin total ni llaves sueltas',
+  async (key) => {
+    const html = await render(key);
+    expect(html).toContain('$90.000');
+    expect(html).toContain('depende del último grado que aprobaste');
+    expect(html).not.toContain('Total');
+    expect(html).not.toMatch(/\{\w+\}/);
+  }
+);
+
+// 7/12 (Kris): se termina en unos meses; el grado es en julio o en diciembre.
+it('precio: terminar no es graduarse, y dice cuándo son los grados', async () => {
   const html = await render('precio');
-  expect(html).toContain('$1.250.000');
-  expect(html).toContain('10 etapas');
-  expect(html).not.toMatch(/\{\w+\}/);
+  expect(html).toContain(
+    'Puedes terminar en unos 6 meses, y los grados son en julio y en diciembre.'
+  );
+  expect(html).not.toContain('graduar en');
 });
 
 it('quiénes somos: sin razón social ni NIT no muestra esas líneas', async () => {

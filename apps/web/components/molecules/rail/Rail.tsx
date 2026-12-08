@@ -4,7 +4,7 @@
  * `ActivityFeed` la lista de «qué pasó», ya traducida por quien la usa.
  */
 
-import type { LucideIcon } from 'lucide-react';
+import type { IconComponent } from '@/components/atoms/icon';
 import type { ReactNode } from 'react';
 
 export function RailCard({
@@ -16,7 +16,7 @@ export function RailCard({
 }: {
   id: string;
   title: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   tone?: 'muted' | 'warning' | 'info';
   children: ReactNode;
 }) {
@@ -73,18 +73,29 @@ export function ActivityFeed({
   );
 }
 
-/** Rejilla lista + carril: el carril mide 20rem y solo va al lado desde `xl`. */
+/**
+ * Rejilla lista + carril: el carril mide 20rem y va al lado desde `xl`. `wideList` (7/12): una
+ * tabla con muchas columnas; el carril va al lado solo desde 1536 px, y por debajo, después.
+ */
 export function WithRail({
   children,
   rail,
   railLabel,
+  wideList = false,
 }: {
   children: ReactNode;
   rail: ReactNode;
   railLabel: string;
+  wideList?: boolean;
 }) {
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div
+      className={
+        wideList
+          ? 'grid gap-6 min-[1536px]:grid-cols-[minmax(0,1fr)_20rem]'
+          : 'grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]'
+      }
+    >
       <div className="min-w-0 space-y-4">{children}</div>
       <aside aria-label={railLabel} className="min-w-0 space-y-6">
         {rail}

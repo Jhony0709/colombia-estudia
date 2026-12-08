@@ -14,6 +14,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { isProtected, sanitizeNextUrl } from './lib/authz/routes';
+import { gtmId, GTM_CSP } from './lib/seo/gtm';
+import { siteVideos, VIDEO_CSP } from './features/marketing/videos';
 
 // ─────────────────────────── Security Headers ───────────────────────────
 
@@ -33,15 +35,19 @@ function generateNonce(): string {
  */
 function buildCsp(nonce: string): string {
   const dev = process.env.NODE_ENV === 'development';
+  // Con GTM (6/12): sus imágenes, conexiones y marcos; el script entra por el nonce.
+  const gtm = gtmId() ? GTM_CSP : null;
+  // Con videos en el sitio (6/12): la miniatura y el reproductor de YouTube sin cookies.
+  const video = siteVideos().length > 0 ? VIDEO_CSP : null;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     // `style="color:transparent"` que next/image pone en cada <img> (11/10, consola de prod).
     `style-src 'self' 'nonce-${nonce}' 'unsafe-hashes' 'sha256-zlqnbDt84zf1iSefLU/ImC54isoprH/MRiVZGskwexk='`,
-    "img-src 'self' data: blob: https://*.supabase.co https://i.vimeocdn.com",
+    `img-src 'self' data: blob: https://*.supabase.co https://i.vimeocdn.com${gtm ? ` ${gtm.img}` : ''}${video ? ` ${video.img}` : ''}`,
     "media-src 'self' https://*.supabase.co",
-    'frame-src https://player.vimeo.com',
-    "connect-src 'self' https://*.supabase.co https://*.sentry.io",
+    `frame-src https://player.vimeo.com${gtm ? ` ${gtm.frame}` : ''}${video ? ` ${video.frame}` : ''}`,
+    `connect-src 'self' https://*.supabase.co https://*.sentry.io${gtm ? ` ${gtm.connect}` : ''}`,
     "font-src 'self'",
     "frame-ancestors 'none'",
     "form-action 'self'",

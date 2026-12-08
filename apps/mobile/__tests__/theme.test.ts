@@ -27,7 +27,11 @@ describe('ALBA theme', () => {
       [alba.status.locked.onBase, native['app.status.locked.on-base']],
       [alba.brand.yellow, native['app.brand.yellow']],
       [alba.brand.onYellow, native['app.brand.on-yellow']],
-      [alba.brand.red, native['app.brand.red']],
+      [alba.brand.navy, native['app.brand.navy']],
+      [alba.brand.onNavy, native['app.brand.on-navy']],
+      [alba.brand.onNavyMuted, native['app.brand.on-navy-muted']],
+      [alba.brand.sky, native['app.brand.sky']],
+      [light.accent.base, native['app.brand.blue']],
     ];
     for (const [want, got] of pairs) expect(lower(got)).toBe(lower(want));
   });

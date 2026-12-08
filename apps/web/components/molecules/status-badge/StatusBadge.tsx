@@ -14,14 +14,14 @@
  */
 
 import { useTranslations } from 'next-intl';
-import { Badge, type BadgeVariant } from '@/components/atoms/badge/Badge';
+import { Badge, type Tone } from '@fluxus-ui/ui/markup';
 
 const TONES = {
   cohort: { PLANNED: 'info', OPEN: 'success', CLOSED: 'neutral', ARCHIVED: 'neutral' },
   enrollment: { ACTIVE: 'success', COMPLETED: 'info', WITHDRAWN: 'neutral' },
   account: {
     CURRENT: 'success',
-    OVERDUE: 'error',
+    OVERDUE: 'danger',
     IN_AGREEMENT: 'warning',
     PARTNER_PAID: 'info',
     NO_PLAN: 'neutral',
@@ -31,7 +31,7 @@ const TONES = {
   submission: { SUBMITTED: 'info', RETURNED: 'warning', APPROVED: 'success' },
   lesson: { NOT_STARTED: 'neutral', IN_PROGRESS: 'info', COMPLETED: 'success' },
   attempt: { IN_PROGRESS: 'info', SUBMITTED: 'neutral', EXPIRED: 'warning', GRADED: 'success' },
-} as const satisfies Record<string, Record<string, BadgeVariant>>;
+} as const satisfies Record<string, Record<string, Tone>>;
 
 export type StatusDomain = keyof typeof TONES;
 export type StatusOf<D extends StatusDomain> = keyof (typeof TONES)[D] & string;
@@ -49,11 +49,11 @@ export function StatusBadge<D extends StatusDomain>({
   className,
 }: StatusBadgeProps<D>) {
   const t = useTranslations('status');
-  const tones = TONES[domain] as Record<string, BadgeVariant>;
+  const tones = TONES[domain] as Record<string, Tone>;
   const key = `${domain}.${status}`;
 
   return (
-    <Badge variant={tones[status] ?? 'neutral'} className={className}>
+    <Badge tone={tones[status] ?? 'neutral'} className={className}>
       {t.has(key) ? t(key) : status}
     </Badge>
   );

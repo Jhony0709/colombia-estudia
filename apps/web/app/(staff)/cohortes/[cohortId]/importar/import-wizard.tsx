@@ -13,9 +13,10 @@
  * convertirse en 54 al confirmar.
  */
 
-import { useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { FileDrop } from '@fluxus-ui/ui/react';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import { DataTable } from '@/components/molecules/data-table';
@@ -52,8 +53,7 @@ type IssueRow = { key: string; line: number; column: string; message: string; fi
 export function ImportWizard({ cohortId }: { cohortId: string }) {
   const t = useTranslations('import');
   const router = useRouter();
-  const fileInputId = useId();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
 
   const [fileName, setFileName] = useState<string | null>(null);
   const [csv, setCsv] = useState<string | null>(null);
@@ -142,7 +142,7 @@ export function ImportWizard({ cohortId }: { cohortId: string }) {
       setResult(null);
       setCsv(null);
       setFileName(null);
-      if (fileRef.current) fileRef.current.value = '';
+      setFiles([]);
       router.refresh();
     } catch {
       setError(t('genericError'));
@@ -188,31 +188,21 @@ export function ImportWizard({ cohortId }: { cohortId: string }) {
       <PageSection id="paso-validar" title={t('step2Title')} card>
         <p className="type-body text-text-muted max-w-reading">{t('step2Body')}</p>
 
-        {/*
-          El `<input type="file">` nativo se pinta como el navegador quiere («Choisir un
-          fichier», en el idioma del sistema) y no como el resto de controles. El campo sigue
-          ahí y sigue siendo el que recibe el foco —el `sr-only` no lo saca del tabulador—;
-          la etiqueta, vestida de botón secundario, es lo que se ve y lo que se pulsa.
-        */}
-        <div className="flex flex-wrap items-center gap-3">
-          <label
-            htmlFor={fileInputId}
-            className="bg-surface-base text-text border-border rounded-control min-h-touch type-label hover:bg-surface-sunken has-[:focus-visible]:outline-3 inline-flex cursor-pointer items-center border px-4 py-2"
-          >
-            {t('fileLabel')}
-          </label>
-          <input
-            id={fileInputId}
-            ref={fileRef}
-            type="file"
-            accept=".csv,text/csv"
-            className="sr-only"
-            onChange={(event) => void onPickFile(event.target.files?.[0])}
-          />
-          <span className="type-caption text-text-muted" aria-live="polite">
-            {fileName ?? t('noFileChosen')}
-          </span>
-        </div>
+        <FileDrop
+          name="csv"
+          label={t('fileLabel')}
+          refusedLabel={t('fileRefused')}
+          accept=".csv,text/csv"
+          files={files}
+          onFiles={(picked) => {
+            setFiles(picked);
+            void onPickFile(picked[0]);
+          }}
+        />
+        {/* La zona enseña el nombre; esto lo dice al lector cuando cambia. */}
+        <span className="sr-only" aria-live="polite">
+          {fileName ?? t('noFileChosen')}
+        </span>
 
         <Button
           type="button"

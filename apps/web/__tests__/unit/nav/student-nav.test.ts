@@ -6,6 +6,7 @@
 
 import type { Capability, Scope } from '@colombia-estudia/domain';
 import { buildStudentNav } from '@/lib/nav/student-nav';
+import { isActive } from '@/lib/nav/is-active';
 
 const caps = (...list: Capability[]): Map<Capability, Scope[]> =>
   new Map(list.map((c) => [c, [{ own: true } as unknown as Scope]]));
@@ -42,5 +43,15 @@ describe('buildStudentNav', () => {
 
   it('keeps the previous behaviour when the caller does not say', () => {
     expect(buildStudentNav(student).map((i) => i.href)).toContain('/aprender/resultados');
+  });
+
+  // 6/12: «Inicio» es `/aprender` y se quedaba encendido en todas sus páginas hijas.
+  it('marks «Inicio» only on /aprender itself', () => {
+    const nav = buildStudentNav(caps('lesson.read', 'billing.read.own'));
+    const current = (path: string) => nav.filter((i) => isActive(path, i)).map((i) => i.label);
+    expect(current('/aprender')).toEqual(['Inicio']);
+    expect(current('/aprender/ruta')).toEqual(['Mi ruta']);
+    expect(current('/aprender/mi-cuenta')).toEqual(['Mis pagos']);
+    expect(current('/aprender/tema/abc')).toEqual(['Mi ruta']);
   });
 });

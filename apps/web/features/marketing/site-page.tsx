@@ -21,6 +21,11 @@ import { SiteContainer } from './site-container';
 import { SiteHeader } from './sections/site-header';
 import { SiteFooter } from './sections/site-footer';
 import { FloatingContact } from './sections/floating-contact';
+import { RouteForm } from './route-form';
+import { SiteVideos } from './sections/site-videos';
+import type { SiteVideoKey } from './videos';
+import { Gtm } from './gtm';
+import { routeFormCopy, siteVideosCopy } from './route-form-copy';
 import './site.css';
 
 interface PageSection {
@@ -79,6 +84,12 @@ async function copyOf(key: SitePageKey, values: PageValues = {}) {
   const t = await getTranslations('sitePages');
   return { t, copy: fillCopy(t.raw(key) as PageCopy, values) };
 }
+
+/** El video de cada guía (6/12): cómo te matriculas en requisitos, cómo pagas en precios. */
+const PAGE_VIDEOS: Partial<Record<SitePageKey, SiteVideoKey[]>> = {
+  requisitos: ['enroll'],
+  precio: ['payment'],
+};
 
 export async function sitePageMetadata(
   key: SitePageKey,
@@ -270,6 +281,14 @@ export async function SitePage({
             </section>
           ))}
 
+          {PAGE_VIDEOS[pageKey] && (
+            <SiteVideos
+              copy={await siteVideosCopy()}
+              keys={PAGE_VIDEOS[pageKey]}
+              headingLevel="h2"
+            />
+          )}
+
           {copy.faq.length > 0 && (
             <section aria-labelledby="preguntas-title" className="space-y-6">
               {copy.sections.length > 0 && (
@@ -299,13 +318,19 @@ export async function SitePage({
               {t('common.ctaTitle')}
             </h2>
             <p className={BODY}>{t('common.ctaBody')}</p>
+            {/* Dos acciones (6/12, lámina 20): «Conocer mi ruta» y WhatsApp; con sesión, su cuenta. */}
+            {signedIn ? null : (
+              <RouteForm phone={supportPhone} email={supportEmail} copy={await routeFormCopy()} />
+            )}
             <div className="flex flex-wrap gap-3">
-              <CtaLink contact={contact}>
+              <CtaLink contact={contact} variant={signedIn ? 'primary' : 'secondary'}>
                 {contact.external ? t('common.whatsapp') : t('common.write')}
               </CtaLink>
-              <CtaLink href={signedIn ? '/ingresar' : '/registro'} variant="secondary">
-                {signedIn ? t('common.enter') : t('common.register')}
-              </CtaLink>
+              {signedIn && (
+                <CtaLink href="/ingresar" variant="secondary">
+                  {t('common.enter')}
+                </CtaLink>
+              )}
             </div>
           </section>
 
@@ -349,6 +374,7 @@ export async function SitePage({
       </main>
       <SiteFooter institution={institution} signedIn={signedIn} />
       <FloatingContact contact={contact} />
+      <Gtm nonce={nonce} />
       <script
         type="application/ld+json"
         nonce={nonce}

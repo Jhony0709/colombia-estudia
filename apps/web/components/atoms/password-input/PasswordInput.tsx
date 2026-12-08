@@ -8,7 +8,7 @@
 'use client';
 
 import { forwardRef, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from '@/components/atoms/icon';
 import { useTranslations } from 'next-intl';
 import { Input, type InputProps } from '../input';
 import { useFormField } from '../form-field';

@@ -13,13 +13,13 @@
 
 import type { Metadata } from 'next';
 import { getTranslations, getFormatter } from 'next-intl/server';
-import { FileText, Headphones, Video, Library } from 'lucide-react';
+import { FileText, Headphones, Video, Library } from '@/components/atoms/icon';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getLibraryForStudent, type LibraryItem } from '@/features/learn/server/library.service';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Biblioteca' };
@@ -49,7 +49,9 @@ export default async function LibraryPage({
     return (
       <Page>
         <PageHeader title={tl('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }
@@ -139,7 +141,9 @@ export default async function LibraryPage({
     <Page enter>
       <PageHeader title={tl('title')} description={tl('description')} />
       {empty ? (
-        <EmptyState icon={Library} title={tl('empty')} description={tl('emptyHint')} />
+        <EmptyState icon={<Library />} title={tl('empty')} titleAs="p">
+          {tl('emptyHint')}
+        </EmptyState>
       ) : (
         <>
           {canFilter && (

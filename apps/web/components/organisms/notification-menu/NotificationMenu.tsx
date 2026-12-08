@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Bell } from 'lucide-react';
+import { ArrowRight, Bell } from '@/components/atoms/icon';
 import {
   Dropdown,
   DropdownItem,

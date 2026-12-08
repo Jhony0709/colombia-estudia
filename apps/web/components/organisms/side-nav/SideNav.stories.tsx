@@ -10,7 +10,7 @@ const meta: Meta<typeof SideNav> = {
   component: SideNav,
   parameters: {
     /*
-      La convención del repo (`AppHeader.stories.tsx:18`), que se me pasó al escribir esto: sin
+      La convención del repo, que se me pasó al escribir esto: sin
       esto `usePathname()` devuelve `null` y la story no puede enseñar cuál es la página actual,
       que es media razón de ser del componente.
     */

@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@/components/atoms/icon';
 
 export function TaskBar({
   backHref,

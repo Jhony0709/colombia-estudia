@@ -12,7 +12,7 @@
 
 import Link from 'next/link';
 import type { Route } from 'next';
-import { CircleAlert, CircleCheck, CircleDashed, Info } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleDashed, Info } from '@/components/atoms/icon';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 

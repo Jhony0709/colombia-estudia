@@ -17,6 +17,12 @@ const db = {
 };
 
 jest.mock('server-only', () => ({}));
+// Desde el 6/12 los asesores atienden 24/7: lo de fuera de horario se prueba cerrándolo a mano.
+let mockClosed = false;
+jest.mock('@/features/messaging/facts', () => {
+  const actual = jest.requireActual('@/features/messaging/facts');
+  return { ...actual, advisorsOpen: (now: Date) => !mockClosed && actual.advisorsOpen(now) };
+});
 // Un getter: la fábrica se iza por encima de `db` y no puede leerlo al construirse.
 jest.mock('@/lib/db/tenant', () => ({
   get prisma() {
@@ -113,7 +119,9 @@ describe('pushCreated', () => {
   });
 
   it('keeps the other staff notices to the hours of the advisors', async () => {
+    mockClosed = true;
     await pushCreated('inst-1', 'conversation_waiting', created, NIGHT);
+    mockClosed = false;
     expect(db.pushDelivery.createMany).not.toHaveBeenCalled();
     expect(global.fetch).not.toHaveBeenCalled();
   });

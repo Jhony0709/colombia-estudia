@@ -32,15 +32,25 @@ export type ConversationView = 'waiting' | 'mine' | 'open' | 'bot' | 'closed';
 const isUnattended = (row: { status: string; waitingSince: Date | null }) =>
   row.status === 'CLOSED' && row.waitingSince !== null;
 
+// Una cerrada sin atender conserva la fecha: solo cuenta mientras espera.
+const waitingIso = (row: { status: string; waitingSince: Date | null }) =>
+  row.status === 'WAITING' ? (row.waitingSince?.toISOString() ?? null) : null;
+
 export interface ConversationRow {
   id: string;
   contact: string;
   contactName: string | null;
   personName: string | null;
+  /** El código de la persona enlazada (`/personas/[code]`), si se encontró. */
+  personCode: string | null;
   status: 'BOT' | 'WAITING' | 'OPEN' | 'CLOSED';
   /** Se cerró sola tras 24 h esperando asesor (19/11): nadie la tomó. */
   unattended: boolean;
   assignedToName: string | null;
+  /** Su código (`/personas/[code]`), para enlazar a su ficha. */
+  assignedToCode: string | null;
+  /** Desde cuándo espera asesor (ISO); nulo si no espera. */
+  waitingSince: string | null;
   /** ISO */
   lastMessageAt: string;
   lastMessage: { body: string; inbound: boolean } | null;
@@ -53,10 +63,13 @@ export async function listConversations({
   institutionId,
   personId,
   view,
+  take = 100,
 }: {
   institutionId: string;
   personId: string;
   view: ConversationView;
+  /** La cola al lado de un chat pide menos que la bandeja. */
+  take?: number;
 }): Promise<ConversationRow[]> {
   const where =
     view === 'waiting'
@@ -72,7 +85,7 @@ export async function listConversations({
     where: { institutionId, ...where },
     // Lo que espera, el que más lleva esperando primero; lo demás, lo más reciente primero.
     orderBy: view === 'waiting' ? { waitingSince: 'asc' } : { lastMessageAt: 'desc' },
-    take: 100,
+    take,
     select: {
       id: true,
       contact: true,
@@ -80,8 +93,8 @@ export async function listConversations({
       status: true,
       waitingSince: true,
       lastMessageAt: true,
-      person: { select: { givenName: true, familyName: true } },
-      assignedTo: { select: { givenName: true, familyName: true } },
+      person: { select: { givenName: true, familyName: true, code: true } },
+      assignedTo: { select: { givenName: true, familyName: true, code: true } },
       messages: {
         orderBy: { createdAt: 'desc' },
         take: 1,
@@ -94,9 +107,12 @@ export async function listConversations({
     contact: row.contact,
     contactName: row.contactName,
     personName: fullName(row.person),
+    personCode: row.person?.code ?? null,
     status: row.status,
     unattended: isUnattended(row),
     assignedToName: fullName(row.assignedTo),
+    assignedToCode: row.assignedTo?.code ?? null,
+    waitingSince: waitingIso(row),
     lastMessageAt: row.lastMessageAt.toISOString(),
     lastMessage: row.messages[0]
       ? { body: row.messages[0].body, inbound: row.messages[0].direction === 'INBOUND' }
@@ -134,13 +150,48 @@ export async function conversationsPulse({
   ].join('|');
 }
 
+/** Los chats de una persona (7/12), el más reciente primero: su ficha y su cartera enlazan aquí. */
+export async function conversationsOfPerson({
+  institutionId,
+  personId,
+}: {
+  institutionId: string;
+  personId: string;
+}): Promise<Array<{ id: string; status: ConversationRow['status']; lastMessageAt: string }>> {
+  const rows = await prisma.conversation.findMany({
+    where: { institutionId, personId },
+    orderBy: { lastMessageAt: 'desc' },
+    take: 5,
+    select: { id: true, status: true, lastMessageAt: true },
+  });
+  return rows.map((r) => ({ ...r, lastMessageAt: r.lastMessageAt.toISOString() }));
+}
+
+/** El chat más reciente de cada persona (7/12), para las listas: una consulta para todas. */
+export async function latestChatByPerson({
+  institutionId,
+  personIds,
+}: {
+  institutionId: string;
+  personIds: string[];
+}): Promise<Map<string, { id: string; status: ConversationRow['status'] }>> {
+  if (personIds.length === 0) return new Map();
+  const rows = await prisma.conversation.findMany({
+    where: { institutionId, personId: { in: personIds } },
+    orderBy: { lastMessageAt: 'desc' },
+    distinct: ['personId'],
+    select: { id: true, status: true, personId: true },
+  });
+  return new Map(rows.map((r) => [r.personId!, { id: r.id, status: r.status }]));
+}
+
 export async function countWaitingConversations(institutionId: string): Promise<number> {
   return prisma.conversation.count({ where: { institutionId, status: 'WAITING' } });
 }
 
 export interface ConversationDetail extends ConversationRow {
-  /** El código de la persona de la plataforma (`/personas/[code]`), si se encontró. */
-  personCode: string | null;
+  /** La persona de la plataforma enlazada con este número, si se encontró. */
+  personId: string | null;
   /** Lo que dejó por el chat (inscripción o certificado); `complete` = respondió todo. */
   intake: {
     kind: IntakeKind;
@@ -199,7 +250,7 @@ export async function getConversation({
       intakeStep: true,
       intake: true,
       person: { select: { id: true, givenName: true, familyName: true, code: true, email: true } },
-      assignedTo: { select: { givenName: true, familyName: true } },
+      assignedTo: { select: { givenName: true, familyName: true, code: true } },
       messages: {
         orderBy: { createdAt: 'desc' },
         take: 200,
@@ -233,9 +284,12 @@ export async function getConversation({
     personName: fullName(row.person),
     status: row.status,
     unattended: isUnattended(row),
+    personId: row.person?.id ?? null,
     personCode: row.person?.code ?? null,
     assignedToId: row.assignedToId,
     assignedToName: fullName(row.assignedTo),
+    assignedToCode: row.assignedTo?.code ?? null,
+    waitingSince: waitingIso(row),
     lastMessageAt: row.lastMessageAt.toISOString(),
     charge: charge ? { ...charge, hasEmail: Boolean(row.person?.email) } : null,
     intake: row.intakeKind

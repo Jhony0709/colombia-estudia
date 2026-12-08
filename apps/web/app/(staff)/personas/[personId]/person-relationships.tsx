@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
+import { Checkbox } from '@fluxus-ui/ui/react';
 
 function useMutation() {
   const router = useRouter();
@@ -158,19 +159,14 @@ export function PersonGuardians({
           />
         </FormField>
 
-        <div className="flex items-center gap-2">
-          <input
-            id="isFinancialResponsible"
-            name="isFinancialResponsible"
-            type="checkbox"
-            checked={financial}
-            onChange={(e) => setFinancial(e.target.checked)}
-            className="size-5"
-          />
-          <label htmlFor="isFinancialResponsible" className="type-body text-text">
-            {t('isFinancialResponsible')}
-          </label>
-        </div>
+        <Checkbox
+          id="isFinancialResponsible"
+          name="isFinancialResponsible"
+          checked={financial}
+          onChange={(e) => setFinancial(e.target.checked)}
+        >
+          {t('isFinancialResponsible')}
+        </Checkbox>
 
         <Button type="submit" variant="secondary" loading={busy}>
           {t('linkGuardian')}

@@ -22,7 +22,15 @@ import { countSubmissions } from '@/features/cohorts/server/submissions.service'
 import { listLiveSessions } from '@/features/cohorts/server/live-sessions.service';
 import { listPendingContentUpdates } from '@/features/cohorts/server/cohorts.service';
 import { listCohortAssignments } from '@/features/cohorts/server/assignments.service';
-import { getCohortProgress } from '@/features/cohorts/server/progress.service';
+import {
+  getCohortProgress,
+  progressByEnrollment,
+} from '@/features/cohorts/server/progress.service';
+import { listBilling } from '@/features/billing/server/billing.service';
+import { latestChatByPerson } from '@/features/messaging/server/conversations.service';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
+import { ProgressSummary } from '../../personas/progress-summary';
 import { StatCard, StatGrid } from '@/components/molecules/stat-card';
 import {
   Users,
@@ -33,12 +41,13 @@ import {
   CalendarClock,
   CircleAlert,
   ArrowRight,
-} from 'lucide-react';
+} from '@/components/atoms/icon';
 import { ContentUpdates } from './content-updates';
 import { AssignmentRows } from './assignment-rows';
 import { CohortManagement } from './cohort-management';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { Page, PageHeader, PageSection } from '@/components/templates/page';
 import { Alert } from '@/components/atoms/alert';
 import { StatusBadge } from '@/components/molecules/status-badge/StatusBadge';
@@ -46,7 +55,7 @@ import { CohortStatusAction } from '../cohort-actions';
 import { EnrollSheet, EnrollmentActions } from './enrollment-actions';
 import { BulkInvitations } from './bulk-invitations';
 import { LiveSessions } from './live-sessions';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { CohortSections } from './cohort-sections';
 
 export const metadata: Metadata = { title: 'Cohorte' };
@@ -106,6 +115,33 @@ export default async function CohortDetailPage({
 
   const tb = await getTranslations('crumbs');
   const base = `/cohortes/${cohort.id}`;
+
+  // La lista de Personas (7/12): de cada matrícula, su avance, su cartera y su chat, cada cosa
+  // solo para quien puede verla. Una consulta por cosa, para todas las matrículas a la vez.
+  const can = (c: Parameters<typeof ctx.capabilities.get>[0]) =>
+    (ctx.capabilities.get(c)?.length ?? 0) > 0;
+  const links = staffLinks(ctx.capabilities);
+  const people = section === 'personas' ? cohort.enrollments : [];
+  const [rowProgress, rowBilling, rowChats] = await Promise.all([
+    canReadProgress && people.length > 0
+      ? progressByEnrollment({
+          institutionId: ctx.institution.id,
+          enrollmentIds: people.map((e) => e.id),
+        })
+      : null,
+    can('billing.manage') && people.length > 0
+      ? listBilling({
+          institutionId: ctx.institution.id,
+          filters: { cohortId: cohort.id, partnerId: null, status: null, q: '' },
+        }).then((rows) => new Map(rows.map((r) => [r.enrollmentId, r])))
+      : null,
+    people.length > 0
+      ? latestChatByPerson({
+          institutionId: ctx.institution.id,
+          personIds: people.map((e) => e.personId),
+        })
+      : null,
+  ]);
   const outdated = assignments?.outdated ?? 0;
   const routeCount = updates.length + outdated;
 
@@ -161,7 +197,8 @@ export default async function CohortDetailPage({
           .filter((part) => part !== null)
           .join(' · ')}
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tb('label')}
             items={[
               { label: tb('home'), href: '/ingresar' },
@@ -308,7 +345,9 @@ export default async function CohortDetailPage({
 
           {cohort.status === 'PLANNED' ? (
             <PageSection title={tc('route.title')} id="ruta">
-              <EmptyState title={tc('route.plannedTitle')} description={tc('route.plannedHint')} />
+              <EmptyState title={tc('route.plannedTitle')} titleAs="p">
+                {tc('route.plannedHint')}
+              </EmptyState>
             </PageSection>
           ) : (
             assignments &&
@@ -360,11 +399,10 @@ export default async function CohortDetailPage({
               rows={cohort.enrollments}
               rowKey={(enrollment) => enrollment.id}
               empty={
-                <EmptyState
-                  title={t('empty')}
-                  description={openForEnrolment ? t('emptyHint') : t('closedForEnrolment')}
-                  supportEmail={ctx.institution.supportEmail}
-                />
+                <EmptyState title={t('empty')} titleAs="p">
+                  {openForEnrolment ? t('emptyHint') : t('closedForEnrolment')}
+                  <SupportLine email={ctx.institution.supportEmail} />
+                </EmptyState>
               }
               columns={[
                 {
@@ -388,9 +426,51 @@ export default async function CohortDetailPage({
                           {t('startsAtModule', { position: e.startsAtModule })}
                         </span>
                       )}
+                      {links.chat(rowChats?.get(e.personId)?.id) && (
+                        <EntityLink
+                          href={links.chat(rowChats?.get(e.personId)?.id)}
+                          className="type-caption"
+                        >
+                          {t('chat')}
+                        </EntityLink>
+                      )}
                     </>
                   ),
                 },
+                ...(rowProgress
+                  ? [
+                      {
+                        key: 'progress',
+                        header: t('progress'),
+                        hideBelow: 'md' as const,
+                        cell: (e: Enrollment) => {
+                          const p = rowProgress.get(e.id);
+                          return p ? (
+                            <ProgressSummary progress={p} compact={{ name: e.name }} />
+                          ) : (
+                            <span className="type-caption text-text-muted">—</span>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+                ...(rowBilling
+                  ? [
+                      {
+                        key: 'billing',
+                        header: t('billing'),
+                        hideBelow: 'lg' as const,
+                        cell: (e: Enrollment) => {
+                          const b = rowBilling.get(e.id);
+                          return (
+                            <EntityLink href={links.account(e.id)}>
+                              <StatusBadge domain="account" status={b?.status ?? 'NO_PLAN'} />
+                            </EntityLink>
+                          );
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   key: 'status',
                   header: t('status'),

@@ -42,14 +42,20 @@ describe('Alert', () => {
     });
   });
 
-  describe('styling by severity', () => {
-    const severities: AlertSeverity[] = ['success', 'warning', 'error', 'info'];
+  describe('tone by severity', () => {
+    const tones: Record<AlertSeverity, string> = {
+      success: 'success',
+      warning: 'warning',
+      error: 'danger',
+      info: 'info',
+    };
 
-    severities.forEach((severity) => {
-      it(`${severity} has bg-status-${severity}-muted class`, () => {
+    (Object.keys(tones) as AlertSeverity[]).forEach((severity) => {
+      it(`${severity} is the Fluxus ${tones[severity]} message`, () => {
         const { container } = render(<Alert severity={severity}>{severity} message</Alert>);
         const alert = container.firstChild as HTMLElement;
-        expect(alert).toHaveClass(`bg-status-${severity}-muted`);
+        expect(alert).toHaveClass('fx-message');
+        expect(alert).toHaveAttribute('data-tone', tones[severity]);
       });
     });
   });

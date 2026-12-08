@@ -18,7 +18,8 @@ import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import { getProgramBuilder } from '@/features/content/server/builder.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import Link from 'next/link';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { listPreviewCohorts } from '@/features/cohorts/server/preview.service';
 import { ProgramBuilderView } from './program-builder';
 import { StudentPreviewPicker } from './student-preview-picker';
@@ -48,7 +49,8 @@ export default async function ProgramBuilderPage({
     <Page wide>
       <PageHeader
         back={
-          <Breadcrumb
+          <Breadcrumbs
+            link={Link}
             label={tc('label')}
             items={[
               { label: tc('home'), href: '/ingresar' },

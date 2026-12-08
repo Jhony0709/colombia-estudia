@@ -15,7 +15,7 @@ import { APIError } from '@/lib/core/errors';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { getAttemptForStudent } from '@/features/learn/server/attempt.service';
 import { Page, PageHeader } from '@/components/templates/page';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
 import { AttemptPlayer } from '@/components/organisms/attempt-player';
 import { TaskBar, TaskMode } from '@/components/organisms/task-mode';
 import { PreviewStrip } from '../../../../../preview-strip';
@@ -36,7 +36,9 @@ export default async function AttemptPage({
     return (
       <Page>
         <PageHeader title={t('title')} />
-        <EmptyState title={t('noSession')} description={t('noSessionHint')} />
+        <EmptyState title={t('noSession')} titleAs="p">
+          {t('noSessionHint')}
+        </EmptyState>
       </Page>
     );
   }

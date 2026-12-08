@@ -2,7 +2,7 @@
 
 /** «Descargar PDF» = `window.print()`: el navegador imprime a PDF; sin JavaScript el atajo del navegador hace lo mismo. */
 
-import { Printer } from 'lucide-react';
+import { Printer } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 
 export function PrintButton({ label }: { label: string }) {

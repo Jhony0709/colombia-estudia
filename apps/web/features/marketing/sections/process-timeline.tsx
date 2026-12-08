@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { MessageCircle, Route, TrendingUp } from 'lucide-react';
+import { MessageCircle, Route, TrendingUp } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { AnimatedTimeline } from '../motion/AnimatedTimeline';
 import { Reveal } from '../motion/Reveal';
 import { Stagger } from '../motion/Stagger';
+import { SiteVideos } from './site-videos';
+import { siteVideosCopy } from '../route-form-copy';
 
 /**
  * «Un proceso simple, humano y a tu ritmo» (ALBA, 5/10). En escritorio, una línea curva (SVG)
@@ -11,7 +13,7 @@ import { Stagger } from '../motion/Stagger';
  * curva, así que caen siempre sobre la línea. En el teléfono, la línea es vertical. Sin tarjetas.
  *
  * Movimiento («entiendes cómo avanzar»): la curva se dibuja con el scroll y cada paso se
- * activa cuando la línea llega a su punto (`AnimatedTimeline`).
+ * activa cuando la línea llega a su punto (`AnimatedTimeline`, en CSS desde el 6/12).
  */
 export async function ProcessTimeline() {
   const t = await getTranslations('landing.process');
@@ -24,7 +26,7 @@ export async function ProcessTimeline() {
     <section
       id="como-funciona"
       aria-labelledby="como-title"
-      className="scroll-mt-20 bg-[var(--site-bg)] py-16 lg:py-24"
+      className="scroll-mt-20 bg-[var(--site-bg)] py-12 sm:py-16 lg:py-24"
     >
       <SiteContainer>
         <Reveal className="max-w-[40rem] space-y-3">
@@ -58,6 +60,8 @@ export async function ProcessTimeline() {
             ))}
           </Stagger>
         </AnimatedTimeline>
+        {/* Matrícula y pago en video (6/12), cuando Kris los suba. */}
+        <SiteVideos copy={await siteVideosCopy()} className="mt-14" />
       </SiteContainer>
     </section>
   );

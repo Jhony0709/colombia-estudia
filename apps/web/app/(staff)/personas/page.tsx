@@ -15,7 +15,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { Clock3, GraduationCap, MailWarning, Users } from 'lucide-react';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { requireCapability } from '@/lib/authz/with-capability';
 import {
@@ -32,11 +31,12 @@ import {
   type PersonRow,
 } from '@/features/people/server/people.service';
 import { FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
-import { Badge } from '@/components/atoms/badge';
+import { Badge } from '@fluxus-ui/ui/markup';
 import { Button } from '@/components/atoms/button';
-import { Breadcrumb } from '@/components/molecules/breadcrumb';
+import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { DataTable } from '@/components/molecules/data-table';
-import { EmptyState } from '@/components/molecules/empty-state';
+import { EmptyState } from '@fluxus-ui/ui/markup';
+import { SupportLine } from '@/components/atoms/support-line';
 import { FilterChips, type FilterChip } from '@/components/molecules/filter-chips';
 import {
   RowSelectionProvider,
@@ -44,11 +44,13 @@ import {
   SelectRowCell,
 } from '@/components/molecules/row-selection';
 import { WithRail } from '@/components/molecules/rail';
-import { StatCard, StatGrid } from '@/components/molecules/stat-card';
+import { QuickFilters } from '@/components/molecules/quick-filters';
 import { Page, PageHeader } from '@/components/templates/page';
 import { BulkActions, PersonRowActions } from './people-actions';
 import { PeopleRail } from './people-rail';
 import { ProgressSummary } from './progress-summary';
+import { EntityLink } from '@/components/molecules/entity-link';
+import { staffLinks } from '@/lib/nav/staff-links';
 
 export const metadata: Metadata = { title: 'Personas' };
 
@@ -90,6 +92,7 @@ function pageWindow(page: number, pageCount: number): Array<number | 'gap'> {
 export default async function PeoplePage({ searchParams }: { searchParams: SearchParams }) {
   await requireCapability('people.manage');
   const ctx = await getRequestContext();
+  const links = staffLinks(ctx.capabilities);
   const now = new Date();
 
   const filters = parsePeopleFilters(await searchParams);
@@ -102,6 +105,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
     getTranslations('people'),
     getFormatter(),
   ]);
+  const tCrumbs = await getTranslations('crumbs');
 
   const filtered = Boolean(filters.q || filters.role || filters.invitation || filters.origin);
   const chips: FilterChip[] = [];
@@ -141,7 +145,11 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
     <Page wide>
       <PageHeader
         back={
-          <Breadcrumb items={[{ label: t('home'), href: '/ingresar' }, { label: t('title') }]} />
+          <Breadcrumbs
+            link={Link}
+            label={tCrumbs('label')}
+            items={[{ label: t('home'), href: '/ingresar' }, { label: t('title') }]}
+          />
         }
         overline={t('overline')}
         title={t('title')}
@@ -158,33 +166,27 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
         }
       />
 
-      <section aria-label={t('stats.label')}>
-        <StatGrid>
-          <StatCard label={t('stats.total')} value={stats.total} icon={Users} href="/personas" />
-          <StatCard
-            label={t('stats.students')}
-            value={stats.students}
-            icon={GraduationCap}
-            tone="success"
-            href={hrefFor({ role: 'STUDENT' })}
-          />
-          <StatCard
-            label={t('stats.pending')}
-            value={stats.pendingInvitations}
-            icon={Clock3}
-            href={hrefFor({ invitation: 'pending' })}
-          />
-          <StatCard
-            label={t('stats.expired')}
-            value={stats.expiredInvitations}
-            icon={MailWarning}
-            tone="warning"
-            href={hrefFor({ invitation: 'expired' })}
-          />
-        </StatGrid>
-      </section>
+      {/* Filtros rápidos con su cuenta (7/12): eran cuatro tarjetas que filtraban lo mismo. */}
+      <QuickFilters
+        label={t('quickFilters')}
+        items={(
+          [
+            ['/personas', t('quickAll'), stats.total],
+            [hrefFor({ role: 'STUDENT' }), t('stats.students'), stats.students],
+            [hrefFor({ invitation: 'pending' }), t('stats.pending'), stats.pendingInvitations],
+            [hrefFor({ invitation: 'expired' }), t('stats.expired'), stats.expiredInvitations],
+          ] as const
+        ).map(([href, label, count]) => ({
+          href,
+          label,
+          count,
+          // Activo si la lista está filtrada exactamente así (sin contar orden ni página).
+          current: hrefFor({ ...filters, sort: undefined, pageSize: undefined }) === href,
+        }))}
+      />
 
       <WithRail
+        wideList
         railLabel={t('rail.activityTitle')}
         rail={<PeopleRail expiring={expiring} activity={activity} now={now} />}
       >
@@ -280,11 +282,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
             rows={result.rows}
             rowKey={(person) => person.id}
             empty={
-              <EmptyState
-                title={filtered ? t('emptyFiltered') : t('empty')}
-                description={filtered ? t('emptyFilteredHint') : t('emptyHint')}
-                supportEmail={ctx.institution.supportEmail}
-              />
+              <EmptyState title={filtered ? t('emptyFiltered') : t('empty')} titleAs="p">
+                {filtered ? t('emptyFilteredHint') : t('emptyHint')}
+                <SupportLine email={ctx.institution.supportEmail} />
+              </EmptyState>
             }
             columns={[
               {
@@ -300,13 +301,6 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                 ),
               },
               {
-                key: 'code',
-                hideBelow: 'md',
-                header: t('code'),
-                narrow: true,
-                cell: (person) => <span className="font-mono">{person.code}</span>,
-              },
-              {
                 key: 'name',
                 header: t('name'),
                 cell: (person) => (
@@ -318,20 +312,21 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                       {person.givenName.charAt(0)}
                       {person.familyName.charAt(0)}
                     </span>
-                    <Link
-                      href={`/personas/${person.code}`}
-                      className="text-text-link underline underline-offset-4"
-                    >
-                      {person.familyName}, {person.givenName}
-                    </Link>
+                    <span className="min-w-0">
+                      <Link
+                        href={`/personas/${person.code}`}
+                        className="text-text-link underline underline-offset-4"
+                      >
+                        {person.familyName}, {person.givenName}
+                      </Link>
+                      {/* El código y el correo, debajo (7/12): dos columnas menos. */}
+                      <span className="type-caption text-text-muted block">
+                        <span className="font-mono">{person.code}</span>
+                        {person.emailMasked && <> · {person.emailMasked}</>}
+                      </span>
+                    </span>
                   </span>
                 ),
-              },
-              {
-                key: 'email',
-                hideBelow: 'md',
-                header: t('email'),
-                cell: (person) => person.emailMasked,
               },
               {
                 key: 'roles',
@@ -342,7 +337,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                   ) : (
                     <span className="flex flex-wrap gap-1">
                       {person.roles.map((role) => (
-                        <Badge key={role} variant="info">
+                        <Badge key={role} tone="info">
                           {t(`roles.${role}`)}
                         </Badge>
                       ))}
@@ -356,10 +351,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                 // La palabra dice el estado; la píldora solo lo hace visible de lejos.
                 cell: (person) =>
                   person.registered && person.invitation === 'none' ? (
-                    <Badge variant="info">{t('registeredBadge')}</Badge>
+                    <Badge tone="info">{t('registeredBadge')}</Badge>
                   ) : (
                     <Badge
-                      variant={
+                      tone={
                         person.invitation === 'accepted'
                           ? 'success'
                           : person.invitation === 'expired'
@@ -379,11 +374,21 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
                   person.progress ? (
                     <span className="block space-y-1">
                       <span className="type-caption text-text-muted block">
-                        {person.progress.cohortCode}
+                        <EntityLink
+                          href={links.enrollment({
+                            cohortId: person.progress.cohortId,
+                            id: person.progress.enrollmentId,
+                          })}
+                        >
+                          {person.progress.cohortCode}
+                        </EntityLink>
                         {person.enrollmentCount > 1 &&
                           ` · ${t('progress.more', { count: person.enrollmentCount - 1 })}`}
                       </span>
-                      <ProgressSummary progress={person.progress} />
+                      <ProgressSummary
+                        progress={person.progress}
+                        compact={{ name: `${person.givenName} ${person.familyName}` }}
+                      />
                     </span>
                   ) : (
                     <span className="type-caption text-text-muted">{t('progress.none')}</span>

@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from '@/components/atoms/icon';
 import { cn } from '@/lib/utils';
 
 const KEY = 'ce.rail.collapsed';

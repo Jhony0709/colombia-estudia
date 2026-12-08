@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { MessageCircle } from '@/components/atoms/icon';
 import { SiteContainer } from '../site-container';
 import { MediaPlaceholder } from '../media-placeholder';
 import { WaveSeparator } from '../brand/wave-separator';
@@ -11,14 +12,23 @@ import type { ContactLink } from '../contact-links';
 
 /**
  * Cierre (ALBA, 5/10): navy a sangre con el paisaje detrás bajo un velo, el sol de la marca
- * asomando y la onda que lo une a la sección de arriba. «Quiero conocer mi ruta» es el registro
- * público; con sesión, la acción es hablar con orientación.
+ * asomando y la onda que lo une a la sección de arriba. Sin sesión, el formulario «Conocer mi
+ * ruta» (6/12; antes, el registro público) y WhatsApp; con sesión, solo WhatsApp.
  *
  * Movimiento («tomas acción»): al entrar, el paisaje se asienta (1.04 → 1 en 1 s), la estela
  * amarilla de la onda sube, el sol crece de .96 a 1, el título sube y los botones aparecen.
  * Una vez: nada pulsa ni se repite.
  */
-export async function FinalCta({ contact, signedIn }: { contact: ContactLink; signedIn: boolean }) {
+export async function FinalCta({
+  contact,
+  signedIn,
+  form,
+}: {
+  contact: ContactLink;
+  signedIn: boolean;
+  /** «Conocer mi ruta» (`RouteForm`, tono oscuro). */
+  form: ReactNode;
+}) {
   const t = await getTranslations('landing.final');
   const external = contact.external;
   return (
@@ -40,11 +50,12 @@ export async function FinalCta({ contact, signedIn }: { contact: ContactLink; si
         />
       </Reveal>
       <div aria-hidden="true" className="site-final-veil absolute inset-0 -z-10" />
-      {/* El sol asomando por el borde de abajo, como sobre el horizonte: el amanecer de ALBA. */}
+      {/* El sol asomando por el borde de abajo, como sobre el horizonte: el amanecer de ALBA.
+          Hasta 1024 px asoma menos (6/12): pisaba el renglón de «Un asesor te responde…». */}
       <Reveal
         variant="grow"
         duration={motionTokens.duration.slow}
-        className="absolute -bottom-28 -right-10 -z-10 size-56 sm:-bottom-36 sm:right-[10%] sm:size-72"
+        className="absolute -bottom-40 -right-10 -z-10 size-56 lg:-bottom-36 lg:right-[10%] lg:size-72"
       >
         <span
           aria-hidden="true"
@@ -62,13 +73,14 @@ export async function FinalCta({ contact, signedIn }: { contact: ContactLink; si
               <span className="site-accent block">{t('titleB')}</span>
             </h2>
           </Reveal>
-          <Reveal variant="fade" delay={0.16} className="flex flex-wrap gap-3 pt-2">
-            {signedIn ? null : (
-              <CtaLink href="/registro" variant="yellow">
-                {t('cta')}
-                <ArrowRight aria-hidden="true" className="size-4" />
-              </CtaLink>
-            )}
+          {signedIn ? null : (
+            <Reveal variant="fade" delay={0.16} className="pt-2">
+              <div id="mi-ruta" className="scroll-mt-28">
+                {form}
+              </div>
+            </Reveal>
+          )}
+          <Reveal variant="fade" delay={0.16} className="flex flex-wrap items-center gap-3 pt-2">
             <CtaLink contact={contact} variant={signedIn ? 'yellow' : 'ghost'}>
               {external ? (
                 <WhatsAppIcon className="size-5" />
@@ -77,6 +89,7 @@ export async function FinalCta({ contact, signedIn }: { contact: ContactLink; si
               )}
               {t('ctaSecondary')}
             </CtaLink>
+            <p className="site-small m-0">{t('reply')}</p>
           </Reveal>
         </div>
       </SiteContainer>

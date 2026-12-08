@@ -14,23 +14,31 @@
  * Dentro de una columna (`AuthShell`) el historial no tiene scroll propio: la página baja
  * hasta la pregunta nueva. El `column-reverse` de §4 es para flujos a pantalla completa.
  *
- * Coreografía de un paso (motion/react, tokens del contrato, interrumpible):
- * 1. la respuesta y su pregunta salen con fade (`fast`, `easing.exit`);
- * 2. al terminar, la respuesta aparece como píldora en el historial (eco) y el resto se
- *    recoloca con `layout` (`normal`, sin saltos);
+ * Coreografía de un paso (WAAPI desde la fase 6 de plan/14-fluxus-web.md, tokens del contrato):
+ * 1. la respuesta y su pregunta salen con fade (`fast`, `easing.exit`), y con ellas las píldoras
+ *    de los pasos posteriores si se editó uno anterior;
+ * 2. al terminar, la respuesta aparece como píldora en el historial (eco, `normal`, sube
+ *    `distance.sm`); lo que ya estaba no se mueve: lo nuevo se añade al final;
  * 3. la pregunta nueva entra (`normal`, `easing.enter`, sube `distance.sm`) y se teclea;
  * 4. sus campos entran en escalera cuando termina el tecleo (CSS, `.convo-answer`).
- * Con movimiento reducido todo dura 0: corte seco.
+ * Con movimiento reducido todo dura 0: corte seco. Lo que sale es el último pintado, quieto.
  */
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslations } from 'next-intl';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { Pencil } from 'lucide-react';
+import { Pencil } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { TypedPrompt } from '@/components/atoms/motion';
 import { motionReduced } from '@/lib/motion/preference';
-import { useMotionTokens } from '@/lib/motion/use-motion-tokens';
+import { useMotionTokens, type MotionTokenValues } from '@/lib/motion/use-motion-tokens';
 import { cn } from '@/lib/utils';
 
 export interface ConversationStepApi {
@@ -62,6 +70,50 @@ export interface ConversationFinale {
 
 const FINALE = '__finale';
 
+const bezier = (curve: readonly number[]) => `cubic-bezier(${curve.join(',')})`;
+
+/** Entra al montar: lo que se añade al historial o la pregunta nueva. */
+function enter(node: HTMLElement, { normal, enter: ease, distanceSm }: MotionTokenValues) {
+  if (normal === 0 || typeof node.animate !== 'function') return;
+  node.animate(
+    [
+      { opacity: 0, transform: `translateY(${distanceSm}px)` },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: normal * 1000, easing: bezier(ease) }
+  );
+}
+
+function leave(node: Element, { fast, exit }: MotionTokenValues) {
+  return node.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: fast * 1000,
+    easing: bezier(exit),
+    fill: 'forwards',
+  });
+}
+
+function HistoryItem({
+  motion,
+  step,
+  children,
+}: {
+  motion: MotionTokenValues;
+  step: number;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) enter(ref.current, motion);
+    // Solo al montar: es su entrada.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <li ref={ref} data-step={step} className="space-y-2">
+      {children}
+    </li>
+  );
+}
+
 export function ConversationalForm({
   steps,
   finale,
@@ -88,6 +140,14 @@ export function ConversationalForm({
   const typed = useRef(new Set<string>());
   const interacted = useRef(false);
   const activeRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  // Lo que se ve en el sitio del paso: el anterior mientras sale, luego `current`.
+  const [displayed, setDisplayed] = useState(current);
+  const leaving = useRef(false);
+  const mountedOnce = useRef(false);
+  const lastActive = useRef<ReactNode>(null);
+  const latest = useRef({ answered, current, motion: motionValues });
+  latest.current = { answered, current, motion: motionValues };
 
   const index = steps.findIndex((s) => s.id === current);
   const step: ConversationStep | null = steps[index] ?? null;
@@ -103,12 +163,38 @@ export function ConversationalForm({
     setRevealed(false);
   }, [jumpTo]);
 
-  // Lo nuevo a la vista cuando monta (tras la salida de lo anterior); nada en la primera carga.
+  // Lo nuevo entra y se pone a la vista cuando monta (tras la salida de lo anterior); nada en la primera carga.
   const activeMounted = useCallback((node: HTMLDivElement | null) => {
     activeRef.current = node;
-    if (!node || !interacted.current) return;
+    if (!node) return;
+    if (mountedOnce.current) enter(node, latest.current.motion);
+    mountedOnce.current = true;
+    if (!interacted.current) return;
     node.scrollIntoView({ block: 'nearest', behavior: motionReduced() ? 'auto' : 'smooth' });
   }, []);
+
+  // Cambió el paso: sale lo que hay y, al terminar, el historial se pone al día y entra el nuevo.
+  useEffect(() => {
+    if (current === displayed || leaving.current) return;
+    const swap = () => {
+      leaving.current = false;
+      setShown(new Set(latest.current.answered));
+      setDisplayed(latest.current.current);
+    };
+    const node = activeRef.current;
+    const motion = latest.current.motion;
+    if (!node || motion.fast === 0 || typeof node.animate !== 'function') {
+      swap();
+      return;
+    }
+    leaving.current = true;
+    const to = steps.findIndex((s) => s.id === current);
+    const from = to === -1 ? steps.length : to;
+    listRef.current?.querySelectorAll<HTMLElement>('[data-step]').forEach((li) => {
+      if (Number(li.dataset.step) >= from) leave(li, motion);
+    });
+    leave(node, motion).onfinish = swap;
+  }, [current, displayed, steps]);
 
   // Revelada la respuesta, el foco a su primer control: el grupo se llama con la pregunta,
   // así que el lector anuncia la pregunta al entrar.
@@ -161,14 +247,70 @@ export function ConversationalForm({
     setCurrent(id);
   };
 
-  // El historial: lo respondido antes del paso actual. Lo respondido después (al editar)
+  // El historial: lo respondido antes del paso que se ve. Lo respondido después (al editar)
   // vuelve a aparecer cuando se confirma.
-  const position = !step ? steps.length : index;
+  const shownIndex = steps.findIndex((s) => s.id === displayed);
+  const position = shownIndex === -1 ? steps.length : shownIndex;
   const history = steps.slice(0, position).filter((s) => shown.has(s.id));
-  const { fast, normal, enter, exit, standard, distanceSm } = motionValues;
   const sectionNames = [...new Set([...steps.map((s) => s.section), finale.section])];
   const section = !step ? finale.section : step.section;
   const sectionIndex = sectionNames.indexOf(section);
+
+  const active = (
+    <div key={current} ref={activeMounted} className="scroll-mt-24 space-y-4">
+      <TypedPrompt
+        id={promptId}
+        as="h2"
+        text={!step ? finale.prompt : step.prompt}
+        animate={animatePrompt}
+        complete={revealed}
+        onDone={() => {
+          typed.current.add(current);
+          setRevealed(true);
+        }}
+        className="type-subheading text-text"
+      />
+      <div
+        role="group"
+        aria-labelledby={promptId}
+        data-answer=""
+        data-revealed={revealed ? '' : undefined}
+        className="convo-answer space-y-4"
+      >
+        {!step ? (
+          finale.content
+        ) : (
+          <>
+            {step.field({ advance: () => go(step.id) })}
+            {error && (
+              <p role="alert" className="type-body text-status-error-base m-0">
+                {error}
+              </p>
+            )}
+            {step.kind !== 'choice' && (
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit">{t('continue')}</Button>
+                {step.secondary && (
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    onClick={() => {
+                      step.secondary?.onSelect();
+                      go(step.id);
+                    }}
+                  >
+                    {step.secondary.label}
+                  </Button>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+  // Mientras sale, se queda el último pintado (no se vuelve a pintar con el estado del paso nuevo).
+  if (current === displayed) lastActive.current = active;
 
   return (
     <form onSubmit={submit} noValidate className={cn('space-y-6', className)}>
@@ -193,110 +335,28 @@ export function ConversationalForm({
         </div>
       </div>
 
-      <LayoutGroup>
-        {history.length > 0 && (
-          <ol className="m-0 list-none space-y-4 p-0">
-            {/* Sin `initial={false}`: la lista monta con su primer elemento, y ese también entra. */}
-            <AnimatePresence>
-              {history.map((s) => (
-                <motion.li
-                  key={s.id}
-                  layout="position"
-                  initial={{ opacity: 0, y: distanceSm }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, transition: { duration: fast, ease: exit } }}
-                  transition={{ duration: normal, ease: enter }}
-                  className="space-y-2"
+      {history.length > 0 && (
+        <ol ref={listRef} className="m-0 list-none space-y-4 p-0">
+          {history.map((s) => (
+            <HistoryItem key={s.id} motion={motionValues} step={steps.indexOf(s)}>
+              <p className="type-body text-text-muted m-0">{s.prompt}</p>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => edit(s.id)}
+                  aria-label={t('editLabel', { question: s.prompt, answer: s.answer })}
+                  className="convo-pill bg-surface-sunken text-text type-body rounded-pill min-h-touch hover:bg-border-muted duration-fast inline-flex max-w-full items-center gap-2 px-4 transition-colors"
                 >
-                  <p className="type-body text-text-muted m-0">{s.prompt}</p>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => edit(s.id)}
-                      aria-label={t('editLabel', { question: s.prompt, answer: s.answer })}
-                      className="convo-pill bg-surface-sunken text-text type-body rounded-pill min-h-touch hover:bg-border-muted duration-fast inline-flex max-w-full items-center gap-2 px-4 transition-colors"
-                    >
-                      <span className="truncate">{s.answer}</span>
-                      <Pencil aria-hidden className="text-text-muted size-3.5 shrink-0" />
-                    </button>
-                  </div>
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ol>
-        )}
+                  <span className="truncate">{s.answer}</span>
+                  <Pencil aria-hidden className="text-text-muted size-3.5 shrink-0" />
+                </button>
+              </div>
+            </HistoryItem>
+          ))}
+        </ol>
+      )}
 
-        <AnimatePresence
-          mode="wait"
-          initial={false}
-          onExitComplete={() => setShown(new Set(answered))}
-        >
-          <motion.div
-            key={current}
-            ref={activeMounted}
-            layout="position"
-            initial={{ opacity: 0, y: distanceSm }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: fast, ease: exit } }}
-            transition={{
-              duration: normal,
-              ease: enter,
-              layout: { duration: normal, ease: standard },
-            }}
-            className="scroll-mt-24 space-y-4"
-          >
-            <TypedPrompt
-              id={promptId}
-              as="h2"
-              text={!step ? finale.prompt : step.prompt}
-              animate={animatePrompt}
-              complete={revealed}
-              onDone={() => {
-                typed.current.add(current);
-                setRevealed(true);
-              }}
-              className="type-subheading text-text"
-            />
-            <div
-              role="group"
-              aria-labelledby={promptId}
-              data-answer=""
-              data-revealed={revealed ? '' : undefined}
-              className="convo-answer space-y-4"
-            >
-              {!step ? (
-                finale.content
-              ) : (
-                <>
-                  {step.field({ advance: () => go(step.id) })}
-                  {error && (
-                    <p role="alert" className="type-body text-status-error-base m-0">
-                      {error}
-                    </p>
-                  )}
-                  {step.kind !== 'choice' && (
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Button type="submit">{t('continue')}</Button>
-                      {step.secondary && (
-                        <Button
-                          type="button"
-                          variant="quiet"
-                          onClick={() => {
-                            step.secondary?.onSelect();
-                            go(step.id);
-                          }}
-                        >
-                          {step.secondary.label}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </LayoutGroup>
+      {current === displayed ? active : lastActive.current}
     </form>
   );
 }

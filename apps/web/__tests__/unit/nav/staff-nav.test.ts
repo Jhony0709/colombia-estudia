@@ -11,23 +11,23 @@ const caps = (...list: Capability[]): Map<Capability, Scope[]> =>
   new Map(list.map((c) => [c, [{ institution: true } as Scope]]));
 
 describe('buildStaffNav', () => {
-  // El orden es el de creación de un curso (19/9): asignatura y programa antes que tema,
-  // contenido antes que cohorte, cohorte antes que matrículas.
-  it('gives an ADMIN every destination, in the order a course is built', () => {
+  // Operación arriba (6/12); debajo, el orden de creación de un curso (19/9): programa y
+  // taller antes que tema y cuestionario; la configuración, al final.
+  it('a un ADMIN le da todos los destinos: Operación arriba y el plan en el orden de creación', () => {
     expect(
       buildStaffNav(
         caps('people.manage', 'cohort.manage', 'lesson.author', 'institution.manage')
       ).map((i) => i.href)
     ).toEqual([
       '/inicio',
-      '/contenido/programas',
-      '/contenido/asignaturas',
-      '/contenido/temas',
-      '/contenido/examenes',
       '/solicitudes',
       '/mensajes',
       '/cohortes',
       '/personas',
+      '/contenido/programas',
+      '/contenido/asignaturas',
+      '/contenido/temas',
+      '/contenido/examenes',
       '/admin/institucion',
       '/admin/politicas',
     ]);

@@ -13,14 +13,13 @@
  */
 
 import { useRef, type MouseEvent, type ReactNode } from 'react';
-import { animate } from 'motion';
 import { prefersReducedMotion } from '../motion/env';
 import { motionTokens } from '../motion/tokens';
 
 export function FaqItem({ question, children }: { question: ReactNode; children: ReactNode }) {
   const details = useRef<HTMLDetailsElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const running = useRef<ReturnType<typeof animate> | null>(null);
+  const running = useRef<Animation | null>(null);
   /** Turno de la animación en curso: la que se interrumpe no termina nada al resolverse. */
   const turn = useRef(0);
   /** Hacia dónde va: cambia en cada clic, aunque la animación anterior no haya terminado. */
@@ -35,7 +34,7 @@ export function FaqItem({ question, children }: { question: ReactNode; children:
     event.preventDefault();
 
     const from = running.current ? content.getBoundingClientRect().height : null;
-    running.current?.stop();
+    running.current?.cancel();
     opening.current = running.current ? !opening.current : !el.open;
 
     const mine = ++turn.current;
@@ -46,32 +45,38 @@ export function FaqItem({ question, children }: { question: ReactNode; children:
       content.style.overflow = '';
       running.current = null;
     };
+    // WAAPI desde la fase 6 (sin `motion`); se cancela al interrumpir y queda lo del CSS.
     const options = {
-      duration: motionTokens.duration.accordion,
-      ease: motionTokens.easing.standard,
+      duration: motionTokens.duration.accordion * 1000,
+      easing: `cubic-bezier(${motionTokens.easing.standard.join(',')})`,
     };
 
     content.style.overflow = 'hidden';
     if (opening.current) {
       el.open = true;
       const target = content.scrollHeight;
-      running.current = animate(
-        content,
-        { height: [from ?? 0, target], opacity: [from === null ? 0 : 1, 1] },
+      running.current = content.animate(
+        [
+          { height: `${from ?? 0}px`, opacity: from === null ? 0 : 1 },
+          { height: `${target}px`, opacity: 1 },
+        ],
         options
       );
-      running.current.then(reset);
+      running.current.onfinish = reset;
     } else {
-      running.current = animate(
-        content,
-        { height: [from ?? content.scrollHeight, 0], opacity: [1, 0] },
-        options
+      running.current = content.animate(
+        [
+          { height: `${from ?? content.scrollHeight}px`, opacity: 1 },
+          { height: '0px', opacity: 0 },
+        ],
+        { ...options, fill: 'forwards' }
       );
-      running.current.then(() => {
+      running.current.onfinish = () => {
         if (mine !== turn.current) return;
         el.open = false;
+        running.current?.cancel();
         reset();
-      });
+      };
     }
   };
 

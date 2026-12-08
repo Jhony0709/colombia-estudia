@@ -17,8 +17,8 @@ import { Button } from '@/components/atoms/button';
 import { useToast } from '@/components/organisms/toaster';
 import { Card } from '@/components/atoms/card';
 import { apiErrorText } from '@/lib/http/api-error-text';
-import { cn } from '@/lib/utils';
 import { MAX_PROMPTS } from '@/features/content/activity-limits';
+import { Checkbox, RadioGroup, Textarea } from '@fluxus-ui/ui/react';
 
 export type ActivityAccepts = 'TEXT' | 'FILE' | 'TEXT_OR_FILE';
 
@@ -99,48 +99,31 @@ export function LessonActivity({
           {t('instructions')}
         </label>
         <p className="type-caption text-text-muted max-w-reading">{t('instructionsHint')}</p>
-        <textarea
+        <Textarea
           id={ids.instructions}
           rows={6}
           value={instructions}
           onChange={(event) => {
             setInstructions(event.target.value);
           }}
-          className="border-border bg-surface-base text-text type-body rounded-control mt-1 w-full border p-3"
+          className="mt-1"
         />
       </div>
 
       <fieldset className="space-y-2">
         <legend className="type-label text-text">{t('accepts')}</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {ACCEPTS.map((option) => (
-            <label
-              key={option}
-              className={cn(
-                'rounded-control flex cursor-pointer items-start gap-3 border p-3',
-                accepts === option ? 'border-accent-base bg-surface-sunken' : 'border-border'
-              )}
-            >
-              <input
-                type="radio"
-                name="activityAccepts"
-                value={option}
-                checked={accepts === option}
-                onChange={() => {
-                  setAccepts(option);
-                }}
-                className="mt-1"
-              />
-              {/* El texto a dos niveles del `label`: `jsx-a11y/label-has-associated-control` no mira más hondo. */}
-              <span className="type-body text-text block">
-                {t(`option.${option}`)}
-                <span className="type-caption text-text-muted block">
-                  {t(`optionHint.${option}`)}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
+        <RadioGroup
+          name="activityAccepts"
+          look="cards"
+          className="sm:grid-cols-3"
+          value={accepts}
+          onChange={(next) => setAccepts(next as ActivityAccepts)}
+          options={ACCEPTS.map((option) => ({
+            value: option,
+            label: t(`option.${option}`),
+            hint: t(`optionHint.${option}`),
+          }))}
+        />
       </fieldset>
 
       {accepts !== 'FILE' && (
@@ -158,7 +141,7 @@ export function LessonActivity({
                     <label htmlFor={`${ids.prompt}-${index}`} className="sr-only">
                       {t('prompts.label', { number: index + 1 })}
                     </label>
-                    <textarea
+                    <Textarea
                       id={`${ids.prompt}-${index}`}
                       rows={2}
                       value={prompt}
@@ -168,7 +151,6 @@ export function LessonActivity({
                         next[index] = event.target.value;
                         setPrompts(next);
                       }}
-                      className="border-border bg-surface-base text-text type-body rounded-control w-full border p-2"
                     />
                   </div>
                   <Button
@@ -201,18 +183,12 @@ export function LessonActivity({
 
       {/* Aprobación automática (27/9): para actividades de reflexión, donde lo que cuenta es
           hacerla; el estudiante completa el tema al enviar y nadie tiene que revisar. */}
-      <label className="border-border rounded-control max-w-reading flex cursor-pointer items-start gap-3 border p-3">
-        <input
-          type="checkbox"
-          checked={autoApprove}
-          onChange={(event) => setAutoApprove(event.target.checked)}
-          className="mt-1"
-        />
-        <span className="type-body text-text block">
+      <div className="border-border rounded-control max-w-reading border p-3">
+        <Checkbox checked={autoApprove} onChange={(event) => setAutoApprove(event.target.checked)}>
           {t('autoApprove')}
           <span className="type-caption text-text-muted block">{t('autoApproveHint')}</span>
-        </span>
-      </label>
+        </Checkbox>
+      </div>
 
       <div>
         <Button type="button" variant="secondary" loading={busy} disabled={!dirty} onClick={save}>
