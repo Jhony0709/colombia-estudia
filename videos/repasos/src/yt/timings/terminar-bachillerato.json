@@ -1,0 +1,1030 @@
+{
+  "id": "terminar-bachillerato",
+  "tema": "yt-terminar-bachillerato",
+  "titulo": "Cómo terminar el bachillerato si eres adulto: por ciclos y en línea",
+  "descripcion": "Cómo terminar el bachillerato si eres adulto o joven en Colombia: por ciclos, en línea y desde el último grado que aprobaste.\n\nEn Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos, la educación para adultos que define el Decreto 3011 de 1997.\n\nEn ALBA Futuro Educativo no empiezas de cero: sigues desde el último grado que aprobaste. Estudias en línea y a tu ritmo, desde el celular o el computador; un tutor te acompaña y nuestros asesores te atienden por WhatsApp. Hay grados en julio y en diciembre, y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+  "etiquetas": [
+    "terminar el bachillerato",
+    "bachillerato para adultos",
+    "bachillerato por ciclos",
+    "validar el bachillerato",
+    "decreto 3011 de 1997",
+    "bachillerato virtual Colombia",
+    "bachillerato en Bogotá",
+    "ALBA Futuro Educativo"
+  ],
+  "revisar": "Decreto 3011 de 1997 y que «por ciclos» describa bien el programa: confirmar con Kris y la institución antes de grabar la voz.",
+  "miniatura": {
+    "lineas": ["Termina el", "bachillerato", "siendo adulto"],
+    "destacar": "bachillerato",
+    "sub": "Por ciclos y en línea",
+    "icono": "cap"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿No terminaste el bachillerato? Puedes terminarlo, aunque trabajes y tengas poco tiempo.",
+      "voz": "¿No terminaste el bachillerato? Puedes terminarlo, aunque trabajes y tengas poco tiempo.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "lineas": [
+            {
+              "texto": "¿No terminaste",
+              "palabra": "no"
+            },
+            {
+              "texto": "el bachillerato?",
+              "palabra": "bachillerato",
+              "destacar": "bachillerato"
+            },
+            {
+              "texto": "Puedes terminarlo",
+              "palabra": "puedes"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 151,
+      "frames": 171,
+      "chunksH": [
+        {
+          "text": "¿No terminaste el bachillerato?",
+          "from": 0,
+          "to": 48,
+          "ws": [2, 7, 22, 25]
+        },
+        {
+          "text": "Puedes terminarlo, aunque trabajes",
+          "from": 52,
+          "to": 110,
+          "ws": [52, 60, 80, 89]
+        },
+        {
+          "text": "y tengas poco tiempo.",
+          "from": 110,
+          "to": 146,
+          "ws": [103, 105, 115, 123]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿No terminaste",
+          "from": 0,
+          "to": 23,
+          "ws": [2, 7]
+        },
+        {
+          "text": "el bachillerato?",
+          "from": 23,
+          "to": 48,
+          "ws": [22, 25]
+        },
+        {
+          "text": "Puedes terminarlo, aunque",
+          "from": 52,
+          "to": 96,
+          "ws": [52, 60, 80]
+        },
+        {
+          "text": "trabajes y tengas",
+          "from": 96,
+          "to": 125,
+          "ws": [89, 103, 105]
+        },
+        {
+          "text": "poco tiempo.",
+          "from": 125,
+          "to": 146,
+          "ws": [115, 123]
+        }
+      ],
+      "words": [
+        {
+          "w": "no",
+          "f": 2
+        },
+        {
+          "w": "terminaste",
+          "f": 7
+        },
+        {
+          "w": "el",
+          "f": 22
+        },
+        {
+          "w": "bachillerato",
+          "f": 25
+        },
+        {
+          "w": "puedes",
+          "f": 52
+        },
+        {
+          "w": "terminarlo",
+          "f": 60
+        },
+        {
+          "w": "aunque",
+          "f": 80
+        },
+        {
+          "w": "trabajes",
+          "f": 89
+        },
+        {
+          "w": "y",
+          "f": 103
+        },
+        {
+          "w": "tengas",
+          "f": 105
+        },
+        {
+          "w": "poco",
+          "f": 115
+        },
+        {
+          "w": "tiempo",
+          "f": 123
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "En Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos: es la educación para adultos que define el Decreto 3011 de 1997.",
+      "voz": "En Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos: es la educación para adultos que define el Decreto tres mil once de mil novecientos noventa y siete.",
+      "capitulo": "Por ciclos",
+      "fases": [
+        {
+          "tipo": "cifra",
+          "pill": "En Colombia",
+          "valor": "Por ciclos",
+          "sub": "Educación para jóvenes y adultos"
+        },
+        {
+          "tipo": "cifra",
+          "palabra": "decreto",
+          "pill": "La norma",
+          "valor": "3011",
+          "sub": "Decreto 3011 de 1997"
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 287,
+      "frames": 307,
+      "chunksH": [
+        {
+          "text": "En Colombia, los jóvenes y adultos",
+          "from": 0,
+          "to": 50
+        },
+        {
+          "text": "pueden terminar el bachillerato por ciclos:",
+          "from": 50,
+          "to": 113
+        },
+        {
+          "text": "es la educación para adultos que",
+          "from": 123,
+          "to": 204
+        },
+        {
+          "text": "define el Decreto 3011 de 1997.",
+          "from": 204,
+          "to": 283
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "En Colombia, los",
+          "from": 0,
+          "to": 24
+        },
+        {
+          "text": "jóvenes y adultos",
+          "from": 24,
+          "to": 50
+        },
+        {
+          "text": "pueden terminar el",
+          "from": 50,
+          "to": 77
+        },
+        {
+          "text": "bachillerato por ciclos:",
+          "from": 77,
+          "to": 113
+        },
+        {
+          "text": "es la educación para",
+          "from": 123,
+          "to": 174
+        },
+        {
+          "text": "adultos que define el",
+          "from": 174,
+          "to": 229
+        },
+        {
+          "text": "Decreto 3011 de 1997.",
+          "from": 229,
+          "to": 283
+        }
+      ],
+      "words": [
+        {
+          "w": "en",
+          "f": 0
+        },
+        {
+          "w": "colombia",
+          "f": 7
+        },
+        {
+          "w": "los",
+          "f": 21
+        },
+        {
+          "w": "jóvenes",
+          "f": 25
+        },
+        {
+          "w": "y",
+          "f": 36
+        },
+        {
+          "w": "adultos",
+          "f": 37
+        },
+        {
+          "w": "pueden",
+          "f": 49
+        },
+        {
+          "w": "terminar",
+          "f": 56
+        },
+        {
+          "w": "el",
+          "f": 68
+        },
+        {
+          "w": "bachillerato",
+          "f": 71
+        },
+        {
+          "w": "por",
+          "f": 92
+        },
+        {
+          "w": "ciclos",
+          "f": 97
+        },
+        {
+          "w": "es",
+          "f": 123
+        },
+        {
+          "w": "la",
+          "f": 129
+        },
+        {
+          "w": "educación",
+          "f": 132
+        },
+        {
+          "w": "para",
+          "f": 147
+        },
+        {
+          "w": "adultos",
+          "f": 152
+        },
+        {
+          "w": "que",
+          "f": 165
+        },
+        {
+          "w": "define",
+          "f": 168
+        },
+        {
+          "w": "el",
+          "f": 178
+        },
+        {
+          "w": "decreto",
+          "f": 181
+        },
+        {
+          "w": "tres",
+          "f": 195
+        },
+        {
+          "w": "mil",
+          "f": 201
+        },
+        {
+          "w": "once",
+          "f": 207
+        },
+        {
+          "w": "de",
+          "f": 214
+        },
+        {
+          "w": "mil",
+          "f": 217
+        },
+        {
+          "w": "novecientos",
+          "f": 222
+        },
+        {
+          "w": "noventa",
+          "f": 239
+        },
+        {
+          "w": "y",
+          "f": 250
+        },
+        {
+          "w": "siete",
+          "f": 252
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "No empiezas de cero: sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "voz": "No empiezas de cero: sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "capitulo": "Desde tu último grado",
+      "fases": [
+        {
+          "tipo": "chat",
+          "titulo": "No empiezas de cero",
+          "sub": "Sigues desde el último grado que aprobaste.",
+          "mensajes": [
+            {
+              "de": "tu",
+              "texto": "Aprobé hasta 9.º hace años. ¿Tengo que empezar de nuevo?",
+              "palabra": "cero"
+            },
+            {
+              "de": "tu",
+              "texto": "certificado-9.pdf",
+              "archivo": true,
+              "palabra": "certificado"
+            },
+            {
+              "de": "alba",
+              "texto": "No. Sigues desde 10.º, sin repetir lo que ya aprobaste.",
+              "palabra": "dónde"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s2.mp3",
+      "lead": 8,
+      "voiceFrames": 191,
+      "frames": 211,
+      "chunksH": [
+        {
+          "text": "No empiezas de cero:",
+          "from": 0,
+          "to": 32,
+          "ws": [0, 5, 18, 22]
+        },
+        {
+          "text": "sigues desde el último grado que aprobaste.",
+          "from": 33,
+          "to": 94,
+          "ws": [33, 43, 50, 54, 63, 71, 74]
+        },
+        {
+          "text": "Con tu certificado, te",
+          "from": 102,
+          "to": 140,
+          "ws": [102, 108, 112, 133]
+        },
+        {
+          "text": "decimos desde dónde sigues.",
+          "from": 140,
+          "to": 187,
+          "ws": [137, 149, 156, 165]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "No empiezas de cero:",
+          "from": 0,
+          "to": 32,
+          "ws": [0, 5, 18, 22]
+        },
+        {
+          "text": "sigues desde el último",
+          "from": 33,
+          "to": 65,
+          "ws": [33, 43, 50, 54]
+        },
+        {
+          "text": "grado que aprobaste.",
+          "from": 65,
+          "to": 94,
+          "ws": [63, 71, 74]
+        },
+        {
+          "text": "Con tu certificado,",
+          "from": 102,
+          "to": 135,
+          "ws": [102, 108, 112]
+        },
+        {
+          "text": "te decimos desde",
+          "from": 135,
+          "to": 164,
+          "ws": [133, 137, 149]
+        },
+        {
+          "text": "dónde sigues.",
+          "from": 164,
+          "to": 187,
+          "ws": [156, 165]
+        }
+      ],
+      "words": [
+        {
+          "w": "no",
+          "f": 0
+        },
+        {
+          "w": "empiezas",
+          "f": 5
+        },
+        {
+          "w": "de",
+          "f": 18
+        },
+        {
+          "w": "cero",
+          "f": 22
+        },
+        {
+          "w": "sigues",
+          "f": 33
+        },
+        {
+          "w": "desde",
+          "f": 43
+        },
+        {
+          "w": "el",
+          "f": 50
+        },
+        {
+          "w": "último",
+          "f": 54
+        },
+        {
+          "w": "grado",
+          "f": 63
+        },
+        {
+          "w": "que",
+          "f": 71
+        },
+        {
+          "w": "aprobaste",
+          "f": 74
+        },
+        {
+          "w": "con",
+          "f": 102
+        },
+        {
+          "w": "tu",
+          "f": 108
+        },
+        {
+          "w": "certificado",
+          "f": 112
+        },
+        {
+          "w": "te",
+          "f": 133
+        },
+        {
+          "w": "decimos",
+          "f": 137
+        },
+        {
+          "w": "desde",
+          "f": 149
+        },
+        {
+          "w": "dónde",
+          "f": 156
+        },
+        {
+          "w": "sigues",
+          "f": 165
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Estudias en línea y a tu ritmo, desde el celular o el computador. Un tutor te acompaña, y nuestros asesores te atienden por WhatsApp.",
+      "voz": "Estudias en línea y a tu ritmo, desde el celular o el computador. Un tutor te acompaña, y nuestros asesores te atienden por WhatsApp.",
+      "capitulo": "Cómo estudias",
+      "fases": [
+        {
+          "tipo": "lista",
+          "titulo": "Cómo estudias",
+          "items": [
+            {
+              "titulo": "En línea, a tu ritmo",
+              "texto": "Desde el celular o el computador",
+              "icono": "phone",
+              "palabra": "línea"
+            },
+            {
+              "titulo": "Un tutor",
+              "texto": "Te acompaña",
+              "icono": "user",
+              "palabra": "tutor"
+            },
+            {
+              "titulo": "Asesores",
+              "texto": "Por WhatsApp",
+              "icono": "chat",
+              "palabra": "asesores"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s3.mp3",
+      "lead": 8,
+      "voiceFrames": 237,
+      "frames": 257,
+      "chunksH": [
+        {
+          "text": "Estudias en línea y a tu ritmo,",
+          "from": 0,
+          "to": 52,
+          "ws": [0, 17, 20, 30, 31, 33, 38]
+        },
+        {
+          "text": "desde el celular o el computador.",
+          "from": 52,
+          "to": 108,
+          "ws": [53, 60, 63, 80, 84, 87]
+        },
+        {
+          "text": "Un tutor te acompaña, y nuestros",
+          "from": 118,
+          "to": 174,
+          "ws": [118, 124, 136, 139, 160, 163]
+        },
+        {
+          "text": "asesores te atienden por WhatsApp.",
+          "from": 174,
+          "to": 233,
+          "ws": [173, 187, 190, 202, 208]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Estudias en línea y a",
+          "from": 0,
+          "to": 36,
+          "ws": [0, 17, 20, 30, 31]
+        },
+        {
+          "text": "tu ritmo, desde el celular",
+          "from": 36,
+          "to": 81,
+          "ws": [33, 38, 53, 60, 63]
+        },
+        {
+          "text": "o el computador.",
+          "from": 81,
+          "to": 108,
+          "ws": [80, 84, 87]
+        },
+        {
+          "text": "Un tutor te acompaña,",
+          "from": 118,
+          "to": 155,
+          "ws": [118, 124, 136, 139]
+        },
+        {
+          "text": "y nuestros asesores te",
+          "from": 155,
+          "to": 194,
+          "ws": [160, 163, 173, 187]
+        },
+        {
+          "text": "atienden por WhatsApp.",
+          "from": 194,
+          "to": 233,
+          "ws": [190, 202, 208]
+        }
+      ],
+      "words": [
+        {
+          "w": "estudias",
+          "f": 0
+        },
+        {
+          "w": "en",
+          "f": 17
+        },
+        {
+          "w": "línea",
+          "f": 20
+        },
+        {
+          "w": "y",
+          "f": 30
+        },
+        {
+          "w": "a",
+          "f": 31
+        },
+        {
+          "w": "tu",
+          "f": 33
+        },
+        {
+          "w": "ritmo",
+          "f": 38
+        },
+        {
+          "w": "desde",
+          "f": 53
+        },
+        {
+          "w": "el",
+          "f": 60
+        },
+        {
+          "w": "celular",
+          "f": 63
+        },
+        {
+          "w": "o",
+          "f": 80
+        },
+        {
+          "w": "el",
+          "f": 84
+        },
+        {
+          "w": "computador",
+          "f": 87
+        },
+        {
+          "w": "un",
+          "f": 118
+        },
+        {
+          "w": "tutor",
+          "f": 124
+        },
+        {
+          "w": "te",
+          "f": 136
+        },
+        {
+          "w": "acompaña",
+          "f": 139
+        },
+        {
+          "w": "y",
+          "f": 160
+        },
+        {
+          "w": "nuestros",
+          "f": 163
+        },
+        {
+          "w": "asesores",
+          "f": 173
+        },
+        {
+          "w": "te",
+          "f": 187
+        },
+        {
+          "w": "atienden",
+          "f": 190
+        },
+        {
+          "w": "por",
+          "f": 202
+        },
+        {
+          "w": "whatsapp",
+          "f": 208
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "texto": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "voz": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "capitulo": "Grados",
+      "fases": [
+        {
+          "tipo": "pasos",
+          "titulo": "Tu grado",
+          "items": [
+            {
+              "titulo": "Julio",
+              "texto": "Ceremonia de grado",
+              "icono": "calendar",
+              "palabra": "julio"
+            },
+            {
+              "titulo": "Diciembre",
+              "texto": "Ceremonia de grado",
+              "icono": "calendar",
+              "palabra": "diciembre"
+            },
+            {
+              "titulo": "Diploma y acta",
+              "texto": "En físico y registrados ante el Ministerio de Educación",
+              "icono": "cap",
+              "palabra": "diploma"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s4.mp3",
+      "lead": 8,
+      "voiceFrames": 219,
+      "frames": 239,
+      "chunksH": [
+        {
+          "text": "Hay grados en julio y en diciembre.",
+          "from": 0,
+          "to": 48,
+          "ws": [0, 7, 16, 18, 28, 30, 32]
+        },
+        {
+          "text": "Y recibes tu diploma y tu acta",
+          "from": 56,
+          "to": 102,
+          "ws": [56, 61, 72, 75, 86, 88, 91]
+        },
+        {
+          "text": "de grado, en físico, legales y registrados",
+          "from": 102,
+          "to": 166,
+          "ws": [98, 101, 111, 115, 129, 142, 144]
+        },
+        {
+          "text": "ante el Ministerio de Educación.",
+          "from": 166,
+          "to": 215,
+          "ws": [161, 166, 169, 184, 186]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Hay grados en julio",
+          "from": 0,
+          "to": 27,
+          "ws": [0, 7, 16, 18]
+        },
+        {
+          "text": "y en diciembre.",
+          "from": 27,
+          "to": 48,
+          "ws": [28, 30, 32]
+        },
+        {
+          "text": "Y recibes tu diploma",
+          "from": 56,
+          "to": 87,
+          "ws": [56, 61, 72, 75]
+        },
+        {
+          "text": "y tu acta de",
+          "from": 87,
+          "to": 106,
+          "ws": [86, 88, 91, 98]
+        },
+        {
+          "text": "grado, en físico, legales",
+          "from": 106,
+          "to": 144,
+          "ws": [101, 111, 115, 129]
+        },
+        {
+          "text": "y registrados ante el",
+          "from": 144,
+          "to": 177,
+          "ws": [142, 144, 161, 166]
+        },
+        {
+          "text": "Ministerio de Educación.",
+          "from": 177,
+          "to": 215,
+          "ws": [169, 184, 186]
+        }
+      ],
+      "words": [
+        {
+          "w": "hay",
+          "f": 0
+        },
+        {
+          "w": "grados",
+          "f": 7
+        },
+        {
+          "w": "en",
+          "f": 16
+        },
+        {
+          "w": "julio",
+          "f": 18
+        },
+        {
+          "w": "y",
+          "f": 28
+        },
+        {
+          "w": "en",
+          "f": 30
+        },
+        {
+          "w": "diciembre",
+          "f": 32
+        },
+        {
+          "w": "y",
+          "f": 56
+        },
+        {
+          "w": "recibes",
+          "f": 61
+        },
+        {
+          "w": "tu",
+          "f": 72
+        },
+        {
+          "w": "diploma",
+          "f": 75
+        },
+        {
+          "w": "y",
+          "f": 86
+        },
+        {
+          "w": "tu",
+          "f": 88
+        },
+        {
+          "w": "acta",
+          "f": 91
+        },
+        {
+          "w": "de",
+          "f": 98
+        },
+        {
+          "w": "grado",
+          "f": 101
+        },
+        {
+          "w": "en",
+          "f": 111
+        },
+        {
+          "w": "físico",
+          "f": 115
+        },
+        {
+          "w": "legales",
+          "f": 129
+        },
+        {
+          "w": "y",
+          "f": 142
+        },
+        {
+          "w": "registrados",
+          "f": 144
+        },
+        {
+          "w": "ante",
+          "f": 161
+        },
+        {
+          "w": "el",
+          "f": 166
+        },
+        {
+          "w": "ministerio",
+          "f": 169
+        },
+        {
+          "w": "de",
+          "f": 184
+        },
+        {
+          "w": "educación",
+          "f": 186
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "texto": "Escríbenos por WhatsApp y te decimos tu ruta.",
+      "voz": "Escríbenos por WhatsApp y te decimos tu ruta.",
+      "capitulo": "Empieza",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "Te decimos tu ruta",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-terminar-bachillerato/JcWDFG8DiES2OzGhZJUJ/s5.mp3",
+      "lead": 8,
+      "voiceFrames": 85,
+      "frames": 333,
+      "chunksH": [
+        {
+          "text": "Escríbenos por WhatsApp y",
+          "from": 0,
+          "to": 46,
+          "ws": [0, 19, 24, 37]
+        },
+        {
+          "text": "te decimos tu ruta.",
+          "from": 46,
+          "to": 81,
+          "ws": [41, 45, 57, 62]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Escríbenos por WhatsApp y",
+          "from": 0,
+          "to": 46,
+          "ws": [0, 19, 24, 37]
+        },
+        {
+          "text": "te decimos tu ruta.",
+          "from": 46,
+          "to": 81,
+          "ws": [41, 45, 57, 62]
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "por",
+          "f": 19
+        },
+        {
+          "w": "whatsapp",
+          "f": 24
+        },
+        {
+          "w": "y",
+          "f": 37
+        },
+        {
+          "w": "te",
+          "f": 41
+        },
+        {
+          "w": "decimos",
+          "f": 45
+        },
+        {
+          "w": "tu",
+          "f": 57
+        },
+        {
+          "w": "ruta",
+          "f": 62
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

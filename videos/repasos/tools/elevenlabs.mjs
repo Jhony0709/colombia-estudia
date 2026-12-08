@@ -1,5 +1,5 @@
 // Voz de cada escena con ElevenLabs (audio + alineación para subtítulos y animaciones).
-// Uso: ELEVENLABS_API_KEY=… node tools/elevenlabs.mjs [tema …] [--voz=<voiceId>] [--force]
+// Uso: ELEVENLABS_API_KEY=… node tools/elevenlabs.mjs [tema …] [--voz=<voiceId>] [--force] [--youtube]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { temas } from './temas.mjs';
 
@@ -16,7 +16,12 @@ const force = args.includes('--force');
 const only = args.filter((a) => a.startsWith('--voz=')).map((a) => a.slice(6));
 const voices = only.length ? only : VOICES;
 
-for (const guion of temas(args.filter((a) => !a.startsWith('--')))) {
+const raiz = args.includes('--youtube') ? 'youtube/guiones' : 'temas';
+
+for (const guion of temas(
+  args.filter((a) => !a.startsWith('--')),
+  raiz
+)) {
   const { escenas } = guion;
   for (const voice of voices) {
     const dir = `public/voz/${guion.tema}/${voice}`;

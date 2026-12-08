@@ -1,0 +1,246 @@
+{
+  "id": "faq-duracion",
+  "tema": "yt-faq-duracion",
+  "titulo": "¿Cuánto dura? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿Cuánto dura el bachillerato por ciclos en ALBA? Depende del último grado que aprobaste.\n\nTu asesor te dice tu ruta según el último grado que aprobaste. Hay grados en julio y en diciembre.",
+  "etiquetas": [
+    "cuánto dura el bachillerato por ciclos",
+    "bachillerato por ciclos",
+    "terminar el bachillerato",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿Cuánto", "dura?"],
+    "destacar": "dura?",
+    "sub": "Pregunta frecuente",
+    "icono": "clock"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
+      "voz": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿Cuánto dura?",
+          "respuesta": {
+            "palabra": "depende",
+            "puntos": [
+              "Depende de tu último grado",
+              "Tu asesor te dice tu ruta",
+              "Grados en julio y diciembre"
+            ]
+          }
+        }
+      ],
+      "audio": "voz/yt-faq-duracion/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 198,
+      "frames": 218,
+      "chunksH": [
+        {
+          "text": "¿Cuánto dura?",
+          "from": 0,
+          "to": 25,
+          "ws": [2, 14]
+        },
+        {
+          "text": "Depende del último grado que aprobaste.",
+          "from": 29,
+          "to": 88,
+          "ws": [29, 42, 48, 57, 65, 68]
+        },
+        {
+          "text": "Tu asesor te dice tu ruta, y",
+          "from": 91,
+          "to": 136,
+          "ws": [91, 95, 106, 110, 116, 121, 135]
+        },
+        {
+          "text": "hay grados en julio y en diciembre.",
+          "from": 136,
+          "to": 194,
+          "ws": [139, 142, 152, 155, 165, 166, 169]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿Cuánto dura?",
+          "from": 0,
+          "to": 25,
+          "ws": [2, 14]
+        },
+        {
+          "text": "Depende del último",
+          "from": 29,
+          "to": 57,
+          "ws": [29, 42, 48]
+        },
+        {
+          "text": "grado que aprobaste.",
+          "from": 57,
+          "to": 88,
+          "ws": [57, 65, 68]
+        },
+        {
+          "text": "Tu asesor te dice tu",
+          "from": 91,
+          "to": 124,
+          "ws": [91, 95, 106, 110, 116]
+        },
+        {
+          "text": "ruta, y hay grados en",
+          "from": 124,
+          "to": 159,
+          "ws": [121, 135, 139, 142, 152]
+        },
+        {
+          "text": "julio y en diciembre.",
+          "from": 159,
+          "to": 194,
+          "ws": [155, 165, 166, 169]
+        }
+      ],
+      "words": [
+        {
+          "w": "cuánto",
+          "f": 2
+        },
+        {
+          "w": "dura",
+          "f": 14
+        },
+        {
+          "w": "depende",
+          "f": 29
+        },
+        {
+          "w": "del",
+          "f": 42
+        },
+        {
+          "w": "último",
+          "f": 48
+        },
+        {
+          "w": "grado",
+          "f": 57
+        },
+        {
+          "w": "que",
+          "f": 65
+        },
+        {
+          "w": "aprobaste",
+          "f": 68
+        },
+        {
+          "w": "tu",
+          "f": 91
+        },
+        {
+          "w": "asesor",
+          "f": 95
+        },
+        {
+          "w": "te",
+          "f": 106
+        },
+        {
+          "w": "dice",
+          "f": 110
+        },
+        {
+          "w": "tu",
+          "f": 116
+        },
+        {
+          "w": "ruta",
+          "f": 121
+        },
+        {
+          "w": "y",
+          "f": 135
+        },
+        {
+          "w": "hay",
+          "f": 139
+        },
+        {
+          "w": "grados",
+          "f": 142
+        },
+        {
+          "w": "en",
+          "f": 152
+        },
+        {
+          "w": "julio",
+          "f": 155
+        },
+        {
+          "w": "y",
+          "f": 165
+        },
+        {
+          "w": "en",
+          "f": 166
+        },
+        {
+          "w": "diciembre",
+          "f": 169
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-faq-duracion/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 48,
+      "frames": 296,
+      "chunksH": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 43,
+          "ws": [0, 18, 24]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 43,
+          "ws": [0, 18, 24]
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "por",
+          "f": 18
+        },
+        {
+          "w": "whatsapp",
+          "f": 24
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

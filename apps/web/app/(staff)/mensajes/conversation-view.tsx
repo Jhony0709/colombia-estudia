@@ -2,7 +2,7 @@
  * La mesa de trabajo de un chat (6/12): la cola a la izquierda, la conversación en el centro y
  * la ficha a la derecha, para atender sin abrir tres páginas. La ficha va al lado desde `xl` y la
  * cola desde 1400 px; por debajo, la ficha queda encima del hilo, como hasta ahora, y a la cola
- * se vuelve con «Volver a mensajes». Solo pinta: los datos y el permiso los pone la página.
+ * se vuelve por las migas. Solo pinta: los datos y el permiso los pone la página.
  */
 
 import type { Route } from 'next';
@@ -313,9 +313,10 @@ export async function ConversationView({
                         {conversation.canFollowUp && (
                           <FollowUpAction conversationId={conversation.id} />
                         )}
+                        {/* Con la caja, cerrar va en su «+». */}
+                        <CloseAction conversationId={conversation.id} />
                       </>
                     )}
-                    <CloseAction conversationId={conversation.id} />
                   </>
                 ) : takenByOther ? (
                   <p className="type-body text-text-muted m-0">
@@ -325,22 +326,14 @@ export async function ConversationView({
                   <TakeAction conversationId={conversation.id} />
                 )}
                 {/* Sin la cola al lado (por debajo de 1400 px ni J/K en el teléfono), el siguiente va aquí. */}
-                <div className="flex flex-wrap items-center justify-between gap-x-4">
+                {after && (
                   <Link
-                    href={'/mensajes' as Route}
-                    className="text-text-link type-caption min-h-touch inline-flex items-center underline underline-offset-4"
+                    href={`/mensajes/${after.id}` as Route}
+                    className="text-text-link type-caption min-h-touch inline-flex items-center underline underline-offset-4 min-[1400px]:hidden"
                   >
-                    {t('thread.back')}
+                    {t('thread.next')}
                   </Link>
-                  {after && (
-                    <Link
-                      href={`/mensajes/${after.id}` as Route}
-                      className="text-text-link type-caption min-h-touch inline-flex items-center underline underline-offset-4 min-[1400px]:hidden"
-                    >
-                      {t('thread.next')}
-                    </Link>
-                  )}
-                </div>
+                )}
               </section>
             </ReplyTargetProvider>
             <ChatShortcuts

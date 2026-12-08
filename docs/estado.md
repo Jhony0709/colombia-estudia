@@ -10184,3 +10184,93 @@ de los beneficios, que en el teléfono no se pintan (se iban 2rem de hueco). Med
 el final de la foto y «Otra forma de avanzar» había 192 px casi en blanco; ahora la foto entra en
 las ondas y la sección siguiente empieza 112 px antes (a 320 px, igual). A 768 y 1440 px no cambia
 ninguna medida. axe sin fallos en el héroe a 320 y 390 px.
+
+## 2026-12-08 — Mensajes: la caja de escribir del equipo, como en WhatsApp
+
+`mensajes/conversation-actions.tsx` (`ReplyForm`), pedido de Jhonny: menos cosas fijas sobre la
+conversación. Antes la caja llevaba encima, siempre a la vista, la barra de formato, la fila de
+respuestas rápidas y dos líneas de ayuda.
+
+- **Una sola barra**: «+», respuestas rápidas, la caja de texto y un botón redondo de enviar. La
+  caja empieza en una línea y crece con el texto hasta 192 px.
+- **«+» (Más opciones)** guarda lo que se usa poco: «Dar formato» (muestra u oculta la barra de
+  formato) y «Añadir botones de respuesta».
+- **Respuestas rápidas** en un menú flotante de Fluxus (`Menu`), con el título y el comienzo del
+  texto. Como en WhatsApp Business, «/» con la caja vacía lo abre y el foco pasa a la primera.
+- **Enter envía, Mayús+Enter salta de línea**; en pantallas táctiles Enter salta de línea y se
+  envía con el botón. La ayuda queda en una línea y en el teléfono solo la oye el lector.
+- Textos nuevos en `messaging.actions` (`placeholder`, `more`, `formatShow`, `formatHide`,
+  `replyHintKeys`); se quitan `replyHint` y `replyHintFormat`.
+
+Medido en un build de producción con una conversación de prueba (sin datos reales): la zona de
+escribir pasa a 121 px a 390 y 101 px a 1440, sin desplazamiento horizontal; «/» deja el foco en la
+primera respuesta, elegirla la inserta; axe sin fallos. `tsc`, ESLint, 6 pruebas de `ReplyForm`
+(una nueva para «/») y 281 de mensajería. Falta probarla en un teléfono real.
+
+**Después — menos cosas alrededor de la caja y el teclado del celular** (pedido de Jhonny):
+
+- **Se quitan** la línea «Sale por WhatsApp…» bajo la caja y el enlace «Volver a mensajes» (a la
+  bandeja se vuelve por las migas). «Cerrar chat» pasa al «+» y sigue pidiendo confirmación; la
+  tecla E llega al mismo sitio. Fuera de las 24 h, sin caja, sigue siendo un botón.
+- **Teclado del celular**: en pantalla táctil «/» se escribe (antes abría el menú y le quitaba el
+  foco a la caja, lo que cierra el teclado); la caja ya no se deshabilita mientras sale el mensaje
+  (deshabilitarla cerraba el teclado), y tocar enviar no le quita el foco. Lo que se escriba
+  mientras sale se conserva.
+- Medido en un build de producción con una conversación de prueba, en emulación táctil a 390 px:
+  letra de 16 px en la caja (iOS no acerca la página al tocarla); «/hola» se escribe; Enter salta
+  de línea; con la ventana reducida a 430 px de alto, como con el teclado abierto, la caja queda a
+  la vista y nada la tapa; tras tocar enviar el foco sigue en la caja. La zona de escribir mide
+  54 px en reposo (antes 121 a 390 y 101 a 1440). Sin desplazamiento horizontal y axe sin fallos.
+  El teclado real no se puede emular: falta probarlo en un iPhone y un Android.
+- `tsc`, ESLint, 8 pruebas de `ReplyForm` (dos nuevas: cerrar desde «+» y la caja en pantalla
+  táctil) y 283 de mensajería. La prueba de «/» de la entrada anterior fallaba a veces: no
+  esperaba a que el foco llegara al menú. Ahora lo espera; pasó 8 de 8 veces.
+
+## 2026-12-08 — YouTube: el canal y los videos explicativos
+
+- **Canal**: «ALBA Futuro Educativo», @ALBAFuturoEducativo, en la cuenta de Google de ALBA
+  (albafuturoeducativo@gmail.com), creado desde el Chrome de Jhonny con su aprobación. Sin
+  descripción, banner ni videos todavía.
+- **Motor** (`videos/repasos`, mismo proyecto Remotion, mismas voces y marca; los repasos no
+  cambian): guiones en `youtube/guiones/`, escenas nuevas en `src/yt/` (texto que entra palabra por
+  palabra, chat con el asesor en un celular, camino que se dibuja, tarjetas que se marcan,
+  pantallas de la app con toques, capturas con luz, pregunta y respuesta, cifra y cierre con 8 s
+  para la pantalla final). Cada guion da el horizontal 1920×1080, el Short 1080×1920 y la
+  miniatura 1280×720. Subtítulos con la palabra que suena en amarillo. Las conversaciones y
+  pantallas dibujadas llevan «Ejemplo». `tools/youtube.mjs` saca tiempos, `.vtt`, capítulos y
+  textos para YouTube; `tools/youtube-render.mjs` renderiza y deja el audio a -14 LUFS (los
+  videos salían a -27). `tools/alinear.mjs` reúne lo que compartían; los tiempos de los repasos
+  salen iguales (comparado en `proceso-matricula` y `proceso-pago`). Detalle en el README.
+- **Guiones**: `matricula` y `pago` con las voces ya grabadas (mismo texto); `como-estudias`,
+  `terminar-bachillerato` y cuatro preguntas (`faq-titulo`, `faq-celular`, `faq-cero`,
+  `faq-duracion`) como borradores mudos: les falta la voz (ElevenLabs, en la terminal de Jhonny).
+  Solo usan lo que ya dice la web o `facts.ts`; sin precios ni duración en meses.
+- **Por confirmar antes de publicar** (Kris o lo legal): «16 años o más» en `matricula` (pendiente
+  C-02/C-03); que «por ciclos» y el Decreto 3011 de 1997 describan bien el programa
+  (`terminar-bachillerato`); que «Bogotá» vaya en las etiquetas.
+
+Verificado en la nube: `tsc` del proyecto de videos, cuadros sueltos de cada escena a 1920×1080 y
+1080×1920, y el render de `matricula` y `pago` (horizontal y Short) con su volumen.
+
+**Después — voces.** Jhonny grabó las voces de los seis guiones nuevos y renderizó los ocho
+(`public/voz/yt-*`, `out/youtube/`); ningún `src/yt/timings/*.json` queda como borrador mudo.
+
+## 2026-12-08 — Portada: «Así se ve estudiar en ALBA» en el carrusel de Fluxus
+
+- **Fluxus ui 0.26.0** (pedido 13: `Carousel`), en `apps/web/package.json` y el lockfile (solo las
+  entradas de `@fluxus-ui/ui`, con la integridad del registro); su hoja en `app/globals.css`. Los
+  demás paquetes de Fluxus no cambian. **En el Mac hace falta `pnpm install`.**
+- **La sección** (`features/marketing/sections/product-shots.tsx`): tres pantallas de la
+  plataforma con datos de ejemplo (`public/landing/plataforma-*.webp`), cada una con su título y su
+  texto, en lugar de la franja de valores («Lo que nos mueve»: se borran `value-strip.tsx` y
+  `landing.values`). En el celular es un carrusel que deja ver la siguiente, con «1 de 3» y los
+  botones «Pantalla anterior» y «Pantalla siguiente»; desde `sm`, cada pantalla a su ancho
+  (24,375rem) y asoma la siguiente (`site.css`, `--fx-carousel-peek`); desde 56rem de caja, las
+  tres en fila. Nunca se mueve sola.
+- Medido en un build de producción (página de prueba con la sección, borrada antes de entregar) a
+  320, 390, 768, 1024 y 1440 px: pantallas de 236, 306 y 390 px que se deslizan (el botón lleva a
+  «2 de 3», 44 px de alto), y en fila desde 1024; sin desplazamiento horizontal de la página, axe
+  sin fallos en la sección y ninguna infracción de la CSP.
+- Prueba nueva `product-shots.test.tsx`: las tres en el HTML del servidor, su nombre, «1 de 3» y
+  ningún `style`. `tsc`, ESLint y 1852 pruebas (la de `supabase/templates` no corre en la nube:
+  esa carpeta no está en la copia).

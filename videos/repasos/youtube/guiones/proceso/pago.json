@@ -1,0 +1,201 @@
+{
+  "id": "pago",
+  "tema": "proceso-pago",
+  "titulo": "Así pagas tus etapas en ALBA Futuro Educativo",
+  "descripcion": "Cómo se paga el bachillerato por ciclos en ALBA Futuro Educativo: matrícula gratis y pago por etapas.\n\nLa matrícula es gratis y pagas por etapas: cuántas, depende del último grado que aprobaste. Los derechos de grado se pagan al terminar.\n\nPara pagar una etapa:\n1. Entra a la plataforma con tu cuenta.\n2. Pide la siguiente etapa y marca «Quiero pagar en línea».\n3. Paga con el link de pago seguro: tarjeta, PSE o Nequi.\n4. Cuando se confirma el pago, la etapa se habilita sola.\n\n¿Necesitas un plan de pagos? Lo acuerdas con tu asesor.",
+  "etiquetas": [
+    "pago bachillerato por ciclos",
+    "bachillerato por etapas",
+    "terminar el bachillerato",
+    "bachillerato para adultos",
+    "bachillerato virtual",
+    "pagar con PSE",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["Así pagas", "tus", "etapas"],
+    "destacar": "etapas",
+    "sub": "Tarjeta, PSE o Nequi",
+    "icono": "card"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "Así pagas tus etapas en ALBA Futuro Educativo.",
+      "voz": "Así pagas tus etapas en ALBA Futuro Educativo.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "pill": "Cómo funciona",
+          "lineas": [
+            {
+              "texto": "Así pagas tus etapas",
+              "palabra": "así",
+              "destacar": "etapas"
+            },
+            {
+              "texto": "en ALBA Futuro Educativo",
+              "palabra": "alba"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "voz": "La matrícula es gratis y pagas por etapas. Cuántas etapas pagas depende del último grado que aprobaste. Y los derechos de grado se pagan al terminar.",
+      "capitulo": "Cómo se paga",
+      "fases": [
+        {
+          "tipo": "cifra",
+          "pill": "La matrícula",
+          "valor": "Gratis",
+          "sub": "y pagas por etapas",
+          "palabra": "matrícula"
+        },
+        {
+          "tipo": "lista",
+          "palabra": "cuántas",
+          "titulo": "Pagas lo que te falta",
+          "items": [
+            {
+              "titulo": "Por etapas",
+              "texto": "Cuántas, según el último grado que aprobaste",
+              "icono": "route",
+              "palabra": "cuántas"
+            },
+            {
+              "titulo": "Derechos de grado",
+              "texto": "Se pagan al terminar",
+              "icono": "cap",
+              "palabra": "derechos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "voz": "Para pagar una etapa, entra a la plataforma con tu cuenta. Cuando pidas la siguiente etapa, marca «Quiero pagar en línea». Pagas con un link de pago seguro, con tarjeta, PSE o Nequi. Y cuando se confirma el pago, la etapa se habilita sola.",
+      "capitulo": "Pagar una etapa",
+      "fases": [
+        {
+          "tipo": "app",
+          "titulo": "Pagar una etapa",
+          "pantallas": [
+            {
+              "encabezado": "Entra con tu cuenta",
+              "palabra": "entra",
+              "bloques": [
+                {
+                  "tipo": "titulo",
+                  "texto": "Hola, Laura"
+                },
+                {
+                  "tipo": "barra",
+                  "texto": "Tu etapa actual",
+                  "valor": 1
+                },
+                {
+                  "tipo": "boton",
+                  "texto": "Pedir la siguiente etapa",
+                  "toque": true
+                }
+              ]
+            },
+            {
+              "encabezado": "Marca «pagar en línea»",
+              "palabra": "marca",
+              "bloques": [
+                {
+                  "tipo": "titulo",
+                  "texto": "Siguiente etapa"
+                },
+                {
+                  "tipo": "texto",
+                  "texto": "Elige cómo quieres pagarla."
+                },
+                {
+                  "tipo": "casilla",
+                  "texto": "Quiero pagar en línea",
+                  "toque": true
+                }
+              ]
+            },
+            {
+              "encabezado": "Paga con el link seguro",
+              "palabra": "pagas",
+              "vez": 0,
+              "bloques": [
+                {
+                  "tipo": "titulo",
+                  "texto": "Link de pago seguro"
+                },
+                {
+                  "tipo": "chips",
+                  "texto": "Tarjeta · PSE · Nequi"
+                },
+                {
+                  "tipo": "boton",
+                  "texto": "Pagar",
+                  "toque": true
+                }
+              ]
+            },
+            {
+              "encabezado": "Se habilita sola",
+              "palabra": "confirma",
+              "bloques": [
+                {
+                  "tipo": "exito",
+                  "texto": "Pago confirmado: tu etapa ya está habilitada"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "voz": "Si necesitas un plan de pagos, lo acuerdas con tu asesor.",
+      "capitulo": "Plan de pagos",
+      "fases": [
+        {
+          "tipo": "chat",
+          "pill": "¿Necesitas un plan?",
+          "titulo": "Lo acuerdas con tu asesor",
+          "mensajes": [
+            {
+              "de": "tu",
+              "texto": "¿Puedo hacer un plan de pagos?",
+              "palabra": "necesitas"
+            },
+            {
+              "de": "alba",
+              "texto": "Claro, lo acordamos contigo.",
+              "palabra": "acuerdas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "texto": "Cualquier duda, escríbenos por WhatsApp.",
+      "voz": "Cualquier duda, escríbenos por WhatsApp.",
+      "capitulo": "Dudas",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Dudas? Escríbenos",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

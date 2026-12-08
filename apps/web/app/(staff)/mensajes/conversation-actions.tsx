@@ -5,15 +5,18 @@
  * refresca la página: el hilo lo pinta el servidor.
  */
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Bold,
+  CircleX,
   Code,
   Italic,
   List,
+  MessageSquareText,
   MousePointerClick,
+  Plus,
   Quote,
   Send,
   Strikethrough,
@@ -28,7 +31,7 @@ import type { ChannelFeatures } from '@/features/messaging/channels';
 import type { QuickReply } from '@/features/messaging/quick-replies';
 import { MessageText } from './message-text';
 import { useReplyTarget } from './reply-target';
-import { Textarea } from '@fluxus-ui/ui/react';
+import { Menu, MenuItem, Textarea } from '@fluxus-ui/ui/react';
 
 function usePost(conversationId: string) {
   const t = useTranslations('messaging.actions');
@@ -105,6 +108,9 @@ const MARKS = [
   { key: 'quote', icon: Quote, prefix: '> ' },
 ] as const;
 
+// Pantalla táctil: ahí Enter y «/» se escriben, para no cerrar el teclado.
+const touch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
+
 export function ReplyForm({
   conversationId,
   features,
@@ -121,6 +127,17 @@ export function ReplyForm({
   const area = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [buttons, setButtons] = useState<string[] | null>(null);
+  const [showFormat, setShowFormat] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  // La caja crece con lo escrito, como en WhatsApp, hasta 12rem; luego se desplaza.
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 192)}px`;
+  }, [text]);
 
   const mark = (m: (typeof MARKS)[number]) => {
     const el = area.current;
@@ -157,7 +174,7 @@ export function ReplyForm({
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!text.trim()) return;
+    if (busy || !text.trim()) return;
     const titles = (buttons ?? []).map((b) => b.trim()).filter(Boolean);
     const sent = await post('messages', t('sent'), {
       body: text,
@@ -165,7 +182,10 @@ export function ReplyForm({
       ...(titles.length ? { buttons: titles } : {}),
     });
     if (sent) {
-      setText('');
+      // La caja sigue abierta mientras sale: lo escrito después no se pierde.
+      setText((current) =>
+        current.startsWith(text) ? current.slice(text.length).trimStart() : current
+      );
       setTarget(null);
       setButtons(null);
     }
@@ -173,9 +193,17 @@ export function ReplyForm({
 
   const limits = features.buttons;
 
+  // Un botón de icono de la barra de escribir: 44 px y su nombre para el lector de pantalla.
+  const iconButton =
+    'text-text-muted hover:bg-surface-sunken hover:text-text rounded-full inline-flex size-11 shrink-0 items-center justify-center disabled:opacity-50';
+
   return (
+    // La barra de escribir de WhatsApp (8/12): «+» con lo ocasional, las respuestas rápidas en un
+    // menú flotante y la caja con el botón de enviar en la misma fila.
     <form onSubmit={(e) => void onSubmit(e)} className="space-y-2">
-      <Label htmlFor="chat-reply">{t('replyLabel')}</Label>
+      <Label htmlFor="chat-reply" className="sr-only">
+        {t('replyLabel')}
+      </Label>
       {target && (
         <div className="border-accent-base bg-surface-sunken rounded-control flex items-start gap-2 border-l-4 px-3 py-2">
           <div className="min-w-0 flex-1">
@@ -194,29 +222,7 @@ export function ReplyForm({
           </button>
         </div>
       )}
-      {quickReplies.length > 0 && (
-        <div
-          role="group"
-          aria-label={t('quick.label')}
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <span aria-hidden="true" className="type-caption text-text-muted w-full">
-            {t('quick.label')}
-          </span>
-          {quickReplies.map((reply) => (
-            <button
-              key={reply.id}
-              type="button"
-              onClick={() => insert(reply.text)}
-              disabled={busy}
-              className="rounded-pill border-border-muted text-text hover:bg-surface-sunken type-caption min-h-8 border px-3"
-            >
-              {t(`quick.items.${reply.id}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {features.format === 'whatsapp' && (
+      {features.format === 'whatsapp' && showFormat && (
         <div role="toolbar" aria-label={t('formatLabel')} className="flex flex-wrap gap-1">
           {MARKS.map((m) => (
             <button
@@ -233,85 +239,168 @@ export function ReplyForm({
           ))}
         </div>
       )}
-      <Textarea
-        ref={area}
-        id="chat-reply"
-        name="body"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          // Enter envía; Mayús+Enter es salto de línea, como en WhatsApp Web. En el celular
-          // Enter es salto de línea: se envía con el botón.
-          if (
-            e.key === 'Enter' &&
-            !e.shiftKey &&
-            !e.nativeEvent.isComposing &&
-            !window.matchMedia('(pointer: coarse)').matches
-          ) {
-            e.preventDefault();
-            e.currentTarget.form?.requestSubmit();
-          }
-        }}
-        rows={3}
-        maxLength={4_000}
-        disabled={busy}
-        aria-describedby="chat-reply-hint"
-      />
-      <p id="chat-reply-hint" className="type-caption text-text-muted m-0">
-        {t(features.format === 'whatsapp' ? 'replyHintFormat' : 'replyHint')}
-      </p>
       {features.format === 'whatsapp' && /[*_~`>]|^- /m.test(text) && (
         <div className="rounded-card border-border-muted space-y-1 border px-4 py-2">
           <p className="type-caption text-text-muted m-0">{t('preview')}</p>
           <MessageText text={text} format={features.format} />
         </div>
       )}
-      {limits &&
-        (buttons === null ? (
-          <Button type="button" variant="quiet" onClick={() => setButtons([''])} disabled={busy}>
-            <MousePointerClick aria-hidden className="size-4 shrink-0" />
-            {t('addButtons')}
-          </Button>
-        ) : (
-          <fieldset className="space-y-2">
-            <legend className="type-caption text-text-muted">
-              {t('buttonsLegend', { max: limits.max, chars: limits.titleMax })}
-            </legend>
-            {buttons.map((value, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <Input
-                  value={value}
-                  maxLength={limits.titleMax}
-                  aria-label={t('buttonLabel', { n: i + 1 })}
-                  onChange={(e) =>
-                    setButtons(buttons.map((b, j) => (j === i ? e.target.value : b)))
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = buttons.filter((_, j) => j !== i);
-                    setButtons(next.length ? next : null);
-                  }}
-                  aria-label={t('removeButton', { n: i + 1 })}
-                  className="text-text-muted hover:text-text rounded-control inline-flex size-8 shrink-0 items-center justify-center"
-                >
-                  <X aria-hidden className="size-4" />
-                </button>
-              </div>
+      {limits && buttons !== null && (
+        <fieldset className="space-y-2">
+          <legend className="type-caption text-text-muted">
+            {t('buttonsLegend', { max: limits.max, chars: limits.titleMax })}
+          </legend>
+          {buttons.map((value, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <Input
+                value={value}
+                maxLength={limits.titleMax}
+                aria-label={t('buttonLabel', { n: i + 1 })}
+                onChange={(e) => setButtons(buttons.map((b, j) => (j === i ? e.target.value : b)))}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const next = buttons.filter((_, j) => j !== i);
+                  setButtons(next.length ? next : null);
+                }}
+                aria-label={t('removeButton', { n: i + 1 })}
+                className="text-text-muted hover:text-text rounded-control inline-flex size-8 shrink-0 items-center justify-center"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            </div>
+          ))}
+          {buttons.length < limits.max && (
+            <Button type="button" variant="quiet" onClick={() => setButtons([...buttons, ''])}>
+              {t('anotherButton')}
+            </Button>
+          )}
+        </fieldset>
+      )}
+      <div className="bg-surface-base border-border focus-within:border-accent-base focus-within:ring-accent-base rounded-card flex items-end gap-1 border p-1 focus-within:ring-2">
+        <Menu
+          label={t('more')}
+          placement="top-start"
+          trigger={
+            <button type="button" aria-label={t('more')} title={t('more')} className={iconButton}>
+              <Plus aria-hidden className="size-5" />
+            </button>
+          }
+        >
+          {features.format === 'whatsapp' && (
+            <MenuItem icon={<Bold aria-hidden />} onSelect={() => setShowFormat(!showFormat)}>
+              {showFormat ? t('formatHide') : t('formatShow')}
+            </MenuItem>
+          )}
+          {limits && (
+            <MenuItem
+              icon={<MousePointerClick aria-hidden />}
+              disabled={buttons !== null}
+              onSelect={() => setButtons([''])}
+            >
+              {t('addButtons')}
+            </MenuItem>
+          )}
+          <MenuItem icon={<CircleX aria-hidden />} onSelect={() => setClosing(true)}>
+            {t('close')}
+          </MenuItem>
+        </Menu>
+        {quickReplies.length > 0 && (
+          <Menu
+            label={t('quick.label')}
+            placement="top-start"
+            open={quickOpen}
+            onOpenChange={setQuickOpen}
+            trigger={
+              <button
+                type="button"
+                aria-label={t('quick.label')}
+                title={t('quick.label')}
+                disabled={busy}
+                data-quick-trigger
+                className={iconButton}
+              >
+                <MessageSquareText aria-hidden className="size-5" />
+              </button>
+            }
+          >
+            {quickReplies.map((reply) => (
+              <MenuItem
+                key={reply.id}
+                lines={1}
+                description={
+                  reply.text.length > 42 ? `${reply.text.slice(0, 42).trimEnd()}…` : reply.text
+                }
+                onSelect={() => insert(reply.text)}
+              >
+                {t(`quick.items.${reply.id}`)}
+              </MenuItem>
             ))}
-            {buttons.length < limits.max && (
-              <Button type="button" variant="quiet" onClick={() => setButtons([...buttons, ''])}>
-                {t('anotherButton')}
-              </Button>
-            )}
-          </fieldset>
-        ))}
-      <Button type="submit" loading={busy} disabled={!text.trim()}>
-        <Send aria-hidden className="size-4 shrink-0" />
-        {t('send')}
-      </Button>
+          </Menu>
+        )}
+        <Textarea
+          ref={area}
+          id="chat-reply"
+          name="body"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            // «/» en la caja vacía abre las respuestas rápidas, como en WhatsApp Business.
+            if (e.key === '/' && text === '' && quickReplies.length > 0 && !touch()) {
+              e.preventDefault();
+              setQuickOpen(true);
+              // Abierto desde la caja, el foco pasa a la primera respuesta: Enter la elige.
+              const trigger = e.currentTarget.form?.querySelector('[data-quick-trigger]');
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+                    ?.querySelector<HTMLElement>('[role="menuitem"]')
+                    ?.focus()
+                )
+              );
+              return;
+            }
+            // Enter envía; Mayús+Enter es salto de línea, como en WhatsApp Web. En el celular
+            // Enter es salto de línea: se envía con el botón.
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !touch()) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          rows={1}
+          maxLength={4_000}
+          placeholder={t('placeholder')}
+          // El anillo de foco lo lleva la barra entera (`focus-within`), no la caja.
+          className="min-h-11 flex-1 resize-none !border-0 bg-transparent py-2.5 !shadow-none !outline-none"
+        />
+        <button
+          type="submit"
+          aria-label={t('send')}
+          title={t('send')}
+          disabled={busy || !text.trim()}
+          aria-busy={busy || undefined}
+          // Tocar enviar no le quita el foco a la caja: el teclado del celular no se cierra.
+          onPointerDown={(e) => e.preventDefault()}
+          className="bg-accent-base text-text-on-accent hover:bg-accent-hover inline-flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50"
+        >
+          <Send aria-hidden className="size-5" />
+        </button>
+      </div>
       <ErrorText error={error} />
+      {/* La tecla E de los atajos pulsa este botón: cerrar vive en «+». */}
+      <button type="button" hidden data-shortcut="close" onClick={() => setClosing(true)} />
+      {closing && (
+        <CloseConfirm
+          conversationId={conversationId}
+          onCancel={() => {
+            setClosing(false);
+            // Con teclado físico se vuelve a escribir; en el celular no se abre el teclado solo.
+            if (!touch()) area.current?.focus();
+          }}
+        />
+      )}
     </form>
   );
 }
@@ -337,28 +426,20 @@ export function FollowUpAction({ conversationId }: { conversationId: string }) {
 }
 
 /** Cerrar pide confirmación en línea, como descartar una solicitud. */
-export function CloseAction({ conversationId }: { conversationId: string }) {
+function CloseConfirm({
+  conversationId,
+  onCancel,
+}: {
+  conversationId: string;
+  onCancel: () => void;
+}) {
   const t = useTranslations('messaging.actions');
   const { busy, error, post } = usePost(conversationId);
-  const [confirming, setConfirming] = useState(false);
   const confirm = useRef<HTMLSpanElement>(null);
-  // El foco pasa a confirmar: el botón que lo tenía ya no está.
+  // El foco pasa a confirmar: el botón o el menú que lo tenía ya no está.
   useEffect(() => {
-    if (confirming) confirm.current?.querySelector('button')?.focus();
-  }, [confirming]);
-
-  if (!confirming) {
-    return (
-      <Button
-        type="button"
-        variant="quiet"
-        data-shortcut="close"
-        onClick={() => setConfirming(true)}
-      >
-        {t('close')}
-      </Button>
-    );
-  }
+    confirm.current?.querySelector('button')?.focus();
+  }, []);
   return (
     <span ref={confirm} className="inline-flex flex-wrap items-center gap-2">
       <Button
@@ -369,11 +450,25 @@ export function CloseAction({ conversationId }: { conversationId: string }) {
       >
         {t('confirmClose')}
       </Button>
-      <Button type="button" variant="quiet" onClick={() => setConfirming(false)}>
+      <Button type="button" variant="quiet" onClick={onCancel}>
         {t('cancel')}
       </Button>
       <ErrorText error={error} />
     </span>
+  );
+}
+
+/** Sin caja de respuesta (fuera de las 24 h), cerrar va en un botón. */
+export function CloseAction({ conversationId }: { conversationId: string }) {
+  const t = useTranslations('messaging.actions');
+  const [confirming, setConfirming] = useState(false);
+  if (confirming) {
+    return <CloseConfirm conversationId={conversationId} onCancel={() => setConfirming(false)} />;
+  }
+  return (
+    <Button type="button" variant="quiet" data-shortcut="close" onClick={() => setConfirming(true)}>
+      {t('close')}
+    </Button>
   );
 }
 

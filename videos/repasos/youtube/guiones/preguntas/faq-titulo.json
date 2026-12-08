@@ -1,0 +1,53 @@
+{
+  "id": "faq-titulo",
+  "tema": "yt-faq-titulo",
+  "titulo": "¿El título es válido? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿El título del bachillerato por ciclos de ALBA es válido? Sí: diploma y acta de grado, registrados ante el Ministerio de Educación.\n\nRecibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+  "etiquetas": [
+    "título bachillerato válido",
+    "bachillerato por ciclos",
+    "diploma de bachiller",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿El título", "es válido?"],
+    "destacar": "es válido?",
+    "sub": "Pregunta frecuente",
+    "icono": "shield"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿El título es válido? Sí. Recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "voz": "¿El título es válido? Sí. Recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿El título es válido?",
+          "respuesta": {
+            "palabra": "sí",
+            "puntos": [
+              "Diploma y acta de grado",
+              "En físico",
+              "Registrados ante el Ministerio de Educación"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "faq-duracion",
+  "tema": "yt-faq-duracion",
+  "titulo": "¿Cuánto dura? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿Cuánto dura el bachillerato por ciclos en ALBA? Depende del último grado que aprobaste.\n\nTu asesor te dice tu ruta según el último grado que aprobaste. Hay grados en julio y en diciembre.",
+  "etiquetas": [
+    "cuánto dura el bachillerato por ciclos",
+    "bachillerato por ciclos",
+    "terminar el bachillerato",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿Cuánto", "dura?"],
+    "destacar": "dura?",
+    "sub": "Pregunta frecuente",
+    "icono": "clock"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
+      "voz": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿Cuánto dura?",
+          "respuesta": {
+            "palabra": "depende",
+            "puntos": [
+              "Depende de tu último grado",
+              "Tu asesor te dice tu ruta",
+              "Grados en julio y diciembre"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

@@ -29,7 +29,7 @@ import { AdultLearning } from './sections/adult-learning';
 import { Programs } from './sections/programs';
 import { Stories } from './sections/stories';
 import { ProcessTimeline } from './sections/process-timeline';
-import { ValueStrip } from './sections/value-strip';
+import { ProductShots } from './sections/product-shots';
 import { Faq, type LandingPrices } from './sections/faq';
 import { FinalCta } from './sections/final-cta';
 import { RouteForm } from './route-form';
@@ -93,7 +93,7 @@ export async function Landing({
         <Stories contact={storyContact} />
         <WaveSeparator from="navy" to="white" variant="fall" accent="blue" origin="left" />
         <ProcessTimeline />
-        <ValueStrip />
+        <ProductShots />
         {rating && <Ratings rating={rating} />}
         <Faq contact={contact} prices={prices} />
         <FinalCta

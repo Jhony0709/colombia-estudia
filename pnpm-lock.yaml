@@ -208,8 +208,8 @@ importers:
         specifier: 0.14.1
         version: 0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@fluxus-ui/ui':
-        specifier: 0.25.1
-        version: 0.25.1(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 0.26.0
+        version: 0.26.0(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@prisma/client':
         specifier: 5.22.0
         version: 5.22.0(prisma@5.22.0)
@@ -2631,10 +2631,10 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@fluxus-ui/ui@0.25.1':
+  '@fluxus-ui/ui@0.26.0':
     resolution:
       {
-        integrity: sha512-zQ4JfC3ikOOyO9A0IsyzN6BBroit4oARFt+SUTJVNipDhBIxY1OagR7Wny5/prLYYlfWjOd6pzetNml7pi6R7g==,
+        integrity: sha512-K3Lj+lulrhUsIrDMZmDcxKagsOTIL6/LUsDbIY9sTmkfqEvwbXy3fTdPg5teob/C2XeLuMK4CuKPAebQ/lcVMg==,
       }
     hasBin: true
     peerDependencies:
@@ -17925,7 +17925,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@fluxus-ui/ui@0.25.1(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@fluxus-ui/ui@0.26.0(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@fluxus-ui/core': 0.14.5
       '@fluxus-ui/icons': 0.7.0(react@18.3.1)

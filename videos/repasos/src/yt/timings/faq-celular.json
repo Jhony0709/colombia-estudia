@@ -1,0 +1,242 @@
+{
+  "id": "faq-celular",
+  "tema": "yt-faq-celular",
+  "titulo": "¿Puedo estudiar desde el celular? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿Se puede estudiar el bachillerato desde el celular? En ALBA, sí: 100 % en línea y a tu ritmo.\n\nLa plataforma es 100 % en línea: estudias desde el celular o el computador, a tu ritmo.",
+  "etiquetas": [
+    "bachillerato desde el celular",
+    "bachillerato virtual",
+    "bachillerato en línea",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿Desde el", "celular?"],
+    "destacar": "celular?",
+    "sub": "Pregunta frecuente",
+    "icono": "phone"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Puedo estudiar desde el celular? Sí. Es 100 % en línea: estudias desde el celular o el computador, a tu ritmo.",
+      "voz": "¿Puedo estudiar desde el celular? Sí. Es cien por ciento en línea: estudias desde el celular o el computador, a tu ritmo.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿Puedo estudiar desde el celular?",
+          "respuesta": {
+            "palabra": "sí",
+            "puntos": ["100 % en línea", "Celular o computador", "A tu ritmo"]
+          }
+        }
+      ],
+      "audio": "voz/yt-faq-celular/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 219,
+      "frames": 239,
+      "chunksH": [
+        {
+          "text": "¿Puedo estudiar desde el celular?",
+          "from": 0,
+          "to": 49
+        },
+        {
+          "text": "Sí.",
+          "from": 62,
+          "to": 74
+        },
+        {
+          "text": "Es 100 % en línea:",
+          "from": 76,
+          "to": 119
+        },
+        {
+          "text": "estudias desde el celular o",
+          "from": 120,
+          "to": 168
+        },
+        {
+          "text": "el computador, a tu ritmo.",
+          "from": 168,
+          "to": 215
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿Puedo estudiar desde",
+          "from": 0,
+          "to": 32
+        },
+        {
+          "text": "el celular?",
+          "from": 32,
+          "to": 49
+        },
+        {
+          "text": "Sí.",
+          "from": 62,
+          "to": 74
+        },
+        {
+          "text": "Es 100 % en línea:",
+          "from": 76,
+          "to": 119
+        },
+        {
+          "text": "estudias desde el celular",
+          "from": 120,
+          "to": 165
+        },
+        {
+          "text": "o el computador, a",
+          "from": 165,
+          "to": 198
+        },
+        {
+          "text": "tu ritmo.",
+          "from": 198,
+          "to": 215
+        }
+      ],
+      "words": [
+        {
+          "w": "puedo",
+          "f": 2
+        },
+        {
+          "w": "estudiar",
+          "f": 8
+        },
+        {
+          "w": "desde",
+          "f": 20
+        },
+        {
+          "w": "el",
+          "f": 26
+        },
+        {
+          "w": "celular",
+          "f": 30
+        },
+        {
+          "w": "sí",
+          "f": 62
+        },
+        {
+          "w": "es",
+          "f": 76
+        },
+        {
+          "w": "cien",
+          "f": 83
+        },
+        {
+          "w": "por",
+          "f": 90
+        },
+        {
+          "w": "ciento",
+          "f": 94
+        },
+        {
+          "w": "en",
+          "f": 103
+        },
+        {
+          "w": "línea",
+          "f": 106
+        },
+        {
+          "w": "estudias",
+          "f": 120
+        },
+        {
+          "w": "desde",
+          "f": 134
+        },
+        {
+          "w": "el",
+          "f": 140
+        },
+        {
+          "w": "celular",
+          "f": 143
+        },
+        {
+          "w": "o",
+          "f": 158
+        },
+        {
+          "w": "el",
+          "f": 162
+        },
+        {
+          "w": "computador",
+          "f": 165
+        },
+        {
+          "w": "a",
+          "f": 185
+        },
+        {
+          "w": "tu",
+          "f": 189
+        },
+        {
+          "w": "ritmo",
+          "f": 194
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-faq-celular/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 48,
+      "frames": 296,
+      "chunksH": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 43,
+          "ws": [0, 18, 23]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 43,
+          "ws": [0, 18, 23]
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "por",
+          "f": 18
+        },
+        {
+          "w": "whatsapp",
+          "f": 23
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

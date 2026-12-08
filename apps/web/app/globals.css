@@ -30,6 +30,7 @@
 @import '@fluxus-ui/ui/icon.css';
 @import '@fluxus-ui/ui/toast.css';
 @import '@fluxus-ui/ui/disclosure.css';
+@import '@fluxus-ui/ui/carousel.css';
 
 /* Reset de Tailwind en una subcapa de fx.reset: queda bajo Fluxus sea cual sea el orden de las hojas. */
 @layer fx.reset.alba {

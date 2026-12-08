@@ -1,0 +1,1039 @@
+{
+  "id": "como-estudias",
+  "tema": "yt-como-estudias",
+  "titulo": "Así se estudia en ALBA: la plataforma por dentro",
+  "descripcion": "Así se estudia el bachillerato por ciclos en ALBA Futuro Educativo: la plataforma por dentro.\n\nTe mostramos la plataforma: tu ruta con el componente que estás estudiando y cuánto llevas, el inicio con tu etapa y los días que estudiaste esta semana, y lo que tiene cada tema (la lección, actividades para practicar y un repaso en video).\n\nEstudias en línea y a tu ritmo, desde el celular o el computador. Si te trabas, tocas «Asesor» y nos escribes por WhatsApp; un tutor te acompaña en cada ciclo. Al terminar, recibes tu diploma y tu acta de grado.",
+  "etiquetas": [
+    "bachillerato virtual",
+    "bachillerato en línea",
+    "bachillerato por ciclos",
+    "estudiar desde el celular",
+    "terminar el bachillerato",
+    "bachillerato para adultos",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["Así se", "estudia", "en ALBA"],
+    "destacar": "estudia",
+    "sub": "La plataforma por dentro",
+    "icono": "phone"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Cómo se estudia en ALBA? Te mostramos la plataforma por dentro.",
+      "voz": "¿Cómo se estudia en ALBA? Te mostramos la plataforma por dentro.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "pill": "Cómo funciona",
+          "lineas": [
+            {
+              "texto": "¿Cómo se estudia",
+              "palabra": "cómo"
+            },
+            {
+              "texto": "en ALBA?",
+              "palabra": "alba",
+              "destacar": "ALBA"
+            },
+            {
+              "texto": "La plataforma por dentro",
+              "palabra": "plataforma"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 109,
+      "frames": 129,
+      "chunksH": [
+        {
+          "text": "¿Cómo se estudia en ALBA?",
+          "from": 0,
+          "to": 36,
+          "ws": [2, 9, 11, 21, 24]
+        },
+        {
+          "text": "Te mostramos la plataforma por dentro.",
+          "from": 44,
+          "to": 104,
+          "ws": [44, 48, 60, 63, 79, 85]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿Cómo se estudia",
+          "from": 0,
+          "to": 24,
+          "ws": [2, 9, 11]
+        },
+        {
+          "text": "en ALBA?",
+          "from": 24,
+          "to": 36,
+          "ws": [21, 24]
+        },
+        {
+          "text": "Te mostramos la",
+          "from": 44,
+          "to": 68,
+          "ws": [44, 48, 60]
+        },
+        {
+          "text": "plataforma por dentro.",
+          "from": 68,
+          "to": 104,
+          "ws": [63, 79, 85]
+        }
+      ],
+      "words": [
+        {
+          "w": "cómo",
+          "f": 2
+        },
+        {
+          "w": "se",
+          "f": 9
+        },
+        {
+          "w": "estudia",
+          "f": 11
+        },
+        {
+          "w": "en",
+          "f": 21
+        },
+        {
+          "w": "alba",
+          "f": 24
+        },
+        {
+          "w": "te",
+          "f": 44
+        },
+        {
+          "w": "mostramos",
+          "f": 48
+        },
+        {
+          "w": "la",
+          "f": 60
+        },
+        {
+          "w": "plataforma",
+          "f": 63
+        },
+        {
+          "w": "por",
+          "f": 79
+        },
+        {
+          "w": "dentro",
+          "f": 85
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Al entrar ves tu ruta: el componente que estás estudiando, cuánto llevas, los temas que ya completaste y el siguiente, listo para continuar.",
+      "voz": "Al entrar ves tu ruta: el componente que estás estudiando, cuánto llevas, los temas que ya completaste y el siguiente, listo para continuar.",
+      "capitulo": "Tu ruta",
+      "fases": [
+        {
+          "tipo": "pantalla",
+          "titulo": "Tu ruta",
+          "src": "pantallas/plataforma-ruta.webp",
+          "focos": [
+            {
+              "x": 0.3,
+              "y": 0.1,
+              "zoom": 1.25,
+              "nota": "El componente y cuánto llevas",
+              "palabra": "componente"
+            },
+            {
+              "x": 0.4,
+              "y": 0.42,
+              "zoom": 1.2,
+              "nota": "Los temas que completaste",
+              "palabra": "completaste"
+            },
+            {
+              "x": 0.72,
+              "y": 0.86,
+              "zoom": 1.35,
+              "nota": "El siguiente, listo para continuar",
+              "palabra": "siguiente"
+            }
+          ],
+          "proporcion": 1.397
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 239,
+      "frames": 259,
+      "chunksH": [
+        {
+          "text": "Al entrar ves tu ruta:",
+          "from": 0,
+          "to": 39,
+          "ws": [0, 6, 15, 20, 24]
+        },
+        {
+          "text": "el componente que estás estudiando, cuánto",
+          "from": 46,
+          "to": 115,
+          "ws": [46, 51, 66, 69, 76, 96]
+        },
+        {
+          "text": "llevas, los temas que ya completaste",
+          "from": 115,
+          "to": 174,
+          "ws": [106, 119, 124, 133, 136, 139]
+        },
+        {
+          "text": "y el siguiente, listo para continuar.",
+          "from": 174,
+          "to": 234,
+          "ws": [163, 165, 169, 188, 198, 204]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Al entrar ves tu ruta:",
+          "from": 0,
+          "to": 39,
+          "ws": [0, 6, 15, 20, 24]
+        },
+        {
+          "text": "el componente que estás",
+          "from": 46,
+          "to": 84,
+          "ws": [46, 51, 66, 69]
+        },
+        {
+          "text": "estudiando, cuánto llevas, los",
+          "from": 84,
+          "to": 134,
+          "ws": [76, 96, 106, 119]
+        },
+        {
+          "text": "temas que ya completaste",
+          "from": 134,
+          "to": 174,
+          "ws": [124, 133, 136, 139]
+        },
+        {
+          "text": "y el siguiente, listo",
+          "from": 174,
+          "to": 209,
+          "ws": [163, 165, 169, 188]
+        },
+        {
+          "text": "para continuar.",
+          "from": 209,
+          "to": 234,
+          "ws": [198, 204]
+        }
+      ],
+      "words": [
+        {
+          "w": "al",
+          "f": 0
+        },
+        {
+          "w": "entrar",
+          "f": 6
+        },
+        {
+          "w": "ves",
+          "f": 15
+        },
+        {
+          "w": "tu",
+          "f": 20
+        },
+        {
+          "w": "ruta",
+          "f": 24
+        },
+        {
+          "w": "el",
+          "f": 46
+        },
+        {
+          "w": "componente",
+          "f": 51
+        },
+        {
+          "w": "que",
+          "f": 66
+        },
+        {
+          "w": "estás",
+          "f": 69
+        },
+        {
+          "w": "estudiando",
+          "f": 76
+        },
+        {
+          "w": "cuánto",
+          "f": 96
+        },
+        {
+          "w": "llevas",
+          "f": 106
+        },
+        {
+          "w": "los",
+          "f": 119
+        },
+        {
+          "w": "temas",
+          "f": 124
+        },
+        {
+          "w": "que",
+          "f": 133
+        },
+        {
+          "w": "ya",
+          "f": 136
+        },
+        {
+          "w": "completaste",
+          "f": 139
+        },
+        {
+          "w": "y",
+          "f": 163
+        },
+        {
+          "w": "el",
+          "f": 165
+        },
+        {
+          "w": "siguiente",
+          "f": 169
+        },
+        {
+          "w": "listo",
+          "f": 188
+        },
+        {
+          "w": "para",
+          "f": 198
+        },
+        {
+          "w": "continuar",
+          "f": 204
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "En el inicio ves cómo va tu etapa y los días que estudiaste esta semana. Estudias a tu ritmo, desde el celular o el computador.",
+      "voz": "En el inicio ves cómo va tu etapa y los días que estudiaste esta semana. Estudias a tu ritmo, desde el celular o el computador.",
+      "capitulo": "Tu semana",
+      "fases": [
+        {
+          "tipo": "pantalla",
+          "titulo": "Tu semana",
+          "src": "pantallas/plataforma-semana.webp",
+          "focos": [
+            {
+              "x": 0.45,
+              "y": 0.3,
+              "zoom": 1.25,
+              "nota": "Cómo va tu etapa",
+              "palabra": "etapa"
+            },
+            {
+              "x": 0.5,
+              "y": 0.74,
+              "zoom": 1.25,
+              "nota": "Los días que estudiaste",
+              "palabra": "días"
+            },
+            {
+              "x": 0.5,
+              "y": 0.5,
+              "zoom": 1,
+              "nota": "A tu ritmo, desde el celular",
+              "palabra": "ritmo"
+            }
+          ],
+          "proporcion": 1.141
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s2.mp3",
+      "lead": 8,
+      "voiceFrames": 212,
+      "frames": 232,
+      "chunksH": [
+        {
+          "text": "En el inicio ves cómo va tu etapa",
+          "from": 0,
+          "to": 45,
+          "ws": [0, 7, 10, 20, 24, 31, 35, 38]
+        },
+        {
+          "text": "y los días que estudiaste esta semana.",
+          "from": 45,
+          "to": 97,
+          "ws": [48, 50, 55, 62, 64, 78, 84]
+        },
+        {
+          "text": "Estudias a tu ritmo, desde",
+          "from": 109,
+          "to": 157,
+          "ws": [109, 124, 127, 132, 144]
+        },
+        {
+          "text": "el celular o el computador.",
+          "from": 157,
+          "to": 208,
+          "ws": [151, 154, 170, 173, 176]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "En el inicio ves cómo",
+          "from": 0,
+          "to": 29,
+          "ws": [0, 7, 10, 20, 24]
+        },
+        {
+          "text": "va tu etapa y los",
+          "from": 29,
+          "to": 53,
+          "ws": [31, 35, 38, 48, 50]
+        },
+        {
+          "text": "días que estudiaste esta semana.",
+          "from": 53,
+          "to": 97,
+          "ws": [55, 62, 64, 78, 84]
+        },
+        {
+          "text": "Estudias a tu ritmo,",
+          "from": 109,
+          "to": 147,
+          "ws": [109, 124, 127, 132]
+        },
+        {
+          "text": "desde el celular o",
+          "from": 147,
+          "to": 181,
+          "ws": [144, 151, 154, 170]
+        },
+        {
+          "text": "el computador.",
+          "from": 181,
+          "to": 208,
+          "ws": [173, 176]
+        }
+      ],
+      "words": [
+        {
+          "w": "en",
+          "f": 0
+        },
+        {
+          "w": "el",
+          "f": 7
+        },
+        {
+          "w": "inicio",
+          "f": 10
+        },
+        {
+          "w": "ves",
+          "f": 20
+        },
+        {
+          "w": "cómo",
+          "f": 24
+        },
+        {
+          "w": "va",
+          "f": 31
+        },
+        {
+          "w": "tu",
+          "f": 35
+        },
+        {
+          "w": "etapa",
+          "f": 38
+        },
+        {
+          "w": "y",
+          "f": 48
+        },
+        {
+          "w": "los",
+          "f": 50
+        },
+        {
+          "w": "días",
+          "f": 55
+        },
+        {
+          "w": "que",
+          "f": 62
+        },
+        {
+          "w": "estudiaste",
+          "f": 64
+        },
+        {
+          "w": "esta",
+          "f": 78
+        },
+        {
+          "w": "semana",
+          "f": 84
+        },
+        {
+          "w": "estudias",
+          "f": 109
+        },
+        {
+          "w": "a",
+          "f": 124
+        },
+        {
+          "w": "tu",
+          "f": 127
+        },
+        {
+          "w": "ritmo",
+          "f": 132
+        },
+        {
+          "w": "desde",
+          "f": 144
+        },
+        {
+          "w": "el",
+          "f": 151
+        },
+        {
+          "w": "celular",
+          "f": 154
+        },
+        {
+          "w": "o",
+          "f": 170
+        },
+        {
+          "w": "el",
+          "f": 173
+        },
+        {
+          "w": "computador",
+          "f": 176
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Cada tema tiene su lección, actividades para practicar y, al final, un repaso en video.",
+      "voz": "Cada tema tiene su lección, actividades para practicar y, al final, un repaso en video.",
+      "capitulo": "Cada tema",
+      "fases": [
+        {
+          "tipo": "pasos",
+          "titulo": "Cada tema tiene",
+          "items": [
+            {
+              "titulo": "La lección",
+              "texto": "Para leer o ver",
+              "icono": "book",
+              "palabra": "lección"
+            },
+            {
+              "titulo": "Actividades",
+              "texto": "Para practicar",
+              "icono": "doc",
+              "palabra": "actividades"
+            },
+            {
+              "titulo": "Un repaso en video",
+              "texto": "Al final del tema",
+              "icono": "play",
+              "palabra": "repaso"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s3.mp3",
+      "lead": 8,
+      "voiceFrames": 154,
+      "frames": 174,
+      "chunksH": [
+        {
+          "text": "Cada tema tiene su lección, actividades para practicar",
+          "from": 0,
+          "to": 94,
+          "ws": [0, 13, 22, 29, 34, 47, 64, 70]
+        },
+        {
+          "text": "y, al final, un repaso en video.",
+          "from": 94,
+          "to": 149,
+          "ws": [89, 92, 96, 109, 114, 124, 127]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Cada tema tiene su",
+          "from": 0,
+          "to": 32,
+          "ws": [0, 13, 22, 29]
+        },
+        {
+          "text": "lección, actividades para practicar",
+          "from": 32,
+          "to": 94,
+          "ws": [34, 47, 64, 70]
+        },
+        {
+          "text": "y, al final, un",
+          "from": 94,
+          "to": 121,
+          "ws": [89, 92, 96, 109]
+        },
+        {
+          "text": "repaso en video.",
+          "from": 121,
+          "to": 149,
+          "ws": [114, 124, 127]
+        }
+      ],
+      "words": [
+        {
+          "w": "cada",
+          "f": 0
+        },
+        {
+          "w": "tema",
+          "f": 13
+        },
+        {
+          "w": "tiene",
+          "f": 22
+        },
+        {
+          "w": "su",
+          "f": 29
+        },
+        {
+          "w": "lección",
+          "f": 34
+        },
+        {
+          "w": "actividades",
+          "f": 47
+        },
+        {
+          "w": "para",
+          "f": 64
+        },
+        {
+          "w": "practicar",
+          "f": 70
+        },
+        {
+          "w": "y",
+          "f": 89
+        },
+        {
+          "w": "al",
+          "f": 92
+        },
+        {
+          "w": "final",
+          "f": 96
+        },
+        {
+          "w": "un",
+          "f": 109
+        },
+        {
+          "w": "repaso",
+          "f": 114
+        },
+        {
+          "w": "en",
+          "f": 124
+        },
+        {
+          "w": "video",
+          "f": 127
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "texto": "Y si te trabas, tocas «Asesor» y nos escribes por WhatsApp. Un tutor te acompaña en cada ciclo.",
+      "voz": "Y si te trabas, tocas «Asesor» y nos escribes por WhatsApp. Un tutor te acompaña en cada ciclo.",
+      "capitulo": "Si te trabas",
+      "fases": [
+        {
+          "tipo": "pantalla",
+          "titulo": "Si te trabas",
+          "src": "pantallas/plataforma-asesor.webp",
+          "focos": [
+            {
+              "x": 0.5,
+              "y": 0.3,
+              "zoom": 1.2,
+              "nota": "Escríbenos por WhatsApp",
+              "palabra": "trabas"
+            },
+            {
+              "x": 0.92,
+              "y": 0.9,
+              "zoom": 1.4,
+              "nota": "La pestaña «Asesor»",
+              "palabra": "asesor"
+            }
+          ],
+          "proporcion": 0.846
+        },
+        {
+          "tipo": "cifra",
+          "palabra": "tutor",
+          "pill": "En cada ciclo",
+          "valor": "Tutor",
+          "sub": "te acompaña y resuelve tus dudas"
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s4.mp3",
+      "lead": 8,
+      "voiceFrames": 173,
+      "frames": 193,
+      "chunksH": [
+        {
+          "text": "Y si te trabas, tocas «Asesor»",
+          "from": 0,
+          "to": 48,
+          "ws": [0, 5, 9, 14, 25, 36]
+        },
+        {
+          "text": "y nos escribes por WhatsApp.",
+          "from": 48,
+          "to": 92,
+          "ws": [49, 53, 58, 71, 77]
+        },
+        {
+          "text": "Un tutor te acompaña en cada ciclo.",
+          "from": 102,
+          "to": 169,
+          "ws": [102, 107, 117, 120, 133, 137, 144]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Y si te trabas,",
+          "from": 0,
+          "to": 24,
+          "ws": [0, 5, 9, 14]
+        },
+        {
+          "text": "tocas «Asesor» y nos",
+          "from": 24,
+          "to": 57,
+          "ws": [25, 36, 49, 53]
+        },
+        {
+          "text": "escribes por WhatsApp.",
+          "from": 57,
+          "to": 92,
+          "ws": [58, 71, 77]
+        },
+        {
+          "text": "Un tutor te acompaña",
+          "from": 102,
+          "to": 141,
+          "ws": [102, 107, 117, 120]
+        },
+        {
+          "text": "en cada ciclo.",
+          "from": 141,
+          "to": 169,
+          "ws": [133, 137, 144]
+        }
+      ],
+      "words": [
+        {
+          "w": "y",
+          "f": 0
+        },
+        {
+          "w": "si",
+          "f": 5
+        },
+        {
+          "w": "te",
+          "f": 9
+        },
+        {
+          "w": "trabas",
+          "f": 14
+        },
+        {
+          "w": "tocas",
+          "f": 25
+        },
+        {
+          "w": "asesor",
+          "f": 36
+        },
+        {
+          "w": "y",
+          "f": 49
+        },
+        {
+          "w": "nos",
+          "f": 53
+        },
+        {
+          "w": "escribes",
+          "f": 58
+        },
+        {
+          "w": "por",
+          "f": 71
+        },
+        {
+          "w": "whatsapp",
+          "f": 77
+        },
+        {
+          "w": "un",
+          "f": 102
+        },
+        {
+          "w": "tutor",
+          "f": 107
+        },
+        {
+          "w": "te",
+          "f": 117
+        },
+        {
+          "w": "acompaña",
+          "f": 120
+        },
+        {
+          "w": "en",
+          "f": 133
+        },
+        {
+          "w": "cada",
+          "f": 137
+        },
+        {
+          "w": "ciclo",
+          "f": 144
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "texto": "Al terminar, recibes tu diploma y tu acta de grado.",
+      "voz": "Al terminar, recibes tu diploma y tu acta de grado.",
+      "capitulo": "El diploma",
+      "fases": [
+        {
+          "tipo": "lista",
+          "titulo": "Al terminar",
+          "items": [
+            {
+              "titulo": "Diploma",
+              "texto": "En físico",
+              "icono": "cap",
+              "palabra": "diploma"
+            },
+            {
+              "titulo": "Acta de grado",
+              "texto": "En físico",
+              "icono": "doc",
+              "palabra": "acta"
+            }
+          ]
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s5.mp3",
+      "lead": 8,
+      "voiceFrames": 80,
+      "frames": 100,
+      "chunksH": [
+        {
+          "text": "Al terminar, recibes tu diploma",
+          "from": 0,
+          "to": 47,
+          "ws": [0, 6, 20, 30, 34]
+        },
+        {
+          "text": "y tu acta de grado.",
+          "from": 47,
+          "to": 75,
+          "ws": [45, 47, 51, 58, 60]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Al terminar, recibes tu",
+          "from": 0,
+          "to": 35,
+          "ws": [0, 6, 20, 30]
+        },
+        {
+          "text": "diploma y tu acta",
+          "from": 35,
+          "to": 61,
+          "ws": [34, 45, 47, 51]
+        },
+        {
+          "text": "de grado.",
+          "from": 61,
+          "to": 75,
+          "ws": [58, 60]
+        }
+      ],
+      "words": [
+        {
+          "w": "al",
+          "f": 0
+        },
+        {
+          "w": "terminar",
+          "f": 6
+        },
+        {
+          "w": "recibes",
+          "f": 20
+        },
+        {
+          "w": "tu",
+          "f": 30
+        },
+        {
+          "w": "diploma",
+          "f": 34
+        },
+        {
+          "w": "y",
+          "f": 45
+        },
+        {
+          "w": "tu",
+          "f": 47
+        },
+        {
+          "w": "acta",
+          "f": 51
+        },
+        {
+          "w": "de",
+          "f": 58
+        },
+        {
+          "w": "grado",
+          "f": 60
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "texto": "¿Quieres conocer tu ruta? Escríbenos por WhatsApp.",
+      "voz": "¿Quieres conocer tu ruta? Escríbenos por WhatsApp.",
+      "capitulo": "Empieza",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Quieres conocer tu ruta?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-como-estudias/JcWDFG8DiES2OzGhZJUJ/s6.mp3",
+      "lead": 8,
+      "voiceFrames": 94,
+      "frames": 342,
+      "chunksH": [
+        {
+          "text": "¿Quieres conocer tu ruta?",
+          "from": 0,
+          "to": 42,
+          "ws": [5, 14, 24, 29]
+        },
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 45,
+          "to": 89,
+          "ws": [45, 63, 68]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿Quieres conocer",
+          "from": 0,
+          "to": 28,
+          "ws": [5, 14]
+        },
+        {
+          "text": "tu ruta?",
+          "from": 28,
+          "to": 42,
+          "ws": [24, 29]
+        },
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 45,
+          "to": 89,
+          "ws": [45, 63, 68]
+        }
+      ],
+      "words": [
+        {
+          "w": "quieres",
+          "f": 5
+        },
+        {
+          "w": "conocer",
+          "f": 14
+        },
+        {
+          "w": "tu",
+          "f": 24
+        },
+        {
+          "w": "ruta",
+          "f": 29
+        },
+        {
+          "w": "escríbenos",
+          "f": 45
+        },
+        {
+          "w": "por",
+          "f": 63
+        },
+        {
+          "w": "whatsapp",
+          "f": 68
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

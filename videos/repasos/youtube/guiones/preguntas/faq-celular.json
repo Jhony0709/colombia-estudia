@@ -1,0 +1,49 @@
+{
+  "id": "faq-celular",
+  "tema": "yt-faq-celular",
+  "titulo": "¿Puedo estudiar desde el celular? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿Se puede estudiar el bachillerato desde el celular? En ALBA, sí: 100 % en línea y a tu ritmo.\n\nLa plataforma es 100 % en línea: estudias desde el celular o el computador, a tu ritmo.",
+  "etiquetas": [
+    "bachillerato desde el celular",
+    "bachillerato virtual",
+    "bachillerato en línea",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿Desde el", "celular?"],
+    "destacar": "celular?",
+    "sub": "Pregunta frecuente",
+    "icono": "phone"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Puedo estudiar desde el celular? Sí. Es 100 % en línea: estudias desde el celular o el computador, a tu ritmo.",
+      "voz": "¿Puedo estudiar desde el celular? Sí. Es cien por ciento en línea: estudias desde el celular o el computador, a tu ritmo.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿Puedo estudiar desde el celular?",
+          "respuesta": {
+            "palabra": "sí",
+            "puntos": ["100 % en línea", "Celular o computador", "A tu ritmo"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

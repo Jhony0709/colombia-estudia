@@ -1,0 +1,180 @@
+{
+  "id": "terminar-bachillerato",
+  "tema": "yt-terminar-bachillerato",
+  "titulo": "Cómo terminar el bachillerato si eres adulto: por ciclos y en línea",
+  "descripcion": "Cómo terminar el bachillerato si eres adulto o joven en Colombia: por ciclos, en línea y desde el último grado que aprobaste.\n\nEn Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos, la educación para adultos que define el Decreto 3011 de 1997.\n\nEn ALBA Futuro Educativo no empiezas de cero: sigues desde el último grado que aprobaste. Estudias en línea y a tu ritmo, desde el celular o el computador; un tutor te acompaña y nuestros asesores te atienden por WhatsApp. Hay grados en julio y en diciembre, y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+  "etiquetas": [
+    "terminar el bachillerato",
+    "bachillerato para adultos",
+    "bachillerato por ciclos",
+    "validar el bachillerato",
+    "decreto 3011 de 1997",
+    "bachillerato virtual Colombia",
+    "bachillerato en Bogotá",
+    "ALBA Futuro Educativo"
+  ],
+  "revisar": "Decreto 3011 de 1997 y que «por ciclos» describa bien el programa: confirmar con Kris y la institución antes de grabar la voz.",
+  "miniatura": {
+    "lineas": ["Termina el", "bachillerato", "siendo adulto"],
+    "destacar": "bachillerato",
+    "sub": "Por ciclos y en línea",
+    "icono": "cap"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿No terminaste el bachillerato? Puedes terminarlo, aunque trabajes y tengas poco tiempo.",
+      "voz": "¿No terminaste el bachillerato? Puedes terminarlo, aunque trabajes y tengas poco tiempo.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "lineas": [
+            {
+              "texto": "¿No terminaste",
+              "palabra": "no"
+            },
+            {
+              "texto": "el bachillerato?",
+              "palabra": "bachillerato",
+              "destacar": "bachillerato"
+            },
+            {
+              "texto": "Puedes terminarlo",
+              "palabra": "puedes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "En Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos: es la educación para adultos que define el Decreto 3011 de 1997.",
+      "voz": "En Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos: es la educación para adultos que define el Decreto tres mil once de mil novecientos noventa y siete.",
+      "capitulo": "Por ciclos",
+      "fases": [
+        {
+          "tipo": "cifra",
+          "pill": "En Colombia",
+          "valor": "Por ciclos",
+          "sub": "Educación para jóvenes y adultos"
+        },
+        {
+          "tipo": "cifra",
+          "palabra": "decreto",
+          "pill": "La norma",
+          "valor": "3011",
+          "sub": "Decreto 3011 de 1997"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "No empiezas de cero: sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "voz": "No empiezas de cero: sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "capitulo": "Desde tu último grado",
+      "fases": [
+        {
+          "tipo": "chat",
+          "titulo": "No empiezas de cero",
+          "sub": "Sigues desde el último grado que aprobaste.",
+          "mensajes": [
+            {
+              "de": "tu",
+              "texto": "Aprobé hasta 9.º hace años. ¿Tengo que empezar de nuevo?",
+              "palabra": "cero"
+            },
+            {
+              "de": "tu",
+              "texto": "certificado-9.pdf",
+              "archivo": true,
+              "palabra": "certificado"
+            },
+            {
+              "de": "alba",
+              "texto": "No. Sigues desde 10.º, sin repetir lo que ya aprobaste.",
+              "palabra": "dónde"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Estudias en línea y a tu ritmo, desde el celular o el computador. Un tutor te acompaña, y nuestros asesores te atienden por WhatsApp.",
+      "voz": "Estudias en línea y a tu ritmo, desde el celular o el computador. Un tutor te acompaña, y nuestros asesores te atienden por WhatsApp.",
+      "capitulo": "Cómo estudias",
+      "fases": [
+        {
+          "tipo": "lista",
+          "titulo": "Cómo estudias",
+          "items": [
+            {
+              "titulo": "En línea, a tu ritmo",
+              "texto": "Desde el celular o el computador",
+              "icono": "phone",
+              "palabra": "línea"
+            },
+            {
+              "titulo": "Un tutor",
+              "texto": "Te acompaña",
+              "icono": "user",
+              "palabra": "tutor"
+            },
+            {
+              "titulo": "Asesores",
+              "texto": "Por WhatsApp",
+              "icono": "chat",
+              "palabra": "asesores"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "texto": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "voz": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "capitulo": "Grados",
+      "fases": [
+        {
+          "tipo": "pasos",
+          "titulo": "Tu grado",
+          "items": [
+            {
+              "titulo": "Julio",
+              "texto": "Ceremonia de grado",
+              "icono": "calendar",
+              "palabra": "julio"
+            },
+            {
+              "titulo": "Diciembre",
+              "texto": "Ceremonia de grado",
+              "icono": "calendar",
+              "palabra": "diciembre"
+            },
+            {
+              "titulo": "Diploma y acta",
+              "texto": "En físico y registrados ante el Ministerio de Educación",
+              "icono": "cap",
+              "palabra": "diploma"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "texto": "Escríbenos por WhatsApp y te decimos tu ruta.",
+      "voz": "Escríbenos por WhatsApp y te decimos tu ruta.",
+      "capitulo": "Empieza",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "Te decimos tu ruta",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

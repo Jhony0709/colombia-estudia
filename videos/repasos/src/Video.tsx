@@ -33,7 +33,7 @@ export const repasoFor = (key: string): Repaso | undefined =>
 const FADE = 9;
 const BRAND = new Set(['portada', 'cierre']);
 
-function useLexend() {
+export function useLexend() {
   const [handle] = useState(() => delayRender('Lexend'));
   useEffect(() => {
     const font = new FontFace(

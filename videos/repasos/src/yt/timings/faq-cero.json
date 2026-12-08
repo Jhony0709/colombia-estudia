@@ -1,0 +1,256 @@
+{
+  "id": "faq-cero",
+  "tema": "yt-faq-cero",
+  "titulo": "¿Tengo que empezar de cero? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿Tengo que empezar el bachillerato de cero? No: en ALBA sigues desde el último grado que aprobaste.\n\nCon el certificado de tu último grado aprobado te decimos desde dónde sigues, sin repetir lo que ya aprobaste.",
+  "etiquetas": [
+    "terminar el bachillerato",
+    "bachillerato por ciclos",
+    "último grado aprobado",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿Empiezo", "de cero?"],
+    "destacar": "de cero?",
+    "sub": "Pregunta frecuente",
+    "icono": "route"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿Tengo que empezar de cero? No. Sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "voz": "¿Tengo que empezar de cero? No. Sigues desde el último grado que aprobaste. Con tu certificado, te decimos desde dónde sigues.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿Tengo que empezar de cero?",
+          "respuesta": {
+            "palabra": "no",
+            "puntos": ["Sigues desde tu último grado", "Sin repetir lo que aprobaste"]
+          }
+        }
+      ],
+      "audio": "voz/yt-faq-cero/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 207,
+      "frames": 227,
+      "chunksH": [
+        {
+          "text": "¿Tengo que empezar de cero?",
+          "from": 0,
+          "to": 40,
+          "ws": [3, 10, 13, 25, 28]
+        },
+        {
+          "text": "No.",
+          "from": 44,
+          "to": 52,
+          "ws": [44]
+        },
+        {
+          "text": "Sigues desde el último grado que aprobaste.",
+          "from": 55,
+          "to": 115,
+          "ws": [55, 65, 71, 75, 85, 93, 96]
+        },
+        {
+          "text": "Con tu certificado, te",
+          "from": 127,
+          "to": 161,
+          "ws": [127, 133, 137, 158]
+        },
+        {
+          "text": "decimos desde dónde sigues.",
+          "from": 161,
+          "to": 202,
+          "ws": [162, 174, 181, 189]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿Tengo que empezar",
+          "from": 0,
+          "to": 27,
+          "ws": [3, 10, 13]
+        },
+        {
+          "text": "de cero?",
+          "from": 27,
+          "to": 40,
+          "ws": [25, 28]
+        },
+        {
+          "text": "No.",
+          "from": 44,
+          "to": 52,
+          "ws": [44]
+        },
+        {
+          "text": "Sigues desde el último",
+          "from": 55,
+          "to": 86,
+          "ws": [55, 65, 71, 75]
+        },
+        {
+          "text": "grado que aprobaste.",
+          "from": 86,
+          "to": 115,
+          "ws": [85, 93, 96]
+        },
+        {
+          "text": "Con tu certificado,",
+          "from": 127,
+          "to": 157,
+          "ws": [127, 133, 137]
+        },
+        {
+          "text": "te decimos desde",
+          "from": 157,
+          "to": 182,
+          "ws": [158, 162, 174]
+        },
+        {
+          "text": "dónde sigues.",
+          "from": 182,
+          "to": 202,
+          "ws": [181, 189]
+        }
+      ],
+      "words": [
+        {
+          "w": "tengo",
+          "f": 3
+        },
+        {
+          "w": "que",
+          "f": 10
+        },
+        {
+          "w": "empezar",
+          "f": 13
+        },
+        {
+          "w": "de",
+          "f": 25
+        },
+        {
+          "w": "cero",
+          "f": 28
+        },
+        {
+          "w": "no",
+          "f": 44
+        },
+        {
+          "w": "sigues",
+          "f": 55
+        },
+        {
+          "w": "desde",
+          "f": 65
+        },
+        {
+          "w": "el",
+          "f": 71
+        },
+        {
+          "w": "último",
+          "f": 75
+        },
+        {
+          "w": "grado",
+          "f": 85
+        },
+        {
+          "w": "que",
+          "f": 93
+        },
+        {
+          "w": "aprobaste",
+          "f": 96
+        },
+        {
+          "w": "con",
+          "f": 127
+        },
+        {
+          "w": "tu",
+          "f": 133
+        },
+        {
+          "w": "certificado",
+          "f": 137
+        },
+        {
+          "w": "te",
+          "f": 158
+        },
+        {
+          "w": "decimos",
+          "f": 162
+        },
+        {
+          "w": "desde",
+          "f": 174
+        },
+        {
+          "w": "dónde",
+          "f": 181
+        },
+        {
+          "w": "sigues",
+          "f": 189
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-faq-cero/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 49,
+      "frames": 297,
+      "chunksH": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 45,
+          "ws": [0, 18, 23]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 45,
+          "ws": [0, 18, 23]
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "por",
+          "f": 18
+        },
+        {
+          "w": "whatsapp",
+          "f": 23
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

@@ -32,7 +32,7 @@
     "@fluxus-ui/core": "0.14.5",
     "@fluxus-ui/icons": "0.7.0",
     "@fluxus-ui/react": "0.14.1",
-    "@fluxus-ui/ui": "0.25.1",
+    "@fluxus-ui/ui": "0.26.0",
     "@prisma/client": "5.22.0",
     "@sentry/nextjs": "^8.0.0",
     "@supabase/ssr": "^0.8.0",

@@ -1,0 +1,163 @@
+{
+  "id": "matricula",
+  "tema": "proceso-matricula",
+  "titulo": "Así te matriculas en ALBA Futuro Educativo",
+  "descripcion": "Cómo matricularte en ALBA Futuro Educativo para terminar el bachillerato por ciclos, paso a paso y gratis.\n\nEn este video te mostramos los cuatro pasos para matricularte:\n1. Escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad.\n2. Un asesor te responde en minutos y, con el certificado de tu último grado, te dice desde dónde sigues, sin repetir lo que ya aprobaste.\n3. Te matriculas: la matrícula es gratis.\n4. Recibes en tu correo el acceso a la plataforma y empiezas a estudiar a tu ritmo.\n\nLo que necesitas: 16 años o más (con 16 o 17 te acompaña tu acudiente), el certificado de tu último grado aprobado (mínimo 5.º de primaria) y tu documento de identidad.",
+  "etiquetas": [
+    "matrícula bachillerato",
+    "terminar el bachillerato",
+    "bachillerato por ciclos",
+    "bachillerato para adultos",
+    "bachillerato virtual",
+    "validar el bachillerato",
+    "bachillerato en línea Bogotá",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["Así te", "matriculas"],
+    "destacar": "matriculas",
+    "sub": "Paso a paso, gratis",
+    "icono": "chat"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "Así te matriculas en ALBA Futuro Educativo, paso a paso.",
+      "voz": "Así te matriculas en ALBA Futuro Educativo, paso a paso.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "pill": "Cómo funciona",
+          "lineas": [
+            {
+              "texto": "Así te matriculas",
+              "palabra": "así"
+            },
+            {
+              "texto": "en ALBA Futuro Educativo",
+              "palabra": "alba"
+            },
+            {
+              "texto": "paso a paso",
+              "palabra": "paso",
+              "destacar": "paso a paso"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "voz": "Primero, escríbenos por WhatsApp o llena «Conocer mi ruta» en la página, con tu nombre, tu último grado aprobado y tu ciudad. Un asesor te responde en minutos. Con el certificado de tu último grado te dice en qué ciclo empiezas, sin repetir lo que ya aprobaste. Después te matriculas: la matrícula es gratis. Y recibes en tu correo el acceso a la plataforma para empezar a estudiar a tu ritmo.",
+      "capitulo": "Los pasos",
+      "fases": [
+        {
+          "tipo": "chat",
+          "pill": "Paso 1",
+          "titulo": "Escríbenos",
+          "sub": "Por WhatsApp o en «Conocer mi ruta», con tu nombre, tu último grado y tu ciudad.",
+          "mensajes": [
+            {
+              "de": "tu",
+              "texto": "Hola, soy Laura, de Bogotá. Mi último grado aprobado es 8.º",
+              "palabra": "nombre"
+            },
+            {
+              "de": "alba",
+              "texto": "¡Hola, Laura! Envíanos el certificado de 8.º y te decimos desde dónde sigues.",
+              "palabra": "asesor"
+            },
+            {
+              "de": "tu",
+              "texto": "certificado-8.pdf",
+              "archivo": true,
+              "palabra": "certificado"
+            },
+            {
+              "de": "alba",
+              "texto": "Sigues desde 9.º, sin repetir lo que ya aprobaste.",
+              "palabra": "repetir"
+            }
+          ]
+        },
+        {
+          "tipo": "pasos",
+          "palabra": "después",
+          "titulo": "Cuatro pasos",
+          "items": [
+            {
+              "titulo": "Escríbenos",
+              "texto": "WhatsApp o «Conocer mi ruta»",
+              "icono": "chat",
+              "palabra": "escríbenos"
+            },
+            {
+              "titulo": "Un asesor te responde",
+              "texto": "En minutos",
+              "icono": "user",
+              "palabra": "asesor"
+            },
+            {
+              "titulo": "Te matriculas",
+              "texto": "La matrícula es gratis",
+              "icono": "doc",
+              "palabra": "matriculas"
+            },
+            {
+              "titulo": "Empiezas a estudiar",
+              "texto": "Tu acceso llega a tu correo",
+              "icono": "mail",
+              "palabra": "acceso"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "voz": "Para matricularte necesitas tener dieciséis años o más, el certificado de tu último grado aprobado, como mínimo quinto de primaria, y tu documento de identidad. Si tienes dieciséis o diecisiete años, tu acudiente acompaña la matrícula.",
+      "capitulo": "Lo que necesitas",
+      "fases": [
+        {
+          "tipo": "lista",
+          "titulo": "Lo que necesitas",
+          "items": [
+            {
+              "titulo": "16 años o más",
+              "texto": "Con 16 o 17, te acompaña tu acudiente",
+              "icono": "user",
+              "palabra": "años"
+            },
+            {
+              "titulo": "Certificado del último grado",
+              "texto": "Mínimo 5.º de primaria",
+              "icono": "doc",
+              "palabra": "certificado"
+            },
+            {
+              "titulo": "Documento de identidad",
+              "icono": "id",
+              "palabra": "documento"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Escríbenos y empieza hoy.",
+      "voz": "Escríbenos y empieza hoy.",
+      "capitulo": "Empieza hoy",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "Escríbenos y empieza hoy",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ]
+    }
+  ]
+}

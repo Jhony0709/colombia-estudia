@@ -496,6 +496,27 @@
 .site-score-fill {
   fill: var(--site-blue);
 }
+/* «Así se ve estudiar en ALBA» (8/12): la promesa y debajo su pantalla, recortada y sin marco
+   de teléfono, en el carrusel de Fluxus. */
+.site-shot {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+}
+.site-shot-frame {
+  max-width: 24.375rem;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-r-card);
+  background: #fff;
+  box-shadow: 0 12px 32px -16px rgb(13 43 91 / 0.3);
+}
+/* Desde `sm`, cada pantalla a su ancho y asoma la siguiente (sin esto, una sola y aire al lado). */
+@media (min-width: 640px) {
+  .site-shots {
+    --fx-carousel-peek: calc(100% - 24.375rem - var(--fx-carousel-gap));
+  }
+}
 .site-step-number {
   font-size: 2.5rem;
   line-height: 1;

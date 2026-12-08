@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CHANNEL_FEATURES } from '@/features/messaging/channels';
 import { ReplyForm } from '@/app/(staff)/mensajes/conversation-actions';
@@ -43,6 +43,10 @@ it('la negrita envuelve la selección con *', async () => {
   const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
   await userEvent.type(area, 'hola mundo');
   area.setSelectionRange(5, 10);
+  // 8/12: el formato va detrás de «+», como en WhatsApp.
+  expect(screen.queryByRole('button', { name: 'format.bold' })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'more' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'formatShow' }));
   await userEvent.click(screen.getByRole('button', { name: 'format.bold' }));
   expect(area.value).toBe('hola *mundo*');
   expect(screen.getByText('preview')).toBeInTheDocument();
@@ -53,7 +57,8 @@ it('envía la cita y los botones con el texto', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'quote' }));
   expect(screen.getByText('replyingTo Laura')).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText('replyLabel'), '¿El martes?');
-  await userEvent.click(screen.getByRole('button', { name: 'addButtons' }));
+  await userEvent.click(screen.getByRole('button', { name: 'more' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'addButtons' }));
   await userEvent.type(screen.getByLabelText('buttonLabel 1'), 'Sí');
   await userEvent.click(screen.getByRole('button', { name: 'anotherButton' }));
   await userEvent.type(screen.getByLabelText('buttonLabel 2'), 'No');
@@ -92,17 +97,83 @@ it('una respuesta rápida va a la caja y no pisa lo que ya había (6/12)', async
     </ReplyTargetProvider>
   );
   const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
-  const quick = screen.getByRole('group', { name: 'quick.label' });
-  expect(quick.querySelectorAll('button')).toHaveLength(2);
-  await userEvent.click(screen.getByRole('button', { name: 'quick.items.programas' }));
+  // 8/12: en un menú flotante, no en fila: ocupaban tres renglones sobre la caja.
+  expect(screen.queryByRole('menuitem', { name: /quick.items/ })).toBeNull();
+  await userEvent.click(screen.getByRole('button', { name: 'quick.label' }));
+  expect(screen.getAllByRole('menuitem', { name: /quick.items/ })).toHaveLength(2);
+  await userEvent.click(screen.getByRole('menuitem', { name: /quick.items.programas/ }));
   expect(area.value).toBe('Cada etapa vale $90.000.');
-  await userEvent.click(screen.getByRole('button', { name: 'quick.items.requisitos' }));
+  await userEvent.click(screen.getByRole('button', { name: 'quick.label' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: /quick.items.requisitos/ }));
   expect(area.value).toBe('Cada etapa vale $90.000.\n\nTener 15 años.');
   // Nada se envía solo: lo manda quien atiende.
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it('sin respuestas rápidas no pinta el grupo', () => {
+it('sin respuestas rápidas no pinta su botón', () => {
   setup();
-  expect(screen.queryByRole('group', { name: 'quick.label' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'quick.label' })).toBeNull();
+});
+
+it('«/» en la caja vacía abre las respuestas rápidas; con texto, se escribe', async () => {
+  render(
+    <ReplyTargetProvider>
+      <ReplyForm
+        conversationId="conv-1"
+        features={CHANNEL_FEATURES.WHATSAPP}
+        quickReplies={[{ id: 'programas', text: 'Cada etapa vale $90.000.' }]}
+      />
+    </ReplyTargetProvider>
+  );
+  const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
+  await userEvent.type(area, '/');
+  expect(area.value).toBe('');
+  // El foco pasa a la primera respuesta tras dos cuadros: se espera antes de seguir.
+  await waitFor(() =>
+    expect(screen.getByRole('menuitem', { name: /quick.items.programas/ })).toHaveFocus()
+  );
+  await userEvent.keyboard('{Escape}');
+  await userEvent.type(area, 'a/b');
+  expect(area.value).toBe('a/b');
+});
+
+it('«Cerrar chat» va en «+» y pide confirmación; la tecla E llega al mismo sitio', async () => {
+  setup();
+  await userEvent.click(screen.getByRole('button', { name: 'more' }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'close' }));
+  expect(screen.getByRole('button', { name: 'confirmClose' })).toHaveFocus();
+  await userEvent.click(screen.getByRole('button', { name: 'cancel' }));
+  expect(screen.queryByRole('button', { name: 'confirmClose' })).toBeNull();
+  act(() => document.querySelector<HTMLElement>('[data-shortcut="close"]')?.click());
+  await userEvent.click(await screen.findByRole('button', { name: 'confirmClose' }));
+  expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv-1/close', expect.anything());
+});
+
+it('en pantalla táctil «/» se escribe y la caja no se bloquea mientras sale el mensaje', async () => {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: query === '(pointer: coarse)' })) as never;
+  let release: (v: unknown) => void = () => undefined;
+  fetchMock.mockReturnValueOnce(new Promise((r) => (release = r)));
+  try {
+    render(
+      <ReplyTargetProvider>
+        <ReplyForm
+          conversationId="conv-1"
+          features={CHANNEL_FEATURES.WHATSAPP}
+          quickReplies={[{ id: 'programas', text: 'Cada etapa vale $90.000.' }]}
+        />
+      </ReplyTargetProvider>
+    );
+    const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
+    await userEvent.type(area, '/hola');
+    expect(area.value).toBe('/hola');
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'send' }));
+    expect(area).toBeEnabled();
+    await userEvent.type(area, ' y algo más');
+    release({ ok: true, json: async () => ({ data: { sent: true } }) });
+    await screen.findByDisplayValue('y algo más');
+  } finally {
+    window.matchMedia = original;
+  }
 });

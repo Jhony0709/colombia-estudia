@@ -2710,24 +2710,32 @@
         }
       }
     },
-    "values": {
-      "label": "Lo que nos mueve",
+    "shots": {
+      "eyebrow": "La plataforma",
+      "titleA": "Así se ve estudiar",
+      "titleB": "en ALBA.",
+      "note": "Pantallas de la plataforma con datos de ejemplo.",
+      "carousel": {
+        "label": "Pantallas de la plataforma",
+        "previous": "Pantalla anterior",
+        "next": "Pantalla siguiente",
+        "position": "{index} de {count}"
+      },
       "items": {
-        "closeness": {
-          "title": "Cercanía",
-          "body": "Personas que te escuchan y te entienden."
+        "ruta": {
+          "title": "Sigues donde quedaste",
+          "body": "Tu ruta te muestra lo que ya aprobaste y el tema que toca hoy, con un botón para continuar.",
+          "alt": "Pantalla «Tu ruta» en un celular: el componente 5 al 40 %, dos temas completados y el siguiente con el botón «Continuar»."
         },
-        "clarity": {
-          "title": "Claridad",
-          "body": "Información simple y sin enredos."
+        "semana": {
+          "title": "A tu ritmo, desde el celular",
+          "body": "Ves cuánto llevas de la etapa y los días que estudiaste esta semana.",
+          "alt": "Pantalla de inicio en un celular: la etapa al 40 % y una semana con cuatro días de estudio."
         },
-        "flexibility": {
-          "title": "Flexibilidad",
-          "body": "Se adapta a tu vida, no al revés."
-        },
-        "progress": {
-          "title": "Progreso",
-          "body": "Pequeños avances que generan grandes cambios."
+        "asesor": {
+          "title": "Un asesor a un toque",
+          "body": "Si te trabas, escribes por WhatsApp desde la plataforma. «Asesor» está siempre en la barra.",
+          "alt": "Pantalla de inicio en un celular: el recuadro «¿Te trabaste?» con «Escribir por WhatsApp» y la pestaña «Asesor» en la barra de abajo."
         }
       }
     },
@@ -4225,7 +4233,6 @@
       "noReply": "Pasaron más de 24 horas desde su último mensaje: WhatsApp no deja escribirle sin plantilla. Cuando vuelva a escribir, puedes responder.",
       "takenBy": "Lo atiende {name}.",
       "takenByOther": "Lo atiende {name}. Solo responde quien lo tomó.",
-      "back": "Volver a mensajes",
       "next": "Siguiente en la cola",
       "buttons": "Botones del mensaje",
       "media": {
@@ -4239,7 +4246,10 @@
       "taken": "Tomaste el chat.",
       "reply": "Responder",
       "replyLabel": "Tu respuesta",
-      "replyHint": "Le llega por WhatsApp desde el número de la institución.",
+      "placeholder": "Escribe un mensaje",
+      "more": "Más opciones",
+      "formatShow": "Dar formato",
+      "formatHide": "Ocultar el formato",
       "send": "Enviar",
       "sent": "Mensaje enviado.",
       "close": "Cerrar chat",
@@ -4267,7 +4277,6 @@
         "list": "Lista",
         "quote": "Cita"
       },
-      "replyHintFormat": "Le llega por WhatsApp desde el número de la institución, con el formato que ves en la vista previa.",
       "preview": "Así lo verá en WhatsApp",
       "addButtons": "Añadir botones de respuesta",
       "buttonsLegend": "Botones de respuesta: hasta {max}, de {chars} caracteres. Su elección llega al chat.",

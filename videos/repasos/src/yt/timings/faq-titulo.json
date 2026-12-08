@@ -1,0 +1,262 @@
+{
+  "id": "faq-titulo",
+  "tema": "yt-faq-titulo",
+  "titulo": "¿El título es válido? | Bachillerato por ciclos en ALBA",
+  "descripcion": "¿El título del bachillerato por ciclos de ALBA es válido? Sí: diploma y acta de grado, registrados ante el Ministerio de Educación.\n\nRecibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+  "etiquetas": [
+    "título bachillerato válido",
+    "bachillerato por ciclos",
+    "diploma de bachiller",
+    "ALBA Futuro Educativo"
+  ],
+  "miniatura": {
+    "lineas": ["¿El título", "es válido?"],
+    "destacar": "es válido?",
+    "sub": "Pregunta frecuente",
+    "icono": "shield"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "¿El título es válido? Sí. Recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "voz": "¿El título es válido? Sí. Recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "capitulo": "Pregunta",
+      "fases": [
+        {
+          "tipo": "pregunta",
+          "pregunta": "¿El título es válido?",
+          "respuesta": {
+            "palabra": "sí",
+            "puntos": [
+              "Diploma y acta de grado",
+              "En físico",
+              "Registrados ante el Ministerio de Educación"
+            ]
+          }
+        }
+      ],
+      "audio": "voz/yt-faq-titulo/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
+      "lead": 8,
+      "voiceFrames": 232,
+      "frames": 252,
+      "chunksH": [
+        {
+          "text": "¿El título es válido?",
+          "from": 0,
+          "to": 41,
+          "ws": [2, 6, 17, 21]
+        },
+        {
+          "text": "Sí.",
+          "from": 53,
+          "to": 62,
+          "ws": [53]
+        },
+        {
+          "text": "Recibes tu diploma y tu acta",
+          "from": 65,
+          "to": 110,
+          "ws": [65, 77, 80, 92, 94, 98]
+        },
+        {
+          "text": "de grado, en físico, legales y",
+          "from": 110,
+          "to": 157,
+          "ws": [106, 108, 118, 123, 137, 151]
+        },
+        {
+          "text": "registrados ante el Ministerio de Educación.",
+          "from": 157,
+          "to": 227,
+          "ws": [154, 172, 178, 181, 195, 197]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "¿El título es válido?",
+          "from": 0,
+          "to": 41,
+          "ws": [2, 6, 17, 21]
+        },
+        {
+          "text": "Sí.",
+          "from": 53,
+          "to": 62,
+          "ws": [53]
+        },
+        {
+          "text": "Recibes tu diploma y",
+          "from": 65,
+          "to": 98,
+          "ws": [65, 77, 80, 92]
+        },
+        {
+          "text": "tu acta de grado,",
+          "from": 98,
+          "to": 125,
+          "ws": [94, 98, 106, 108]
+        },
+        {
+          "text": "en físico, legales y",
+          "from": 125,
+          "to": 158,
+          "ws": [118, 123, 137, 151]
+        },
+        {
+          "text": "registrados ante el Ministerio",
+          "from": 158,
+          "to": 206,
+          "ws": [154, 172, 178, 181]
+        },
+        {
+          "text": "de Educación.",
+          "from": 206,
+          "to": 227,
+          "ws": [195, 197]
+        }
+      ],
+      "words": [
+        {
+          "w": "el",
+          "f": 2
+        },
+        {
+          "w": "título",
+          "f": 6
+        },
+        {
+          "w": "es",
+          "f": 17
+        },
+        {
+          "w": "válido",
+          "f": 21
+        },
+        {
+          "w": "sí",
+          "f": 53
+        },
+        {
+          "w": "recibes",
+          "f": 65
+        },
+        {
+          "w": "tu",
+          "f": 77
+        },
+        {
+          "w": "diploma",
+          "f": 80
+        },
+        {
+          "w": "y",
+          "f": 92
+        },
+        {
+          "w": "tu",
+          "f": 94
+        },
+        {
+          "w": "acta",
+          "f": 98
+        },
+        {
+          "w": "de",
+          "f": 106
+        },
+        {
+          "w": "grado",
+          "f": 108
+        },
+        {
+          "w": "en",
+          "f": 118
+        },
+        {
+          "w": "físico",
+          "f": 123
+        },
+        {
+          "w": "legales",
+          "f": 137
+        },
+        {
+          "w": "y",
+          "f": 151
+        },
+        {
+          "w": "registrados",
+          "f": 154
+        },
+        {
+          "w": "ante",
+          "f": 172
+        },
+        {
+          "w": "el",
+          "f": 178
+        },
+        {
+          "w": "ministerio",
+          "f": 181
+        },
+        {
+          "w": "de",
+          "f": 195
+        },
+        {
+          "w": "educación",
+          "f": 197
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Escríbenos por WhatsApp.",
+      "voz": "Escríbenos por WhatsApp.",
+      "capitulo": "Escríbenos",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "¿Más preguntas?",
+          "cta": "Escríbenos por WhatsApp"
+        }
+      ],
+      "audio": "voz/yt-faq-titulo/JcWDFG8DiES2OzGhZJUJ/s1.mp3",
+      "lead": 8,
+      "voiceFrames": 50,
+      "frames": 298,
+      "chunksH": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 46,
+          "ws": [0, 20, 26]
+        }
+      ],
+      "chunksV": [
+        {
+          "text": "Escríbenos por WhatsApp.",
+          "from": 0,
+          "to": 46,
+          "ws": [0, 20, 26]
+        }
+      ],
+      "words": [
+        {
+          "w": "escríbenos",
+          "f": 0
+        },
+        {
+          "w": "por",
+          "f": 20
+        },
+        {
+          "w": "whatsapp",
+          "f": 26
+        }
+      ]
+    }
+  ],
+  "mudo": false
+}

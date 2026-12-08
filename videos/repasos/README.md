@@ -54,3 +54,20 @@ El volumen de la música es `MUSICA` en `src/Video.tsx` (0.04 desde el 20/11). P
 ## En la plataforma
 
 El MP4 va a Vimeo con su VTT (los recursos de video piden subtítulos revisados) y se registra como recurso. `VIMEO_TOKEN=… npm run vimeo [tema …]` sube los que falten (oculto en vimeo.com, embebible solo en albafuturoeducativo.com) y anota el id de cada tema en `vimeo.json`. En el taller, después de las actividades del tema, va un tema nuevo «Repaso: <tema>» con `::video{asset="<id>"}`. Se completa al ver el 90 % del video o leer la transcripción (`packages/domain/src/lesson-completion.ts:45`).
+
+## Videos de YouTube (8/12)
+
+Explicaciones para quien todavía no es estudiante (matrícula, pago, cómo se estudia, preguntas frecuentes), con más movimiento que los repasos. Mismo proyecto, misma voz y misma marca; los repasos no cambian.
+
+- **Guiones**: `youtube/guiones/<serie>/<id>.json`. `tema` es la carpeta de voces (`public/voz/<tema>/`): `matricula` y `pago` usan las voces de `temas/proceso`, porque dicen lo mismo. Cada escena tiene `capitulo` (el capítulo de YouTube y la etiqueta de arriba) y `fases`: lo que se ve mientras suena, cada una desde su `palabra`. `en: "h"` o `"v"` deja una escena solo en el horizontal o solo en el Short. `titulo`, `descripcion`, `etiquetas` y `miniatura` son para YouTube.
+- **Fases** (`src/yt/scenes.tsx`): `gancho` (frases grandes que entran palabra por palabra, con `destacar`), `chat` (la conversación con el asesor en un celular), `pasos` (un camino que se dibuja), `lista` (tarjetas que se marcan), `app` (pantallas de la plataforma dibujadas, con el dedo que toca), `pantalla` (una captura de `public/pantallas/` con la cámara que se acerca y una luz en lo que nombra la voz; `proporcion` = alto/ancho), `pregunta` (se escribe y la respuesta sube), `cifra` (una palabra o número grande) y `cierre` (WhatsApp, el logo y 8 s libres para la pantalla final de YouTube).
+- **Formatos**: cada guion da `YT-<id>` (1920×1080), `YT-<id>-short` (1080×1920, con el subtítulo fuera de la zona de botones de Shorts) y `YT-<id>-miniatura` (1280×720).
+
+```bash
+export ELEVENLABS_API_KEY=…
+node tools/elevenlabs.mjs --youtube          # voces que falten (lo ya grabado no se vuelve a pedir)
+node tools/youtube.mjs                       # tiempos, subtítulos .vtt y textos para YouTube
+node tools/youtube-render.mjs [id …]         # mp4 horizontal y Short (audio a -14 LUFS) y miniatura
+```
+
+Sin voz, `youtube.mjs` hace un borrador mudo (tiempos estimados, marcado «BORRADOR SIN VOZ») para revisar el movimiento; `youtube-render.mjs` se salta los borradores salvo que se pidan por id o con `--borradores`. Si la voz grabada no dice lo mismo que el guion, `youtube.mjs` se detiene en vez de usarla. En `out/youtube/<id>.txt` quedan el título, la descripción con el enlace (con `utm_source=youtube`), los capítulos (desde 0:00, de 10 s o más) y las etiquetas; el `.vtt` se sube como subtítulos.
