@@ -6,7 +6,7 @@
  */
 
 import { withMessage, type ContactLink } from './contact-links';
-import { useGrade } from './grade-store';
+import { useGrade, useNudge } from './grade-store';
 import { WhatsAppIcon } from './brand/whatsapp-icon';
 
 export interface ContactBarCopy {
@@ -20,6 +20,7 @@ export interface ContactBarCopy {
 
 export function ContactBar({ contact, copy }: { contact: ContactLink; copy: ContactBarCopy }) {
   const grade = useGrade();
+  const nudge = useNudge();
   const target =
     grade === null ? contact : withMessage(contact, copy.message.replace('{grade}', `${grade}`));
   return (
@@ -30,6 +31,7 @@ export function ContactBar({ contact, copy }: { contact: ContactLink; copy: Cont
         rel={target.external ? 'noreferrer' : undefined}
         className="site-bar-btn"
         data-wa-pulse
+        data-nudge={nudge}
         onClick={() => {
           (window as { dataLayer?: object[] }).dataLayer?.push({
             event: 'whatsapp_click',

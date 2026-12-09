@@ -10340,3 +10340,14 @@ uno en Studio.
 - Medido en un build de producción (página de prueba, borrada antes de entregar) con el menú
   abierto: a 320, 390 y 402 px empieza en 8 px y cabe entero; a 768, alineado con la campana. Lockfile
   validado con `pnpm install --frozen-lockfile --lockfile-only`.
+
+## 2026-12-09 — Microinteracción del botón de WhatsApp al elegir grado
+
+- Al tocar «¿Hasta qué grado llegaste?», el botón que abre WhatsApp responde una vez: crece un 4,5 %
+  y vuelve (480 ms) y suelta un halo amarillo (900 ms). En escritorio es «Conocer mi ruta» del hero;
+  en el teléfono, la barra fija. Cada elección la reinicia (`data-nudge` alterna `a`/`b`,
+  `useNudge` en `grade-store.ts`); al entrar a otra página con el grado ya elegido no se anima sola.
+- Solo CSS para el movimiento (`site.css`), sin estilos en línea; con movimiento reducido, nada.
+- Prueba nueva en `grade-picker.test.tsx`. `tsc`, ESLint y 19 pruebas de marketing; medido con
+  Playwright en iPhone 13 y 1280 px (escala 1,03 a 170 ms, halo hasta 12 px, sin animación con
+  `reduce`).

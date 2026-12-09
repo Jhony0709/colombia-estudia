@@ -8,7 +8,7 @@
 
 import { Check, GraduationCap } from '@/components/atoms/icon';
 import { withMessage, type ContactLink } from './contact-links';
-import { GRADES, setGrade, useGrade } from './grade-store';
+import { GRADES, setGrade, useGrade, useNudge } from './grade-store';
 
 export interface GradePickerCopy {
   question: string;
@@ -34,6 +34,7 @@ const PATH = [6, 7, 8, 9, 10, 11] as const;
 
 export function GradePicker({ contact, copy }: { contact: ContactLink; copy: GradePickerCopy }) {
   const grade = useGrade();
+  const nudge = useNudge();
   const next = grade === null ? null : grade + 1;
   const left = grade === null ? 0 : LAST_GRADE - grade;
   const summary =
@@ -94,6 +95,7 @@ export function GradePicker({ contact, copy }: { contact: ContactLink; copy: Gra
         target={target.external ? '_blank' : undefined}
         rel={target.external ? 'noreferrer' : undefined}
         className="site-btn site-btn--primary site-picker-cta"
+        data-nudge={nudge}
         onClick={() => {
           // Para la medición (GTM): el grado y de dónde se pulsó, nada personal.
           (window as { dataLayer?: object[] }).dataLayer?.push({

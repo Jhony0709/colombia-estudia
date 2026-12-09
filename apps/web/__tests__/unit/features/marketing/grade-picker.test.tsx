@@ -90,6 +90,28 @@ it('la barra del teléfono sigue al grado elegido en la portada', () => {
   expect(links[1]!.getAttribute('href')).toContain('aprob%C3%A9%206');
 });
 
+it('cada grado elegido reinicia la microinteracción de los dos botones', () => {
+  const { unmount } = render(
+    <>
+      <GradePicker contact={contact} copy={copy} />
+      <ContactBar contact={contact} copy={bar} />
+    </>
+  );
+  const nudges = () =>
+    [...document.querySelectorAll('.site-picker-cta, .site-bar-btn')].map((el) =>
+      el.getAttribute('data-nudge')
+    );
+  expect(nudges()).toEqual([null, null]);
+  fireEvent.click(screen.getByRole('button', { name: '7.º' }));
+  expect(nudges()).toEqual(['a', 'a']);
+  fireEvent.click(screen.getByRole('button', { name: '9.º' }));
+  expect(nudges()).toEqual(['b', 'b']);
+  unmount();
+  // Al montar otra página con el grado ya elegido, no se anima sola.
+  render(<ContactBar contact={contact} copy={bar} />);
+  expect(nudges()).toEqual([null]);
+});
+
 it('withMessage cambia el texto de WhatsApp y el cuerpo del correo', () => {
   expect(withMessage(contact, ' Hola ').href).toBe('https://wa.me/573001234567?text=Hola');
   expect(withMessage({ href: 'mailto:a@b.co', external: false }, 'Hola').href).toBe(
