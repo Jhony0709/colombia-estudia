@@ -61,7 +61,7 @@ export async function ProcessTimeline() {
           </Stagger>
         </AnimatedTimeline>
         {/* Matrícula y pago en video (6/12), cuando Kris los suba. */}
-        <SiteVideos copy={await siteVideosCopy()} className="mt-14" />
+        <SiteVideos copy={await siteVideosCopy()} keys={['enroll', 'payment']} className="mt-14" />
       </SiteContainer>
     </section>
   );

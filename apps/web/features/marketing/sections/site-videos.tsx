@@ -1,14 +1,15 @@
 import { cn } from '@/lib/utils';
-import { siteVideos, VERTICAL_VIDEOS, type SiteVideoKey } from '../videos';
+import { posterOf, siteVideos, VERTICAL_VIDEOS, type SiteVideoKey } from '../videos';
 import { VideoFacade } from '../video-facade';
 
 export interface SiteVideosCopy {
   title: string;
   play: string;
   items: Record<SiteVideoKey, string>;
+  descriptions: Record<SiteVideoKey, string>;
 }
 
-/** «Míralo en video» (6/12): los videos de matrícula y pago que haya; sin ninguno, nada. */
+/** «Míralo en video» (6/12): los videos que haya de `keys`; sin ninguno, nada. */
 export function SiteVideos({
   copy,
   keys,
@@ -34,6 +35,7 @@ export function SiteVideos({
               title={copy.items[key]}
               playLabel={copy.play}
               vertical={VERTICAL_VIDEOS}
+              poster={VERTICAL_VIDEOS ? undefined : posterOf(key)}
             />
             <p className="site-body m-0 text-center font-medium">{copy.items[key]}</p>
           </li>

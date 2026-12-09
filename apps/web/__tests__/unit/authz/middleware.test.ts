@@ -175,16 +175,20 @@ describe('middleware', () => {
 
     it('lets YouTube in only when the site has a video', async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
-      const plain = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy');
-      expect(plain).not.toContain('youtube');
-
-      SITE_VIDEOS.enroll = 'dQw4w9WgXcQ';
+      const saved = { ...SITE_VIDEOS };
       try {
+        for (const key of Object.keys(SITE_VIDEOS) as (keyof typeof SITE_VIDEOS)[]) {
+          SITE_VIDEOS[key] = null;
+        }
+        const plain = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy');
+        expect(plain).not.toContain('youtube');
+
+        SITE_VIDEOS.study = 'dQw4w9WgXcQ';
         const csp = (await middleware(createRequest('/'))).headers.get('Content-Security-Policy')!;
         expect(csp).toContain('https://www.youtube-nocookie.com');
         expect(csp).toContain('https://i.ytimg.com');
       } finally {
-        SITE_VIDEOS.enroll = null;
+        Object.assign(SITE_VIDEOS, saved);
       }
     });
 

@@ -45,6 +45,25 @@ export function webPage(
   };
 }
 
+/** Un video de YouTube del sitio; Google pide nombre, miniatura y fecha de subida. */
+export function videoObject(video: {
+  id: string;
+  name: string;
+  description: string;
+  uploadDate: string;
+}) {
+  return {
+    '@type': 'VideoObject',
+    name: video.name,
+    description: video.description,
+    thumbnailUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+    uploadDate: video.uploadDate,
+    embedUrl: `https://www.youtube.com/embed/${video.id}`,
+    url: `https://www.youtube.com/watch?v=${video.id}`,
+    inLanguage: 'es-CO',
+  };
+}
+
 /** El JSON de un `<script type="application/ld+json">`, con `<` escapado para que no lo cierre. */
 export function serializeJsonLd(graph: object[]): string {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(

@@ -6,6 +6,8 @@ import { AlbaWave } from '../brand/alba-wave';
 import { MaskReveal } from '../motion/MaskReveal';
 import { Reveal } from '../motion/Reveal';
 import { Stagger } from '../motion/Stagger';
+import { VideoFacade } from '../video-facade';
+import { posterOf, siteVideos } from '../videos';
 
 /**
  * «Volver a estudiar puede sentirse diferente» (5/10): la realidad adulta. Foto grande con la
@@ -14,9 +16,13 @@ import { Stagger } from '../motion/Stagger';
  *
  * Movimiento («reconocemos tu realidad»): la foto se descubre desde la izquierda, el texto
  * llega desde la derecha y las filas entran escalonadas (70 ms, 12 px).
+ *
+ * Debajo, «Míralo en menos de un minuto» (9/12): el video de terminar el bachillerato, si hay ID.
  */
 export async function AdultLearning() {
   const t = await getTranslations('landing.adult');
+  const videos = await getTranslations('landing.videos');
+  const [video] = siteVideos(['finish']);
   const features = [
     ['schedule', Clock3, '#preguntas'],
     ['support', UsersRound, '#programas'],
@@ -69,6 +75,20 @@ export async function AdultLearning() {
           </Stagger>
         </div>
       </SiteContainer>
+      {video && (
+        <SiteContainer className="mt-12 lg:mt-16">
+          <Reveal className="mx-auto max-w-[44rem] space-y-4">
+            <h3 className="site-h3 m-0 text-center">{t('video')}</h3>
+            <VideoFacade
+              id={video.id}
+              title={videos('items.finish')}
+              playLabel={videos('play')}
+              vertical={false}
+              poster={posterOf('finish')}
+            />
+          </Reveal>
+        </SiteContainer>
+      )}
     </section>
   );
 }

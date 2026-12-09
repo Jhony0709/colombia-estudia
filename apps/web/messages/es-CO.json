@@ -2633,6 +2633,7 @@
       "eyebrow": "Otra forma de avanzar",
       "titleA": "Volver a estudiar puede sentirse",
       "titleB": "diferente.",
+      "video": "Míralo en menos de un minuto",
       "body": "Sabemos que la vida adulta trae responsabilidades. Por eso, te ofrecemos una experiencia flexible, humana y enfocada en lo que realmente necesitas.",
       "features": {
         "schedule": {
@@ -2796,7 +2797,15 @@
       "play": "Ver video",
       "items": {
         "enroll": "Cómo te matriculas",
-        "payment": "Cómo pagas una etapa"
+        "payment": "Cómo pagas una etapa",
+        "finish": "Cómo terminas el bachillerato",
+        "study": "Así se estudia en la plataforma"
+      },
+      "descriptions": {
+        "enroll": "Los cuatro pasos para matricularte en el bachillerato por ciclos de ALBA, gratis.",
+        "payment": "Cómo se paga el bachillerato por ciclos en ALBA: matrícula gratis y pago por etapas.",
+        "finish": "Cómo terminar el bachillerato siendo adulto en Colombia: por ciclos, en línea y desde el último grado que aprobaste.",
+        "study": "La plataforma de ALBA por dentro: tu ruta, tu semana y a quién escribir si te trabas."
       }
     },
     "ratings": {

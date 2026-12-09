@@ -10274,3 +10274,58 @@ Verificado en la nube: `tsc` del proyecto de videos, cuadros sueltos de cada esc
 - Prueba nueva `product-shots.test.tsx`: las tres en el HTML del servidor, su nombre, «1 de 3» y
   ningún `style`. `tsc`, ESLint y 1852 pruebas (la de `supabase/templates` no corre en la nube:
   esa carpeta no está en la copia).
+
+## 2026-12-08 — YouTube: videos publicados y enlazados con la web
+
+- **Publicados** (públicos, 8/12) en @ALBAFuturoEducativo: los cuatro horizontales —`matricula`
+  `GOnei80Rh6o`, `pago` `u-WxfAPQEPU`, `como-estudias` `V-jEUTykAas`, `terminar-bachillerato`
+  `Tx7oNJmgR8A`— y seis Shorts: `mJctkOek9e8`, `02J__pzHoh0`, `VA7IeKrQFYY`, `UeC8DomskA0`,
+  `eurCG2Zp-R4` (`faq-titulo`) y `z9r9cJKA9qg` (`faq-celular`). `faq-cero` y `faq-duracion` no
+  subieron: YouTube cortó por límite diario de subidas del canal sin verificar.
+- **Cada video**: título con la búsqueda primero (sin ciudad), descripción con la página de su tema
+  (`utm_source=youtube`, `utm_medium=video` o `short`, `utm_campaign=<id>`), capítulos, etiquetas,
+  subtítulos `.vtt` (los horizontales), pantalla final y «No» en contenido alterado. Pago lleva una
+  tarjeta a matrícula. Cada Short enlaza su video completo. Dos listas: «Bachillerato por ciclos en
+  ALBA: cómo funciona» y «Terminar el bachillerato siendo adulto: preguntas frecuentes».
+- **Canal**: país Colombia, palabras clave, «no creado para niños», y categoría Educación e idioma
+  español por defecto al subir.
+- **Guiones** (`videos/repasos/youtube/guiones/`): títulos nuevos, `short` (título del Short) y
+  `pagina`; sin «Bogotá» en las etiquetas. `tools/youtube.mjs` saca también el título y la
+  descripción del Short, y al juntar capítulos cortos se queda con el primer nombre.
+- **Web**: `SITE_VIDEOS` con los cuatro IDs; matrícula en requisitos, pago en precios, y
+  terminar y la plataforma en `/bachillerato-por-ciclos`; la portada sigue con matrícula y pago.
+  Cada página con videos lleva su `VideoObject` en el JSON-LD. Google no indexa como video una
+  página cuyo tema principal no es el video, ni uno que carga al tocar: estos ayudan a entender la
+  página y llevan tráfico al canal; el posicionamiento en video lo hacen las páginas de YouTube.
+- **Falta, en manos de Jhonny**: verificar el canal por teléfono (youtube.com/verify). Sin eso no
+  se pueden poner miniaturas propias (`*-miniatura.jpg`), ni «Vídeo relacionado» en los Shorts, ni
+  enlaces clicables en las descripciones, ni subir más de lo que deja el límite diario.
+- **Google Ads** (cuenta 412-564-1517): vinculada al canal el 8/12, pedida desde Studio y aprobada
+  en Ads (Gestor de datos › YouTube), con visualizaciones, remarketing e interacción. No lo estaba:
+  Ads mostraba 0 canales vinculados.
+- **TikTok** (@alba.futuro.educa, región de la cuenta: Francia): bio
+  «Termina el bachillerato por ciclos, en línea. albafuturoeducativo.com». Los 8 Shorts, con portada
+  propia, etiqueta de contenido generado con IA (la voz es sintética) y «Tu marca»: `terminar-bachillerato`
+  publicado el 8/12 (7716980958318382339); los demás programados uno por día a las 19:00 de Bogotá,
+  del 9 al 15/12 (matrícula, pago, cómo estudias, título, celular, de cero, duración).
+
+Verificado: `tsc`, ESLint, 90 pruebas (middleware, SEO, marketing) y los textos de YouTube
+regenerados idénticos a los subidos. Las descripciones de los Shorts se comprobaron releyendo cada
+uno en Studio.
+
+## 2026-12-09 — Portada: el video de terminar el bachillerato, y miniaturas propias en la web
+
+- **YouTube**: miniaturas propias en los 4 videos largos (verificación por teléfono hecha). El
+  «Vídeo relacionado» de los Shorts, los enlaces clicables y más subidas al día piden las funciones
+  avanzadas (documento o video de verificación, en revisión ~24 h); `faq-cero` y `faq-duracion`
+  siguen sin subir por el límite diario.
+- **Portada** (`features/marketing/sections/adult-learning.tsx`): debajo de «Volver a estudiar
+  puede sentirse diferente», «Míralo en menos de un minuto» con el video de terminar el
+  bachillerato (`landing.adult.video`). Sin ID en `SITE_VIDEOS.finish`, no se pinta.
+- **Miniaturas en el sitio** (`public/landing/videos/<clave>.webp`, 960×540, ~30 KB, las mismas
+  de YouTube; `posterOf` en `videos.ts`): la fachada ya no pide `i.ytimg.com` hasta que se toca.
+  Con miniatura propia, «Ver video» va abajo a la derecha (en el centro tapaba el título).
+- Medido en un build de producción (página de prueba, borrada antes de entregar) a 390, 768 y
+  1440 px: video de 358, 704 y 704 px de ancho, 0 peticiones a YouTube antes de tocar, sin
+  desplazamiento horizontal ni avisos de la CSP; al tocar carga `youtube-nocookie.com`. Prueba
+  nueva `site-video-posters.test.tsx` (3). `tsc`, ESLint y 89 pruebas (marketing, SEO, middleware).

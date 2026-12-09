@@ -1,12 +1,19 @@
 /**
  * Los videos del sitio (6/12, Kris: matrícula y pago). El ID de YouTube de cada uno; `null` = aún
- * no hay video y su bloque no se pinta. Salen de `videos/repasos/temas/proceso/` (16:9); para Shorts
- * (9:16), `VERTICAL_VIDEOS`.
+ * no hay video y su bloque no se pinta. Salen de `videos/repasos/youtube/guiones/` (16:9); para
+ * Shorts (9:16), `VERTICAL_VIDEOS`.
  */
 export const SITE_VIDEOS = {
-  enroll: null as string | null,
-  payment: null as string | null,
+  enroll: 'GOnei80Rh6o' as string | null,
+  payment: 'u-WxfAPQEPU' as string | null,
+  finish: 'Tx7oNJmgR8A' as string | null,
+  study: 'V-jEUTykAas' as string | null,
 };
+/** La miniatura de cada uno, servida desde el sitio (9/12): la misma que en YouTube. */
+export const posterOf = (key: SiteVideoKey) => `/landing/videos/${key}.webp`;
+
+/** Todos se subieron el mismo día; va en el VideoObject de cada página. */
+export const VIDEOS_UPLOADED = '2026-12-08';
 export const VERTICAL_VIDEOS = false;
 
 export type SiteVideoKey = keyof typeof SITE_VIDEOS;
@@ -14,7 +21,7 @@ export type SiteVideoKey = keyof typeof SITE_VIDEOS;
 const YOUTUBE_ID = /^[\w-]{11}$/;
 
 /** Los que tienen un ID válido, en orden. */
-export function siteVideos(keys: readonly SiteVideoKey[] = ['enroll', 'payment']) {
+export function siteVideos(keys = Object.keys(SITE_VIDEOS) as readonly SiteVideoKey[]) {
   return keys.flatMap((key) => {
     const id = SITE_VIDEOS[key];
     return id && YOUTUBE_ID.test(id) ? [{ key, id }] : [];

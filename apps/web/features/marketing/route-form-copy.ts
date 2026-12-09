@@ -46,6 +46,7 @@ export async function siteVideosCopy(): Promise<SiteVideosCopy> {
   return {
     title: t('title'),
     play: t('play'),
-    items: { enroll: t('items.enroll'), payment: t('items.payment') },
+    items: t.raw('items') as SiteVideosCopy['items'],
+    descriptions: t.raw('descriptions') as SiteVideosCopy['descriptions'],
   };
 }

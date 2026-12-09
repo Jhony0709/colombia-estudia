@@ -13,11 +13,14 @@ export function VideoFacade({
   title,
   playLabel,
   vertical,
+  poster,
 }: {
   id: string;
   title: string;
   playLabel: string;
   vertical: boolean;
+  /** La miniatura propia; sin ella, la de YouTube. */
+  poster?: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const [thumb, setThumb] = useState(true);
@@ -41,16 +44,22 @@ export function VideoFacade({
   return (
     <button type="button" onClick={() => setPlaying(true)} className={cn(frame, 'group block')}>
       {thumb && (
-        // eslint-disable-next-line @next/next/no-img-element -- miniatura externa, sin optimizar
+        // eslint-disable-next-line @next/next/no-img-element -- miniatura ya en su tamaño
         <img
-          src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+          src={poster ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
           alt=""
           loading="lazy"
           onError={() => setThumb(false)}
           className="absolute inset-0 size-full object-cover opacity-90"
         />
       )}
-      <span className="absolute inset-0 grid place-items-center">
+      {/* Sobre la miniatura propia, abajo a la derecha: en el centro tapaba su título. */}
+      <span
+        className={cn(
+          'absolute inset-0 flex',
+          poster ? 'items-end justify-end p-2' : 'items-center justify-center'
+        )}
+      >
         <span className="site-btn site-btn--yellow pointer-events-none">
           <span aria-hidden="true">▶</span>
           {playLabel}

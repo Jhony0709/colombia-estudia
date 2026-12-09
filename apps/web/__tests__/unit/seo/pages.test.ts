@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import sitemap from '@/app/sitemap';
 import { isProtected } from '@/lib/authz/routes';
 import { SITE_PAGES, SITE_PAGE_PATHS, sitePage } from '@/lib/seo/pages';
-import { breadcrumbList, faqPage, serializeJsonLd, webPage } from '@/lib/seo/json-ld';
+import { breadcrumbList, faqPage, serializeJsonLd, videoObject, webPage } from '@/lib/seo/json-ld';
 import { pageMetadata } from '@/lib/seo/page-metadata';
 import messages from '@/messages/es-CO.json';
 
@@ -104,6 +104,18 @@ describe('metadata y datos estructurados', () => {
         reviewed: '2026-11-19',
       })
     ).toMatchObject({ url: 'https://alba.test/requisitos', dateModified: '2026-11-19' });
+  });
+
+  it('el video lleva lo que Google pide: nombre, miniatura y fecha', () => {
+    expect(
+      videoObject({ id: 'GOnei80Rh6o', name: 'N', description: 'D', uploadDate: '2026-12-08' })
+    ).toMatchObject({
+      '@type': 'VideoObject',
+      name: 'N',
+      thumbnailUrl: 'https://i.ytimg.com/vi/GOnei80Rh6o/hqdefault.jpg',
+      uploadDate: '2026-12-08',
+      embedUrl: 'https://www.youtube.com/embed/GOnei80Rh6o',
+    });
   });
 
   it('el JSON no puede cerrar su `<script>`', () => {

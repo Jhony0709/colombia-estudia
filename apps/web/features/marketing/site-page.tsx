@@ -14,7 +14,7 @@ import { lexend } from '@/app/fonts/site';
 import { siteUrl } from '@/lib/seo/site-url';
 import { sitePage, type SitePageKey } from '@/lib/seo/pages';
 import { pageMetadata } from '@/lib/seo/page-metadata';
-import { breadcrumbList, faqPage, serializeJsonLd, webPage } from '@/lib/seo/json-ld';
+import { breadcrumbList, faqPage, serializeJsonLd, videoObject, webPage } from '@/lib/seo/json-ld';
 import { primaryContact, whatsappUrl } from './contact-links';
 import { CtaLink } from './cta-link';
 import { SiteContainer } from './site-container';
@@ -23,7 +23,7 @@ import { SiteFooter } from './sections/site-footer';
 import { FloatingContact } from './sections/floating-contact';
 import { RouteForm } from './route-form';
 import { SiteVideos } from './sections/site-videos';
-import type { SiteVideoKey } from './videos';
+import { siteVideos, VIDEOS_UPLOADED, type SiteVideoKey } from './videos';
 import { Gtm } from './gtm';
 import { routeFormCopy, siteVideosCopy } from './route-form-copy';
 import './site.css';
@@ -85,10 +85,11 @@ async function copyOf(key: SitePageKey, values: PageValues = {}) {
   return { t, copy: fillCopy(t.raw(key) as PageCopy, values) };
 }
 
-/** El video de cada guía (6/12): cómo te matriculas en requisitos, cómo pagas en precios. */
+/** El video de cada guía (6/12): matrícula en requisitos, pago en precios, ciclos y plataforma. */
 const PAGE_VIDEOS: Partial<Record<SitePageKey, SiteVideoKey[]>> = {
   requisitos: ['enroll'],
   precio: ['payment'],
+  ciclos: ['finish', 'study'],
 };
 
 export async function sitePageMetadata(
@@ -106,12 +107,14 @@ export async function SitePage({
   pageKey: SitePageKey;
   values?: PageValues;
 }) {
-  const [ctx, { t, copy }, format, nonce] = await Promise.all([
+  const [ctx, { t, copy }, format, nonce, videosCopy] = await Promise.all([
     getRequestContext(),
     copyOf(pageKey, values),
     getFormatter(),
     headers().then((h) => h.get('x-nonce') ?? undefined),
+    siteVideosCopy(),
   ]);
+  const videos = PAGE_VIDEOS[pageKey] ? siteVideos(PAGE_VIDEOS[pageKey]) : [];
   const { name, supportEmail, supportPhone, dataPolicyUrl } = ctx.institution;
   const institution = { name, supportEmail, supportPhone, dataPolicyUrl };
   const signedIn = ctx.person !== null;
@@ -132,6 +135,14 @@ export async function SitePage({
       { name: copy.nav, path: page.path },
     ]),
     ...(copy.faq.length > 0 ? [faqPage(copy.faq)] : []),
+    ...videos.map(({ key, id }) =>
+      videoObject({
+        id,
+        name: videosCopy.items[key],
+        description: videosCopy.descriptions[key],
+        uploadDate: VIDEOS_UPLOADED,
+      })
+    ),
     // En contacto y en quiénes somos se dice dónde está y a quién atiende.
     ...(pageKey === 'contacto' || pageKey === 'nosotros'
       ? [
@@ -282,11 +293,7 @@ export async function SitePage({
           ))}
 
           {PAGE_VIDEOS[pageKey] && (
-            <SiteVideos
-              copy={await siteVideosCopy()}
-              keys={PAGE_VIDEOS[pageKey]}
-              headingLevel="h2"
-            />
+            <SiteVideos copy={videosCopy} keys={PAGE_VIDEOS[pageKey]} headingLevel="h2" />
           )}
 
           {copy.faq.length > 0 && (

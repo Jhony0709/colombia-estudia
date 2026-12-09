@@ -26,8 +26,6 @@ function conPalabras(trozos, s, ws) {
   }));
 }
 
-const junta = (a, b) => `${a} y ${b.charAt(0).toLowerCase()}${b.slice(1)}`;
-
 // Capítulos de YouTube: desde 0:00, de 10 s o más; una escena más corta se une a la siguiente.
 function capitulos(escenas) {
   const out = [];
@@ -36,31 +34,34 @@ function capitulos(escenas) {
     const last = out.at(-1);
     if (last && last.frames < 10 * FPS) {
       last.frames += e.frames;
-      last.titulo = last.at === 0 && last.solo ? e.capitulo : junta(last.titulo, e.capitulo);
+      // La portada toma el nombre de lo que sigue; si no, se queda el primero.
+      if (last.at === 0 && last.solo) last.titulo = e.capitulo;
       last.solo = false;
     } else out.push({ at: from, frames: e.frames, titulo: e.capitulo, solo: true });
     from += e.frames;
   }
   if (out.length > 1 && out.at(-1).frames < 10 * FPS) {
-    const end = out.pop();
-    out.at(-1).frames += end.frames;
-    out.at(-1).titulo = junta(out.at(-1).titulo, end.titulo);
+    out.at(-1).frames += out.pop().frames;
   }
   const mmss = (f) =>
     `${Math.floor(f / FPS / 60)}:${String(Math.floor(f / FPS) % 60).padStart(2, '0')}`;
   return out.length >= 3 ? out.map((c) => `${mmss(c.at)} ${c.titulo}`).join('\n') : null;
 }
 
-// Título, descripción, capítulos y etiquetas, listos para copiar en YouTube Studio.
+// Título, descripción, capítulos y etiquetas del video y de su Short, listos para YouTube Studio.
 function textos(guion, escenas) {
-  const url = `https://albafuturoeducativo.com/?utm_source=youtube&utm_medium=video&utm_campaign=${guion.id}`;
+  const url = (medio) =>
+    `https://albafuturoeducativo.com${guion.pagina ?? '/'}?utm_source=youtube&utm_medium=${medio}&utm_campaign=${guion.id}`;
   const caps = capitulos(escenas);
+  const tags = '#bachillerato #bachilleratoporciclos #ALBAFuturoEducativo';
+  const primera = guion.descripcion.split('\n')[0];
   return (
     [
       `TÍTULO\n${guion.titulo}`,
-      `DESCRIPCIÓN\n${guion.descripcion}\n\nConoce tu ruta y escríbenos por WhatsApp: ${url}${caps ? `\n\nCapítulos\n${caps}` : ''}\n\n#bachillerato #bachilleratoporciclos #ALBAFuturoEducativo`,
+      `DESCRIPCIÓN\n${guion.descripcion}\n\nConoce tu ruta y escríbenos por WhatsApp: ${url('video')}${caps ? `\n\nCapítulos\n${caps}` : ''}\n\n${tags}`,
       `ETIQUETAS\n${(guion.etiquetas ?? []).join(', ')}`,
-      `SHORT\n${guion.titulo} #Shorts`,
+      `SHORT: TÍTULO\n${guion.short ?? guion.titulo}`,
+      `SHORT: DESCRIPCIÓN\n${primera}\n\nConoce tu ruta: ${url('short')}\n\n${tags}`,
     ].join('\n\n') + '\n'
   );
 }
