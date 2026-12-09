@@ -10329,3 +10329,14 @@ uno en Studio.
   1440 px: video de 358, 704 y 704 px de ancho, 0 peticiones a YouTube antes de tocar, sin
   desplazamiento horizontal ni avisos de la CSP; al tocar carga `youtube-nocookie.com`. Prueba
   nueva `site-video-posters.test.tsx` (3). `tsc`, ESLint y 89 pruebas (marketing, SEO, middleware).
+
+## 2026-12-09 — Fluxus core 0.14.6: el menú ya no se sale de la pantalla en el celular
+
+- La campana de la plataforma (`NotificationMenu`, 384 px) se abría alineada al borde derecho del
+  botón y, en un teléfono de 402 px con el avatar a su derecha, quedaba en −74 px (captura de
+  Jhonny). Fluxus 0.14.6 (`attachMenu`) ahora lo mete en la pantalla con 8 px de margen.
+- `apps/web/package.json` y el lockfile: `@fluxus-ui/core` 0.14.5 → 0.14.6 (solo esas entradas, con
+  la integridad del registro). **En el Mac hace falta `pnpm install`.**
+- Medido en un build de producción (página de prueba, borrada antes de entregar) con el menú
+  abierto: a 320, 390 y 402 px empieza en 8 px y cabe entero; a 768, alineado con la campana. Lockfile
+  validado con `pnpm install --frozen-lockfile --lockfile-only`.

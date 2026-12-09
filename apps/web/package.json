@@ -29,7 +29,7 @@
     "@colombia-estudia/design-tokens": "workspace:*",
     "@colombia-estudia/domain": "workspace:*",
     "@colombia-estudia/types": "workspace:*",
-    "@fluxus-ui/core": "0.14.5",
+    "@fluxus-ui/core": "0.14.6",
     "@fluxus-ui/icons": "0.7.0",
     "@fluxus-ui/react": "0.14.1",
     "@fluxus-ui/ui": "0.26.0",

@@ -199,17 +199,17 @@ importers:
         specifier: workspace:*
         version: link:../../packages/types
       '@fluxus-ui/core':
-        specifier: 0.14.5
-        version: 0.14.5
+        specifier: 0.14.6
+        version: 0.14.6
       '@fluxus-ui/icons':
         specifier: 0.7.0
         version: 0.7.0(react@18.3.1)
       '@fluxus-ui/react':
         specifier: 0.14.1
-        version: 0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@fluxus-ui/ui':
         specifier: 0.26.0
-        version: 0.26.0(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 0.26.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@prisma/client':
         specifier: 5.22.0
         version: 5.22.0(prisma@5.22.0)
@@ -2555,10 +2555,10 @@ packages:
         integrity: sha512-IEeLvfVnqrHUG4+2CmoPeicyB9aip90EAVYB6i+fTgJOpYYMJCubsW+TWO4yNq0fa2RPFQB0/8Oqjk092jixMw==,
       }
 
-  '@fluxus-ui/core@0.14.5':
+  '@fluxus-ui/core@0.14.6':
     resolution:
       {
-        integrity: sha512-Up/wM2zVtmSclO+j95uWQXj8j7mWgFFmP6hG/LTm6CdtD9FJLVFMPwxJQMRsagI11n3pnu06+bV8O+kKqXQ5Zg==,
+        integrity: sha512-DpmboNm2QMAuxCJcuHfEGcX90+VVULNvSpqBz6joRXYUt1W++J6aYX3ZeJORivq3EeWGJe4d7aVLWcA9sQggrQ==,
       }
 
   '@fluxus-ui/icons@0.5.0':
@@ -17891,7 +17891,7 @@ snapshots:
 
   '@fluxus-ui/core@0.14.4': {}
 
-  '@fluxus-ui/core@0.14.5': {}
+  '@fluxus-ui/core@0.14.6': {}
 
   '@fluxus-ui/icons@0.5.0(react@19.3.0)':
     dependencies:
@@ -17901,7 +17901,7 @@ snapshots:
 
   '@fluxus-ui/icons@0.7.0(react@18.3.1)':
     dependencies:
-      '@fluxus-ui/core': 0.14.5
+      '@fluxus-ui/core': 0.14.6
     optionalDependencies:
       react: 18.3.1
 
@@ -17919,18 +17919,18 @@ snapshots:
       react-native-safe-area-context: 5.11.1(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       react-native-svg: 15.16.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
 
-  '@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@fluxus-ui/core': 0.14.5
+      '@fluxus-ui/core': 0.14.6
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@fluxus-ui/ui@0.26.0(@fluxus-ui/core@0.14.5)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@fluxus-ui/ui@0.26.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@fluxus-ui/core': 0.14.5
+      '@fluxus-ui/core': 0.14.6
       '@fluxus-ui/icons': 0.7.0(react@18.3.1)
     optionalDependencies:
-      '@fluxus-ui/react': 0.14.1(@fluxus-ui/core@0.14.5)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@fluxus-ui/react': 0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
