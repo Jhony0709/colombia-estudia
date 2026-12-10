@@ -24,7 +24,7 @@ import { FloatingContact } from './sections/floating-contact';
 import { RouteForm } from './route-form';
 import { SiteVideos } from './sections/site-videos';
 import { siteVideos, VIDEOS_UPLOADED, type SiteVideoKey } from './videos';
-import { SOCIAL_PROFILES } from './social-profiles';
+import { SOCIAL_URLS } from './social-profiles';
 import { Gtm } from './gtm';
 import { routeFormCopy, siteVideosCopy } from './route-form-copy';
 import './site.css';
@@ -158,7 +158,7 @@ export async function SitePage({
             ...(supportPhone ? { telephone: supportPhone } : {}),
             address: { '@type': 'PostalAddress', addressLocality: 'Bogotá', addressCountry: 'CO' },
             areaServed: { '@type': 'Country', name: 'Colombia' },
-            sameAs: SOCIAL_PROFILES,
+            sameAs: SOCIAL_URLS,
           },
         ]
       : []),

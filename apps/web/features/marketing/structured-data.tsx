@@ -3,7 +3,7 @@ import { siteUrl } from '@/lib/seo/site-url';
 import { getTranslations } from 'next-intl/server';
 import { faqPage, serializeJsonLd } from '@/lib/seo/json-ld';
 import type { LandingInstitution } from './landing';
-import { SOCIAL_PROFILES } from './social-profiles';
+import { SOCIAL_URLS } from './social-profiles';
 import { FAQ_ITEMS, type LandingPrices } from './sections/faq';
 import type { PublicRating } from '@/features/feedback/server/public-rating.service';
 
@@ -39,7 +39,7 @@ export async function StructuredData({
       logo: `${base}/brand/alba-logo-horizontal.png`,
       email: institution.supportEmail,
       ...(institution.supportPhone ? { telephone: institution.supportPhone } : {}),
-      sameAs: SOCIAL_PROFILES,
+      sameAs: SOCIAL_URLS,
     },
     {
       '@type': 'WebSite',

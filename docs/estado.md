@@ -10361,3 +10361,13 @@ uno en Studio.
 - `features/marketing/social-profiles.ts`: Facebook, YouTube (`@ALBAFuturoEducativo`) y TikTok
   (`@alba.futuro.educa`) como `sameAs` de la `EducationalOrganization` de la portada y de
   contacto/nosotros. Pruebas en `landing-faq.test.tsx` y `site-page.test.tsx`; `tsc` y ESLint.
+
+## 2026-12-10 — Redes en el pie del sitio
+
+- El pie enlaza Facebook, YouTube y TikTok bajo el lema (lista «Redes sociales», cada enlace con
+  el nombre de la red como nombre accesible, 44 px). Glifos de Simple Icons 16.40 (CC0) en
+  `public/brand/{facebook,youtube,tiktok}.svg`, como máscara CSS (`.site-social-icon`), igual que
+  el de WhatsApp.
+- `SOCIAL_PROFILES` pasa a llevar red, nombre y URL; `SOCIAL_URLS` es el `sameAs` del JSON-LD.
+- Prueba nueva en `site-footer.test.tsx`; `tsc`, ESLint y 40 pruebas; capturas a 1280 px y en
+  iPhone 13.

@@ -4,11 +4,12 @@ import { SITE_PAGES, type SitePageKey } from '@/lib/seo/pages';
 import { SiteContainer } from '../site-container';
 import { AlbaLogo } from '../brand/alba-logo';
 import { whatsappUrl } from '../contact-links';
+import { SOCIAL_PROFILES } from '../social-profiles';
 import type { LandingInstitution } from '../landing';
 
 /**
- * Pie compacto (ALBA, 5/10): logo y lema, «Explora», «Soporte» y «Legal» con enlaces que
- * existen, y la línea de derechos. Sin redes ni centro de ayuda: no hay ninguno que enlazar
+ * Pie compacto (ALBA, 5/10): logo, lema y redes (10/12), «Explora», «Soporte» y «Legal» con
+ * enlaces que existen, y la línea de derechos. Sin centro de ayuda: no hay ninguno que enlazar
  * todavía. En el teléfono la barra de WhatsApp va debajo (`sticky`), sin taparlo.
  */
 
@@ -39,6 +40,25 @@ export async function SiteFooter({
         <div className="col-span-2 space-y-3 lg:col-span-1">
           <AlbaLogo className="h-10" />
           <p className="site-small m-0 max-w-xs">{t('footer.tagline')}</p>
+          <ul aria-label={t('footer.social')} className="m-0 flex list-none gap-2 p-0">
+            {SOCIAL_PROFILES.map((profile) => (
+              <li key={profile.network}>
+                <a
+                  href={profile.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={profile.name}
+                  className="site-social"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="site-social-icon"
+                    data-network={profile.network}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <FooterColumn title={t('footer.explore')}>
           <Link href="/#programas" className={link}>

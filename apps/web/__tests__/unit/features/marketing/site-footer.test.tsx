@@ -49,3 +49,13 @@ it('el correo puede partir después de la arroba y el enlace lo lleva entero', a
   expect(html).toContain('href="mailto:info@alba.test"');
   expect(html).toContain('info@<wbr/>alba.test');
 });
+
+it('enlaza las redes de ALBA, cada una con su nombre accesible', async () => {
+  const html = renderToStaticMarkup(await SiteFooter({ institution, signedIn: false }));
+  expect(html).toContain('<ul aria-label="Redes sociales"');
+  expect(html).toContain(
+    'href="https://www.facebook.com/albafuturoeducativo" target="_blank" rel="noreferrer" aria-label="Facebook"'
+  );
+  expect(html).toContain('aria-label="YouTube"');
+  expect(html).toContain('href="https://www.tiktok.com/@alba.futuro.educa"');
+});

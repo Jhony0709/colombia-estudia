@@ -889,6 +889,41 @@
   mask: url('/brand/whatsapp.svg') center / contain no-repeat;
 }
 
+/* Redes del pie (10/12): glifos de Simple Icons (CC0) como máscara, del color del texto. */
+.site-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  color: var(--site-navy);
+  transition:
+    color var(--mo-fast) var(--mo-ease),
+    border-color var(--mo-fast) var(--mo-ease);
+}
+.site-social:hover {
+  color: var(--site-blue);
+  border-color: var(--site-blue);
+}
+.site-social-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.site-social-icon[data-network='facebook'] {
+  --icon: url('/brand/facebook.svg');
+}
+.site-social-icon[data-network='youtube'] {
+  --icon: url('/brand/youtube.svg');
+}
+.site-social-icon[data-network='tiktok'] {
+  --icon: url('/brand/tiktok.svg');
+}
+
 /* ═════════════════════════ Movimiento (ALBA, 5/10) ═════════════════════════
    «La interfaz avanza contigo»: calmo, intencional, direccional. Solo opacidad, transform y
    clip-path; una vez, sin bucles ni rebotes. Tokens: `--mo-*` (espejo de motion/tokens.ts).
