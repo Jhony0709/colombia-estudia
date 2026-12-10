@@ -119,6 +119,7 @@ it('contacto dice dónde está y a quién atiende', async () => {
   const html = await render('contacto');
   expect(html).toContain('mailto:info@alba.test');
   expect(html).toContain('"addressLocality":"Bogotá"');
+  expect(html).toContain('"sameAs":["https://www.facebook.com/albafuturoeducativo"');
 });
 
 // 6/12 (Jhonny): el precio de cada etapa siempre a la vista; el total depende del grado, no se publica.

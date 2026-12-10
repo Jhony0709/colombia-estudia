@@ -10351,3 +10351,13 @@ uno en Studio.
 - Prueba nueva en `grade-picker.test.tsx`. `tsc`, ESLint y 19 pruebas de marketing; medido con
   Playwright en iPhone 13 y 1280 px (escala 1,03 a 170 ms, halo hasta 12 px, sin animación con
   `reduce`).
+
+## 2026-12-10 — Facebook y `sameAs` de la organización
+
+- Página de Facebook creada (perfil de Jhonny como administrador): `facebook.com/albafuturoeducativo`,
+  categorías Education y School, foto con la marca, portada con el logo y «Tu historia también puede
+  continuar.», presentación, web, teléfono, correo y enlaces a TikTok y YouTube. Pendiente: el botón
+  «Enviar mensaje de WhatsApp» (Facebook pide un código que llega a ese número).
+- `features/marketing/social-profiles.ts`: Facebook, YouTube (`@ALBAFuturoEducativo`) y TikTok
+  (`@alba.futuro.educa`) como `sameAs` de la `EducationalOrganization` de la portada y de
+  contacto/nosotros. Pruebas en `landing-faq.test.tsx` y `site-page.test.tsx`; `tsc` y ESLint.

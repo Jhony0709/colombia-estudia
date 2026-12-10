@@ -35,6 +35,7 @@ jest.mock('@/features/marketing/motion/Reveal', () => ({
 
 import { Faq } from '@/features/marketing/sections/faq';
 import { StructuredData } from '@/features/marketing/structured-data';
+import { SOCIAL_PROFILES } from '@/features/marketing/social-profiles';
 import { Ratings } from '@/features/marketing/sections/ratings';
 
 const prices = { modulePrice: '$95.000' };
@@ -130,6 +131,7 @@ it('con calificación, el programa lleva su AggregateRating', async () => {
   ]);
   const org = graph.find((node) => node['@type'] === 'EducationalOrganization')!;
   expect(org).not.toHaveProperty('aggregateRating');
+  expect(org).toHaveProperty('sameAs', SOCIAL_PROFILES);
 });
 
 it('las opiniones publicadas están en el HTML del servidor, firmadas', async () => {
