@@ -23,8 +23,8 @@ export const DEFAULT_FACTS: Facts = {
   certificateBusinessDays: 3,
   minAge: 16,
   months: 6,
-  // Kris, 6/12: julio para quien termina en junio, diciembre para quien termina en noviembre.
-  graduation: 'julio y en diciembre',
+  // Jhonny, 12/12: grados en julio y en octubre.
+  graduation: 'julio y en octubre',
 };
 
 /** Pesos colombianos: `$890.000`. */

@@ -57,7 +57,7 @@ const VALUES: Record<string, Record<string, string | number | null>> = {
     modulePrice: '$90.000',
     graduationFee: '$350.000',
     months: 6,
-    graduation: 'julio y en diciembre',
+    graduation: 'julio y en octubre',
     certificatePrice: '$11.000',
     certificateBusinessDays: 3,
   },
@@ -134,11 +134,11 @@ it.each(['precio', 'faq', 'bogota'] as const)(
   }
 );
 
-// 7/12 (Kris): se termina en unos meses; el grado es en julio o en diciembre.
+// 7/12 (Kris): se termina en unos meses; 12/12: el grado es en julio o en octubre.
 it('precio: terminar no es graduarse, y dice cuándo son los grados', async () => {
   const html = await render('precio');
   expect(html).toContain(
-    'Puedes terminar en unos 6 meses, y los grados son en julio y en diciembre.'
+    'Puedes terminar en unos 6 meses, y los grados son en julio y en octubre.'
   );
   expect(html).not.toContain('graduar en');
 });

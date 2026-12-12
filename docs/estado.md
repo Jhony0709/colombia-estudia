@@ -10371,3 +10371,11 @@ uno en Studio.
 - `SOCIAL_PROFILES` pasa a llevar red, nombre y URL; `SOCIAL_URLS` es el `sameAs` del JSON-LD.
 - Prueba nueva en `site-footer.test.tsx`; `tsc`, ESLint y 40 pruebas; capturas a 1280 px y en
   iPhone 13.
+
+## 2026-12-12 — Grados en julio y en octubre
+
+- Jhonny: los grados pasan a julio y octubre (antes julio y diciembre). `DEFAULT_FACTS.graduation`
+  (`features/messaging/facts.ts`) lo lleva a la página de precio y a las respuestas del bot.
+- Pruebas de `site-page.test.tsx` y `scenarios.test.ts` al nuevo texto; `tsc` y 315 pruebas.
+- Pendiente: los videos publicados «Terminar el bachillerato» (también en la portada) y el Short
+  «¿Cuánto dura?» dicen «julio y diciembre» en la voz y en la descripción.

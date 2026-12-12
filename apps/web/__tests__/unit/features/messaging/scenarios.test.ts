@@ -385,7 +385,7 @@ describe('escenarios', () => {
     store.conv!.assignedToId = 'staff-1';
     const r = await says('¿Cuánto dura?');
     expect(r.replies[0]!.body).toContain('terminar en unos 6 meses');
-    expect(r.replies[0]!.body).toContain('Los grados son en julio y en diciembre');
+    expect(r.replies[0]!.body).toContain('Los grados son en julio y en octubre');
     expect(store.conv!.status).toBe('BOT');
   });
 
