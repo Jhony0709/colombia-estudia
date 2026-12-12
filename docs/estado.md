@@ -10379,3 +10379,11 @@ uno en Studio.
 - Pruebas de `site-page.test.tsx` y `scenarios.test.ts` al nuevo texto; `tsc` y 315 pruebas.
 - Pendiente: los videos publicados «Terminar el bachillerato» (también en la portada) y el Short
   «¿Cuánto dura?» dicen «julio y diciembre» en la voz y en la descripción.
+
+## 2026-12-12 — Instagram
+
+- Cuenta `@albafuturoeducativo` (correo albafuturoeducativo@gmail.com), profesional, categoría
+  «Escuela», con la bio de la landing y el isotipo como foto.
+- `SOCIAL_PROFILES` suma Instagram: entra al pie y al `sameAs`. Glifo de Simple Icons 16.40 (CC0)
+  en `public/brand/instagram.svg`. Prueba del pie al día; `tsc` y 74 pruebas.
+- Pendiente: el enlace a la web en la bio solo se edita desde la app móvil.

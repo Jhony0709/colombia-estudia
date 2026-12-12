@@ -917,6 +917,9 @@
 .site-social-icon[data-network='facebook'] {
   --icon: url('/brand/facebook.svg');
 }
+.site-social-icon[data-network='instagram'] {
+  --icon: url('/brand/instagram.svg');
+}
 .site-social-icon[data-network='youtube'] {
   --icon: url('/brand/youtube.svg');
 }

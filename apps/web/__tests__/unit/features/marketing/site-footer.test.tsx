@@ -57,5 +57,6 @@ it('enlaza las redes de ALBA, cada una con su nombre accesible', async () => {
     'href="https://www.facebook.com/albafuturoeducativo" target="_blank" rel="noreferrer" aria-label="Facebook"'
   );
   expect(html).toContain('aria-label="YouTube"');
+  expect(html).toContain('href="https://www.instagram.com/albafuturoeducativo/"');
   expect(html).toContain('href="https://www.tiktok.com/@alba.futuro.educa"');
 });

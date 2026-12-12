@@ -4,7 +4,7 @@
   "titulo": "Terminar el bachillerato siendo adulto en Colombia: por ciclos y en línea",
   "short": "¿No terminaste el bachillerato? Puedes terminarlo",
   "pagina": "/bachillerato-por-ciclos",
-  "descripcion": "Cómo terminar el bachillerato si eres adulto o joven en Colombia: por ciclos, en línea y desde el último grado que aprobaste.\n\nEn Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos, la educación para adultos que define el Decreto 3011 de 1997.\n\nEn ALBA Futuro Educativo no empiezas de cero: sigues desde el último grado que aprobaste. Estudias en línea y a tu ritmo, desde el celular o el computador; un tutor te acompaña y nuestros asesores te atienden por WhatsApp. Hay grados en julio y en diciembre, y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+  "descripcion": "Cómo terminar el bachillerato si eres adulto o joven en Colombia: por ciclos, en línea y desde el último grado que aprobaste.\n\nEn Colombia, los jóvenes y adultos pueden terminar el bachillerato por ciclos, la educación para adultos que define el Decreto 3011 de 1997.\n\nEn ALBA Futuro Educativo no empiezas de cero: sigues desde el último grado que aprobaste. Estudias en línea y a tu ritmo, desde el celular o el computador; un tutor te acompaña y nuestros asesores te atienden por WhatsApp. Hay grados en julio y en octubre, y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
   "etiquetas": [
     "terminar el bachillerato",
     "bachillerato para adultos",
@@ -134,8 +134,8 @@
     },
     {
       "id": "s4",
-      "texto": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
-      "voz": "Hay grados en julio y en diciembre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "texto": "Hay grados en julio y en octubre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
+      "voz": "Hay grados en julio y en octubre. Y recibes tu diploma y tu acta de grado, en físico, legales y registrados ante el Ministerio de Educación.",
       "capitulo": "Grados",
       "fases": [
         {
@@ -149,10 +149,10 @@
               "palabra": "julio"
             },
             {
-              "titulo": "Diciembre",
+              "titulo": "Octubre",
               "texto": "Ceremonia de grado",
               "icono": "calendar",
-              "palabra": "diciembre"
+              "palabra": "octubre"
             },
             {
               "titulo": "Diploma y acta",
