@@ -141,7 +141,7 @@ export async function SitePage({
         id,
         name: videosCopy.items[key],
         description: videosCopy.descriptions[key],
-        uploadDate: VIDEOS_UPLOADED,
+        uploadDate: VIDEOS_UPLOADED[key],
       })
     ),
     // En contacto y en quiénes somos se dice dónde está y a quién atiende.

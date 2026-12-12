@@ -10387,3 +10387,16 @@ uno en Studio.
 - `SOCIAL_PROFILES` suma Instagram: entra al pie y al `sameAs`. Glifo de Simple Icons 16.40 (CC0)
   en `public/brand/instagram.svg`. Prueba del pie al día; `tsc` y 74 pruebas.
 - Pendiente: el enlace a la web en la bio solo se edita desde la app móvil.
+
+## 2026-12-12 — Videos con «julio y en octubre»
+
+- Voces s4 de `yt-terminar-bachillerato` y s0 de `yt-faq-duracion` regeneradas (ElevenLabs) y
+  videos rehechos con `youtube-render.mjs`. Para subirlos desde el navegador (máx. 10 MB por
+  archivo) se recodificaron a ~1,4 Mbps los dos de «Terminar».
+- YouTube: «Terminar el bachillerato» nuevo `HrBIrqiTiWY` (con subtítulos y miniatura) y su Short
+  `5-PBMHd00Vs`; los viejos `Tx7oNJmgR8A` y `UeC8DomskA0` quedan ocultos y fuera de la lista. Short
+  nuevo «¿Cuánto dura?» `8bcRT2iE26w`. Los Shorts `eurCG2Zp-R4`, `5-PBMHd00Vs` y `8bcRT2iE26w`
+  enlazan al video nuevo.
+- `SITE_VIDEOS.finish` pasa a `HrBIrqiTiWY`; `VIDEOS_UPLOADED` es por video (el de «Terminar»,
+  12/12) para el `uploadDate` del VideoObject. `tsc` y 74 pruebas.
+- Pendiente: el TikTok que dice «julio y diciembre».

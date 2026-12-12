@@ -6,14 +6,19 @@
 export const SITE_VIDEOS = {
   enroll: 'GOnei80Rh6o' as string | null,
   payment: 'u-WxfAPQEPU' as string | null,
-  finish: 'Tx7oNJmgR8A' as string | null,
+  finish: 'HrBIrqiTiWY' as string | null,
   study: 'V-jEUTykAas' as string | null,
 };
 /** La miniatura de cada uno, servida desde el sitio (9/12): la misma que en YouTube. */
 export const posterOf = (key: SiteVideoKey) => `/landing/videos/${key}.webp`;
 
-/** Todos se subieron el mismo día; va en el VideoObject de cada página. */
-export const VIDEOS_UPLOADED = '2026-12-08';
+/** Fecha de subida de cada uno, para su VideoObject (12/12: «Terminar» se volvió a subir). */
+export const VIDEOS_UPLOADED: Record<SiteVideoKey, string> = {
+  enroll: '2026-12-08',
+  payment: '2026-12-08',
+  finish: '2026-12-12',
+  study: '2026-12-08',
+};
 export const VERTICAL_VIDEOS = false;
 
 export type SiteVideoKey = keyof typeof SITE_VIDEOS;
