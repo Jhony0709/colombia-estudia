@@ -492,8 +492,8 @@ export const designTokensPlugin = plugin(
       // El eje de familia, que hasta hoy no estaba tokenizado: la app heredaba en
       // silencio el stack por defecto de Tailwind. `--font-sans` lo define el cargador
       // de next/font en apps/web/app/fonts/sans.ts; el valor de respaldo dentro de
-      // `var()` es deliberado, porque si la variable no existiera (Storybook, un
-      // entorno sin Next) la declaracion entera quedaria invalida y el texto caeria
+      // `var()` es deliberado, porque si la variable no existiera (un entorno sin
+      // Next) la declaracion entera quedaria invalida y el texto caeria
       // al serif del navegador.
       // Tailwind aplica `fontFamily.sans` al <html> desde preflight, asi que no hace
       // falta ninguna clase: definirlo aqui es lo que lo pone en toda la app.

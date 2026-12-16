@@ -7,12 +7,7 @@
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   root: true,
-  extends: [
-    'next/core-web-vitals',
-    'next/typescript',
-    'plugin:jsx-a11y/strict',
-    'plugin:storybook/recommended',
-  ],
+  extends: ['next/core-web-vitals', 'next/typescript', 'plugin:jsx-a11y/strict'],
   plugins: ['jsx-a11y'],
   parserOptions: {
     project: './tsconfig.json',
@@ -21,7 +16,6 @@ module.exports = {
   ignorePatterns: [
     'node_modules/',
     '.next/',
-    'storybook-static/',
     '*.config.js',
     '*.config.mjs',
     '*.config.ts',

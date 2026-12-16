@@ -83,11 +83,10 @@ export interface SideNavProps {
 /**
  * `currentPath` puede llegar vacío.
  *
- * `usePathname()` devuelve `null` cuando no hay router montado —en Storybook sin
- * `parameters.nextjs.navigation`, y en la aplicación durante algunas transiciones—. Sin este
- * guardia, `null.startsWith` lanza dentro de `SideNav`, y `SideNav` vive en el layout: no se
- * cae un widget, se cae **toda el área de staff**. Lo descubrió el test-runner el 18/9,
- * reventando las cuatro stories antes de llegar a comprobar nada.
+ * `usePathname()` devuelve `null` cuando no hay router montado —en un test sin router, y en
+ * la aplicación durante algunas transiciones—. Sin este guardia, `null.startsWith` lanza
+ * dentro de `SideNav`, y `SideNav` vive en el layout: no se cae un widget, se cae **toda el
+ * área de staff**.
  */
 /*
   Icono por destino. Vive aquí y no en `lib/nav/staff-nav.ts` para que ese módulo siga siendo

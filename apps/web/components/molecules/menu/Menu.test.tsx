@@ -4,8 +4,8 @@
  * SSOT: reference/03-ui/layout-y-componentes.md §5 y §7.
  *
  * **Aquí solo está lo que jsdom puede observar de verdad.** Abrir el menú, recorrerlo con el
- * teclado, cerrarlo con `Escape` y comprobar que el foco vuelve se prueban en `Menu.stories.tsx`
- * con una función `play`, que corre en Chromium a través de `@storybook/test-runner`.
+ * teclado, cerrarlo con `Escape` y comprobar que el foco vuelve no tienen prueba automática
+ * desde que se quitó Storybook (16/12); ver `layout-y-componentes.md` §10b.
  *
  * No es una excusa: es una medición. `DropdownMenu` se coloca con Popper/floating-ui, y en
  * jsdom el ciclo medir → recolocar → medir no converge. Cinco tests agotaban su tiempo y la

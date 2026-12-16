@@ -2325,3 +2325,11 @@ cambiar una línea en `lib/http/document-access.ts` y mostrar el formulario.
 sale una sola vez. Está inactiva solo si no estudió en ninguna en 3 días o más; los días cuentan
 desde su actividad más reciente. Se le escribe una vez por día y por medio, sin importar desde qué
 matrícula.
+
+---
+
+## 2026-12-16 — Sin Storybook
+
+**Decisión** (Jhonny, 16/12): se quita Storybook. No estaba en CI, nadie lo abría y era la única
+vulnerabilidad crítica de `pnpm audit`. Las pruebas de interacción que necesitan el componente
+colocado en pantalla (menús, desplegables) van en un e2e con Playwright; hoy no hay ninguna.

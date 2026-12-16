@@ -7,7 +7,6 @@ node_modules/
 .turbo/
 dist/
 out/
-storybook-static/
 .expo/
 
 # Environment files (except example)

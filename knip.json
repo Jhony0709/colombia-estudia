@@ -20,8 +20,7 @@
         "lib/authz/*.ts",
         "lib/utils.ts",
         "components/**/*.{ts,tsx}",
-        "__tests__/**/*.{ts,tsx}",
-        ".storybook/*.ts"
+        "__tests__/**/*.{ts,tsx}"
       ],
       "project": ["**/*.{ts,tsx}"],
       "ignoreDependencies": [
@@ -70,7 +69,6 @@
     "@axe-core/playwright",
     "eslint-config-next",
     "eslint-plugin-jsx-a11y",
-    "eslint-plugin-storybook",
     "@typescript-eslint/eslint-plugin",
     "@typescript-eslint/parser",
     "postcss-load-config",

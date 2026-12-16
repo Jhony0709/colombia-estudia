@@ -23,7 +23,6 @@
     "db:migrate": "turbo db:migrate --filter=@colombia-estudia/web",
     "db:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
     "db:studio": "turbo db:studio --filter=@colombia-estudia/web",
-    "storybook": "turbo storybook --filter=@colombia-estudia/web",
     "a11y": "turbo a11y --filter=@colombia-estudia/web",
     "prepare": "husky",
     "knip": "knip"

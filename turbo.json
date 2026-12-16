@@ -86,10 +86,6 @@
     },
     "db:studio": {
       "cache": false
-    },
-    "storybook": {
-      "cache": false,
-      "persistent": true
     }
   }
 }

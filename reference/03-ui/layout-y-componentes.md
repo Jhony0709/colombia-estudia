@@ -458,7 +458,7 @@ manda sobre el gusto.
 | Estado     | Significa                                                                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `borrador` | Vive dentro de una pantalla. No se importa desde otra.                                                                                    |
-| `estable`  | Está en `components/`, con story, test y paso de teclado. Se usa siempre.                                                                 |
+| `estable`  | Está en `components/`, con test y paso de teclado. Se usa siempre.                                                                        |
 | `retirado` | Ya no se usa en pantallas nuevas. **No se borra** (`DESIGN.md` §Proceso), salvo lo que sustituye Fluxus cuando ya no lo usa nadie (3/12). |
 
 Un patrón se promueve a `estable` **al tercer uso**, no al segundo: dos usos pueden
@@ -557,17 +557,19 @@ cerrar de un `Dialog` convierte al diálogo en un primitivo posicionado en cuant
 porque el foco automático abre el tooltip; tres pruebas del cajón de `SideNav` pasaron de
 verde a agotar el tiempo solo por eso.
 
-| Qué se prueba                                              | Dónde                                                    |
-| ---------------------------------------------------------- | -------------------------------------------------------- |
-| Nombre accesible, estado inicial, clases de estado         | jest (`*.test.tsx`)                                      |
-| Teclado, foco, panel en portal, componente **posicionado** | función `play` de la story, con `@storybook/test-runner` |
+| Qué se prueba                                              | Dónde                                      |
+| ---------------------------------------------------------- | ------------------------------------------ |
+| Nombre accesible, estado inicial, clases de estado         | jest (`*.test.tsx`)                        |
+| Teclado, foco, panel en portal, componente **posicionado** | e2e con Playwright, en el flujo que lo usa |
 
 La regla, para no discutirla componente a componente: **si la prueba necesita que algo esté
-colocado en la pantalla, va en la story.** Y una prueba que tarda treinta segundos en decir la
+colocado en la pantalla, va en un e2e.** Y una prueba que tarda treinta segundos en decir la
 verdad es peor que ninguna, porque además se acaba desactivando.
 
-**Pendiente**: `test-storybook` no está en la raíz ni en CI, así que hoy esas pruebas solo
-corren si alguien las lanza a mano.
+**Pendiente**: Storybook se quitó el 16/12 (no corría en CI y arrastraba vulnerabilidades en
+`pnpm audit`). Las cuatro funciones `play` que tenía (`Menu`: abrir con teclado y que el foco
+vuelva, acción destructiva, opción deshabilitada; una de `Dropdown`) no se pasaron a e2e: hoy
+esas interacciones no tienen prueba automática.
 
 ---
 

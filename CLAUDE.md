@@ -21,7 +21,6 @@ en Prisma. Ver `ROADMAP.md` para qué entra en cada fase.
 # Desarrollo
 pnpm install                    # Instalar dependencias
 pnpm dev                        # Next.js dev server
-pnpm storybook                  # Storybook con addon-a11y
 pnpm --filter @colombia-estudia/mobile start   # App móvil (Expo); ver reference/03-ui/movil.md
 supabase start                  # BD local (Docker)
 supabase stop                   # Apagar BD local
@@ -159,7 +158,7 @@ Si un subconjunto **debe** diferir del SSOT, nombre propio y comentario explican
 Next.js 15 App Router · TypeScript strict · Prisma + Supabase Postgres · Supabase Auth ·
 Radix + Tailwind + tokens de `DESIGN.md` · TanStack Query v5 · editor Markdown (CodeMirror 6) ·
 MathML/KaTeX (fórmulas) · Vimeo (video) · Vercel Cron (job diario) ·
-Jest + Playwright + `@axe-core/playwright` · Storybook + addon-a11y · pa11y-ci ·
+Jest + Playwright + `@axe-core/playwright` · pa11y-ci ·
 next-intl (`es-CO`) · Resend · Sentry · Vercel · pnpm + turbo.
 
 **No agregar librerías sin aprobación.** Antes de proponer una, buscar si ya está resuelto.

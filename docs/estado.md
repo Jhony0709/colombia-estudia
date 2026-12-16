@@ -10687,3 +10687,19 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   últimos 3 días, no sale. La tarjeta lista todos sus programas y cohortes; se le escribe por la
   matrícula con la actividad más reciente, y el límite de una vez por día y por medio cuenta todas
   sus matrículas. `InactiveStudent` gana `programs`; la app la tipa igual.
+
+## 2026-12-16 — fx114: fuera Storybook
+
+- **Se quitó** (Jhonny, 16/12: «elimínalo»): los 6 paquetes `@storybook/*`, `storybook`,
+  `eslint-plugin-storybook`, `axe-playwright` y `vite` (solo los usaba Storybook), los scripts de
+  `apps/web` y de la raíz, la tarea de `turbo.json`, `apps/web/.storybook/`, las 12 stories, el
+  plugin de ESLint, las entradas de `knip.json` y `.gitignore`, y la carpeta local
+  `apps/web/storybook-static/`. El lockfile solo pierde paquetes (205), no cambia ninguna versión.
+- **Por qué**: no corría en CI ni lo abría nadie, y era la crítica de `pnpm audit` (storybook
+  <9.1.21) más `vite`.
+- **Se pierde**: las cuatro funciones `play` (`Menu` ×3, `Dropdown` ×1) que probaban teclado y foco
+  en componentes posicionados; no se pasaron a e2e (`layout-y-componentes.md` §10b).
+  `accesibilidad.md`, `07-testing-matrix.md` y `CLAUDE.md` ya no lo nombran.
+- **Queda en `pnpm audit --audit-level high`** (con dev): 12 altas, ninguna crítica: faker, zod,
+  brace-expansion@1, follow-redirects (por `wait-on`), joi y undici. Sin ellas, `ci / security`
+  sigue rojo.
