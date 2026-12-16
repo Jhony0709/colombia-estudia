@@ -318,6 +318,7 @@ describe('sweepUnusedMedia', () => {
     usedBy: { none: {} },
     submissions: { none: {} },
     coverOf: { none: {} },
+    document: null,
   };
 
   beforeEach(() => {

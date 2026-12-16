@@ -45,6 +45,13 @@ describe('buildSpaces', () => {
     ).toEqual(['partner']);
   });
 
+  it('el admin tiene Aprender para la vista de estudiante, aunque no estudie', () => {
+    expect(buildSpaces(caps([['institution.manage', [inst]]])).map((s) => s.key)).toEqual([
+      'staff',
+      'learn',
+    ]);
+  });
+
   it('una capacidad sin alcances no abre ningún espacio', () => {
     expect(buildSpaces(caps([['lesson.read', []]]))).toEqual([]);
   });

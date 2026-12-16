@@ -19,6 +19,7 @@ import {
 import { studentFileOf } from '@/features/messaging/server/student-file.service';
 import { botContext } from '@/features/messaging/server/facts.service';
 import { quickReplies } from '@/features/messaging/quick-replies';
+import { listSavedReplies } from '@/features/messaging/server/saved-replies.service';
 import { logger } from '@/lib/observability/logger';
 import { staffLinks } from '@/lib/nav/staff-links';
 import { ConversationView } from '../conversation-view';
@@ -53,7 +54,7 @@ export default async function ConversationPage({
   const links = staffLinks(ctx.capabilities);
   const can = (capability: Parameters<typeof ctx.capabilities.get>[0]) =>
     (ctx.capabilities.get(capability)?.length ?? 0) > 0;
-  const [rows, waiting, bot, file] = await Promise.all([
+  const [rows, waiting, bot, file, teamReplies] = await Promise.all([
     listConversations({ institutionId, personId, view, take: QUEUE_SIZE }),
     countWaitingConversations(institutionId),
     botContext(institutionId, now),
@@ -69,6 +70,7 @@ export default async function ConversationPage({
           return null;
         })
       : null,
+    listSavedReplies(institutionId),
   ]);
 
   return (
@@ -81,6 +83,7 @@ export default async function ConversationPage({
       can={{ createPerson: can('people.manage'), charge: can('billing.manage') }}
       queue={{ view, rows, waiting }}
       quickReplies={quickReplies(bot)}
+      teamReplies={teamReplies}
       stamps={{ conversation: stamp, inbox: inboxStamp }}
       now={now}
     />

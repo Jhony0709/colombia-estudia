@@ -27,10 +27,10 @@ const renderBar = (advisor?: { href: string; external: boolean } | null) =>
   );
 
 describe('StudentTopNav', () => {
-  it('el asesor, a un toque: WhatsApp en pestaña nueva y dicho en voz alta', () => {
+  it('el tutor, a un toque: WhatsApp en pestaña nueva y dicho en voz alta', () => {
     renderBar({ href: 'https://wa.me/573001112233?text=hola', external: true });
 
-    const link = screen.getByRole('link', { name: /Escribir a un asesor por WhatsApp/ });
+    const link = screen.getByRole('link', { name: /Escribir a un tutor por WhatsApp/ });
     expect(link).toHaveAttribute('href', 'https://wa.me/573001112233?text=hola');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -39,11 +39,11 @@ describe('StudentTopNav', () => {
   it('sin teléfono, por correo y en la misma pestaña; sin contacto, nada', () => {
     const { unmount } = renderBar({ href: 'mailto:ayuda@alba.co', external: false });
     expect(
-      screen.getByRole('link', { name: 'Escribir a un asesor por correo' })
+      screen.getByRole('link', { name: 'Escribir a un tutor por correo' })
     ).not.toHaveAttribute('target');
     unmount();
 
     renderBar(null);
-    expect(screen.queryByRole('link', { name: /asesor/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /tutor/ })).not.toBeInTheDocument();
   });
 });

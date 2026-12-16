@@ -85,6 +85,28 @@ y `setModuleAccess` la cierran (`DONE`) en su transacción; descartar audita
 `access_request.dismissed`. RLS como el resto (en su migración). En `TENANT_SCOPED_MODELS` desde
 el 6/10, junto con `EnrollmentModule`, que faltaba desde el 3/10.
 
+**Trámites con pago (14/12).** `ServiceRequest` (`kind` `STUDY_CERTIFICATE | GRADUATION`,
+`status` `AWAITING_PAYMENT | PAID | DELIVERED | CANCELLED`; `code` `SOL-0001` por el trigger
+`assign_code`, único por institución; `personId`, `enrollmentId`, `amount`, `details` JSON;
+`installmentId` único → `Installment` `SET NULL`, nulo cuando el pago lo gestiona el equipo;
+`requestedById` y `deliveredById` → `Person` `SET NULL`; `expiresAt`, `paidAt`, `deliveredAt`,
+`cancelledAt`, `cancelReason`). Índice único parcial: una sola abierta (`AWAITING_PAYMENT` o
+`PAID`) por persona y tipo. RLS y en `TENANT_SCOPED_MODELS`. Reglas en
+`acceso-y-cartera.md` §3, «Trámites con pago».
+
+**Respuestas rápidas del equipo (14/12).** `SavedReply` (`shortcut` único por institución, SQL
+`^[a-z0-9-]{2,30}$`; `title` 1–60; `body` 1–4000; `createdById` → `Person` `SET NULL`). De la
+institución, no de una persona. Migración `20261214100000_saved_reply`. RLS y en
+`TENANT_SCOPED_MODELS` (48).
+
+**Documentos de la persona (14/12).** `PersonDocument` (`kind` `ID_DOCUMENT | GRADE_CERTIFICATE |
+DIPLOMA | OTHER`, sin tipo médico por la regla 3; `name` 1–80; `mediaAssetId` único → `MediaAsset`
+privado del bucket `media`, tipo de subida `PERSON_DOCUMENT`: PDF, PNG o JPG hasta 20 MB;
+`personId` → `Person`; `uploadedById` → `Person` `SET NULL`). Borrar la fila borra el archivo y su
+`MediaAsset` enseguida; anonimizar quita los archivos y borra filas y medios; el barrido de medios
+sin uso no toca los que tienen documento. Migración `20261214200000_person_document`. RLS y en
+`TENANT_SCOPED_MODELS` (49).
+
 **`answerKey` separado de `content`** y excluido del cliente Prisma por defecto (`omit`).
 La única lectura es `grading.ts`. Un `include` olvidado no filtra las respuestas.
 

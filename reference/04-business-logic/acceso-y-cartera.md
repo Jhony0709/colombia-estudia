@@ -109,8 +109,9 @@ por defecto, ninguno.
 - En un acuerdo de pago, las etapas de las cuotas anuladas pasan a las cuotas nuevas, en orden.
 
 **Pagar el componente al pedirlo (1/12).** Una cuota también puede nacer de una solicitud `UNLOCK`
-(`component-charge.service.ts`): el estudiante marca «Quiero pagar en línea» al pedir, o el equipo
-pide el link desde `/solicitudes`. Se ofrece solo a un adulto, con Bold configurado, con un precio
+(`component-charge.service.ts`): el estudiante pulsa «Pagar {monto} y seguir», que pide y paga (desde
+el 14/12 va primero y «Prefiero pedírselo a mi tutor» queda debajo; antes era una casilla «Quiero
+pagar en línea»), o el equipo pide el link desde `/solicitudes`. Se ofrece solo a un adulto, con Bold configurado, con un precio
 `PER_MODULE` vigente (`currentPriceFor`, con el grado del componente) y sin plan o con un plan
 `PERSON` sin aliado cuyo precio es `PER_MODULE`. Si ya hay una cuota abierta que abre ese
 componente, se usa esa; si no, se crea una por el precio, con vencimiento ese día y
@@ -118,8 +119,52 @@ componente, se usa esa; si no, se crea una por el precio, con vencimiento ese d�
 plan sube lo mismo. Audita `payment.component_charge`. Descartar la solicitud la anula (`VOID`, el
 total baja) solo si no tiene pagos ni un link vigente: un link vivo todavía se puede pagar.
 
+**Cobro rápido desde un chat (14/12, Jhonny).** Con el chat tomado y la persona enlazada, quien
+tiene `billing.manage` cobra en un solo link los componentes siguientes
+(`quickCheckout`, `component-charge.service.ts`; `POST /api/conversations/[id]/payment-link` con
+`components`). Se ofrece solo si la persona **no tiene una cuota pendiente** (esa se cobra con
+«Link de pago») y con las mismas condiciones de arriba: adulto, Bold, sin plan o con plan `PERSON`
+sin aliado y precio `PER_MODULE`. Los candidatos son, en el orden de la ruta desde el componente de
+entrada, los que no están habilitados ni tienen una cuota no anulada que los abra; la lista se
+corta en el primero sin precio `PER_MODULE` vigente para su grado y en diez. El equipo elige cuántos
+(los `n` primeros, sin saltos): nace **una** cuota por la suma de sus precios, con vencimiento ese
+día y `unlockModuleIds` = esos componentes, en el plan o en un plan nuevo de esa sola cuota. Al
+pagarse se abren todos (`openPaidStages`). Audita `payment.component_charge` con `quick: true`. La
+matrícula es la activa más reciente de la persona que tenga algo que cobrar así. Es un cobro del
+equipo: descartar una solicitud `UNLOCK` no lo anula.
+
 Para adultos sigue pendiente la validación jurídica de §2; la decisión de usarlo es de Jhonny
 (`PRODUCT_DECISIONS.md`, 20/11).
+
+### Trámites con pago (14/12, Jhonny)
+
+El certificado de estudios y los derechos de grado son un `ServiceRequest` con código de
+seguimiento `SOL-0001` (trigger `assign_code`). Los pide la persona desde
+`/aprender/certificados`; el grado, solo con una matrícula terminada (`COMPLETED`) de un programa
+`BACHILLERATO`. El certificado cuelga de la matrícula activa más reciente o, sin ella, de la última.
+Precio: el de `facts.ts` (`certificatePrice`, `graduationFee`). Una sola abierta por persona y tipo
+(índice único parcial): pedir otra vez devuelve la abierta.
+
+- **Cobro.** Una cuota del plan de esa matrícula (o de un plan nuevo `PERSON` de esa sola cuota)
+  por el precio, con `dueOn` = el día en que vence el plazo de **15 días**: antes no cuenta como
+  cuota vencida. Se paga como cualquier cuota (link de Bold desde la solicitud, o pago registrado
+  por el equipo en cartera). Al confirmarse el pago que la deja `PAID`, el trámite pasa a `PAID`
+  (`syncServiceRequest`, desde `confirmPayment`); si un pago se anula y la cuota deja de estar
+  pagada, vuelve a `AWAITING_PAYMENT` (desde `voidPayment`). Un acuerdo de pago no la incluye.
+- **Menor o plan de aliado:** sin cuota ni plazo; el equipo registra el pago en la solicitud.
+- **Plazo.** El job diario cancela los `AWAITING_PAYMENT` vencidos y anula su cuota (el total del
+  plan baja), antes de mirar la mora. No los que tienen un pago registrado o un link de Bold vivo:
+  se miran al día siguiente.
+- **Desde un chat** (14/12): con el chat tomado y la persona enlazada, quien tiene `billing.manage`
+  pide el trámite a su nombre y le envía el link (al chat, dentro de las 24 h, o al correo). Si el
+  número no está en su ficha, `people.manage` enlaza el chat por el correo de la cuenta.
+- **Desde el bot** (14/12): el pedido de certificado por WhatsApp (solo con el chat enlazado) crea
+  el trámite y el bot deja su link de pago, sin pasar por un asesor. Sin pago en línea, o si no se
+  puede crear, el chat pasa a la fila como antes.
+- **Equipo** (`/solicitudes?seccion=tramites`): «Marcar entregado» (`PAID` → `DELIVERED`),
+  «Registrar pago» (solo sin cuota) y «Cancelar» con motivo (no con pagos ni con un link vivo, ni
+  uno pagado con su cuota: eso se resuelve en cartera). Cada paso audita `service_request.*` y
+  avisa a la persona.
 
 ### Cerrado por defecto en programas de pago (24/11)
 
@@ -165,7 +210,8 @@ confirma o anula un pago. En ningún otro sitio.
 
 ## 6. Acuerdos de pago
 
-Al firmar un `PaymentAgreement`: las cuotas `OPEN`/`PARTIALLY_PAID` pendientes pasan a `VOID`
+Al firmar un `PaymentAgreement`: las cuotas `OPEN`/`PARTIALLY_PAID` pendientes (salvo la de un
+trámite, §3) pasan a `VOID`
 y nacen cuotas nuevas con `agreementId`, continuando la numeración. `account-status`
 devuelve `IN_AGREEMENT` mientras las cuotas del acuerdo estén al día; si una vence, `OVERDUE`
 y se notifica. `FULFILLED` cuando todas están `PAID`. Es la evidencia de ánimo de pago que

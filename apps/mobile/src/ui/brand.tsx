@@ -16,9 +16,10 @@ import Svg, { Path } from 'react-native-svg';
 import { bell } from '@fluxus-ui/icons';
 import { Text, useTheme } from '@fluxus-ui/native';
 import { Icon } from '@fluxus-ui/native/icon';
-import { Screen } from '@fluxus-ui/native/screen';
+import { Screen, useScrollHide } from '@fluxus-ui/native/screen';
 import type { theme as alba } from '../../theme/alba';
 import { copy } from '../copy';
+import { HelpAction } from './help';
 import {
   BlurIn,
   EntranceClock,
@@ -379,27 +380,40 @@ export function BrandProgress({
 export function BrandScreen({
   header,
   onRefresh,
+  help = false,
   children,
 }: {
   header: ReactNode;
   onRefresh?: () => Promise<unknown>;
+  /** La ayuda flotante del estudiante (14/12): va como hermana de `Screen` y se va al bajar. */
+  help?: boolean;
   children: ReactNode;
 }) {
   const theme = useTheme();
+  const hide = useScrollHide();
   return (
-    <Screen scroll edges={['left', 'right', 'bottom']} padded={false} onRefresh={onRefresh}>
-      {header}
-      <View
-        style={{
-          paddingHorizontal: theme.size['layout.gutter'],
-          paddingTop: theme.size['space.2'],
-          paddingBottom: theme.size['space.8'],
-          gap: theme.size['space.4'],
-        }}
+    <>
+      <Screen
+        scroll
+        edges={['left', 'right', 'bottom']}
+        padded={false}
+        onRefresh={onRefresh}
+        scrollProps={help ? hide.scrollProps : undefined}
       >
-        {children}
-      </View>
-    </Screen>
+        {header}
+        <View
+          style={{
+            paddingHorizontal: theme.size['layout.gutter'],
+            paddingTop: theme.size['space.2'],
+            paddingBottom: theme.size['space.8'],
+            gap: theme.size['space.4'],
+          }}
+        >
+          {children}
+        </View>
+      </Screen>
+      {help && <HelpAction scroller={hide} />}
+    </>
   );
 }
 

@@ -21,6 +21,8 @@ import { getResultsForStudent } from '@/features/learn/server/attempt.service';
 import { issueAfterProgress } from '@/features/certificates/server/certificates.service';
 import { listCompletedCourses } from '@/features/learn/server/completed.service';
 import { CompletedCourses } from './completed-courses';
+import { PreviewCatalog } from './preview-catalog';
+import { listAllPreviewCohorts } from '@/features/cohorts/server/preview.service';
 import { HowItWorks } from './how-it-works';
 import { UnlockRequestButton } from './unlock-request-button';
 import { listMyPendingRequests } from '@/features/requests/server/requests.service';
@@ -74,11 +76,15 @@ export default async function LearnPage({
 
   // Todas las matrículas (21/9): quien está en el módulo de introducción y en el
   // bachillerato tiene dos programas, y ver solo «el más reciente» escondía el otro.
-  const [listed, pending] = await Promise.all([
+  // El admin ve todos los cursos para abrirlos en la vista de estudiante (14/12).
+  const canPreview = (ctx.capabilities.get('institution.manage')?.length ?? 0) > 0;
+  const [listed, pending, previewPrograms] = await Promise.all([
     listMyEnrollments({ institutionId, personId }),
     // Lo pedido y sin resolver (6/10): los botones dicen «Lo pediste el …» en vez de pedir otra vez.
     listMyPendingRequests({ institutionId, personId }),
+    canPreview ? listAllPreviewCohorts({ institutionId, personId }) : null,
   ]);
+  const catalog = previewPrograms ? <PreviewCatalog programs={previewPrograms} /> : null;
   // Ruta terminada con la matrícula aún activa (5/10): se emite lo que toque, como en
   // «Constancias», y el héroe dice «Terminaste el programa» sin esperar al job diario.
   const done = listed.filter(
@@ -96,6 +102,15 @@ export default async function LearnPage({
       name={ctx.person.givenName}
     />
   );
+
+  if (mine.length === 0 && catalog) {
+    return (
+      <Page wide>
+        <PageHeader title={t('greeting', { name: ctx.person.givenName })} />
+        {catalog}
+      </Page>
+    );
+  }
 
   if (mine.length === 0) {
     // Sin matrícula: el vacío y a quién escribir; la matrícula la hace el equipo (1/12).
@@ -212,6 +227,8 @@ export default async function LearnPage({
           </p>
         }
       />
+
+      {catalog}
 
       {finished ? (
         // Terminado (8/10): el héroe invita a seguir; el plan lo asigna un tutor (1/12).

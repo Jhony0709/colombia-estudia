@@ -42,13 +42,13 @@ export const copy = {
   inbox: 'Mensajes',
   views: { waiting: 'En espera', mine: 'Míos', open: 'Abiertos' },
   empty: {
-    waiting: 'Nadie espera asesor.',
+    waiting: 'Nadie espera tutor.',
     mine: 'No tienes chats abiertos.',
     open: 'No hay chats abiertos.',
   },
   loadFailed: 'No pudimos cargar. Revisa tu conexión.',
   retry: 'Reintentar',
-  status: { BOT: 'Con el bot', WAITING: 'Espera asesor', OPEN: 'Abierto', CLOSED: 'Cerrado' },
+  status: { BOT: 'Con el bot', WAITING: 'Espera tutor', OPEN: 'Abierto', CLOSED: 'Cerrado' },
   attendedBy: (name: string) => `Lo atiende ${name}`,
   rowLabel: (name: string, status: string, last: string, when: string) =>
     `${name}. ${status}. ${last}. ${when}`,
@@ -67,6 +67,20 @@ export const copy = {
     closeQuestion: '¿Cerrar este chat?',
     confirmClose: 'Sí, cerrar',
     readOnly: 'Solo lectura',
+    // Respuestas rápidas (15/12): los de `messaging.actions.quick` de apps/web/messages/es-CO.json.
+    quick: {
+      label: 'Respuestas rápidas',
+      pick: (shortcut: string, title: string) => `/${shortcut}, ${title}`,
+      items: {
+        programas: 'Precio',
+        detalle_precio: 'Detalle del precio',
+        pagos: 'Formas de pago',
+        requisitos: 'Requisitos',
+        legal: 'Validez del título',
+        sede: 'Virtual y sede',
+        duracion: 'Duración',
+      } as Record<string, string>,
+    },
   },
   actionFailed: 'No se pudo. Revisa tu conexión y vuelve a intentarlo.',
   webFailed: 'No pudimos abrirlo.',
@@ -78,6 +92,7 @@ export const copy = {
   tabs: {
     messages: 'Mensajes',
     requests: 'Solicitudes',
+    followUp: 'Seguimiento',
     submissions: 'Entregas',
     staffAccount: 'Cuenta',
     route: 'Mi ruta',
@@ -299,6 +314,90 @@ export const copy = {
     code: (code: string) => `Código ${code}`,
     revoked: 'Revocada',
     open: 'Ver constancia',
+    // Los de `learn.certificates.procedures.*` de apps/web/messages/es-CO.json, sin llamar a pagar.
+    procedures: {
+      title: 'Tus trámites',
+      hint: 'Cada pedido tiene un código para seguirlo. Si escribes al equipo, dale ese código.',
+      kind: { STUDY_CERTIFICATE: 'Certificado de estudios', GRADUATION: 'Grado' },
+      status: {
+        AWAITING_PAYMENT: 'Espera el pago',
+        PAID: 'Pagado',
+        DELIVERED: 'Listo',
+        CANCELLED: 'Cancelado',
+      },
+      pendingBy: (amount: string, date: string) => `Pendiente: ${amount}, hasta el ${date}.`,
+      managed: (amount: string) => `Cuesta ${amount}. El equipo te escribe para el pago.`,
+      requestedOn: (date: string) => `Pedido el ${date}.`,
+      cancelled: (reason: string | null) => (reason ? `Se canceló: ${reason}.` : 'Se canceló.'),
+    },
+  },
+  // Seguimiento (15/12): los de `followUp.*` de apps/web/messages/es-CO.json.
+  followUp: {
+    title: 'Seguimiento',
+    description:
+      'Quien tiene la matrícula activa y lleva 3 días o más sin estudiar. Una vez por día y por medio.',
+    bucket: { recent: 'De 3 a 6 días', week: 'De 7 a 13 días', long: '14 días o más' },
+    count: (n: number) => (n === 1 ? '1 persona' : `${n} personas`),
+    days: (n: number) => (n === 1 ? '1 día sin estudiar' : `${n} días sin estudiar`),
+    lastActivity: (date: string) => `Última actividad: ${date}`,
+    never: 'No ha empezado',
+    minor: 'Menor de edad',
+    contacted: (channel: string, date: string) => `Le escribieron por ${channel} el ${date}`,
+    channel: { email: 'correo', whatsapp: 'WhatsApp' },
+    action: { email: 'Correo', whatsapp: 'WhatsApp' },
+    label: (channel: string, name: string) => `Escribirle a ${name} por ${channel}`,
+    sent: (name: string, channel: string) => `Listo: le escribiste a ${name} por ${channel}.`,
+    noEmail: 'Sin correo',
+    noWhatsapp: 'Sin celular',
+    mailOff: 'El correo no está configurado',
+    templateOff: 'Falta la plantilla de WhatsApp',
+    empty: 'Nadie lleva 3 días sin estudiar',
+    emptyHint: 'Cuando alguien con la matrícula activa deje de entrar, aparece aquí.',
+    more: (n: number) => `Se muestran las primeras ${n}.`,
+  },
+  // «Mis documentos» (15/12): los de `documents.*` de apps/web/messages/es-CO.json.
+  documents: {
+    title: 'Mis documentos',
+    description:
+      'Tu documento de identidad, tus certificados de notas o tu diploma, guardados en tu cuenta. Solo los ven tú y el equipo de la institución.',
+    empty: 'Todavía no has subido documentos.',
+    kinds: {
+      ID_DOCUMENT: 'Documento de identidad',
+      GRADE_CERTIFICATE: 'Certificado de notas',
+      DIPLOMA: 'Diploma o acta de grado',
+      OTHER: 'Otro',
+    },
+    uploadedBy: (name: string) => `lo subió ${name}`,
+    actions: (name: string) => `Qué hacer con ${name}`,
+    open: 'Abrir',
+    delete: 'Borrar',
+    deleteTitle: (name: string) => `¿Borrar «${name}»?`,
+    deleteConfirm: 'Se borra el archivo y no se puede recuperar.',
+    cancel: 'Cancelar',
+    add: 'Subir un documento',
+    kind: 'Qué es',
+    name: 'Nombre',
+    takePhoto: 'Tomar foto',
+    choosePhotos: 'Elegir fotos',
+    choosePdf: 'Elegir PDF',
+    picked: (count: number) => (count === 1 ? '1 archivo listo' : `${count} fotos en un PDF`),
+    hint: 'PDF o fotos, hasta 20 MB. No subas documentos médicos: no hacen falta aquí.',
+    upload: 'Subir documento',
+    uploading: 'Subiendo…',
+    noCamera: 'Sin permiso para la cámara: actívalo en Ajustes o elige una foto.',
+    tooBig: (mb: string) => `Pesa ${mb} MB: el máximo es 20 MB.`,
+    uploaded: (name: string) => `Se guardó «${name}».`,
+    failed: 'No se pudo subir el documento. Inténtalo de nuevo.',
+    openFailed: 'No se pudo abrir el documento.',
+    deleteFailed: 'No se pudo borrar el documento.',
+  },
+  // La ayuda flotante (14/12): los de `learn.aside.fab*` de apps/web/messages/es-CO.json.
+  help: {
+    label: '¿Necesitas ayuda?',
+    whatsapp: '¿Necesitas ayuda? Escríbele a tu tutor por WhatsApp',
+    email: '¿Necesitas ayuda? Escríbele a tu tutor por correo',
+    message: (name: string | null) =>
+      `Hola${name ? `, soy ${name}` : ''}. Quiero hablar con un tutor sobre mi programa.`,
   },
   // Los de `learn.*` de apps/web/messages/es-CO.json.
   learn: {
@@ -374,6 +473,7 @@ export const copy = {
     account: 'Mi cuenta',
     calendar: 'Calendario',
     certificates: 'Constancias',
+    documents: 'Mis documentos',
     // Los de `learn.submission.*` de apps/web/messages/es-CO.json donde ya existen (29/11).
     activity: {
       title: 'Tu actividad',

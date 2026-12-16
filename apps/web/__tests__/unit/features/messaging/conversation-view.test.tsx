@@ -63,6 +63,13 @@ jest.mock('@/app/(staff)/mensajes/conversation-actions', () => ({
   FollowUpAction: () => null,
   CreatePersonAction: () => null,
   PaymentLinkAction: () => null,
+  QuickChargeAction: ({ stages }: { stages: Array<{ name: string }> }) => (
+    <p>Cobro de {stages.length}</p>
+  ),
+  LinkByEmailAction: () => <form aria-label="Enlazar por correo" />,
+  ServiceRequestsAction: ({ open }: { open: Array<{ code: string }> }) => (
+    <p>Trámites {open.map((r) => r.code).join(',')}</p>
+  ),
 }));
 
 import { ConversationView } from '@/app/(staff)/mensajes/conversation-view';
@@ -92,6 +99,8 @@ const chat = (overrides: Partial<ConversationDetail> = {}): ConversationDetail =
   intake: null,
   assignedToId: null,
   charge: null,
+  quick: null,
+  services: null,
   channel: 'WHATSAPP',
   canReply: true,
   canFollowUp: false,
@@ -134,14 +143,14 @@ it('la cola marca el chat abierto y, en «Esperando», dice desde cuándo espera
   expect(html).toMatch(/href="\/mensajes\/c-1"[^>]*aria-current="page"/);
   expect(html).toContain('hace 12 min');
   // En su propia sección no hace falta avisar de los que esperan.
-  expect(html).not.toContain('esperan asesor');
+  expect(html).not.toContain('esperan tutor');
 });
 
 it('desde otra sección avisa de los que esperan y enlaza a toda la sección', async () => {
   const mine = { status: 'OPEN' as const, assignedToId: 'staff-1', waitingSince: null };
   const html = await rail({ view: 'mine', rows: [row('c-1', mine)] });
   expect(html).toContain('href="/mensajes?seccion=mios"');
-  expect(html).toContain('esperan asesor');
+  expect(html).toContain('esperan tutor');
   expect(html).toContain('hace 2 min');
 });
 
@@ -184,6 +193,54 @@ it('con persona, la ficha es la suya, y el botón del teléfono dice qué hay de
   expect(html).not.toContain('Este número no está enlazado');
   expect(html).toContain('Ver ficha');
   expect(html).toContain('Laura Gómez · Datos de inscripción');
+});
+
+it('sin cuota pendiente, quien tomó el chat y cobra ve el cobro rápido; quien no cobra, no', async () => {
+  const mine = chat({
+    status: 'OPEN',
+    assignedToId: 'staff-1',
+    personId: 'p-7',
+    personName: 'Laura Gómez',
+    personCode: 'PER-0007',
+    quick: { stages: [{ name: 'Uno', amount: 95_000 }], hasEmail: true },
+  });
+  const html = await render(mine);
+  expect(html).toContain('Cobro rápido');
+  expect(html).toContain('Cobro de 1');
+  expect(html).toContain('Laura Gómez · Cobro rápido');
+  // Sin tomarlo, la tarjeta dice que lo tome y no ofrece el cobro.
+  const other = await render({ ...mine, assignedToId: 'staff-2' });
+  expect(other).toContain('Toma el chat para enviarle el link.');
+  expect(other).not.toContain('Cobro de 1');
+});
+
+it('sin persona enlazada ofrece enlazar por correo; con persona, sus trámites a quien atiende', async () => {
+  expect(await render(chat())).toContain('aria-label="Enlazar por correo"');
+  const html = await render(
+    chat({
+      status: 'OPEN',
+      assignedToId: 'staff-1',
+      personId: 'p-7',
+      personName: 'Laura Gómez',
+      personCode: 'PER-0007',
+      services: {
+        open: [
+          {
+            id: 's1',
+            code: 'SOL-0004',
+            kind: 'GRADUATION',
+            status: 'AWAITING_PAYMENT',
+            pending: 350_000,
+            payable: true,
+          },
+        ],
+        can: { STUDY_CERTIFICATE: true, GRADUATION: true },
+        hasEmail: true,
+      },
+    })
+  );
+  expect(html).not.toContain('aria-label="Enlazar por correo"');
+  expect(html).toContain('Trámites SOL-0004');
 });
 
 it.each([

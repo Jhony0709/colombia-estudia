@@ -22,6 +22,7 @@ describe('buildStaffNav', () => {
       '/inicio',
       '/solicitudes',
       '/mensajes',
+      '/seguimiento',
       '/cohortes',
       '/personas',
       '/contenido/programas',
@@ -46,7 +47,15 @@ describe('buildStaffNav', () => {
   it('hides the institution link from OPERATIONS', () => {
     expect(
       buildStaffNav(caps('people.manage', 'cohort.manage', 'billing.manage')).map((i) => i.href)
-    ).toEqual(['/inicio', '/solicitudes', '/mensajes', '/cohortes', '/personas', '/cartera']);
+    ).toEqual([
+      '/inicio',
+      '/solicitudes',
+      '/mensajes',
+      '/seguimiento',
+      '/cohortes',
+      '/personas',
+      '/cartera',
+    ]);
   });
 
   // INCLUSION_COORDINATOR solo tiene accommodation.manage: ve el reporte de inclusión y nada más (19/9).

@@ -80,7 +80,7 @@ export default async function MyAccountPage({
           type Installment = (typeof a.installments)[number];
           type Payment = (typeof a.payments)[number];
           const opensNext = a.installments.find((i) => i.id === a.summary.next?.id)?.unlocks ?? [];
-          const anyUnlocks = a.installments.some((i) => i.unlocks.length > 0);
+          const anyUnlocks = a.installments.some((i) => i.unlocks.length > 0 || i.service);
           return (
             <section
               key={a.enrollmentId}
@@ -149,7 +149,7 @@ export default async function MyAccountPage({
                           {
                             key: 'unlocks',
                             header: t('unlocks'),
-                            cell: (i: Installment) => i.unlocks.join(', ') || '—',
+                            cell: (i: Installment) => i.service ?? (i.unlocks.join(', ') || '—'),
                           },
                         ]
                       : []),

@@ -58,7 +58,8 @@ const has = (capabilities: Scopes, c: Capability) => (capabilities.get(c)?.lengt
 export function buildSpaces(capabilities: Scopes): Space[] {
   const allowed: Record<SpaceKey, boolean> = {
     staff: STAFF_CAPABILITIES.some((c) => has(capabilities, c)),
-    learn: has(capabilities, 'lesson.read'),
+    // El admin, para la vista de estudiante de todos los cursos (14/12).
+    learn: has(capabilities, 'lesson.read') || has(capabilities, 'institution.manage'),
     family: has(capabilities, 'progress.read.ward'),
     // El contacto del aliado ve el avance de sus cohortes con alcance `partnerId`.
     partner: (capabilities.get('progress.read.cohort') ?? []).some((s) => 'partnerId' in s),

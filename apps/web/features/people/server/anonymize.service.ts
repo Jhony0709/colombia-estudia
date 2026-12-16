@@ -21,6 +21,7 @@ import { APIError } from '@/lib/core/errors';
 import { getSupabaseAdmin } from '@/lib/auth/supabase-server';
 import { logger } from '@/lib/observability/logger';
 import { removeChatMedia } from '@/features/messaging/server/chat-media.service';
+import { removePersonDocumentFiles } from './documents.service';
 
 export async function anonymizePerson({
   institutionId,
@@ -48,6 +49,8 @@ export async function anonymizePerson({
 
   // Los archivos del chat no caen con la cascada: van antes, y si fallan no se toca nada.
   await removeChatMedia(institutionId, { personId: person.id });
+  // Igual sus documentos (14/12): el archivo primero, las filas en la transacción.
+  const documentAssets = await removePersonDocumentFiles(institutionId, person.id);
 
   // Primero la base: si esto falla, nada cambió. El usuario de Auth se borra después, y si
   // esa parte falla queda un usuario sin persona que no puede hacer nada (sin membresías,
@@ -76,6 +79,8 @@ export async function anonymizePerson({
       data: { expiresAt: now },
     });
     await tx.conversation.deleteMany({ where: { institutionId, personId: person.id } });
+    await tx.personDocument.deleteMany({ where: { personId: person.id } });
+    await tx.mediaAsset.deleteMany({ where: { id: { in: documentAssets } } });
     await tx.accessRequest.updateMany({
       where: { personId: person.id },
       data: { whatsappId: null, whatsappAt: null },

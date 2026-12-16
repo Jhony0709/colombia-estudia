@@ -22,8 +22,6 @@ import {
   DropdownTrigger,
 } from '@/components/molecules/dropdown';
 import { apiErrorText } from '@/lib/http/api-error-text';
-import { openStudentPreview } from '@/lib/preview/student-preview';
-import { useToast } from '@/components/organisms/toaster';
 
 export function CohortManagement({
   cohortId,
@@ -41,7 +39,6 @@ export function CohortManagement({
 }) {
   const t = useTranslations('cohorts');
   const router = useRouter();
-  const { toast } = useToast();
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,12 +67,6 @@ export function CohortManagement({
     }
   };
 
-  const preview = async () => {
-    const result = await openStudentPreview(cohortId, t('management.previewError'));
-    if ('href' in result) router.push(result.href);
-    else toast({ severity: 'error', title: result.error, key: 'cohort-preview' });
-  };
-
   return (
     <>
       <Dropdown>
@@ -90,7 +81,7 @@ export function CohortManagement({
             <DropdownItem
               itemKey="preview"
               startContent={<Eye aria-hidden className="size-4" />}
-              onSelect={() => void preview()}
+              onSelect={() => router.push(`/aprender#curso-${cohortId}`)}
             >
               {t('management.preview')}
             </DropdownItem>

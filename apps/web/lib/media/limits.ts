@@ -10,7 +10,7 @@
  * `plan/04-seguridad.md:20` y aquí es donde se corta.
  */
 
-export type UploadKind = 'IMAGE' | 'DOCUMENT' | 'AUDIO' | 'SUBMISSION';
+export type UploadKind = 'IMAGE' | 'DOCUMENT' | 'AUDIO' | 'SUBMISSION' | 'PERSON_DOCUMENT';
 
 /** Tamaños de `plan/04-seguridad.md:65-66`. */
 export const MAX_BYTES: Record<UploadKind, number> = {
@@ -20,6 +20,8 @@ export const MAX_BYTES: Record<UploadKind, number> = {
   // Las entregas son de la Fase 4; el límite se fija aquí porque el límite es de
   // seguridad, no de la pantalla que lo use.
   SUBMISSION: 50 * 1024 * 1024,
+  // «Mis documentos» (14/12): un escaneo o una foto.
+  PERSON_DOCUMENT: 20 * 1024 * 1024,
 };
 
 /**
@@ -48,6 +50,11 @@ export const ALLOWED: Record<UploadKind, Record<string, string>> = {
     'image/jpeg': 'jpg',
     'application/pdf': 'pdf',
   },
+  PERSON_DOCUMENT: {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'application/pdf': 'pdf',
+  },
 };
 
 /** El `MediaKind` del schema que corresponde a cada tipo de subida. */
@@ -57,6 +64,7 @@ export const MEDIA_KIND: Record<UploadKind, 'IMAGE' | 'DOCUMENT' | 'AUDIO'> = {
   AUDIO: 'AUDIO',
   // Una entrega es un documento a ojos del catálogo de medios.
   SUBMISSION: 'DOCUMENT',
+  PERSON_DOCUMENT: 'DOCUMENT',
 };
 
 export interface UploadCheck {

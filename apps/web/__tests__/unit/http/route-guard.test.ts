@@ -51,6 +51,10 @@ const PUBLIC_ROUTES = new Map([
   ],
   ['notifications/read-all/route.ts', 'exige sesión; solo marca las propias'],
   ['push/devices/route.ts', 'exige sesión; registra y borra el teléfono propio'],
+  // 14/12: «Mis documentos». La persona misma o people.manage (`lib/http/document-access.ts`).
+  ['documents/upload/route.ts', 'exige sesión; solo la persona misma o people.manage'],
+  ['documents/route.ts', 'exige sesión; solo la persona misma o people.manage'],
+  ['documents/[documentId]/route.ts', 'exige sesión; solo la dueña del documento o people.manage'],
   // 6/10: pedir que habiliten el siguiente componente de la propia matrícula.
   [
     'learn/enrollments/[enrollmentId]/modules/[moduleId]/request/route.ts',

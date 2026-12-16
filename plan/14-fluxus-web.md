@@ -761,3 +761,139 @@ ignorar los siete paquetes de Radix que ya no existen.
 `apps/web/components` solo tiene piezas del dominio; Radix, `motion` y `lucide-react` no están en
 `package.json`; web y app leen el mismo tema; el contrato de contraste y axe siguen en cero
 fallos; el peso de la primera carga de `/aprender` no sube más de lo que se mida en la fase 1.
+
+## Pedido 14: botón flotante de ayuda (14/12, Cristian)
+
+Lo que pidió Cristian: un botón de ayuda flotante abajo a la derecha, en la web y en la app, que se
+esconde al bajar y vuelve al subir. Evidencia leída el 14/12:
+
+- Fluxus no tiene ninguno: ni botón flotante ni algo que mire hacia dónde se desplaza la página.
+  Los `addEventListener('scroll'…)` de `core` solo recolocan lo anclado (`core/src/menu.ts:192`,
+  `tooltip.ts:177`, `datepicker.ts:300`, `combobox.ts:82`) y el de `ui/src/react/carousel.tsx:87`
+  cuenta su fila.
+- Web de ALBA: el contacto con el tutor ya va en la barra superior (`StudentTopNav.tsx:156`) y,
+  bajo `lg`, en la barra de pestañas fija de abajo (`StudentTabBar.tsx:56`, `:72`). El enlace sale
+  de `primaryContact` (WhatsApp o correo, `features/marketing/contact-links.ts:32`) con el mensaje
+  `learn.aside.helpMessage` (`app/(student)/layout.tsx:43`).
+- App de ALBA: el área del estudiante (`apps/mobile/app/aprender/_layout.tsx:17-30`, `NativeTabs`)
+  no tiene ningún acceso a ayuda. `@fluxus-ui/native` 0.4.0 tiene `Screen` con `scrollProps`
+  (`native/src/screen.tsx:20-21`), Reanimated y safe-area (`native/package.json:71-72`).
+
+**Decisión pendiente en ALBA, no en Fluxus:** con el botón flotante en el teléfono, la pestaña
+«Tutor» de la barra de abajo sobra o se queda. Se decide al integrarlo.
+
+```
+Pedido 14 de ALBA: un botón flotante de ayuda, en @fluxus-ui/ui y en @fluxus-ui/native.
+El estudio, con la evidencia, está en colombia-estudia/plan/14-fluxus-web.md, «Pedido 14».
+
+Hoy no hay nada parecido: ni botón flotante ni un observador de hacia dónde se desplaza la
+página (los listeners de scroll de core solo recolocan lo anclado: core/src/menu.ts:192,
+tooltip.ts:177, datepicker.ts:300, combobox.ts:82).
+
+1. Web (@fluxus-ui/ui). Un componente, el nombre lo eliges tú (FloatingAction, por ejemplo):
+   a) Fijo abajo al final de la línea (derecha en ltr, izquierda en rtl), con
+      env(safe-area-inset-bottom) y del costado. Por encima del contenido y por debajo de Dialog,
+      Sheet, Menu, Tooltip y Toast.
+   b) Una forma de subirlo por encima de una barra fija de abajo que es de la aplicación (la de
+      ALBA está bajo lg y tiene su alto). Sin atributo style (CSP, §14.50): por variable CSS que
+      la aplicación pone en su hoja, o por atributo con tabla.
+   c) Se esconde al bajar y vuelve al subir, con un umbral para que no tiemble. Se ve siempre
+      arriba del todo. Mira la ventana por defecto, o la caja que se le pase.
+   d) Nunca escondido con el foco: si le llega el foco con el teclado, aparece (WCAG 2.4.11).
+      Escondido no se sale del orden del foco por eso mismo; dime si propones otra cosa.
+   e) En pantalla táctil, se esconde mientras un campo de texto tiene el foco: el teclado lo
+      empujaría encima de lo que se escribe.
+   f) Movimiento: entra y sale deslizándose con el movimiento del core; con movimiento reducido
+      (la consulta de medios o data-motion="reduced" en <html>), sin deslizar.
+   g) Es un enlace (href, y target/rel para uno externo: el de ALBA abre WhatsApp) o un botón.
+      Icono y texto. Extendido (icono + texto) desde un ancho de su caja o de la ventana, y solo
+      icono por debajo, de 56 px, con el texto como nombre accesible (label in name, 2.5.3).
+   h) Una prop para no pintarlo (ALBA lo quita en el modo tarea del player y del examen).
+   i) No se imprime.
+   j) Todos los textos por props, sin inglés por defecto que se cuele.
+   k) Suites: CSP estricta sin violaciones, axe, movimiento reducido, rtl, el foco lo muestra, y
+      bajar/subir en Chromium y WebKit.
+
+2. App (@fluxus-ui/native 0.4.0). El mismo componente:
+   a) Abajo al final, sobre la barra de pestañas (ALBA usa NativeTabs de Expo Router) y el área
+      segura.
+   b) Se esconde al bajar y vuelve al subir con el ScrollView de Screen: un hook que dé el
+      onScroll para scrollProps (native/src/screen.tsx:20-21) y lo que necesita el botón.
+   c) Animado con Reanimated en el hilo de UI; con «Reducir movimiento» del sistema, sin
+      deslizar.
+   d) Se esconde con el teclado abierto.
+   e) accessibilityRole de enlace o botón, con su nombre; la háptica de toque de Fluxus al
+      pulsar.
+   f) Extendido o solo icono, como en la web.
+
+Planea primero, ejecuta por puntos y audita al final de cada uno, con file:line. Documenta en
+la SPEC como «ALBA, pedido 14». Deja la publicación en npm preparada (ui y native); publico yo.
+
+No commitees nada.
+```
+
+### Integración (15/12): `FloatingAction` en ALBA
+
+Fluxus publicó `@fluxus-ui/ui` 0.27.0 y `@fluxus-ui/native` 0.5.0 (`npm view`, 15/12). En
+`apps/web/package.json` y `apps/mobile/package.json` y en el lockfile solo cambian sus dos
+entradas (versión e integridad; las dependencias de los paquetes no cambian):
+`pnpm install --frozen-lockfile` lo da por bueno. **En el Mac hace falta `pnpm install`.**
+
+**Web.**
+
+- `app/(student)/layout.tsx:74-82`: `FloatingAction` con el mismo `advisor` del layout
+  (`primaryContact`); sin `advisor`, no se pinta. Ventana como `scroller` (el layout no tiene caja
+  propia). `label` «¿Necesitas ayuda?» y `aria-label` que empieza por ese texto
+  (`learn.aside.fab*`, `messages/es-CO.json:1597-1599`). El icono va sin clase de tamaño: lo
+  dimensiona Fluxus (24 px medidos).
+- `app/globals.css:34` importa `floating-action.css`; `:242-250`: `--fx-floating-action-offset: 63px`
+  bajo 1024 px y `.task-mode .fx-floating-action { display: none }` en cualquier ancho.
+- 63 px: alto de `[data-student-tabbar]` medido a 390 y 1000 px con el CSS compilado de ALBA y el
+  marcado de `StudentTabBar` (Chromium, sin sesión: la app real no corre en la nube). El alto lo
+  fijan los tokens (6 + 50 + 6 + 1 px de borde; la línea del rótulo es 1,5 × su letra), no la
+  familia de letra. Fluxus midió 61 en su réplica, sin el tema ALBA. **Confirmarlo en el
+  navegador** con `document.querySelector('[data-student-tabbar]').offsetHeight` bajo 1024 px.
+- Comprobado en Chromium con `style-src 'self'; script-src 'self'` (página de prueba con el CSS
+  compilado, el marcado de la barra y el botón): sin violaciones de CSP; a 390 px queda a 79 px del
+  borde (16 + 63, justo sobre la barra) y a 1024 a 16; se va al bajar (`data-hidden`) y vuelve al
+  subir; escondido, el tabulador lo trae; en modo tarea y al imprimir, `display: none`; solo icono
+  de 56 px a 390 y extendido a 1024. **Sin probar:** WebKit (no está en la nube), la app real con
+  su CSP con nonce y `next build` (la nube no llega a Google Fonts).
+- Los toasts salen en la misma esquina y lo tapan mientras se ven (lo pedido: por debajo de Toast).
+
+**La pestaña «Tutor» (`StudentTabBar.tsx:72`), decisión de Jhonny:**
+
+1. Quitarla: en el teléfono la ayuda es solo el botón flotante y la barra queda con sus destinos.
+   Contra: al bajar el botón se va, y la ayuda vuelve solo al subir.
+2. Dejar las dos: la pestaña siempre a la vista y el botón encima. Contra: dos accesos al mismo
+   sitio a 79 px uno del otro.
+
+**App.**
+
+- `src/ui/brand.tsx:383-415`: `BrandScreen` recibe `help`, llama a `useScrollHide()`, pasa sus
+  `scrollProps` a `Screen` solo con `help` y pinta `HelpAction` como hermano de `Screen`.
+- `src/ui/help.tsx`: el contacto es el de `GET /api/me/profile` (`support`, el mismo de «¿Algún
+  dato está mal?» en `src/account/Profile.tsx:81`), pedido una vez mientras la app está abierta;
+  WhatsApp con solo dígitos y el mensaje de la web ya escrito, o correo; sin ninguno, nada. Es
+  enlace (`href`: Fluxus lo abre y le da `role="link"`). Icono `chat` o `help` (`icons` 0.5.0 de la
+  app no tiene `mail`).
+- Con `help`: Mi ruta (`src/learn/Route.tsx:195`), Pagos (`AccountScreen.tsx:133`), Perfil
+  (`Profile.tsx:169`) y el calendario oculto (`CalendarScreen.tsx:86`). No en las del equipo ni
+  en el acceso.
+- `enableHaptics()` ya se llama en la raíz (`app/_layout.tsx:81`).
+- Pruebas: `jest.setup.js` deja `HelpAction` en nada para las pantallas (pide el contacto y
+  necesita la zona segura); `__tests__/help.test.tsx` lo prueba solo y `brand.test.tsx` que
+  `BrandScreen` se lo pasa.
+- **Pendiente en el dispositivo (iPhone y Android):** que quede sobre `NativeTabs` y no detrás (si
+  no, `offset`); que se vaya al bajar y vuelva al subir; que el teclado lo esconda; VoiceOver y
+  TalkBack («¿Necesitas ayuda? Escríbele a tu tutor por WhatsApp, enlace»); «Reducir movimiento».
+  Reanimated de la app es 4.7.1 y Fluxus lo probó con 4.8.0.
+
+**Corrección:** en «Lo que hay» puse que la app del estudiante no tenía ningún acceso a ayuda. No
+era exacto: el perfil ya tenía «¿Algún dato está mal? Escríbenos» (`src/account/Profile.tsx:81`),
+que escribe a la institución.
+
+**Decisión (Jhonny, 15/12): opción 1.** Se quita la pestaña «Tutor» de `StudentTabBar`: en el
+teléfono la ayuda es el botón flotante; en escritorio sigue además el enlace de la barra superior
+(`StudentTopNav.tsx:156`). La barra no cambia de alto (cada pestaña mide lo mismo), así que los
+63 px siguen valiendo.

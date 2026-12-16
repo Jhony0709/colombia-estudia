@@ -32,8 +32,12 @@ import {
   CreatePersonAction,
   FollowUpAction,
   PaymentLinkAction,
+  QuickChargeAction,
+  LinkByEmailAction,
+  ServiceRequestsAction,
   ReplyForm,
   TakeAction,
+  type TeamReply,
 } from './conversation-actions';
 import { InboxRail } from './inbox-rail';
 import { MessageText } from './message-text';
@@ -55,6 +59,7 @@ export async function ConversationView({
   can,
   queue,
   quickReplies,
+  teamReplies = [],
   stamps,
   now,
 }: {
@@ -70,6 +75,8 @@ export async function ConversationView({
   can: { createPerson: boolean; charge: boolean };
   queue: { view: Queue; rows: ConversationRow[]; waiting: number };
   quickReplies: QuickReply[];
+  /** Las respuestas rápidas propias del equipo (14/12). */
+  teamReplies?: TeamReply[];
   /** Las huellas con las que se pintó: la del chat y la de la bandeja. */
   stamps: { conversation: string; inbox: string };
   now: Date;
@@ -91,11 +98,13 @@ export async function ConversationView({
   const before = at > 0 ? queue.rows[at - 1] : undefined;
   const linked = Boolean(conversation.personName && conversation.personCode);
   const showCharge = Boolean(conversation.charge && canCharge);
+  const showQuick = Boolean(conversation.quick && canCharge);
   // Lo que hay en la ficha, para el botón que la abre en el teléfono; sin nada, no hay botón.
   const fileHint = [
     linked && conversation.personName,
     conversation.intake && t(`intake.${conversation.intake.kind}`),
     showCharge && t('charge.title'),
+    showQuick && t('quick.title'),
   ].filter(Boolean);
 
   return (
@@ -149,7 +158,10 @@ export async function ConversationView({
                   file={file}
                 />
               ) : (
-                <p className="type-body text-text-muted m-0">{t('file.unlinked')}</p>
+                <div className="space-y-4">
+                  <p className="type-body text-text-muted m-0">{t('file.unlinked')}</p>
+                  {canCreatePerson && <LinkByEmailAction conversationId={conversation.id} />}
+                </div>
               )}
             </Card>
             {conversation.intake && (
@@ -215,6 +227,49 @@ export async function ConversationView({
                     }),
                   })}
                 </p>
+              </Card>
+            )}
+            {conversation.services &&
+              canCharge &&
+              (conversation.services.open.length > 0 ||
+                conversation.services.can.STUDY_CERTIFICATE ||
+                conversation.services.can.GRADUATION) && (
+                <Card
+                  title={t('services.title')}
+                  description={mine ? t('services.hint') : t('charge.takeFirst')}
+                >
+                  {mine ? (
+                    <ServiceRequestsAction
+                      conversationId={conversation.id}
+                      open={conversation.services.open}
+                      can={conversation.services.can}
+                      hasEmail={conversation.services.hasEmail}
+                      canChat={conversation.canReply}
+                    />
+                  ) : (
+                    <ul className="type-body text-text m-0 list-none space-y-1 p-0">
+                      {conversation.services.open.map((r) => (
+                        <li key={r.id} className="font-mono">
+                          {r.code}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              )}
+            {conversation.quick && showQuick && (
+              <Card
+                title={t('quick.title')}
+                description={mine ? t('quick.hint') : t('charge.takeFirst')}
+              >
+                {mine && (
+                  <QuickChargeAction
+                    conversationId={conversation.id}
+                    stages={conversation.quick.stages}
+                    hasEmail={conversation.quick.hasEmail}
+                    canChat={conversation.canReply}
+                  />
+                )}
               </Card>
             )}
           </FilePanel>
@@ -306,6 +361,7 @@ export async function ConversationView({
                         conversationId={conversation.id}
                         features={features}
                         quickReplies={quickReplies}
+                        teamReplies={teamReplies}
                       />
                     ) : (
                       <>

@@ -18,6 +18,18 @@ import {
   nextChargeOf,
   type PersonCharge,
 } from '@/features/billing/server/account.service';
+import {
+  quickChargeOfPerson,
+  quickCheckout,
+  type QuickStage,
+} from '@/features/billing/server/component-charge.service';
+import {
+  createServiceRequest,
+  listMyServiceRequests,
+  payServiceRequest,
+  serviceEligibility,
+} from '@/features/requests/server/service-requests.service';
+import { SERVICE_KIND_LABEL } from '@/features/requests/server/service-request-sync.service';
 import { intakeSummary, type IntakeData, type IntakeKind } from '../intake';
 import { CHANNEL_FEATURES, type MessagingChannel } from '../channels';
 import { CSAT } from '../bot';
@@ -203,6 +215,21 @@ export interface ConversationDetail extends ConversationRow {
   assignedToId: string | null;
   /** La próxima cuota de la persona enlazada, para mandarle el link de pago (19/11). */
   charge: (PersonCharge & { hasEmail: boolean }) | null;
+  /** Sin cuota pendiente: los componentes siguientes que se pueden cobrar en un link (14/12). */
+  quick: { stages: Array<Omit<QuickStage, 'moduleId'>>; hasEmail: boolean } | null;
+  /** Los trámites de la persona enlazada y cuáles puede pedir (14/12). */
+  services: {
+    open: Array<{
+      id: string;
+      code: string;
+      kind: 'STUDY_CERTIFICATE' | 'GRADUATION';
+      status: 'AWAITING_PAYMENT' | 'PAID';
+      pending: number;
+      payable: boolean;
+    }>;
+    can: { STUDY_CERTIFICATE: boolean; GRADUATION: boolean };
+    hasEmail: boolean;
+  } | null;
   channel: MessagingChannel;
   /** Se le puede escribir libre: escribió en las últimas 24 h. */
   canReply: boolean;
@@ -277,6 +304,11 @@ export async function getConversation({
     row.person && isBoldConfigured()
       ? await nextChargeOf({ institutionId, personId: row.person.id })
       : null;
+  const quick =
+    row.person && !charge
+      ? await quickChargeOfPerson({ institutionId, personId: row.person.id, now })
+      : null;
+  const services = row.person ? await servicesOf(institutionId, row.person.id) : null;
   return {
     id: row.id,
     contact: row.contact,
@@ -292,6 +324,13 @@ export async function getConversation({
     waitingSince: waitingIso(row),
     lastMessageAt: row.lastMessageAt.toISOString(),
     charge: charge ? { ...charge, hasEmail: Boolean(row.person?.email) } : null,
+    quick: quick
+      ? {
+          stages: quick.stages.map(({ name, amount }) => ({ name, amount })),
+          hasEmail: Boolean(row.person?.email),
+        }
+      : null,
+    services: services ? { ...services, hasEmail: Boolean(row.person?.email) } : null,
     intake: row.intakeKind
       ? {
           kind: row.intakeKind,
@@ -464,10 +503,13 @@ export async function takeConversation({
     },
   });
 
-  const actor = await prisma.person.findFirst({
-    where: { id: actorId, institutionId },
-    select: { givenName: true },
-  });
+  const [actor, chat] = await Promise.all([
+    prisma.person.findFirst({ where: { id: actorId, institutionId }, select: { givenName: true } }),
+    prisma.conversation.findFirst({
+      where: { id: conversationId, institutionId },
+      select: { contactName: true, person: { select: { givenName: true } } },
+    }),
+  ]);
   // Dentro de las 24 h se presenta; fuera, no se puede escribir y se queda en la bandeja.
   if (
     before.lastInboundAt !== null &&
@@ -476,11 +518,17 @@ export async function takeConversation({
     await deliver(before, {
       institutionId,
       actorId,
-      body: `Hola, te escribe ${actor?.givenName ?? 'un asesor'} del equipo. ¿En qué te ayudo?`,
+      body: takeGreeting(chat?.person?.givenName ?? chat?.contactName ?? null, actor?.givenName),
       now,
     }).catch((err: unknown) => logNotSent(conversationId, err));
   }
   return { status: 'OPEN' };
+}
+
+/** El saludo al tomar un chat (14/12, Cristian): con el nombre de los dos y para qué está. */
+export function takeGreeting(student: string | null, tutor: string | undefined): string {
+  const first = student?.trim().split(/\s+/)[0];
+  return `Hola${first ? `, ${first}` : ''} 👋 Soy ${tutor ?? 'tu tutor'}, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato. ¿En qué te ayudo?`;
 }
 
 /** Responder: solo quien la tomó. Puede citar un mensaje y llevar botones, si el canal los admite. */
@@ -615,12 +663,14 @@ export async function sendFollowUp({
 /**
  * «Link de pago» (19/11): la próxima cuota de la persona enlazada, por Bold. `email` se lo envía
  * Bold a su correo; `chat` lo deja en WhatsApp, dentro de las 24 h. Solo quien tomó el chat.
+ * Con `components` (14/12) es el cobro rápido: un link por esos componentes siguientes.
  */
 export async function sendPaymentLink({
   institutionId,
   actorId,
   conversationId,
   delivery,
+  components,
   origin,
   now = new Date(),
 }: {
@@ -628,6 +678,8 @@ export async function sendPaymentLink({
   actorId: string;
   conversationId: string;
   delivery: 'email' | 'chat';
+  /** Cuántos componentes siguientes cobrar en un link; sin él, la próxima cuota. */
+  components?: number;
   origin: string;
   now?: Date;
 }): Promise<{ delivery: 'email' | 'chat'; amount: number }> {
@@ -647,19 +699,37 @@ export async function sendPaymentLink({
     throw new APIError(OUT_OF_WINDOW, 'CONFLICT');
   }
 
-  const link = await createStaffLink({
-    institutionId,
-    personId: conversation.person.id,
-    delivery,
-    payerEmail: conversation.person.email,
-    origin,
-    now,
-  });
+  const link =
+    components === undefined
+      ? await createStaffLink({
+          institutionId,
+          personId: conversation.person.id,
+          delivery,
+          payerEmail: conversation.person.email,
+          origin,
+          now,
+        })
+      : await quickLink({
+          institutionId,
+          actorId,
+          personId: conversation.person.id,
+          components,
+          delivery,
+          payerEmail: conversation.person.email,
+          origin,
+          now,
+        });
   if (delivery === 'chat') {
+    const what =
+      'names' in link
+        ? link.names.length === 1
+          ? `la etapa «${link.names[0]}»`
+          : `${link.names.length} etapas: ${link.names.map((n) => `«${n}»`).join(', ')}`
+        : `tu cuota ${link.position}`;
     await deliver(conversation, {
       institutionId,
       actorId,
-      body: `Este es el link para pagar tu cuota ${link.position} ($${link.amount.toLocaleString('es-CO')}). Puedes pagar con tarjeta, PSE o Nequi, y vence en 24 horas:\n${link.url}`,
+      body: `Este es el link para pagar ${what} ($${link.amount.toLocaleString('es-CO')}). Puedes pagar con tarjeta, PSE o Nequi, y vence en 24 horas:\n${link.url}`,
       now,
     });
   }
@@ -670,11 +740,230 @@ export async function sendPaymentLink({
       entity: 'conversation',
       entityId: conversationId,
       action: 'payment_link_sent',
-      after: { delivery, reference: link.reference, installmentId: link.installmentId },
+      after: {
+        delivery,
+        reference: link.reference,
+        installmentId: link.installmentId,
+        ...(components === undefined ? {} : { components }),
+      },
       occurredAt: now,
     },
   });
   return { delivery, amount: link.amount };
+}
+
+/** Los trámites abiertos de la persona y cuáles puede pedir, para la ficha del chat. */
+async function servicesOf(institutionId: string, personId: string) {
+  const [mine, can] = await Promise.all([
+    listMyServiceRequests({ institutionId, personId }),
+    serviceEligibility({ institutionId, personId }),
+  ]);
+  const open = mine.flatMap((r) =>
+    r.status === 'AWAITING_PAYMENT' || r.status === 'PAID'
+      ? [
+          {
+            id: r.id,
+            code: r.code,
+            kind: r.kind,
+            status: r.status,
+            pending: r.pending,
+            payable: r.payable,
+          },
+        ]
+      : []
+  );
+  return { open, can };
+}
+
+/** Solo quien tomó el chat, con una persona enlazada; devuelve la conversación y su persona. */
+async function mineWithPerson(institutionId: string, actorId: string, conversationId: string) {
+  const conversation = await prisma.conversation.findFirst({
+    where: { id: conversationId, institutionId },
+    select: { ...CONVERSATION_SELECT, person: { select: { id: true, email: true } } },
+  });
+  if (!conversation) throw new APIError('Not found', 'NOT_FOUND');
+  if (conversation.status !== 'OPEN' || conversation.assignedToId !== actorId) {
+    throw new APIError('Solo quien tomó el chat', 'CONFLICT');
+  }
+  if (!conversation.person) {
+    throw new APIError('Este chat no está enlazado a una persona de la plataforma', 'CONFLICT');
+  }
+  return { conversation, person: conversation.person };
+}
+
+/**
+ * Un trámite pedido desde el chat (14/12): lo crea a nombre de la persona enlazada, como si lo
+ * pidiera ella. Con uno abierto del mismo tipo, devuelve ese.
+ */
+export async function requestServiceFromChat({
+  institutionId,
+  actorId,
+  conversationId,
+  kind,
+  details,
+  now = new Date(),
+}: {
+  institutionId: string;
+  actorId: string;
+  conversationId: string;
+  kind: 'STUDY_CERTIFICATE' | 'GRADUATION';
+  details?: { documentPlace?: string; reason?: string };
+  now?: Date;
+}): Promise<{ code: string; created: boolean }> {
+  const { person } = await mineWithPerson(institutionId, actorId, conversationId);
+  const request = await createServiceRequest({
+    institutionId,
+    actorId,
+    personId: person.id,
+    kind,
+    details,
+    now,
+  });
+  return { code: request.code, created: request.created };
+}
+
+/** El link de Bold de un trámite de la persona enlazada: al chat (24 h) o a su correo. Audita. */
+export async function sendServiceLink({
+  institutionId,
+  actorId,
+  conversationId,
+  requestId,
+  delivery,
+  origin,
+  now = new Date(),
+}: {
+  institutionId: string;
+  actorId: string;
+  conversationId: string;
+  requestId: string;
+  delivery: 'email' | 'chat';
+  origin: string;
+  now?: Date;
+}): Promise<{ delivery: 'email' | 'chat'; amount: number }> {
+  const { conversation, person } = await mineWithPerson(institutionId, actorId, conversationId);
+  if (delivery === 'chat' && !inWindow(conversation.lastInboundAt, now)) {
+    throw new APIError(OUT_OF_WINDOW, 'CONFLICT');
+  }
+  const request = await createTenantClient(institutionId).serviceRequest.findFirst({
+    where: { id: requestId, personId: person.id },
+    select: { code: true, kind: true },
+  });
+  if (!request) throw new APIError('Not found', 'NOT_FOUND');
+  const link = await payServiceRequest({
+    institutionId,
+    personId: person.id,
+    requestId,
+    delivery,
+    email: person.email,
+    origin,
+    now,
+  });
+  if (delivery === 'chat') {
+    await deliver(conversation, {
+      institutionId,
+      actorId,
+      body: `Este es el link para pagar tu solicitud ${request.code} (${SERVICE_KIND_LABEL[request.kind]}, $${link.amount.toLocaleString('es-CO')}). Puedes pagar con tarjeta, PSE o Nequi, y vence en 24 horas:\n${link.url}`,
+      now,
+    });
+  }
+  await prisma.auditLog.create({
+    data: {
+      institutionId,
+      actorId,
+      entity: 'conversation',
+      entityId: conversationId,
+      action: 'payment_link_sent',
+      after: { delivery, reference: link.reference, serviceRequestId: requestId },
+      occurredAt: now,
+    },
+  });
+  return { delivery, amount: link.amount };
+}
+
+/**
+ * Enlazar el chat a la cuenta de alguien por su correo (14/12): para quien escribe desde un número
+ * que no está en su ficha. Cambia el enlace si ya lo había; audita los dos.
+ */
+export async function linkConversationByEmail({
+  institutionId,
+  actorId,
+  conversationId,
+  email,
+  now = new Date(),
+}: {
+  institutionId: string;
+  actorId: string;
+  conversationId: string;
+  email: string;
+  now?: Date;
+}): Promise<{ personCode: string; name: string }> {
+  const conversation = await prisma.conversation.findFirst({
+    where: { id: conversationId, institutionId },
+    select: { id: true, personId: true },
+  });
+  if (!conversation) throw new APIError('Not found', 'NOT_FOUND');
+  const db = createTenantClient(institutionId);
+  const person = await db.person.findFirst({
+    where: { email: email.trim().toLowerCase(), anonymizedAt: null },
+    select: { id: true, code: true, givenName: true, familyName: true },
+  });
+  if (!person) throw new APIError('No hay ninguna persona con ese correo', 'NOT_FOUND');
+  if (conversation.personId !== person.id) {
+    await prisma.conversation.update({
+      where: { id: conversationId },
+      data: { personId: person.id },
+    });
+    await prisma.auditLog.create({
+      data: {
+        institutionId,
+        actorId,
+        entity: 'conversation',
+        entityId: conversationId,
+        action: 'person_linked',
+        before: { personId: conversation.personId },
+        after: { personId: person.id, by: 'email' },
+        occurredAt: now,
+      },
+    });
+  }
+  return { personCode: person.code, name: `${person.givenName} ${person.familyName}` };
+}
+
+/** El cobro rápido de una persona: con una cuota pendiente se cobra esa, no una nueva. */
+async function quickLink({
+  institutionId,
+  actorId,
+  personId,
+  components,
+  delivery,
+  payerEmail,
+  origin,
+  now,
+}: {
+  institutionId: string;
+  actorId: string;
+  personId: string;
+  components: number;
+  delivery: 'email' | 'chat';
+  payerEmail: string | null;
+  origin: string;
+  now: Date;
+}) {
+  if (await nextChargeOf({ institutionId, personId })) {
+    throw new APIError('Esta persona ya tiene una cuota por pagar: envíale ese link', 'CONFLICT');
+  }
+  const offer = await quickChargeOfPerson({ institutionId, personId, now });
+  if (!offer) throw new APIError('Esta persona no tiene componentes por cobrar', 'CONFLICT');
+  return quickCheckout({
+    institutionId,
+    actorId,
+    enrollmentId: offer.enrollmentId,
+    count: components,
+    delivery,
+    payerEmail,
+    origin,
+    now,
+  });
 }
 
 /** La encuesta de cierre (22/11): tres botones; la respuesta la guarda `inbound.service.ts`. */

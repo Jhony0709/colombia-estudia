@@ -62,6 +62,7 @@ function Programs({ data }: { data: Loaded }) {
         title={copy.learn.certificates}
         onPress={() => router.push('/aprender/certificados')}
       />
+      <ListItem title={copy.learn.documents} onPress={() => router.push('/aprender/documentos')} />
     </Section>
   );
 }
@@ -166,6 +167,7 @@ export function ProfileScreen() {
   const name = me ? `${me.person.givenName} ${me.person.familyName}` : '';
   return (
     <BrandScreen
+      help
       onRefresh={load}
       header={
         <BrandHeader

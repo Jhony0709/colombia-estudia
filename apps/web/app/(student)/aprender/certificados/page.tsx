@@ -13,6 +13,9 @@
  *
  * Funciona con el acceso vencido: la guardia del área es por identidad, y `score.read.own`
  * sobrevive al vencimiento.
+ *
+ * Al final, los trámites con pago (14/12): pedir el certificado de estudios o el grado y seguir
+ * cada solicitud por su código (`service-requests.service.ts`).
  */
 
 import type { Metadata } from 'next';
@@ -36,7 +39,12 @@ import { Button } from '@/components/atoms/button';
 import { ProgressBar } from '@/components/atoms/progress-bar';
 import { cn } from '@/lib/utils';
 import { cop, DEFAULT_FACTS } from '@/features/messaging/facts';
-import { StudyCertificateRequest } from './study-certificate-request';
+import {
+  listMyServiceRequests,
+  SERVICE_PRICES,
+  serviceEligibility,
+} from '@/features/requests/server/service-requests.service';
+import { GraduationRequest, MyServiceRequests, StudyCertificateRequest } from './service-requests';
 
 export const metadata: Metadata = { title: 'Constancias' };
 
@@ -73,10 +81,17 @@ export default async function CertificatesPage() {
     });
   }
 
-  const certificates = await listCertificatesForStudent({
-    institutionId: ctx.institution.id,
-    personId: ctx.person.id,
-  });
+  const who = { institutionId: ctx.institution.id, personId: ctx.person.id };
+  const [certificates, procedures, eligible] = await Promise.all([
+    listCertificatesForStudent(who),
+    listMyServiceRequests(who),
+    serviceEligibility(who),
+  ]);
+  const openKinds = new Set(
+    procedures
+      .filter((p) => p.status === 'AWAITING_PAYMENT' || p.status === 'PAID')
+      .map((p) => p.kind)
+  );
   // Las de programa primero: son la meta; dentro, la más reciente antes (ya viene así).
   const ordered = [
     ...certificates.filter((c) => c.kind === 'PROGRAM'),
@@ -155,14 +170,39 @@ export default async function CertificatesPage() {
         </PageSection>
       )}
 
+      {procedures.length > 0 && (
+        <PageSection title={tc('procedures.title')} description={tc('procedures.hint')}>
+          <MyServiceRequests rows={procedures} />
+        </PageSection>
+      )}
+
       <PageSection title={tc('study.title')} description={tc('study.hint')} card>
         <p className="type-body text-text m-0">
           {tc('study.terms', {
-            price: cop(DEFAULT_FACTS.certificatePrice),
+            price: cop(SERVICE_PRICES.STUDY_CERTIFICATE),
             days: DEFAULT_FACTS.certificateBusinessDays,
           })}
         </p>
-        <StudyCertificateRequest />
+        {!eligible.STUDY_CERTIFICATE ? (
+          <p className="type-caption text-text-muted m-0">{tc('study.notYet')}</p>
+        ) : openKinds.has('STUDY_CERTIFICATE') ? (
+          <p className="type-caption text-text-muted m-0">{tc('procedures.alreadyOpen')}</p>
+        ) : (
+          <StudyCertificateRequest />
+        )}
+      </PageSection>
+
+      <PageSection title={tc('graduation.title')} description={tc('graduation.hint')} card>
+        <p className="type-body text-text m-0">
+          {tc('graduation.terms', { price: cop(SERVICE_PRICES.GRADUATION) })}
+        </p>
+        {!eligible.GRADUATION ? (
+          <p className="type-caption text-text-muted m-0">{tc('graduation.notYet')}</p>
+        ) : openKinds.has('GRADUATION') ? (
+          <p className="type-caption text-text-muted m-0">{tc('procedures.alreadyOpen')}</p>
+        ) : (
+          <GraduationRequest />
+        )}
       </PageSection>
     </Page>
   );

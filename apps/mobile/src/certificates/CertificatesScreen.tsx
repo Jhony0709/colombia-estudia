@@ -32,11 +32,37 @@ export interface Certificate {
 
 export const getCertificates = () => request<Certificate[]>('/api/learn/certificates');
 
+// `ServiceRequestView` de apps/web/features/requests/server/service-requests.service.ts.
+export interface Procedure {
+  id: string;
+  code: string;
+  kind: 'STUDY_CERTIFICATE' | 'GRADUATION';
+  status: 'AWAITING_PAYMENT' | 'PAID' | 'DELIVERED' | 'CANCELLED';
+  amount: number;
+  payable: boolean;
+  pending: number;
+  expiresAt: string | null;
+  createdAt: string;
+  cancelReason: string | null;
+}
+
+export const getProcedures = () => request<Procedure[]>('/api/learn/service-requests');
+
+const TONE = {
+  AWAITING_PAYMENT: 'warning',
+  PAID: 'info',
+  DELIVERED: 'success',
+  CANCELLED: 'neutral',
+} as const;
+const cop = (n: number) => `$${n.toLocaleString('es-CO')}`;
+
 /** Constancias (reference/03-ui/movil.md, M2): cada una se abre en su página pública. */
 export function CertificatesScreen() {
   const router = useRouter();
   const [items, setItems] = useState<Certificate[] | null>(null);
   const [failed, setFailed] = useState(false);
+  // Los trámites (15/12) solo se consultan; pedirlos y pagarlos es en la web (PRODUCT_DECISIONS 30/11).
+  const [procedures, setProcedures] = useState<Procedure[]>([]);
 
   const load = useCallback(
     () =>
@@ -55,6 +81,8 @@ export function CertificatesScreen() {
   useFocusEffect(
     useCallback(() => {
       load().catch(() => undefined);
+      // Aparte: si falla, las constancias se ven igual.
+      getProcedures().then(setProcedures, () => undefined);
     }, [load])
   );
 
@@ -102,6 +130,28 @@ export function CertificatesScreen() {
           </Stack>
         )}
       </Swap>
+      {procedures.length > 0 && (
+        <Stack gap="1">
+          <Text variant="title">{t.procedures.title}</Text>
+          <Text tone="muted">{t.procedures.hint}</Text>
+          {procedures.map((p) => (
+            <ListItem
+              key={p.id}
+              title={`${t.procedures.kind[p.kind]} · ${p.code}`}
+              description={
+                p.status === 'CANCELLED'
+                  ? t.procedures.cancelled(p.cancelReason)
+                  : p.status === 'AWAITING_PAYMENT'
+                    ? p.payable && p.expiresAt
+                      ? t.procedures.pendingBy(cop(p.pending), longDate(p.expiresAt))
+                      : t.procedures.managed(cop(p.amount))
+                    : t.procedures.requestedOn(longDate(p.createdAt))
+              }
+              trailing={<Badge tone={TONE[p.status]}>{t.procedures.status[p.status]}</Badge>}
+            />
+          ))}
+        </Stack>
+      )}
     </Screen>
   );
 }

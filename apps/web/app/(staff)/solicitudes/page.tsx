@@ -7,6 +7,7 @@
  * con la persona y el punto de entrada; «Habilitar» es el mismo clic que en la ficha. Hacerlo
  * cierra la solicitud desde donde sea; «Descartar» es lo único que se hace aquí a mano.
  * «Link de pago» (1/12) cobra el componente de un `UNLOCK`: pagado, se habilita solo.
+ * «Trámites» (14/12): certificados de estudios y grados con código, en su propia sección.
  */
 
 import type { Metadata } from 'next';
@@ -36,6 +37,11 @@ import { EntityLink } from '@/components/molecules/entity-link';
 import { staffLinks } from '@/lib/nav/staff-links';
 import { EnrollSheet } from '../cohortes/[cohortId]/enrollment-actions';
 import {
+  countOpenServiceRequests,
+  listServiceRequests,
+} from '@/features/requests/server/service-requests.service';
+import { ServiceRequestsSection } from './service-requests-section';
+import {
   DismissAction,
   GrantAttemptAction,
   PaymentLinkAction,
@@ -53,17 +59,69 @@ export default async function RequestsPage({
   const ctx = await getRequestContext();
   const institutionId = ctx.institution.id;
   const { seccion } = await searchParams;
-  const closed = seccion === 'cerradas';
+  const procedures = seccion === 'tramites' || seccion === 'tramites-cerrados';
+  const closed = seccion === 'cerradas' || seccion === 'tramites-cerrados';
   const now = new Date();
 
-  const [rows, pending, t, format] = await Promise.all([
-    listRequests({ institutionId, status: closed ? 'CLOSED' : 'PENDING', now }),
+  const [rows, pending, toDeliver, t, format] = await Promise.all([
+    procedures
+      ? Promise.resolve([])
+      : listRequests({ institutionId, status: closed ? 'CLOSED' : 'PENDING', now }),
     countPendingRequests(institutionId),
+    countOpenServiceRequests(institutionId),
     getTranslations('requests'),
     getFormatter(),
   ]);
   const tCrumbs = await getTranslations('crumbs');
   const links = staffLinks(ctx.capabilities);
+  const header = (
+    <>
+      <PageHeader
+        back={
+          <Breadcrumbs
+            link={Link}
+            label={tCrumbs('label')}
+            items={[{ label: t('home'), href: '/inicio' }, { label: t('title') }]}
+          />
+        }
+        overline={t('overline')}
+        title={t('title')}
+        description={t('description')}
+        descriptionFromSm
+      />
+      <SectionNav
+        label={t('tabs.label')}
+        items={[
+          { href: '/solicitudes', label: t('tabs.open'), count: pending },
+          { href: '/solicitudes?seccion=cerradas' as Route, label: t('tabs.closed') },
+          {
+            href: '/solicitudes?seccion=tramites' as Route,
+            label: t('tabs.procedures'),
+            count: toDeliver,
+          },
+          {
+            href: '/solicitudes?seccion=tramites-cerrados' as Route,
+            label: t('tabs.proceduresClosed'),
+          },
+        ]}
+      />
+    </>
+  );
+
+  if (procedures) {
+    return (
+      <Page wide>
+        {header}
+        <ServiceRequestsSection
+          rows={await listServiceRequests({ institutionId, open: !closed })}
+          closed={closed}
+          personHref={links.person}
+          canCharge={(ctx.capabilities.get('billing.manage')?.length ?? 0) > 0}
+          now={now}
+        />
+      </Page>
+    );
+  }
   // Lo que costaría cobrar cada componente pedido (1/12), solo a quien puede cobrar.
   const canCharge = !closed && (ctx.capabilities.get('billing.manage')?.length ?? 0) > 0;
   const offers = new Map(
@@ -307,26 +365,7 @@ export default async function RequestsPage({
 
   return (
     <Page wide>
-      <PageHeader
-        back={
-          <Breadcrumbs
-            link={Link}
-            label={tCrumbs('label')}
-            items={[{ label: t('home'), href: '/inicio' }, { label: t('title') }]}
-          />
-        }
-        overline={t('overline')}
-        title={t('title')}
-        description={t('description')}
-        descriptionFromSm
-      />
-      <SectionNav
-        label={t('tabs.label')}
-        items={[
-          { href: '/solicitudes', label: t('tabs.open'), count: pending },
-          { href: '/solicitudes?seccion=cerradas' as Route, label: t('tabs.closed') },
-        ]}
-      />
+      {header}
       {rows.length === 0 ? (
         empty
       ) : (

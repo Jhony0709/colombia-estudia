@@ -208,7 +208,7 @@ export async function runAgentReminders(now: Date = new Date()): Promise<AgentRe
       type: waiting ? 'conversation_waiting' : 'conversation_message',
       title: waiting ? 'Chat sin tomar' : `${who} sigue esperando respuesta`,
       body: waiting
-        ? `${who} lleva ${minutes} min esperando asesor por WhatsApp.`
+        ? `${who} lleva ${minutes} min esperando tutor por WhatsApp.`
         : `Su último mensaje lleva ${minutes} min sin respuesta.`,
       href: `/mensajes/${row.id}`,
       dedupeKey: `conversation_reminder:${row.id}:${since.getTime()}:${stage}`,

@@ -56,7 +56,8 @@ export async function resolveRenderAssets({
 
   const db = createTenantClient(institutionId);
   const rows = await db.mediaAsset.findMany({
-    where: { id: { in: assetIds }, status: 'READY', archivedAt: null },
+    // El documento de una persona (14/12) nunca se pinta en un tema.
+    where: { id: { in: assetIds }, status: 'READY', archivedAt: null, document: null },
     select: {
       id: true,
       kind: true,

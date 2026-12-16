@@ -1,7 +1,7 @@
 /** @jest-environment node */
 /**
  * Lo que llega por WhatsApp (5/11): todo queda en la conversación; el bot saluda o responde, y
- * «Hablar con un asesor» la deja esperando y avisa a quienes atienden. SSOT:
+ * «Hablar con un tutor» la deja esperando y avisa a quienes atienden. SSOT:
  * features/messaging/server/inbound.service.ts.
  */
 
@@ -74,6 +74,12 @@ jest.mock('@/features/messaging/server/chat-media.service', () => ({
 }));
 jest.mock('@/features/messaging/server/chat-account.service', () => ({
   createAccountFromChat: (...args: unknown[]) => mockCreateAccount(...args),
+}));
+const mockCreateService = jest.fn();
+const mockPayService = jest.fn();
+jest.mock('@/features/requests/server/service-requests.service', () => ({
+  createServiceRequest: (...args: unknown[]) => mockCreateService(...args),
+  payServiceRequest: (...args: unknown[]) => mockPayService(...args),
 }));
 jest.mock('@/features/requests/server/requests.service', () => ({
   whatsappIdOf: (phone: string | null) => (phone ? `57${phone.replace(/\D/g, '')}` : null),
@@ -247,7 +253,7 @@ describe('handleWhatsAppMessage', () => {
       );
     });
 
-    it('confirmar el resumen la deja esperando asesor y avisa con lo que pidió', async () => {
+    it('confirmar el resumen la deja esperando tutor y avisa con lo que pidió', async () => {
       const data = {
         fullName: 'Laura',
         phone: '+57300',
@@ -263,7 +269,6 @@ describe('handleWhatsAppMessage', () => {
           intake: data,
           intakeStep: null,
           status: 'WAITING',
-          waitingReminders: 0,
         }),
       });
       expect(mockNotifyMany).toHaveBeenCalledWith(
@@ -309,6 +314,71 @@ describe('handleWhatsAppMessage', () => {
     );
   });
 
+  describe('el certificado pedido por el bot (14/12)', () => {
+    const data = { _consentAt: AT.toISOString(), documentPlace: 'Cali', reason: 'Trabajo' };
+    const request = (over: Record<string, unknown> = {}) => ({
+      id: 'sr1',
+      code: 'SOL-0007',
+      status: 'AWAITING_PAYMENT',
+      payable: true,
+      pending: 11_000,
+      ...over,
+    });
+    beforeEach(() => {
+      prisma.conversation.update.mockResolvedValue({
+        ...conversation('BOT'),
+        personId: 'per-1',
+        intakeKind: 'CERTIFICATE',
+        intakeStep: 3,
+        intake: data,
+      });
+    });
+
+    it('crea el trámite y deja su link en el chat, sin pasar a la fila', async () => {
+      mockCreateService.mockResolvedValue(request());
+      mockPayService.mockResolvedValue({
+        url: 'https://checkout.bold.co/LNK_C',
+        reference: 'ce-c',
+        amount: 11_000,
+      });
+      expect(await handleWhatsAppMessage(message({ choiceId: 'intake_yes' }))).toBe('answered');
+      expect(mockCreateService).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'per-1',
+          personId: 'per-1',
+          kind: 'STUDY_CERTIFICATE',
+          details: { documentPlace: 'Cali', reason: 'Trabajo' },
+        })
+      );
+      expect(mockPayService).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId: 'sr1', delivery: 'chat', personId: 'per-1' })
+      );
+      const text = mockSendText.mock.calls.at(-1)?.[1] as string;
+      expect(text).toContain('*SOL-0007*');
+      expect(text).toContain('https://checkout.bold.co/LNK_C');
+      expect(prisma.conversation.update).not.toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'WAITING' }) })
+      );
+      expect(mockNotifyMany).not.toHaveBeenCalled();
+    });
+
+    it('sin pago en línea dice su código y pasa a un tutor', async () => {
+      mockCreateService.mockResolvedValue(request({ payable: false, pending: 0 }));
+      expect(await handleWhatsAppMessage(message({ choiceId: 'intake_yes' }))).toBe('waiting');
+      expect(mockPayService).not.toHaveBeenCalled();
+      expect(mockSendText.mock.calls.at(-1)?.[1]).toContain('Un tutor te escribe para el pago');
+      expect(mockNotifyMany).toHaveBeenCalled();
+    });
+
+    it('si no se puede crear, sigue el camino de siempre: a la fila', async () => {
+      mockCreateService.mockRejectedValue(new Error('CONFLICT'));
+      expect(await handleWhatsAppMessage(message({ choiceId: 'intake_yes' }))).toBe('waiting');
+      expect(prisma.conversation.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'WAITING' }) })
+      );
+    });
+  });
+
   describe('crear la cuenta por el chat (22/11)', () => {
     const data = {
       adult: 'Sí, 18 o más',
@@ -341,7 +411,7 @@ describe('handleWhatsAppMessage', () => {
       expect(mockNotifyMany).not.toHaveBeenCalled();
     });
 
-    it('si el correo ya tiene ficha sin cuenta, pasa a un asesor', async () => {
+    it('si el correo ya tiene ficha sin cuenta, pasa a un tutor', async () => {
       mockCreateAccount.mockResolvedValue({ status: 'has_profile' });
       expect(await handleWhatsAppMessage(message({ choiceId: 'intake_yes' }))).toBe('waiting');
       expect(mockNotifyMany).toHaveBeenCalledWith(
@@ -352,7 +422,7 @@ describe('handleWhatsAppMessage', () => {
     });
   });
 
-  it('«Hablar con un asesor» la deja esperando y avisa a quienes atienden', async () => {
+  it('«Hablar con un tutor» la deja esperando y avisa a quienes atienden', async () => {
     process.env.WHATSAPP_TEMPLATE_NEW_CHAT = 'nuevo_chat';
 
     expect(await handleWhatsAppMessage(message({ choiceId: 'asesor' }))).toBe('waiting');
@@ -362,7 +432,6 @@ describe('handleWhatsAppMessage', () => {
       data: {
         status: 'WAITING',
         waitingSince: AT,
-        waitingReminders: 0,
         assignedToId: null,
         assignedAt: null,
       },
@@ -381,7 +450,7 @@ describe('handleWhatsAppMessage', () => {
     );
   });
 
-  it('esperando asesor, lo que escribe se guarda y nadie contesta', async () => {
+  it('esperando tutor, lo que escribe se guarda y nadie contesta', async () => {
     prisma.conversation.update.mockResolvedValueOnce(conversation('WAITING'));
     expect(await handleWhatsAppMessage(message())).toBe('stored');
     expect(mockSendText).not.toHaveBeenCalled();
@@ -401,7 +470,7 @@ describe('handleWhatsAppMessage', () => {
     });
   });
 
-  it('esperando asesor no avisa al momento: lo hacen los recordatorios', async () => {
+  it('esperando tutor no avisa al momento: lo hacen los recordatorios', async () => {
     prisma.conversation.update.mockResolvedValueOnce(conversation('WAITING'));
     await handleWhatsAppMessage(message());
     expect(mockAlertAgent).not.toHaveBeenCalled();
@@ -600,7 +669,7 @@ describe('handleWhatsAppMessage', () => {
       );
     });
 
-    it('esperando asesor sigue igual: se guarda y nadie contesta', async () => {
+    it('esperando tutor sigue igual: se guarda y nadie contesta', async () => {
       prisma.conversation.update.mockResolvedValueOnce(conversation('WAITING'));
       expect(await handleWhatsAppMessage(message())).toBe('stored');
       expect(mockSendText).not.toHaveBeenCalled();

@@ -1,6 +1,7 @@
 import { ApiError, endSession, request, startSession } from './api';
 import { forgetPush } from './push/push';
 import { homeOf } from './roles';
+import { forgetSupport } from './support';
 import type { Tokens } from './tokens';
 
 /** Lo que la app lee de `GET /api/me` (apps/web/app/api/me/route.ts:20-37). */
@@ -82,6 +83,7 @@ export async function signOut(): Promise<void> {
   } catch {
     // Sin red o ya vencida: lo que importa es que el teléfono la olvide.
   } finally {
+    forgetSupport();
     await endSession();
   }
 }

@@ -23,11 +23,13 @@ import { WebLink } from '../ui/WebLink';
 import {
   closeConversation,
   getConversation,
+  getQuickReplies,
   nameOf,
   replyToConversation,
   takeConversation,
   type ChatMessage,
   type Conversation,
+  type QuickReplies,
 } from './api';
 import { ChatBar, Composer, MoreButton } from './Composer';
 import { MediaMessage } from './MediaMessage';
@@ -78,6 +80,11 @@ export function Thread({ id }: { id: string }) {
   const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [draft, setDraftState] = useState(() => drafts.get(id) ?? '');
+  // Las respuestas rápidas (15/12): una vez por chat abierto; si fallan, el chat sigue igual.
+  const [quick, setQuick] = useState<QuickReplies | null>(null);
+  useEffect(() => {
+    getQuickReplies().then(setQuick, () => undefined);
+  }, []);
   const [pending, setPending] = useState<Pending[]>([]);
   const [more, setMore] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -267,7 +274,13 @@ export function Thread({ id }: { id: string }) {
           {problem && <Message tone="danger">{problem}</Message>}
         </ScrollView>
         {chat && mine && chat.canReply && (
-          <Composer value={draft} onChange={setDraft} onSend={sendDraft} onMore={openMore} />
+          <Composer
+            value={draft}
+            onChange={setDraft}
+            onSend={sendDraft}
+            onMore={openMore}
+            quick={quick}
+          />
         )}
         {chat && mine && !chat.canReply && (
           <ChatBar>

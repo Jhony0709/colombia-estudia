@@ -32,6 +32,7 @@ import {
   Award,
   BarChart3,
   ChevronDown,
+  FileText,
   Library,
   LogOut,
   Mail,
@@ -70,6 +71,7 @@ import { cn } from '@/lib/utils';
 const PERSONAL_ICONS: Record<string, IconComponent> = {
   '/aprender/resultados': BarChart3,
   '/aprender/certificados': Award,
+  '/aprender/documentos': FileText,
   '/aprender/mi-cuenta': Wallet,
   '/aprender/biblioteca': Library,
   '/familia': Users,
@@ -108,7 +110,7 @@ export function StudentTopNav({
   notificationsHref?: string;
   /** `desktop`: los destinos solo desde `lg`; por debajo los pone la barra de pestañas. */
   primaryNav?: 'always' | 'desktop';
-  /** Escribir a un asesor desde cualquier página (7/12): WhatsApp si hay teléfono, correo si no. */
+  /** Escribir a un tutor desde cualquier página (7/12): WhatsApp si hay teléfono, correo si no. */
   advisor?: { href: string; external: boolean } | null;
 }) {
   const currentPath = usePathname() as string | null;
@@ -157,10 +159,10 @@ export function StudentTopNav({
               {...(advisor.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               aria-label={
                 advisor.external
-                  ? 'Escribir a un asesor por WhatsApp (se abre en una pestaña nueva)'
-                  : 'Escribir a un asesor por correo'
+                  ? 'Escribir a un tutor por WhatsApp (se abre en una pestaña nueva)'
+                  : 'Escribir a un tutor por correo'
               }
-              // Desde `lg`: por debajo va en la barra de abajo, y aquí partía la barra en dos filas.
+              // Desde `lg`: por debajo la ayuda es el botón flotante del layout (15/12), y aquí partía la barra en dos filas.
               className="text-text hover:bg-surface-sunken rounded-control min-h-touch type-label hidden items-center gap-1.5 px-2 lg:inline-flex"
             >
               {advisor.external ? (
@@ -168,7 +170,7 @@ export function StudentTopNav({
               ) : (
                 <Mail aria-hidden className="size-5 shrink-0" />
               )}
-              Asesor
+              Tutor
             </a>
           )}
           <NotificationMenu href={notificationsHref} unread={unreadNotifications} />

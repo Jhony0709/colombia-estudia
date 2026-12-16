@@ -1,9 +1,10 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { plus, send } from '@fluxus-ui/icons';
-import { Button, textStyle, useTheme } from '@fluxus-ui/native';
+import { Button, Text, textStyle, useTheme } from '@fluxus-ui/native';
 import { Icon } from '@fluxus-ui/native/icon';
 import { copy } from '../copy';
+import type { QuickReplies } from './api';
 
 const t = copy.chat;
 const MAX_LINES = 6;
@@ -52,17 +53,52 @@ export function MoreButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+interface Pick {
+  key: string;
+  shortcut: string;
+  label: string;
+  text: string;
+}
+
+/** Las del equipo primero; las sugeridas, con su tema como atajo (como en la web). */
+export function picksOf(quick: QuickReplies | null): Pick[] {
+  if (!quick) return [];
+  return [
+    ...quick.team.map((r) => ({
+      key: `team:${r.id}`,
+      shortcut: r.shortcut,
+      label: r.title,
+      text: r.body,
+    })),
+    ...quick.suggested.map((r) => ({
+      key: `bot:${r.id}`,
+      shortcut: r.id.replace(/_/g, '-'),
+      label: t.quick.items[r.id] ?? r.id,
+      text: r.text,
+    })),
+  ];
+}
+
+/** «/» al empezar abre la lista y lo que sigue la filtra (15/12, como `ReplyForm` de la web). */
+export function matchesFor(value: string, picks: Pick[]): Pick[] {
+  const query = /^\/([^\s/]*)$/.exec(value)?.[1]?.toLowerCase();
+  if (query === undefined) return [];
+  return picks.filter((p) => p.shortcut.startsWith(query) || p.label.toLowerCase().includes(query));
+}
+
 /** Escribir y enviar, como en WhatsApp: el campo crece hasta seis líneas y enviar se apaga si está vacío. */
 export function Composer({
   value,
   onChange,
   onSend,
   onMore,
+  quick = null,
 }: {
   value: string;
   onChange: (text: string) => void;
   onSend: () => void;
   onMore: () => void;
+  quick?: QuickReplies | null;
 }) {
   const theme = useTheme();
   const s = theme.size;
@@ -75,42 +111,77 @@ export function Composer({
     onSend();
     field.current?.clear();
   };
+  const matches = matchesFor(value, picksOf(quick));
   return (
-    <ChatBar>
-      <MoreButton onPress={onMore} />
-      <TextInput
-        ref={field}
-        aria-label={copy.reply}
-        placeholder={t.placeholder}
-        placeholderTextColor={theme.color['text.muted']}
-        value={value}
-        onChangeText={onChange}
-        multiline
-        textAlignVertical="center"
-        style={[
-          text,
-          {
-            flex: 1,
-            minHeight: s['target.min'],
-            maxHeight: MAX_LINES * line + 2 * s['space.2'],
-            paddingHorizontal: s['space.4'],
-            paddingVertical: s['space.2'],
-            borderRadius: s['target.min'] / 2,
-            borderWidth: 1,
-            borderColor: theme.color['border.default'],
-            backgroundColor: theme.color['input.bg'],
-          },
-        ]}
-      />
-      <Button
-        variant="primary"
-        aria-label={copy.send}
-        disabled={empty}
-        onPress={submit}
-        style={round(theme)}
-      >
-        <Icon icon={send} />
-      </Button>
-    </ChatBar>
+    <View>
+      {matches.length > 0 && (
+        <View
+          accessibilityLabel={t.quick.label}
+          style={{
+            maxHeight: 240,
+            borderTopWidth: 1,
+            borderTopColor: theme.color['border.default'],
+            backgroundColor: theme.color['surface.raised'],
+          }}
+        >
+          {matches.slice(0, 6).map((pick) => (
+            <Pressable
+              key={pick.key}
+              role="button"
+              aria-label={t.quick.pick(pick.shortcut, pick.label)}
+              onPress={() => onChange(pick.text)}
+              style={({ pressed }) => ({
+                minHeight: s['target.min'],
+                justifyContent: 'center',
+                paddingHorizontal: s['space.4'],
+                paddingVertical: s['space.2'],
+                backgroundColor: pressed ? theme.color['surface.sunken'] : undefined,
+              })}
+            >
+              <Text weight="medium">{`/${pick.shortcut} · ${pick.label}`}</Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {pick.text}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <ChatBar>
+        <MoreButton onPress={onMore} />
+        <TextInput
+          ref={field}
+          aria-label={copy.reply}
+          placeholder={t.placeholder}
+          placeholderTextColor={theme.color['text.muted']}
+          value={value}
+          onChangeText={onChange}
+          multiline
+          textAlignVertical="center"
+          style={[
+            text,
+            {
+              flex: 1,
+              minHeight: s['target.min'],
+              maxHeight: MAX_LINES * line + 2 * s['space.2'],
+              paddingHorizontal: s['space.4'],
+              paddingVertical: s['space.2'],
+              borderRadius: s['target.min'] / 2,
+              borderWidth: 1,
+              borderColor: theme.color['border.default'],
+              backgroundColor: theme.color['input.bg'],
+            },
+          ]}
+        />
+        <Button
+          variant="primary"
+          aria-label={copy.send}
+          disabled={empty}
+          onPress={submit}
+          style={round(theme)}
+        >
+          <Icon icon={send} />
+        </Button>
+      </ChatBar>
+    </View>
   );
 }

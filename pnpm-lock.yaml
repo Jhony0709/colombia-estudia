@@ -57,8 +57,8 @@ importers:
         specifier: 0.5.0
         version: 0.5.0(react@19.3.0)
       '@fluxus-ui/native':
-        specifier: 0.4.0
-        version: 0.4.0(2xfk6f55tmthvxourpmcyel66i)
+        specifier: 0.5.0
+        version: 0.5.0(2xfk6f55tmthvxourpmcyel66i)
       '@sentry/react-native':
         specifier: ~8.28.1
         version: 8.28.1(@babel/core@7.29.7)(@expo/config-types@58.0.3)(@expo/config@58.0.13(typescript@5.9.3))(@expo/env@2.6.0)(dotenv@17.4.2)(expo-router@58.0.33)(expo-updates@58.0.23(expo-dev-client@58.0.22(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0)))(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(expo@58.1.0)(metro-config@0.87.3)(metro-resolver@0.87.3)(metro@0.87.3)(open@8.4.2)(promise@8.3.0)(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(rollup@4.63.3)(webpack@5.111.0(@swc/core@1.16.2)(esbuild@0.28.2))
@@ -208,8 +208,8 @@ importers:
         specifier: 0.14.1
         version: 0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@fluxus-ui/ui':
-        specifier: 0.26.0
-        version: 0.26.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 0.27.0
+        version: 0.27.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@prisma/client':
         specifier: 5.22.0
         version: 5.22.0(prisma@5.22.0)
@@ -2591,10 +2591,10 @@ packages:
       react:
         optional: true
 
-  '@fluxus-ui/native@0.4.0':
+  '@fluxus-ui/native@0.5.0':
     resolution:
       {
-        integrity: sha512-bdmwCcYixT5fTP7J5/IwtQTugEwbE9DCWPdOdNevGuhZXDLJSFCJZN2NlyEFZ8PH5C8uAjDWfyEbOp7pc/pTNg==,
+        integrity: sha512-qNjNBxro/71NW2Af/3KPOhTfJxHawhDOeP3efb7uQexOgmK22N0zTpGoAYczy07N7s0a4sbVAST90wxMSU/oLw==,
       }
     peerDependencies:
       '@fluxus-ui/icons': '>=0.4.0'
@@ -2631,10 +2631,10 @@ packages:
       react: '>=18'
       react-dom: '>=18'
 
-  '@fluxus-ui/ui@0.26.0':
+  '@fluxus-ui/ui@0.27.0':
     resolution:
       {
-        integrity: sha512-K3Lj+lulrhUsIrDMZmDcxKagsOTIL6/LUsDbIY9sTmkfqEvwbXy3fTdPg5teob/C2XeLuMK4CuKPAebQ/lcVMg==,
+        integrity: sha512-QfFh34GTXLCzVxOMpuREtESD+TkQwxXXot/teKwaBj7fEPSrPz7JVwwPBoSAxoRw6zCI26gyAneve+Z50eE16w==,
       }
     hasBin: true
     peerDependencies:
@@ -17905,7 +17905,7 @@ snapshots:
     optionalDependencies:
       react: 18.3.1
 
-  '@fluxus-ui/native@0.4.0(2xfk6f55tmthvxourpmcyel66i)':
+  '@fluxus-ui/native@0.5.0(2xfk6f55tmthvxourpmcyel66i)':
     dependencies:
       react: 19.3.0
       react-native: 0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.0)
@@ -17925,7 +17925,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@fluxus-ui/ui@0.26.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@fluxus-ui/ui@0.27.0(@fluxus-ui/core@0.14.6)(@fluxus-ui/icons@0.7.0(react@18.3.1))(@fluxus-ui/react@0.14.1(@fluxus-ui/core@0.14.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
       '@fluxus-ui/core': 0.14.6
       '@fluxus-ui/icons': 0.7.0(react@18.3.1)

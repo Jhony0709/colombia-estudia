@@ -30,8 +30,10 @@ import {
   CalendarDays,
   ChartColumn,
   ClipboardCheck,
+  FileText,
   FolderOpen,
   GraduationCap,
+  HeartHandshake,
   Home,
   Inbox,
   Layers,
@@ -98,6 +100,7 @@ const ICONS: Record<string, IconComponent> = {
   '/cohortes': GraduationCap,
   '/solicitudes': Inbox,
   '/mensajes': MessageCircle,
+  '/seguimiento': HeartHandshake,
   '/contenido/temas': BookOpen,
   '/contenido/examenes': ClipboardCheck,
   '/contenido/programas': Layers,
@@ -112,6 +115,7 @@ const ICONS: Record<string, IconComponent> = {
   '/aprender/biblioteca': FolderOpen,
   '/aprender/resultados': ChartColumn,
   '/aprender/certificados': Award,
+  '/aprender/documentos': FileText,
   '/aprender/mi-cuenta': Wallet,
 };
 

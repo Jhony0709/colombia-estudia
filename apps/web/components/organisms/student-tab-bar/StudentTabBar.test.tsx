@@ -11,22 +11,10 @@ const items = [
 ];
 
 describe('StudentTabBar', () => {
-  it('en el teléfono, el asesor es una pestaña más que abre WhatsApp aparte', () => {
-    render(
-      <StudentTabBar
-        items={items}
-        advisor={{ href: 'https://wa.me/573001112233?text=hola', external: true }}
-      />
-    );
-
-    const link = screen.getByRole('link', { name: /^Asesor por WhatsApp/ });
-    expect(link).toHaveAttribute('href', 'https://wa.me/573001112233?text=hola');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(screen.getByRole('link', { name: 'Inicio' })).toBeInTheDocument();
-  });
-
-  it('sin contacto, solo los destinos', () => {
+  // 15/12: el tutor ya no es una pestaña; la ayuda es el botón flotante del layout.
+  it('solo los destinos, sin pestaña del tutor', () => {
     render(<StudentTabBar items={items} />);
-    expect(screen.queryByRole('link', { name: /Asesor/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Inicio', 'Mi ruta']);
+    expect(screen.queryByRole('link', { name: /Tutor/ })).not.toBeInTheDocument();
   });
 });

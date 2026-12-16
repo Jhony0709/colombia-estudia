@@ -263,7 +263,8 @@ export interface PersonCharge {
 
 /**
  * La próxima cuota que paga esa persona (la suya o la de quien tiene a cargo), para cobrarla
- * desde una conversación. Los planes que paga un aliado no cuentan.
+ * desde una conversación. Los planes que paga un aliado no cuentan, ni la cuota de un trámite
+ * (14/12): esa se cobra desde el trámite.
  */
 export async function nextChargeOf({
   institutionId,
@@ -276,6 +277,7 @@ export async function nextChargeOf({
   const rows = await db.installment.findMany({
     where: {
       status: { in: ['OPEN', 'PARTIALLY_PAID'] },
+      serviceRequest: null,
       paymentPlan: {
         partnerId: null,
         OR: [{ payerPersonId: personId }, { enrollment: { studentId: personId } }],

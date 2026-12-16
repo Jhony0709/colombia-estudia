@@ -226,12 +226,12 @@ export default async function EnrollmentBillingPage({
                   numeric: true,
                   cell: (i) => cop(i.paid),
                 },
-                ...(account.installments.some((i) => i.unlocks.length > 0)
+                ...(account.installments.some((i) => i.unlocks.length > 0 || i.service)
                   ? [
                       {
                         key: 'unlocks',
                         header: t('installment.unlocks'),
-                        cell: (i: Installment) => i.unlocks.join(', ') || '—',
+                        cell: (i: Installment) => i.service ?? (i.unlocks.join(', ') || '—'),
                       },
                     ]
                   : []),

@@ -5,7 +5,7 @@ export type Home = '/mensajes' | '/entregas' | '/aprender';
 
 const has = (me: Me, ...roles: string[]) => me.roles.some((role) => roles.includes(role));
 
-/** Chat y solicitudes: los asesores. */
+/** Chat y solicitudes: los tutores. */
 export const canMessage = (me: Me) => has(me, 'ADMIN', 'OPERATIONS');
 
 /** Revisar entregas: quien califica (`assessment.grade`, 29/11). */

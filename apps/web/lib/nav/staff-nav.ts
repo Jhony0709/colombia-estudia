@@ -68,6 +68,13 @@ const NAV: readonly NavDefinition[] = [
   { href: '/solicitudes', label: 'Solicitudes', capability: 'cohort.manage', section: 'operacion' },
   // Los chats de WhatsApp (5/11): lo que el bot no resuelve y espera a un asesor.
   { href: '/mensajes', label: 'Mensajes', capability: 'cohort.manage', section: 'operacion' },
+  // Quien lleva 3 días o más sin estudiar (14/12): una tarjeta y a quién escribirle.
+  {
+    href: '/seguimiento',
+    label: 'Seguimiento',
+    capability: 'cohort.manage',
+    section: 'operacion',
+  },
   { href: '/cohortes', label: 'Cohortes', capability: 'cohort.manage', section: 'operacion' },
   { href: '/personas', label: 'Personas', capability: 'people.manage', section: 'operacion' },
   { href: '/cartera', label: 'Cartera', capability: 'billing.manage', section: 'operacion' },

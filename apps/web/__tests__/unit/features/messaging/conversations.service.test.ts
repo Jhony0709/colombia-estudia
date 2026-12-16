@@ -29,6 +29,7 @@ const tenantTx = {
 };
 const tenantDb = {
   ...tenantTx,
+  serviceRequest: { findFirst: jest.fn() },
   $transaction: jest.fn(async (fn: (tx: typeof tenantTx) => unknown) => fn(tenantTx)),
 };
 
@@ -40,9 +41,28 @@ jest.mock('@/lib/db/tenant', () => ({
   createTenantClient: () => tenantDb,
 }));
 const mockStaffLink = jest.fn();
+const mockNextCharge = jest.fn();
 jest.mock('@/features/billing/server/account.service', () => ({
   createStaffLink: (...args: unknown[]) => mockStaffLink(...args),
-  nextChargeOf: jest.fn(),
+  nextChargeOf: (...args: unknown[]) => mockNextCharge(...args),
+}));
+const mockMyServices = jest.fn(async () => [] as unknown[]);
+const mockEligibility = jest.fn(async () => ({ STUDY_CERTIFICATE: false, GRADUATION: false }));
+const mockCreateService = jest.fn();
+const mockPayService = jest.fn();
+jest.mock('@/features/requests/server/service-requests.service', () => ({
+  listMyServiceRequests: (...a: unknown[]) => mockMyServices(...(a as [])),
+  serviceEligibility: (...a: unknown[]) => mockEligibility(...(a as [])),
+  createServiceRequest: (...a: unknown[]) => mockCreateService(...a),
+  payServiceRequest: (...a: unknown[]) => mockPayService(...a),
+}));
+const mockBold = jest.fn(() => false);
+jest.mock('@/lib/billing/bold', () => ({ isBoldConfigured: () => mockBold() }));
+const mockQuickOffer = jest.fn();
+const mockQuickCheckout = jest.fn();
+jest.mock('@/features/billing/server/component-charge.service', () => ({
+  quickChargeOfPerson: (...args: unknown[]) => mockQuickOffer(...args),
+  quickCheckout: (...args: unknown[]) => mockQuickCheckout(...args),
 }));
 jest.mock('@/lib/whatsapp/cloud-api', () => ({
   SERVICE_WINDOW_MS: 24 * 60 * 60 * 1000,
@@ -56,6 +76,9 @@ import {
   conversationsPulse,
   getConversation,
   createPersonFromIntake,
+  linkConversationByEmail,
+  requestServiceFromChat,
+  sendServiceLink,
   conversationsOfPerson,
   latestChatByPerson,
   listConversations,
@@ -63,6 +86,7 @@ import {
   sendFollowUp,
   sendPaymentLink,
   takeConversation,
+  takeGreeting,
 } from '@/features/messaging/server/conversations.service';
 
 const NOW = new Date('2026-11-05T15:00:00.000Z');
@@ -85,6 +109,18 @@ beforeEach(() => {
   prisma.institution.findUnique.mockResolvedValue({ whatsappPhoneNumberId: 'pn-1' });
   prisma.person.findFirst.mockResolvedValue({ givenName: 'Ana' });
   mockSendText.mockResolvedValue({ sent: true, id: 'wamid.out' });
+});
+
+describe('takeGreeting', () => {
+  it('saluda con el primer nombre y el del tutor', () => {
+    expect(takeGreeting('Ana María', 'Kris')).toBe(
+      'Hola, Ana 👋 Soy Kris, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato. ¿En qué te ayudo?'
+    );
+  });
+
+  it('sin nombres no deja huecos', () => {
+    expect(takeGreeting(null, undefined)).toMatch(/^Hola 👋 Soy tu tutor, de ALBA\./);
+  });
 });
 
 describe('takeConversation', () => {
@@ -339,6 +375,61 @@ describe('sendPaymentLink', () => {
     await expect(send('chat')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(mockStaffLink).not.toHaveBeenCalled();
   });
+
+  describe('cobro rápido', () => {
+    const quick = (delivery: 'email' | 'chat', components = 2) =>
+      sendPaymentLink({ ...BASE, delivery, components, origin: 'https://alba.test' });
+
+    beforeEach(() => {
+      prisma.conversation.findFirst.mockResolvedValue(mine());
+      mockNextCharge.mockResolvedValue(null);
+      mockQuickOffer.mockResolvedValue({ enrollmentId: 'e1', stages: [] });
+      mockQuickCheckout.mockResolvedValue({
+        installmentId: 'i9',
+        position: 1,
+        amount: 190_000,
+        names: ['Uno', 'Dos'],
+        url: 'https://checkout.bold.co/LNK_Q',
+        reference: 'ce-i9-abc',
+      });
+    });
+
+    it('cobra esos componentes en un link, lo deja en el chat nombrando las etapas y lo audita', async () => {
+      await expect(quick('chat')).resolves.toEqual({ delivery: 'chat', amount: 190_000 });
+      expect(mockStaffLink).not.toHaveBeenCalled();
+      expect(mockQuickCheckout).toHaveBeenCalledWith(
+        expect.objectContaining({
+          actorId: 'staff-1',
+          enrollmentId: 'e1',
+          count: 2,
+          delivery: 'chat',
+          payerEmail: 'a@b.co',
+        })
+      );
+      const body = mockSendText.mock.calls[0][1];
+      expect(body).toContain('2 etapas: «Uno», «Dos»');
+      expect(body).toContain('$190.000');
+      expect(body).toContain('https://checkout.bold.co/LNK_Q');
+      expect(prisma.auditLog.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          action: 'payment_link_sent',
+          after: { delivery: 'chat', reference: 'ce-i9-abc', installmentId: 'i9', components: 2 },
+        }),
+      });
+    });
+
+    it('con una cuota pendiente no crea otra: CONFLICT', async () => {
+      mockNextCharge.mockResolvedValue({ installmentId: 'i2', position: 2, amount: 1, dueOn: 'x' });
+      await expect(quick('chat')).rejects.toMatchObject({ code: 'CONFLICT' });
+      expect(mockQuickCheckout).not.toHaveBeenCalled();
+    });
+
+    it('sin nada que cobrar así: CONFLICT', async () => {
+      mockQuickOffer.mockResolvedValue(null);
+      await expect(quick('email')).rejects.toMatchObject({ code: 'CONFLICT' });
+      expect(mockQuickCheckout).not.toHaveBeenCalled();
+    });
+  });
 });
 
 describe('conversationsPulse', () => {
@@ -523,6 +614,154 @@ describe('getConversation: archivos del chat', () => {
       },
       null,
     ]);
+  });
+});
+
+describe('getConversation: qué se le puede cobrar', () => {
+  const linked = {
+    ...row({ contactName: 'Laura', lastMessageAt: NOW, intakeKind: null }),
+    person: { id: 'per-1', givenName: 'Laura', familyName: 'Gómez', code: 'PER-1', email: null },
+    messages: [],
+  };
+  const detail = () =>
+    getConversation({ institutionId: 'inst-1', conversationId: 'conv-1', now: NOW });
+
+  beforeEach(() => {
+    mockBold.mockReturnValue(true);
+    prisma.conversation.findFirst.mockResolvedValue(linked);
+  });
+  afterEach(() => {
+    mockBold.mockReturnValue(false);
+  });
+
+  it('sin cuota pendiente ofrece el cobro rápido, sin los ids de los componentes', async () => {
+    mockNextCharge.mockResolvedValue(null);
+    mockQuickOffer.mockResolvedValue({
+      enrollmentId: 'e1',
+      stages: [{ moduleId: 'm1', name: 'Uno', amount: 95_000 }],
+    });
+    await expect(detail()).resolves.toMatchObject({
+      charge: null,
+      quick: { stages: [{ name: 'Uno', amount: 95_000 }], hasEmail: false },
+    });
+  });
+
+  it('con una cuota pendiente se cobra esa y no se mira el cobro rápido', async () => {
+    mockNextCharge.mockResolvedValue({ installmentId: 'i2', position: 2, amount: 9, dueOn: 'x' });
+    await expect(detail()).resolves.toMatchObject({ charge: { position: 2 }, quick: null });
+    expect(mockQuickOffer).not.toHaveBeenCalled();
+  });
+});
+
+describe('trámites desde el chat (14/12)', () => {
+  const mine = (overrides: Record<string, unknown> = {}) =>
+    row({
+      status: 'OPEN',
+      assignedToId: 'staff-1',
+      person: { id: 'per-1', email: 'a@b.co' },
+      ...overrides,
+    });
+
+  it('pedir: a nombre de la persona enlazada, con quien atiende como autor', async () => {
+    prisma.conversation.findFirst.mockResolvedValue(mine());
+    mockCreateService.mockResolvedValue({ code: 'SOL-0004', created: true });
+    await expect(requestServiceFromChat({ ...BASE, kind: 'GRADUATION' })).resolves.toEqual({
+      code: 'SOL-0004',
+      created: true,
+    });
+    expect(mockCreateService).toHaveBeenCalledWith(
+      expect.objectContaining({ actorId: 'staff-1', personId: 'per-1', kind: 'GRADUATION' })
+    );
+  });
+
+  it('pedir: solo quien tomó el chat y con persona enlazada', async () => {
+    prisma.conversation.findFirst.mockResolvedValue(mine({ assignedToId: 'otro' }));
+    await expect(requestServiceFromChat({ ...BASE, kind: 'GRADUATION' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    prisma.conversation.findFirst.mockResolvedValue(mine({ person: null }));
+    await expect(requestServiceFromChat({ ...BASE, kind: 'GRADUATION' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(mockCreateService).not.toHaveBeenCalled();
+  });
+
+  it('el link de un trámite: al chat con su código, y lo audita', async () => {
+    prisma.conversation.findFirst.mockResolvedValue(mine());
+    prisma.institution.findUnique.mockResolvedValue({ whatsappPhoneNumberId: 'pn-1' });
+    mockSendText.mockResolvedValue({ sent: true, id: 'wamid.sr' });
+    tenantDb.serviceRequest.findFirst.mockResolvedValue({ code: 'SOL-0004', kind: 'GRADUATION' });
+    mockPayService.mockResolvedValue({
+      url: 'https://checkout.bold.co/LNK_S',
+      reference: 'ce-s',
+      amount: 350_000,
+    });
+    await expect(
+      sendServiceLink({ ...BASE, requestId: 'sr1', delivery: 'chat', origin: 'https://alba' })
+    ).resolves.toEqual({ delivery: 'chat', amount: 350_000 });
+    expect(tenantDb.serviceRequest.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'sr1', personId: 'per-1' } })
+    );
+    const body = mockSendText.mock.calls[0][1];
+    expect(body).toContain('SOL-0004 (derechos de grado, $350.000)');
+    expect(body).toContain('https://checkout.bold.co/LNK_S');
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: 'payment_link_sent',
+        after: { delivery: 'chat', reference: 'ce-s', serviceRequestId: 'sr1' },
+      }),
+    });
+  });
+
+  it('el link: fuera de las 24 h no va al chat; uno ajeno, NOT_FOUND', async () => {
+    prisma.conversation.findFirst.mockResolvedValue(
+      mine({ lastInboundAt: new Date(NOW.getTime() - 25 * 3600_000) })
+    );
+    await expect(
+      sendServiceLink({ ...BASE, requestId: 'sr1', delivery: 'chat', origin: 'https://alba' })
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+    prisma.conversation.findFirst.mockResolvedValue(mine());
+    tenantDb.serviceRequest.findFirst.mockResolvedValue(null);
+    await expect(
+      sendServiceLink({ ...BASE, requestId: 'sr1', delivery: 'email', origin: 'https://alba' })
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(mockPayService).not.toHaveBeenCalled();
+  });
+
+  it('enlazar por correo: busca el correo en minúsculas, enlaza y audita el cambio', async () => {
+    prisma.conversation.findFirst.mockResolvedValue({ id: 'conv-1', personId: null });
+    tenantDb.person.findFirst.mockResolvedValue({
+      id: 'per-7',
+      code: 'PER-0007',
+      givenName: 'Laura',
+      familyName: 'Gómez',
+    });
+    await expect(linkConversationByEmail({ ...BASE, email: ' Laura@Correo.CO ' })).resolves.toEqual(
+      { personCode: 'PER-0007', name: 'Laura Gómez' }
+    );
+    expect(tenantDb.person.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { email: 'laura@correo.co', anonymizedAt: null } })
+    );
+    expect(prisma.conversation.update).toHaveBeenCalledWith({
+      where: { id: 'conv-1' },
+      data: { personId: 'per-7' },
+    });
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        action: 'person_linked',
+        before: { personId: null },
+        after: { personId: 'per-7', by: 'email' },
+      }),
+    });
+  });
+
+  it('enlazar por correo: sin nadie con ese correo, NOT_FOUND y no cambia nada', async () => {
+    prisma.conversation.findFirst.mockResolvedValue({ id: 'conv-1', personId: null });
+    tenantDb.person.findFirst.mockResolvedValue(null);
+    await expect(linkConversationByEmail({ ...BASE, email: 'x@y.co' })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    expect(prisma.conversation.update).not.toHaveBeenCalled();
   });
 });
 

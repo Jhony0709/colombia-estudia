@@ -73,6 +73,12 @@ export const TENANT_SCOPED_MODELS = [
   // 27/11: los teléfonos de la app y sus entregas de push.
   'PushDevice',
   'PushDelivery',
+  // 14/12: trámites con pago (certificado de estudios y grado).
+  'ServiceRequest',
+  // 14/12: respuestas rápidas propias del equipo.
+  'SavedReply',
+  // 14/12: «Mis documentos».
+  'PersonDocument',
 ] as const;
 
 type TenantScopedModel = (typeof TENANT_SCOPED_MODELS)[number];

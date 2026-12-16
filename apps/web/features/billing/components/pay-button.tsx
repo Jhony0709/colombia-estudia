@@ -15,10 +15,13 @@ import { apiErrorText } from '@/lib/http/api-error-text';
 export function PayButton({
   installmentId,
   returnPath,
+  endpoint,
 }: {
-  installmentId: string;
+  installmentId?: string;
   /** Adónde vuelve el checkout. Por defecto, «Mi cuenta» del estudiante. */
   returnPath?: string;
+  /** Otra ruta que devuelve el link (un trámite, 14/12); recibe solo `{ delivery }`. */
+  endpoint?: string;
 }) {
   const t = useTranslations('learn.account');
   const [busy, setBusy] = useState<'redirect' | 'email' | null>(null);
@@ -30,10 +33,14 @@ export function PayButton({
     setError(null);
     setEmailed(false);
     try {
-      const res = await fetch('/api/learn/account/pay', {
+      const res = await fetch(endpoint ?? '/api/learn/account/pay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ installmentId, delivery, ...(returnPath ? { returnPath } : {}) }),
+        body: JSON.stringify(
+          endpoint
+            ? { delivery }
+            : { installmentId, delivery, ...(returnPath ? { returnPath } : {}) }
+        ),
       });
       const payload = (await res.json().catch(() => null)) as { data?: { url: string } } | null;
       if (!res.ok || !payload?.data) return setError(apiErrorText(payload, t('payError')));

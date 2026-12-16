@@ -24,6 +24,8 @@ import { DataTable } from '@/components/molecules/data-table';
 import { EmptyState } from '@fluxus-ui/ui/markup';
 import { Badge } from '@fluxus-ui/ui/markup';
 import { PayButton } from '@/features/billing/components/pay-button';
+import { listPersonDocuments } from '@/features/people/server/documents.service';
+import { PersonDocuments } from '@/features/people/components/person-documents';
 
 export const metadata: Metadata = { title: 'Mi familia' };
 
@@ -65,6 +67,11 @@ export default async function WardPage({
   if (!detail) notFound();
 
   const { enrollment, modules, assessments, scores, account } = detail;
+  // Sus documentos (15/12): el acudiente los ve y sube por el pupilo (`lib/http/document-access.ts`).
+  const [documents, td] = await Promise.all([
+    listPersonDocuments({ institutionId: ctx.institution.id, personId: enrollment.student.id }),
+    getTranslations('documents'),
+  ]);
   type Module = (typeof modules)[number];
   type Assessment = (typeof assessments)[number];
   type Score = (typeof scores)[number];
@@ -139,6 +146,17 @@ export default async function WardPage({
                 ),
             },
           ]}
+        />
+      </PageSection>
+
+      <PageSection title={td('teamTitle')} description={td('wardHint')} id="documentos" card>
+        <PersonDocuments
+          personId={enrollment.student.id}
+          audience="ward"
+          documents={documents.map((doc) => ({
+            ...doc,
+            createdLabel: format.dateTime(new Date(doc.createdAt), { dateStyle: 'medium' }),
+          }))}
         />
       </PageSection>
 

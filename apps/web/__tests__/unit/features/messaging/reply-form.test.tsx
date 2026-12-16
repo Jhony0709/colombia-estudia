@@ -115,7 +115,33 @@ it('sin respuestas rápidas no pinta su botón', () => {
   expect(screen.queryByRole('button', { name: 'quick.label' })).toBeNull();
 });
 
-it('«/» en la caja vacía abre las respuestas rápidas; con texto, se escribe', async () => {
+it('«/atajo» filtra las respuestas: del equipo y sugeridas; Enter la pone en la caja', async () => {
+  render(
+    <ReplyTargetProvider>
+      <ReplyForm
+        conversationId="conv-1"
+        features={CHANNEL_FEATURES.WHATSAPP}
+        quickReplies={[{ id: 'programas', text: 'Cada etapa vale $90.000.' }]}
+        teamReplies={[
+          { id: 'r1', shortcut: 'horario', title: 'Horario', body: 'Atendemos de 8 a 6.' },
+        ]}
+      />
+    </ReplyTargetProvider>
+  );
+  const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
+  await userEvent.type(area, '/');
+  expect(screen.getAllByRole('option')).toHaveLength(2);
+  expect(area).toHaveAttribute('aria-controls', 'chat-quick-list');
+
+  await userEvent.type(area, 'hor');
+  expect(screen.getAllByRole('option')).toHaveLength(1);
+  expect(area).toHaveAttribute('aria-activedescendant', 'chat-quick-0');
+  await userEvent.keyboard('{Enter}');
+  expect(area.value).toBe('Atendemos de 8 a 6.');
+  expect(screen.queryByRole('listbox')).toBeNull();
+});
+
+it('Escape cierra la lista y lo escrito se queda; «/» en medio del texto no abre nada', async () => {
   render(
     <ReplyTargetProvider>
       <ReplyForm
@@ -126,15 +152,15 @@ it('«/» en la caja vacía abre las respuestas rápidas; con texto, se escribe'
     </ReplyTargetProvider>
   );
   const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
-  await userEvent.type(area, '/');
-  expect(area.value).toBe('');
-  // El foco pasa a la primera respuesta tras dos cuadros: se espera antes de seguir.
-  await waitFor(() =>
-    expect(screen.getByRole('menuitem', { name: /quick.items.programas/ })).toHaveFocus()
-  );
+  await userEvent.type(area, '/pro');
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
   await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(area.value).toBe('/pro');
+  await userEvent.clear(area);
   await userEvent.type(area, 'a/b');
   expect(area.value).toBe('a/b');
+  expect(screen.queryByRole('listbox')).toBeNull();
 });
 
 it('«Cerrar chat» va en «+» y pide confirmación; la tecla E llega al mismo sitio', async () => {

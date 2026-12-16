@@ -21,8 +21,9 @@ import { Page, PageHeader } from '@/components/templates/page';
 import Link from 'next/link';
 import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { listPreviewCohorts } from '@/features/cohorts/server/preview.service';
+import { Button } from '@/components/atoms/button';
+import { Eye } from '@/components/atoms/icon';
 import { ProgramBuilderView } from './program-builder';
-import { StudentPreviewPicker } from './student-preview-picker';
 
 export const metadata: Metadata = { title: 'Constructor del programa' };
 
@@ -66,7 +67,15 @@ export default async function ProgramBuilderPage({
           total: builder.readiness.total,
         })}
         action={
-          previewCohorts.length > 0 ? <StudentPreviewPicker cohorts={previewCohorts} /> : undefined
+          previewCohorts.length > 0 ? (
+            // Un link a «Todos los cursos» de Aprender (14/12): ahí se elige la cohorte.
+            <Button asChild variant="secondary">
+              <Link href={`/aprender#programa-${programId}`}>
+                <Eye aria-hidden className="size-4" />
+                {t('previewAsStudent')}
+              </Link>
+            </Button>
+          ) : undefined
         }
       />
 

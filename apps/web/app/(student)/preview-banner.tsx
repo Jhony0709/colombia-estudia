@@ -65,7 +65,7 @@ export function PreviewBanner({
           {t('reset')}
         </Button>
         <Button asChild variant="quiet">
-          <Link href={`/cohortes/${cohortId}`}>{t('exit')}</Link>
+          <Link href={`/aprender#curso-${cohortId}`}>{t('exit')}</Link>
         </Button>
       </span>
       <Dialog

@@ -58,7 +58,7 @@ export async function listLessonMedia({
   if (ids.length === 0) return [];
 
   const rows = await db.mediaAsset.findMany({
-    where: { id: { in: ids }, archivedAt: null },
+    where: { id: { in: ids }, archivedAt: null, document: null },
     select: {
       id: true,
       kind: true,

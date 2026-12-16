@@ -3,6 +3,12 @@ require('react-native-reanimated').setUpTests();
 // La marca no se mueve en las pruebas (30/11): como con movimiento reducido. brandMotion.test lo cambia.
 jest.mock('./src/ui/quiet', () => ({ useQuiet: () => true }));
 
+// La ayuda flotante pide el contacto y necesita la zona segura: fuera de las pantallas, se prueba sola (help.test).
+jest.mock('./src/ui/help', () => ({
+  ...jest.requireActual('./src/ui/help'),
+  HelpAction: jest.fn(() => null),
+}));
+
 // Keychain y Keystore no existen en Jest: un almacén en memoria.
 jest.mock('expo-secure-store', () => {
   const store = new Map();

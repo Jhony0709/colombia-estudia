@@ -23,6 +23,10 @@ export default function StaffTabs() {
         <NativeTabs.Trigger.Label>{t.requests}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="tray" md="inbox" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="seguimiento" hidden={!advisor}>
+        <NativeTabs.Trigger.Label>{t.followUp}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="person.badge.clock" md="person_search" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="entregas" hidden={!canGrade(state.me)}>
         <NativeTabs.Trigger.Label>{t.submissions}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="checkmark.rectangle.stack" md="fact_check" />

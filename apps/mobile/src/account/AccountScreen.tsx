@@ -130,6 +130,7 @@ export function AccountScreen() {
 
   return (
     <BrandScreen
+      help
       onRefresh={() => load()}
       header={<BrandHeader title={t.title} subtitle={t.description} />}
     >

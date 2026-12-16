@@ -83,7 +83,7 @@ export function CalendarScreen() {
     view !== null && upcoming === 0 && view.past.length === 0 && view.access.length === 0;
 
   return (
-    <BrandScreen header={<BrandHeader title={t.title} subtitle={t.description} />}>
+    <BrandScreen help header={<BrandHeader title={t.title} subtitle={t.description} />}>
       {failed && (
         <>
           <Message tone="danger">{copy.loadFailed}</Message>

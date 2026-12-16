@@ -62,6 +62,11 @@ export const NOTIFICATION_TYPES = [
   'conversation_message',
   // 23/11: un estudiante pidió el certificado de estudios desde la plataforma.
   'study_certificate_requested',
+  // 14/12: trámites con pago (certificado de estudios y grado).
+  'service_request_created',
+  'service_request_paid',
+  'service_request_delivered',
+  'service_request_cancelled',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];

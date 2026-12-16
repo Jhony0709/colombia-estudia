@@ -153,6 +153,46 @@ export async function listPreviewCohorts({
   });
 }
 
+export interface PreviewProgram {
+  id: string;
+  name: string;
+  cohorts: Array<{ id: string; code: string; name: string; enrollmentId: string | null }>;
+}
+
+/** Todos los cursos que se pueden recorrer (14/12): el admin los ve en `/aprender`, por programa. */
+export async function listAllPreviewCohorts({
+  institutionId,
+  personId,
+}: {
+  institutionId: string;
+  personId: string;
+}): Promise<PreviewProgram[]> {
+  const db = createTenantClient(institutionId);
+  const rows = await db.cohort.findMany({
+    where: PREVIEWABLE,
+    orderBy: [{ program: { name: 'asc' } }, { startsOn: 'desc' }],
+    select: {
+      id: true,
+      code: true,
+      name: true,
+      program: { select: { id: true, name: true } },
+      enrollments: { where: { studentId: personId, isPreview: true }, select: { id: true } },
+    },
+  });
+  const programs = new Map<string, PreviewProgram>();
+  for (const row of rows) {
+    const program = programs.get(row.program.id) ?? { ...row.program, cohorts: [] };
+    program.cohorts.push({
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      enrollmentId: row.enrollments[0]?.id ?? null,
+    });
+    programs.set(row.program.id, program);
+  }
+  return [...programs.values()];
+}
+
 /** Si la matrícula en pantalla es la vista de estudiante de quien mira: lo que pinta la franja. */
 export async function getPreviewOf({
   institutionId,

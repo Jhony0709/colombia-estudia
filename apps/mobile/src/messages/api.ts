@@ -45,6 +45,14 @@ export const takeConversation = (id: string) =>
 export const replyToConversation = (id: string, body: string) =>
   request<unknown>(`/api/conversations/${id}/messages`, { method: 'POST', body: { body } });
 
+/** Las respuestas rápidas (15/12): las del equipo (`/atajo`) y las sugeridas del bot. */
+export interface QuickReplies {
+  team: { id: string; shortcut: string; title: string; body: string }[];
+  suggested: { id: string; text: string }[];
+}
+
+export const getQuickReplies = () => request<QuickReplies>('/api/saved-replies');
+
 export const closeConversation = (id: string) =>
   request<unknown>(`/api/conversations/${id}/close`, { method: 'POST' });
 

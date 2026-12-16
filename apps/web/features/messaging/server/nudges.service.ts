@@ -112,7 +112,7 @@ export async function runChatNudges(now: Date = new Date()): Promise<NudgeReport
       '¿Pudiste confirmar tu correo? 📧 Si no te llegó, revisa la carpeta de spam o te lo reenvío.',
       [
         { id: RESEND_ACCOUNT, title: 'Reenviar correo' },
-        { id: 'asesor', title: 'Hablar con asesor' },
+        { id: 'asesor', title: 'Hablar con un tutor' },
       ],
       now
     );

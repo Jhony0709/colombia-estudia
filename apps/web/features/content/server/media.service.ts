@@ -488,6 +488,7 @@ export async function sweepUnusedMedia({
     usedBy: { none: {} },
     submissions: { none: {} },
     coverOf: { none: {} },
+    document: null,
   } as const;
 
   const candidates = await db.mediaAsset.findMany({

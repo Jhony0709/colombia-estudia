@@ -10399,4 +10399,263 @@ uno en Studio.
   enlazan al video nuevo.
 - `SITE_VIDEOS.finish` pasa a `HrBIrqiTiWY`; `VIDEOS_UPLOADED` es por video (el de «Terminar»,
   12/12) para el `uploadDate` del VideoObject. `tsc` y 74 pruebas.
-- Pendiente: el TikTok que dice «julio y diciembre».
+- TikTok: «Terminar» republicado (`7718391101287091478`, el viejo borrado) y «¿Cuánto dura?» nuevo
+  programado para el 15/12 19:00 Bogotá (`7718395696562375958`); el programado viejo
+  (`7716984201182072086`, voz con «diciembre») borrado.
+- Instagram vinculado a la página de Facebook (mensajes de Instagram en el buzón de la página).
+
+## 2026-12-14 — Cobro rápido desde un chat (fx95)
+
+Jhonny: «agreguemos una función en el chat para generar un link de pago rápido». Alcance que
+eligió: el siguiente componente, varios en un link, certificado y grado, y también a quien no
+tiene cuenta. Este corte es lo que no toca el esquema.
+
+- **Hecho**: con el chat tomado y la persona enlazada, sin cuota pendiente, la ficha del chat
+  muestra «Cobro rápido»: cuántos componentes siguientes, la suma y «Dejar en el chat» o «Enviar al
+  correo». Nace una sola cuota que los abre todos al pagarse (`quickCheckout`,
+  `component-charge.service.ts`; `POST /api/conversations/[id]/payment-link` con `components`).
+  Regla en `reference/04-business-logic/acceso-y-cartera.md` §3.
+- **Verificado** (copia de `2c0160d` en la nube): `tsc`, ESLint y depcruise limpios; 1878 pruebas
+  unitarias en verde (21 nuevas). Dos suites no corren en esa copia porque le faltan
+  `apps/mobile` y `supabase/`. Sin probar en un navegador ni contra Bold.
+- **Pendiente**: certificado de estudios y derechos de grado con solicitud, número de seguimiento
+  y link (tabla nueva: se confirma antes); enlazar un chat a una cuenta por correo y cobrar a quien
+  aún no tiene cuenta; lo mismo en la app móvil; anular desde cartera un cobro rápido equivocado
+  (hoy solo se le cambia monto y fecha).
+- **Auditoría (fx95b)**: descartar una solicitud `UNLOCK` anulaba cualquier cuota nacida de
+  `component_charge` que abriera ese componente, también un cobro rápido de varios; ahora un cobro
+  rápido es del equipo y no se anula así (`voidRequestCharge`). Prueba de `getConversation` con y
+  sin cuota pendiente. 371 pruebas de cartera y mensajes en verde, `tsc` y ESLint limpios.
+
+## 2026-12-14 — Trámites con pago: certificado de estudios y grado (fx96)
+
+Jhonny: «ambos» (certificado y grado con link de pago y número de seguimiento) y aprobó el cambio
+de esquema y el plazo de 15 días.
+
+- **Hecho**: tabla `ServiceRequest` (migración `20261214000000_service_request`, código `SOL-0001`
+  por trigger, una abierta por persona y tipo, RLS, en `TENANT_SCOPED_MODELS`). La persona pide en
+  `/aprender/certificados` el certificado (con una matrícula de pago) o el grado (con el
+  bachillerato terminado); ve sus trámites con pasos y «Pagar en línea». El cobro es una cuota del
+  plan con vencimiento a 15 días; pagada, el trámite pasa a pagado (`syncServiceRequest` en
+  `confirmPayment` y `voidPayment`); los acuerdos no la incluyen; el job diario cancela los vencidos.
+  El equipo los ve en `/solicitudes?seccion=tramites`: entregar, registrar pago (sin cuota) y
+  cancelar. Se quitan `POST /api/learn/certificates/request` y `study-certificate.service.ts`.
+- **Verificado**: las 38 migraciones aplican en un Postgres 16 local, el trigger numera `SOL-0001`
+  y el índice parcial rechaza la segunda abierta; `tsc`, ESLint y depcruise limpios; 1911 pruebas
+  unitarias en verde (las dos suites que fallan en la copia de la nube son por `apps/mobile` y
+  `supabase/` que no se copiaron). Sin probar en un navegador, contra Bold ni con Prisma contra la
+  base (el motor no se pudo descargar en la nube).
+- **Pendiente — Jhonny**: `pnpm prisma migrate deploy` (lo hace el CI al desplegar) y
+  `pnpm prisma migrate diff` para comprobar que el esquema y la migración coinciden.
+- **Pendiente**: crear el trámite y enviar su link desde un chat (y desde el pedido de certificado
+  del bot); la app móvil; anular desde cartera un cobro equivocado.
+- **Auditoría (fx96b)**: la cuota de un trámite salía en el chat como «Link de pago» de «tu cuota N»
+  y bloqueaba el cobro rápido; `nextChargeOf` ya no la cuenta (se cobra desde el trámite). En la
+  misma fase se corrigieron antes de entregar: `ServiceRequest` faltaba en `TENANT_SCOPED_MODELS`,
+  un acuerdo de pago anulaba la cuota del trámite y la introducción gratuita permitía pedir el
+  certificado.
+
+## 2026-12-14 — Trámites desde el chat y el bot; enlazar un chat por correo (fx97)
+
+- **Hecho**: en la ficha del chat, «Trámites» (`billing.manage`, solo quien lo tomó): pedir el
+  certificado o el grado a nombre de la persona enlazada y enviarle el link (chat o correo).
+  «Enlazar por correo» (`people.manage`) cuando el número no está en su ficha. El pedido de
+  certificado del bot crea el trámite y deja el link en el chat sin pasar por un asesor; sin pago en
+  línea o si falla, a la fila como antes. Rutas `…/service-request`, `…/service-link` y `…/link`
+  bajo `/api/conversations/[id]`; reglas en `acceso-y-cartera.md` §3.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1927 pruebas unitarias en verde (16 nuevas).
+  Sin probar en un navegador, contra Bold ni contra WhatsApp.
+- **Auditoría**: sin hallazgos que corregir. Queda: relinkear un chat no exige haberlo tomado (lo
+  audita `conversation.person_linked`); crear cuenta y matrícula para quien no tiene cuenta va con
+  el registro corto; la app móvil no tiene nada de esto.
+
+## 2026-12-14 — Plantillas de Supabase con la paleta ALBA
+
+`supabase-templates.test.ts` fallaba desde `2e05cd2` (8/12): los tokens pasaron a la paleta ALBA
+(`accent.base` `#2563EB`, `brand.yellow` `#FBBF24`; `reference/03-ui/tokens.md` «Marca ALBA») y
+`supabase/templates/recovery.html` y `magic_link.html` seguían con `#0047BA` y `#F5C400`. Cambiados
+los dos colores en las dos. **Pendiente — Jhonny**: volver a pegarlas en Supabase > Authentication
+
+> Emails («Reset Password» y «Magic Link»).
+
+## 2026-12-14 — Chat: «tutor», saludo nuevo y sin recordatorios de espera (fx98)
+
+- **Hecho**: «asesor» → «tutor» en lo que ve el estudiante (`es-CO.json`, bot, intake, avisos,
+  `StudentTopNav` y `StudentTabBar`); el bot sigue entendiendo «asesor». `waiting.service.ts` queda
+  solo en `closeStaleWaiting` (cierre a las 24 h): sin el recordatorio de los 10 min ni la
+  propuesta del correo. Al tomar el chat, el saludo de `takeGreeting`. Decisión en
+  `PRODUCT_DECISIONS.md`; `endpoints.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1924 pruebas unitarias en verde (salen las del
+  recordatorio, entran 2 del saludo). Sin probar contra WhatsApp.
+- **Queda**: la columna `Conversation.waitingReminders` sin uso (borrarla es cambio de schema); la
+  captura de la landing y su texto alternativo dicen «Asesor»; la app móvil también.
+
+## 2026-12-14 — El admin ve todos los cursos en Aprender (fx99)
+
+- **Hecho**: quien tiene `institution.manage` entra a `/aprender` (guardia y espacio «Aprender») y
+  ve «Todos los cursos»: cada cohorte con contenido, por programa, con «Abrir» (su matrícula de
+  prueba) o «Continuar». «Ver como estudiante» de la cohorte y del constructor del programa pasan
+  a ser links a ese listado (`#curso-…`, `#programa-…`); se borra `student-preview-picker.tsx`. La
+  franja de la vista de estudiante vuelve a «Todos los cursos». `routes.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1925 pruebas unitarias en verde (2 nuevas).
+  Sin probar en un navegador (el salto a la ancla entre áreas, sobre todo).
+- **Queda**: el admin sin vistas abiertas ve la barra del estudiante sin pestañas y el botón del
+  tutor; la app móvil no tiene esto.
+
+## 2026-12-14 — Pagar primero el siguiente componente (fx100)
+
+- **Hecho**: con el componente cobrable (adulto, Bold, precio por componente), «Pagar {monto} y
+  seguir» va primero (pide y lleva a Bold) y «Prefiero pedírselo a mi tutor» queda debajo como
+  enlace; se quita la casilla «Quiero pagar en línea». El menor y quien no tiene monto siguen con
+  «Pedir que lo habiliten». Vale en el héroe, en la ruta del curso y en la encuesta.
+  `acceso-y-cartera.md` y `routes.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1928 pruebas unitarias en verde (3 nuevas).
+  Sin probar en un navegador ni contra Bold.
+
+## 2026-12-14 — Seguimiento de inactivos (fx101)
+
+- **Hecho**: `/seguimiento` (Operación, `cohort.manage`): quien tiene la matrícula activa y lleva
+  3 días o más sin estudiar, en tarjetas por tramo (3–6, 7–13, 14+), con «Correo» y «WhatsApp»
+  (`WHATSAPP_TEMPLATE_FOLLOW_UP` con su nombre). Uno por día y por medio, auditado; por WhatsApp
+  el mensaje queda en su chat y, si nadie lo atiende, lo toma quien escribió.
+  `POST /api/follow-up/[enrollmentId]`; `routes.md`, `endpoints.md` y `08-env-vars.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1934 pruebas unitarias en verde (5 nuevas).
+  Sin probar en un navegador ni contra Resend o WhatsApp.
+- **Queda**: la plantilla de WhatsApp es la de retomar chats; si se quiere un texto propio para
+  inactivos hay que aprobar otra en Meta. Al menor se le escribe a él, no a su acudiente. La app
+  móvil no tiene esta sección.
+
+## 2026-12-14 — Respuestas rápidas propias del equipo (fx102)
+
+- **Hecho**: tabla `SavedReply` (migración `20261214100000_saved_reply`; atajo único por
+  institución, RLS, `TENANT_SCOPED_MODELS` 48). `/mensajes/respuestas` para crearlas, editarlas y
+  borrarlas; `POST /api/saved-replies` y `PATCH`/`DELETE …/[replyId]`. En la caja del chat «/»
+  ahora se escribe y abre una lista que se filtra (`/hor` → `/horario`): las del equipo y las
+  sugeridas del bot; flechas, Enter o Tab la ponen, Escape la cierra. El botón de respuestas las
+  agrupa y lleva a «Administrar respuestas». `routes.md`, `endpoints.md` y `schema.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1942 pruebas unitarias en verde (6 nuevas).
+  La migración aplica en PG16 local (único y CHECK del atajo probados). Sin probar en un navegador.
+- **Pendiente — Jhonny**: `pnpm db:generate` y aplicar la migración (`pnpm db:migrate:deploy` o el
+  push a main). La app móvil no tiene esto.
+
+## 2026-12-14 — «Mis documentos» (fx103)
+
+- **Hecho**: tabla `PersonDocument` (migración `20261214200000_person_document`; tipos documento
+  de identidad, certificado de notas, diploma u otro, sin tipo médico; RLS; `TENANT_SCOPED_MODELS`
+  49). El archivo es un `MediaAsset` privado (subida `PERSON_DOCUMENT`: PDF, PNG o JPG hasta 20 MB)
+  que se comprueba al confirmar. `/aprender/documentos` en el menú de la persona y sección
+  «Documentos» en `/personas/[personId]`, con el mismo componente
+  (`features/people/components/person-documents.tsx`). Rutas `/api/documents…` para la persona
+  misma o `people.manage`. Borrar quita el archivo enseguida; anonimizar quita archivos, filas y
+  medios; el barrido de medios y los temas no tocan los medios con documento.
+  `routes.md`, `endpoints.md` y `schema.md` al día.
+- **Verificado**: `tsc`, ESLint y depcruise limpios; 1962 pruebas unitarias en verde (14 nuevas).
+  La migración aplica en PG16 local. Sin probar en un navegador ni contra Storage.
+- **Pendiente — Jhonny**: `pnpm db:generate` y aplicar las dos migraciones del 14/12 (fx102 y
+  fx103). Queda: el acudiente no ve los documentos del menor; la app móvil no tiene esto.
+
+## 2026-12-14 — Pedido 14 a Fluxus: botón flotante de ayuda
+
+Escrito en `plan/14-fluxus-web.md`, «Pedido 14»: un botón flotante en `@fluxus-ui/ui` y
+`@fluxus-ui/native` que se esconde al bajar y vuelve al subir. Fluxus no tiene nada parecido. La
+app del estudiante no tiene hoy ningún acceso a ayuda. **Pendiente — Jhonny**: pegarlo en el chat
+de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo sigue.
+
+## 2026-12-15 — Ayuda flotante en la web y en la app (fx104, pedido 14 de Fluxus)
+
+- **Hecho**: `@fluxus-ui/ui` 0.27.0 y `@fluxus-ui/native` 0.5.0. Web: `FloatingAction` en el layout
+  del estudiante con el enlace del tutor, sobre la barra de pestañas (63 px) y fuera en modo tarea.
+  App: `BrandScreen help` en Mi ruta, Pagos, Perfil y calendario, con el contacto de
+  `/api/me/profile`. Detalle y las dos opciones para la pestaña «Tutor» en `plan/14-fluxus-web.md`,
+  «Pedido 14».
+- **Verificado**: web `tsc`, ESLint, depcruise y 1963 pruebas (con `apps/mobile` en la nube también
+  pasa `fluxus-theme`); app `tsc`, ESLint y 229 pruebas. Página de prueba en Chromium con CSP
+  estricta: bajar/subir, tabulador, modo tarea, impresión y el sitio sobre la barra.
+- **Pendiente — Jhonny**: `pnpm install`; `pnpm --filter @colombia-estudia/web build` (en la nube no
+  llega a Google Fonts); confirmar los 63 px en el navegador; WebKit; el dispositivo (ver el plan);
+  decidir la pestaña «Tutor».
+
+## 2026-12-15 — Sin pestaña «Tutor» en la barra del teléfono (fx105)
+
+- **Hecho**: `StudentTabBar` pierde la pestaña del tutor y su prop `advisor`; la ayuda en el
+  teléfono es el botón flotante (fx104). Decisión en `plan/14-fluxus-web.md`, «Pedido 14».
+  `layout-y-componentes.md` al día.
+- **Verificado**: `tsc`, ESLint y 1962 pruebas en verde (la de la pestaña se reemplazó).
+
+## 2026-12-15 — Auditoría de fx98 a fx105 (fx106)
+
+- **Comprobado**: los 235 archivos tocados desde fx98 son iguales en el Mac y en la copia
+  verificada (md5); `@fluxus-ui/ui` 0.27.0 y `@fluxus-ui/native` 0.5.0 instalados.
+- **Corregido**: en la app, el contacto de ayuda guardaba el nombre de quien entró hasta cerrar la
+  app: con otra sesión en el mismo teléfono, el WhatsApp decía «soy» la persona anterior. Pasa a
+  `src/support.ts` y `signOut` lo olvida (prueba en `help.test.tsx`). La app decía «Espera
+  asesor» y «Nadie espera asesor» (fx98 solo cambió la web): ahora «tutor». El comentario del
+  enlace «Tutor» de `StudentTopNav` hablaba de la pestaña quitada en fx105.
+- **Verificado**: app `tsc`, ESLint y 230 pruebas; web `tsc`, ESLint y las pruebas de la barra.
+
+## 2026-12-15 — «Mis documentos» en la app (fx107)
+
+- **Hecho**: pantalla `src/documents/DocumentsScreen.tsx` (`app/aprender/(ruta)/documentos.tsx`),
+  desde Perfil bajo Constancias: lista, abrir (URL firmada en el navegador de la app), borrar con
+  confirmación y subir con el mismo selector de las entregas (foto, fotos en un PDF o un PDF,
+  hasta 20 MB). `submit.ts` saca `putFile` para las dos subidas. Web: `GET /api/documents?personId=`
+  y `?as=url` en `GET /api/documents/[id]` (la app no sigue la redirección con su Bearer).
+  `movil.md` y `endpoints.md` al día.
+- **Verificado**: app `tsc`, ESLint y 234 pruebas (4 nuevas); web `tsc`, ESLint y 1964 pruebas (2
+  nuevas). **Pendiente en el teléfono**: subir una foto y un PDF reales a Storage y abrirlos.
+
+## 2026-12-15 — Trámites para consultar en la app (fx108)
+
+- **Hecho**: en Constancias de la app, «Tus trámites» con código, estado y lo pendiente, sin
+  botón ni enlace de pago: pedirlos y pagarlos sigue en la web (decisión del 30/11, Apple 3.1.1 y
+  3.1.3). Se leen aparte de las constancias: si fallan (p. ej. un servidor sin el `GET` nuevo), las
+  constancias se ven igual. Web: `GET /api/learn/service-requests` (`score.read.own`).
+  `movil.md` y `endpoints.md` al día.
+- **Verificado**: app `tsc`, ESLint y 236 pruebas (2 nuevas); web `tsc`, ESLint y 1966 pruebas (2
+  nuevas).
+- **No se lleva a la app, a propósito**: pagar el siguiente componente (fx100) y pedir trámites;
+  los dos son cobros y la app solo consulta.
+
+## 2026-12-15 — Respuestas rápidas en el chat de la app (fx109)
+
+- **Hecho**: en la caja del chat del equipo, «/» al empezar abre una lista sobre la franja con las
+  respuestas del equipo (`/atajo`) y las sugeridas del bot, filtrada por lo que sigue; pulsar una la
+  pone en la caja (`src/messages/Composer.tsx`, `picksOf`/`matchesFor`). Se piden una vez por chat
+  y, si fallan, el chat sigue igual. Web: `GET /api/saved-replies` (`{ team, suggested }`,
+  `cohort.manage`). Crearlas sigue en la web. `movil.md` y `endpoints.md` al día.
+- **Verificado**: app `tsc`, ESLint y 237 pruebas (1 nueva); web `tsc`, ESLint y 1967 pruebas (1
+  nueva). **Pendiente en el teléfono**: que la lista no la tape el teclado.
+
+## 2026-12-15 — Seguimiento en la app del equipo (fx110)
+
+- **Hecho**: pestaña «Seguimiento» para ADMIN y OPERATIONS (`app/(equipo)/seguimiento.tsx`,
+  `src/followup/`), como `/seguimiento` de la web: tarjetas por tramo con «Correo» y «WhatsApp»,
+  el motivo si no se puede y el del servidor en un `CONFLICT`. Web: `GET /api/follow-up`.
+  `movil.md` y `endpoints.md` al día.
+- **Verificado**: app `tsc`, ESLint y 241 pruebas (4 nuevas); web `tsc`, ESLint y 1969 pruebas (1
+  nueva). **Pendiente en el teléfono**: el icono de la pestaña (`person.badge.clock`,
+  `person_search`) y que quepan cinco pestañas.
+
+## 2026-12-16 — El acudiente ve los documentos del pupilo (fx111)
+
+- **Hecho**: `documentActor` (`lib/http/document-access.ts`) deja **ver** a quien tiene en
+  `progress.read.ward` una matrícula de esa persona; subir y borrar siguen siendo de la persona y de
+  `people.manage` (el área de familia es de solo lectura). Sección «Documentos» en
+  `/familia/[enrollmentId]`, sin formulario ni «Borrar». La lista dice quién subió cada documento
+  si no fue la persona («lo subió Marta Gil», web y app) en vez de «lo subió el equipo».
+  `routes.md` y `endpoints.md` al día.
+- **Verificado**: web `tsc`, ESLint, depcruise y 1973 pruebas (4 nuevas); app `tsc`, ESLint y 241.
+
+## 2026-12-16 — Se borra `Conversation.waitingReminders` (fx112)
+
+- **Hecho** (aprobado por Jhonny, 16/12): migración `20261216000000_drop_waiting_reminders`
+  (`DROP COLUMN`); fuera del schema y de `inbound.service.ts` (ya no se pone a 0 al pasar a
+  esperar). Sin uso desde fx98. `endpoints.md` al día.
+- **Verificado**: aplica en PG16 local; `prisma generate`, `tsc`, ESLint y 1973 pruebas.
+- **Pendiente — Jhonny, en dos pushes**: `deploy.yml` migra antes de desplegar en Vercel
+  (`migrate-prod` y luego `deploy-vercel`, `.github/workflows/deploy.yml:35-50`); mientras tanto el
+  código viejo, que todavía escribe y lee la columna, daría error al pasar un chat a espera y en el
+  cron de cada minuto. Primero, todo **sin** la carpeta
+  `prisma/migrations/20261216000000_drop_waiting_reminders` (el código nuevo no usa la columna y
+  Prisma ignora una columna que el schema no tiene); cuando ese deploy esté vivo, otro push con
+  esa carpeta.

@@ -19,10 +19,15 @@ async function open() {
 }
 
 afterEach(() => jest.clearAllMocks());
+// Los trámites van por su lado (15/12): en estas pruebas, ninguno.
+const certificates = (list: unknown[]) =>
+  call.mockImplementation(
+    (path: string) => Promise.resolve(path === '/api/learn/service-requests' ? [] : list) as never
+  );
 
 describe('CertificatesScreen', () => {
   it('lists them and opens the public page of one', async () => {
-    call.mockResolvedValue([
+    certificates([
       {
         id: 'c-1',
         code: 'K7M2Q9',
@@ -52,7 +57,7 @@ describe('CertificatesScreen', () => {
   });
 
   it('says when there are none', async () => {
-    call.mockResolvedValue([]);
+    certificates([]);
     await open();
     expect(await screen.findByText(t.empty)).toBeTruthy();
   });
@@ -62,5 +67,57 @@ describe('CertificatesScreen', () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: copy.retry }));
     expect(await screen.findByText(t.empty)).toBeTruthy();
+  });
+});
+
+describe('CertificatesScreen: trámites (15/12)', () => {
+  const answer = (procedures: unknown) => (path: string) =>
+    Promise.resolve(path === '/api/learn/service-requests' ? procedures : []) as never;
+
+  it('los muestra para consultar, con su código y sin botón de pago', async () => {
+    call.mockImplementation(
+      answer([
+        {
+          id: 'r-1',
+          code: 'SOL-0007',
+          kind: 'STUDY_CERTIFICATE',
+          status: 'AWAITING_PAYMENT',
+          amount: 11000,
+          payable: true,
+          pending: 11000,
+          expiresAt: '2026-12-29',
+          createdAt: '2026-12-14T15:00:00.000Z',
+          cancelReason: null,
+        },
+        {
+          id: 'r-2',
+          code: 'SOL-0003',
+          kind: 'GRADUATION',
+          status: 'CANCELLED',
+          amount: 350000,
+          payable: true,
+          pending: 0,
+          expiresAt: null,
+          createdAt: '2026-11-01T15:00:00.000Z',
+          cancelReason: 'Sin pago en 15 días',
+        },
+      ])
+    );
+    await open();
+    expect(await screen.findByText('Certificado de estudios · SOL-0007')).toBeTruthy();
+    expect(screen.getByText(/Pendiente: \$11\.000, hasta el 29 de diciembre de 2026/)).toBeTruthy();
+    expect(screen.getByText('Se canceló: Sin pago en 15 días.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /pagar/i })).toBeNull();
+  });
+
+  it('si no se pueden leer, las constancias se ven igual', async () => {
+    call.mockImplementation((path: string) =>
+      path === '/api/learn/service-requests'
+        ? (Promise.reject(new Error('405')) as never)
+        : (Promise.resolve([]) as never)
+    );
+    await open();
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+    expect(screen.queryByText(t.procedures.title)).toBeNull();
   });
 });

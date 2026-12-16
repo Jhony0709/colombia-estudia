@@ -32,7 +32,9 @@ export async function requireStudentSession(): Promise<RequestContext> {
     (m) => !m.revokedAt && STUDENT_ROLES.includes(m.role)
   );
   const hasEnrollment = (ctx.capabilities.get('score.read.own')?.length ?? 0) > 0;
-  if (!isStudent && !hasEnrollment) redirect(HOME_AFTER_LOGIN);
+  // El admin entra a recorrer los cursos en la vista de estudiante (14/12).
+  const canPreview = (ctx.capabilities.get('institution.manage')?.length ?? 0) > 0;
+  if (!isStudent && !hasEnrollment && !canPreview) redirect(HOME_AFTER_LOGIN);
 
   return ctx;
 }

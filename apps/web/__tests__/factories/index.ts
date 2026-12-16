@@ -1211,6 +1211,53 @@ export const accessRequestFactory = {
     }),
 };
 
+/** Trámite con pago (14/12): sin cuota, el código lo pone el trigger. */
+export const serviceRequestFactory = {
+  create: async (
+    prisma: PrismaClientType,
+    institutionId: string,
+    personId: string,
+    enrollmentId: string
+  ) =>
+    prisma.serviceRequest.create({
+      data: {
+        id: cuid(),
+        institutionId,
+        personId,
+        enrollmentId,
+        kind: 'STUDY_CERTIFICATE',
+        amount: 11_000,
+      },
+    }),
+};
+
+/** Respuesta rápida propia del equipo (14/12). */
+export const savedReplyFactory = {
+  create: async (prisma: PrismaClientType, institutionId: string) =>
+    prisma.savedReply.create({
+      data: {
+        id: cuid(),
+        institutionId,
+        shortcut: `r-${cuid().slice(-8).toLowerCase()}`,
+        title: 'Horario',
+        body: 'Atendemos todos los días.',
+      },
+    }),
+};
+
+/** Documento de la ficha de una persona (14/12). */
+export const personDocumentFactory = {
+  create: async (
+    prisma: PrismaClientType,
+    institutionId: string,
+    personId: string,
+    mediaAssetId: string
+  ) =>
+    prisma.personDocument.create({
+      data: { id: cuid(), institutionId, personId, mediaAssetId, kind: 'OTHER', name: 'Notas' },
+    }),
+};
+
 /** Opinión al terminar un componente (11/10). */
 export const moduleFeedbackFactory = {
   create: async (
@@ -1331,6 +1378,9 @@ export const factories = {
   enrollmentModule: enrollmentModuleFactory,
   enrollmentLesson: enrollmentLessonFactory,
   accessRequest: accessRequestFactory,
+  serviceRequest: serviceRequestFactory,
+  savedReply: savedReplyFactory,
+  personDocument: personDocumentFactory,
   moduleFeedback: moduleFeedbackFactory,
   conversation: conversationFactory,
   conversationMessage: conversationMessageFactory,

@@ -2247,3 +2247,72 @@ siendo quien decide sobre la mora, y la de un menor nunca toca su acceso académ
 
 **Descartado**: resolver solicitudes a mano («marcar hecha») —se cierran solas al hacerlas—; pedir
 cualquier componente futuro, no solo el siguiente.
+
+---
+
+## 2026-12-14 — Trámites con pago: certificado de estudios y grado con código y cuota
+
+**Decisión** (Jhonny, 14/12, a partir de lo que pidió Cristian): el certificado de estudios y los
+derechos de grado se piden desde la plataforma, generan una solicitud con número de seguimiento
+(`SOL-0001`) y se cobran con su link de pago; el equipo los entrega. Tabla nueva `ServiceRequest`;
+el cobro es **una cuota del plan de la matrícula** y no un pago aparte, para que el link de Bold,
+el pago registrado a mano, la anulación y los exportes sean los de cartera. Sin pagar a los **15
+días** la solicitud se cancela sola y su cuota se anula, así nunca queda como cuota vencida. Menor
+o plan de aliado: sin cuota; el equipo registra el pago. Reglas en `acceso-y-cartera.md` §3.
+
+**Descartado**: pagos propios de las solicitudes (obligaba a rehacer `Payment` y `PaymentLink`, que
+exigen una cuota); dejar la cuota vencida en mora si no se paga.
+
+---
+
+## 2026-12-14 — «Tutor» en lugar de «asesor», sin mensajes automáticos de espera
+
+**Decisión** (Jhonny, 14/12, a partir de lo que pidió Cristian): a quien atiende el chat se le
+llama **tutor** en todo lo que ve el estudiante (botones del bot, avisos, menú «Tutor»). A quien
+espera tutor no se le escribe nada automático: se quitan el recordatorio de los 10 minutos y la
+propuesta de escribir por correo. Al tomar el chat el tutor saluda con los dos nombres: «Hola,
+{nombre} 👋 Soy {tutor}, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato. ¿En
+qué te ayudo?».
+
+**Se mantiene**: los avisos al equipo a los 10 y 30 min (`agent-alerts.service.ts`), el cierre de
+los chats sin atender a las 24 h y el id `asesor` de los botones, para que las respuestas a botones
+viejos sigan funcionando.
+
+---
+
+## 2026-12-14 — El admin recorre todos los cursos desde Aprender; pagar va primero
+
+**Decisión** (Jhonny, 14/12, a partir de lo que pidió Cristian): quien administra entra a
+«Aprender» y ve todos los cursos con contenido para abrirlos en la vista de estudiante; «Ver como
+estudiante» de la cohorte y del programa son links a ese listado. Para el estudiante adulto con el
+siguiente componente cobrable, pagar en línea es la acción principal y pedírselo al tutor queda como
+alternativa; el menor solo lo pide, como ya era (`componentOffer` no le ofrece cobro).
+
+---
+
+## 2026-12-14 — Respuestas rápidas propias: de la institución, con `/atajo`
+
+**Decisión** (Jhonny aprueba la tabla, 14/12; pedido de Cristian): además de las sugeridas del bot,
+el equipo guarda sus propias respuestas con un atajo. Son de la institución y no de cada persona,
+para que todos respondan lo mismo; cualquiera con `cohort.manage` las crea y edita. «/» en la caja
+abre una lista filtrable en vez del menú (6/12), para poder escribir el atajo.
+
+**Descartado**: respuestas personales por tutor (se puede agregar `ownerId` si hace falta).
+
+---
+
+## 2026-12-14 — «Mis documentos» en la ficha de la persona
+
+**Decisión** (Jhonny aprueba la tabla, 14/12; pedido de Cristian): la persona guarda en su cuenta su
+documento de identidad, certificados de notas o diploma, y el equipo con `people.manage` sube por
+ella. Solo tipos académicos y de identidad: ningún tipo médico (regla 3), y el formulario pide no
+subir documentos médicos. Borrar un documento borra el archivo de inmediato.
+
+---
+
+## 2026-12-16 — El acudiente ve los documentos del pupilo, sin subir ni borrar
+
+**Decisión** (Jhonny, 15/12: «que el acudiente vea los documentos del menor»): el acudiente los ve
+desde `/familia`, con la misma regla de acceso del resto del área (`progress.read.ward` por
+matrícula). No sube ni borra: el área de familia es de solo lectura. Si hace falta que suba, es
+cambiar una línea en `lib/http/document-access.ts` y mostrar el formulario.

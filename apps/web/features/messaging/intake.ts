@@ -150,7 +150,7 @@ const minorStop = (ctx: IntakeContext) =>
 
 /** Al salir del formulario, una salida: una persona o las opciones (ids de `bot.ts`). */
 const EXITS: Option[] = [
-  { id: 'asesor', title: 'Hablar con asesor' },
+  { id: 'asesor', title: 'Hablar con un tutor' },
   { id: 'opciones', title: 'Más opciones' },
 ];
 
@@ -569,8 +569,8 @@ function fixList(kind: IntakeKind, data: IntakeData): IntakeReply {
 function doneText(kind: IntakeKind): string {
   if (kind === 'ACCOUNT') return 'Perfecto, estoy creando tu cuenta… ⏳';
   return kind === 'ENROLL'
-    ? '¡Gracias! ✅ Recibimos tus datos. Un asesor los revisa y te escribe por aquí. La matrícula queda formalizada al pagar la primera etapa.'
-    : '¡Gracias! ✅ Recibimos tu solicitud. Un asesor te confirma y te envía cómo pagar.';
+    ? '¡Gracias! ✅ Recibimos tus datos. Un tutor los revisa y te escribe por aquí. La matrícula queda formalizada al pagar la primera etapa.'
+    : '¡Gracias! ✅ Recibimos tu solicitud. Un tutor te confirma y te envía cómo pagar.';
 }
 
 /** Los datos con su etiqueta, en el orden en que se piden (para el chat y para la bandeja). */

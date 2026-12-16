@@ -158,7 +158,7 @@
   "admin": {
     "whatsapp": {
       "title": "WhatsApp",
-      "hint": "El número de WhatsApp Business de la institución y quienes atienden los chats en Mensajes. Cuando alguien pide un asesor, a estos números les llega el aviso.",
+      "hint": "El número de WhatsApp Business de la institución y quienes atienden los chats en Mensajes. Cuando alguien pide un tutor, a estos números les llega el aviso.",
       "phoneNumberId": "Phone number ID",
       "phoneNumberIdHint": "Está en WhatsApp Manager › Números de teléfono, debajo del número. Solo cifras.",
       "agents": "WhatsApp de quienes atienden",
@@ -753,8 +753,7 @@
       "closeConfirm": "Sí, cerrar la cohorte",
       "cancel": "Cancelar",
       "seePeople": "Ver quién está matriculado",
-      "preview": "Ver como estudiante",
-      "previewError": "No se pudo abrir la vista de estudiante"
+      "preview": "Ver como estudiante"
     },
     "route": {
       "title": "La ruta de esta cohorte",
@@ -925,6 +924,7 @@
       "fixSubmission": "Corregir la actividad",
       "viewPerson": "Ver la persona",
       "reviewRequest": "Ver la solicitud",
+      "viewProcedure": "Ver el trámite",
       "viewFeedback": "Ver la opinión"
     },
     "emptyTitle": "Todavía no tienes avisos",
@@ -1428,7 +1428,7 @@
       "title": "Tu plan de estudio",
       "body": "Comunícate con un tutor para que te asigne el plan de estudio si estás interesado.",
       "cta": "Escribir a un tutor",
-      "message": "Hola, soy {name}. Quiero hablar con un asesor para que me asigne mi plan de estudio."
+      "message": "Hola, soy {name}. Quiero hablar con un tutor para que me asigne mi plan de estudio."
     },
     "keepLearning": {
       "overline": "Terminaste {program}",
@@ -1593,7 +1593,10 @@
       "contact": "Escribir a soporte",
       "contactWhatsApp": "Escribir por WhatsApp",
       "newTab": "(se abre en una pestaña nueva)",
-      "helpMessage": "Hola, soy {name}. Quiero hablar con un asesor sobre mi programa."
+      "helpMessage": "Hola, soy {name}. Quiero hablar con un tutor sobre mi programa.",
+      "fab": "¿Necesitas ayuda?",
+      "fabWhatsApp": "¿Necesitas ayuda? Escríbele a tu tutor por WhatsApp (se abre en una pestaña nueva)",
+      "fabEmail": "¿Necesitas ayuda? Escríbele a tu tutor por correo"
     },
     "startHere": {
       "title": "Empieza por aquí",
@@ -1823,10 +1826,10 @@
         "IN_PROGRESS": "Tienes un intento abierto."
       },
       "anotherChance": {
-        "body": "Usaste todos tus intentos sin aprobar. Para seguir con la etapa, un asesor tiene que habilitarte otra oportunidad. Mientras tanto, repasa los temas.",
+        "body": "Usaste todos tus intentos sin aprobar. Para seguir con la etapa, un tutor tiene que habilitarte otra oportunidad. Mientras tanto, repasa los temas.",
         "ask": "Pedir otra oportunidad",
-        "requested": "Listo, pediste otra oportunidad. Escríbenos por WhatsApp para que un asesor la revise.",
-        "requestedOn": "Pediste otra oportunidad el {date}. Te avisamos cuando un asesor la habilite.",
+        "requested": "Listo, pediste otra oportunidad. Escríbenos por WhatsApp para que un tutor la revise.",
+        "requestedOn": "Pediste otra oportunidad el {date}. Te avisamos cuando un tutor la habilite.",
         "whatsapp": "Escribir por WhatsApp",
         "newTab": "(se abre en una pestaña nueva)",
         "error": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
@@ -1932,7 +1935,7 @@
         "continueAttempt": "Continuar el intento",
         "pendingBody": "Tu intento quedó entregado. Cuando tenga su nota, lo verás aquí y en tu ruta.",
         "previewRetryBody": "En la vista de estudiante presentarlo basta para seguir: repítelo si quieres ver otras respuestas.",
-        "blockedBody": "No alcanzaste el puntaje para aprobar y ya no te quedan intentos. Para seguir con la etapa, pide otra oportunidad: un asesor la habilita.",
+        "blockedBody": "No alcanzaste el puntaje para aprobar y ya no te quedan intentos. Para seguir con la etapa, pide otra oportunidad: un tutor la habilita.",
         "anotherChance": "Pedir otra oportunidad"
       }
     },
@@ -2043,14 +2046,47 @@
       "study": {
         "title": "Certificado de estudios",
         "hint": "No es una constancia: lo expide la institución que valida tu proceso.",
-        "terms": "Cuesta {price} y te lo enviamos en máximo {days} días hábiles después del pago. El equipo te escribe para el pago.",
+        "terms": "Cuesta {price}. Pagas en línea al pedirlo y te lo enviamos en máximo {days} días hábiles después del pago.",
         "cta": "Pedir certificado de estudios",
         "documentPlace": "Lugar de expedición de tu documento",
         "reason": "¿Para qué lo necesitas?",
         "send": "Enviar pedido",
         "cancel": "Cancelar",
-        "sent": "Listo, recibimos tu pedido. El equipo te escribe para el pago y te lo envía apenas esté.",
-        "error": "No pudimos enviar tu pedido. Intenta de nuevo."
+        "notYet": "Lo pides cuando estés matriculado en un programa."
+      },
+      "graduation": {
+        "title": "Grado",
+        "hint": "Los derechos de grado, para recibir tu diploma y tu acta.",
+        "terms": "Cuestan {price}. Al pagarlos, el equipo te escribe para programar tu grado.",
+        "cta": "Pedir mi grado",
+        "notYet": "Lo pides cuando termines todos los componentes de tu bachillerato."
+      },
+      "procedures": {
+        "title": "Tus trámites",
+        "hint": "Cada pedido tiene un código para seguirlo. Si escribes al equipo, dale ese código.",
+        "alreadyOpen": "Ya tienes uno en curso: síguelo arriba, en «Tus trámites».",
+        "created": "Listo: tu solicitud es la {code}.",
+        "error": "No pudimos enviar tu pedido. Intenta de nuevo.",
+        "stepsLabel": "Cómo va la solicitud {code}",
+        "kind": {
+          "STUDY_CERTIFICATE": "Certificado de estudios",
+          "GRADUATION": "Grado"
+        },
+        "status": {
+          "AWAITING_PAYMENT": "Espera el pago",
+          "PAID": "Pagado",
+          "DELIVERED": "Listo",
+          "CANCELLED": "Cancelado"
+        },
+        "steps": {
+          "requested": "Pedido",
+          "paid": "Pagado",
+          "delivered": "Listo"
+        },
+        "pay": "Falta pagar {amount}.",
+        "payBy": "Falta pagar {amount}. Págalo antes del {date} o se cancela.",
+        "managed": "Cuesta {amount}. El equipo te escribe para el pago.",
+        "cancelled": "Se canceló: {reason}. Si todavía lo necesitas, pídelo otra vez."
       }
     },
     "library": {
@@ -2123,7 +2159,7 @@
       "title": "Mis pagos",
       "description": "Tus cuotas, tus pagos y tu acuerdo de pago si lo tienes.",
       "opens": "La cuota {position} abre: {names}",
-      "unlocks": "Abre",
+      "unlocks": "Qué cubre",
       "returned": {
         "paid": "Recibimos tu pago. La cuota ya aparece como pagada.",
         "review": "Recibimos tu pago, pero el monto no coincide con lo que estaba pendiente. Lo revisamos y te avisamos.",
@@ -2245,17 +2281,27 @@
       "done": "Listo: pediste habilitar {module}. Te avisamos cuando esté listo.",
       "requestedOn": "Lo pediste el {date}. Te avisamos cuando esté habilitado.",
       "error": "No pudimos enviar tu solicitud. Inténtalo de nuevo.",
-      "ctaPay": "Pedir y pagar",
-      "payLabel": "Quiero pagar en línea ({amount})",
-      "payHint": "Pagas con Bold y, cuando se confirme el pago, se habilita solo. Si quieres pagar varios componentes a la vez, escríbele a tu asesor.",
+      "payCta": "Pagar {amount} y seguir",
+      "askTutor": "Prefiero pedírselo a mi tutor",
+      "payHint": "Pagas con Bold y, cuando se confirme el pago, se habilita solo. Si quieres pagar varios componentes a la vez, escríbele a tu tutor.",
       "payNow": "Pagar en línea ({amount})",
       "payError": "Tu solicitud quedó, pero no pudimos abrir el pago: {reason}"
+    },
+    "previewCatalog": {
+      "title": "Todos los cursos",
+      "hint": "Como administrador ves cada curso en la vista de estudiante: todo abierto, sin espera ni revisión, y nada cuenta en los reportes.",
+      "open": "Abrir",
+      "continue": "Continuar",
+      "openLabel": "Abrir {cohort} en la vista de estudiante",
+      "continueLabel": "Continuar {cohort} en la vista de estudiante",
+      "error": "No se pudo abrir la vista de estudiante",
+      "empty": "Todavía no hay cursos con contenido para recorrer."
     },
     "studentPreview": {
       "label": "Vista de estudiante",
       "title": "Vista de estudiante: {program} · {cohort}. Todo está abierto, sin espera ni revisión, y nada de esto cuenta en los reportes.",
       "reset": "Reiniciar",
-      "exit": "Salir",
+      "exit": "Todos los cursos",
       "resetTitle": "¿Reiniciar la vista de estudiante?",
       "resetConfirm": "Se borran tu avance, tus entregas, tus intentos y tus opiniones en esta vista. Vuelves a empezar el curso desde cero.",
       "resetConfirmButton": "Sí, reiniciar",
@@ -2672,7 +2718,7 @@
         "tutor": {
           "title": "Tutor y acompañamiento",
           "tags": ["Tutor profesional", "Seguimiento"],
-          "body": "Un tutor resuelve tus dudas y te acompaña en cada ciclo, y nuestros asesores te atienden por WhatsApp.",
+          "body": "Un tutor resuelve tus dudas, te acompaña en cada ciclo y te atiende por WhatsApp.",
           "cta": "Cómo funciona el acompañamiento"
         },
         "diploma": {
@@ -2734,8 +2780,8 @@
           "alt": "Pantalla de inicio en un celular: la etapa al 40 % y una semana con cuatro días de estudio."
         },
         "asesor": {
-          "title": "Un asesor a un toque",
-          "body": "Si te trabas, escribes por WhatsApp desde la plataforma. «Asesor» está siempre en la barra.",
+          "title": "Un tutor a un toque",
+          "body": "Si te trabas, escribes por WhatsApp desde la plataforma. «Tutor» está siempre en la barra.",
           "alt": "Pantalla de inicio en un celular: el recuadro «¿Te trabaste?» con «Escribir por WhatsApp» y la pestaña «Asesor» en la barra de abajo."
         }
       }
@@ -2775,7 +2821,7 @@
         },
         "price": {
           "q": "¿Cuánto cuesta el bachillerato?",
-          "a": "La matrícula es gratis y pagas por etapas de {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste. Pagas con tarjeta, PSE o Nequi, o acuerdas un plan de pagos con un asesor; pregúntanos también por becas o cupones."
+          "a": "La matrícula es gratis y pagas por etapas de {modulePrice}. Cuántas etapas pagas depende del último grado que aprobaste. Pagas con tarjeta, PSE o Nequi, o acuerdas un plan de pagos con un tutor; pregúntanos también por becas o cupones."
         }
       },
       "more": {
@@ -2790,7 +2836,7 @@
       "titleA": "Tu próximo comienzo",
       "titleB": "puede ser hoy.",
       "ctaSecondary": "Escribir por WhatsApp",
-      "reply": "Un asesor te responde por WhatsApp en minutos, todos los días."
+      "reply": "Un tutor te responde por WhatsApp en minutos, todos los días."
     },
     "videos": {
       "title": "Míralo en video",
@@ -2858,7 +2904,7 @@
       "short": "Escríbenos",
       "bar": "Escribir por WhatsApp",
       "barFrom": "Conocer mi ruta desde {next}.º",
-      "barReply": "Un asesor te responde en minutos, todos los días."
+      "barReply": "Un tutor te responde en minutos, todos los días."
     },
     "gradePicker": {
       "question": "¿Hasta qué grado llegaste?",
@@ -3297,7 +3343,7 @@
       "dueOn": "Vence",
       "amount": "Monto",
       "paid": "Pagado",
-      "unlocks": "Abre",
+      "unlocks": "Qué cubre",
       "overdue": "Vencida",
       "statuses": {
         "OPEN": "Pendiente",
@@ -3444,6 +3490,74 @@
     "saved": "Políticas guardadas.",
     "error": "No se pudieron guardar las políticas."
   },
+  "documents": {
+    "title": "Mis documentos",
+    "teamTitle": "Documentos",
+    "wardHint": "Lo que el estudiante o el equipo guardaron en su cuenta. Solo para ver: los sube el estudiante o el equipo.",
+    "description": "Tu documento de identidad, tus certificados de notas o tu diploma, guardados en tu cuenta. Solo los ven tú y el equipo de la institución.",
+    "listLabel": "Documentos",
+    "formLabel": "Subir un documento",
+    "file": "Archivo",
+    "fileHint": "PDF, PNG o JPG de hasta 20 MB. No subas documentos médicos: no hacen falta aquí.",
+    "kindLabel": "Qué es",
+    "kind": {
+      "ID_DOCUMENT": "Documento de identidad",
+      "GRADE_CERTIFICATE": "Certificado de notas",
+      "DIPLOMA": "Diploma o acta de grado",
+      "OTHER": "Otro"
+    },
+    "name": "Nombre",
+    "upload": "Subir documento",
+    "uploaded": "Listo: se guardó «{name}».",
+    "error": "No se pudo subir el documento. Inténtalo de nuevo.",
+    "empty": {
+      "self": "Todavía no has subido documentos.",
+      "team": "Todavía no tiene documentos.",
+      "ward": "Todavía no tiene documentos."
+    },
+    "uploadedBy": "lo subió {name}",
+    "opensNewTab": "(se abre en otra pestaña)",
+    "delete": "Borrar",
+    "deleteLabel": "Borrar {name}",
+    "deleteTitle": "¿Borrar «{name}»?",
+    "deleteConfirm": "Se borra el archivo y no se puede recuperar.",
+    "deleteConfirmButton": "Sí, borrar",
+    "deleted": "Documento borrado",
+    "deleteError": "No se pudo borrar el documento",
+    "cancel": "Cancelar"
+  },
+  "followUp": {
+    "title": "Seguimiento",
+    "description": "Quien tiene la matrícula activa y lleva {days} días o más sin estudiar. Escríbele por correo o por WhatsApp: una vez por día y por medio.",
+    "bucket": {
+      "recent": "De 3 a 6 días",
+      "week": "De 7 a 13 días",
+      "long": "14 días o más"
+    },
+    "count": "{count, plural, one {1 persona} other {# personas}}",
+    "days": "{days, plural, one {1 día sin estudiar} other {# días sin estudiar}}",
+    "lastActivity": "Última actividad: {date}",
+    "never": "No ha empezado",
+    "minor": "Menor de edad",
+    "contacted": "Le escribieron por {channel} el {date}",
+    "channel": {
+      "email": "correo",
+      "whatsapp": "WhatsApp"
+    },
+    "email": "Correo",
+    "whatsapp": "WhatsApp",
+    "emailLabel": "Correo a {name}",
+    "whatsappLabel": "WhatsApp a {name}",
+    "sent": "Listo: le escribiste a {name} por {channel}.",
+    "error": "No se pudo enviar",
+    "noEmail": "Sin correo",
+    "noWhatsapp": "Sin celular",
+    "mailOff": "El correo no está configurado",
+    "templateOff": "Falta la plantilla de WhatsApp",
+    "empty": "Nadie lleva 3 días sin estudiar",
+    "emptyHint": "Cuando alguien con la matrícula activa deje de entrar, aparece aquí.",
+    "more": "Se muestran las primeras {count}."
+  },
   "builder": {
     "readiness": "{published} de {total} piezas publicadas. Lo que no está publicado no entra en una cohorte al abrirla.",
     "noModulesTitle": "Este programa todavía no tiene componentes",
@@ -3500,9 +3614,7 @@
     "createLesson": "Crear el tema y escribirlo",
     "createExam": "Crear el cuestionario",
     "createError": "No se pudo crear. Inténtalo otra vez.",
-    "previewAsStudent": "Ver como estudiante",
-    "previewPickCohort": "Elige la cohorte que quieres recorrer",
-    "previewError": "No se pudo abrir la vista de estudiante"
+    "previewAsStudent": "Ver como estudiante"
   },
   "readiness": {
     "title": "Preparación",
@@ -3733,6 +3845,45 @@
     "editLabel": "Cambiar la respuesta a «{question}»: {answer}"
   },
   "requests": {
+    "procedures": {
+      "caption": "Trámites abiertos: los pagados primero, esperan la entrega",
+      "captionClosed": "Últimos trámites entregados o cancelados",
+      "empty": "No hay trámites abiertos",
+      "emptyHint": "Cuando alguien pida el certificado de estudios o el grado, aparece aquí con su código.",
+      "emptyClosed": "Todavía no se ha cerrado ningún trámite",
+      "columns": {
+        "person": "Persona",
+        "what": "Trámite",
+        "state": "Estado",
+        "actions": "Acciones"
+      },
+      "kind": {
+        "STUDY_CERTIFICATE": "Certificado de estudios",
+        "GRADUATION": "Grado"
+      },
+      "status": {
+        "AWAITING_PAYMENT": "Espera el pago",
+        "PAID": "Pagado: por entregar",
+        "DELIVERED": "Entregado",
+        "CANCELLED": "Cancelado"
+      },
+      "requestedOn": "pedido el {date}",
+      "expires": "Se cancela el {date} si no paga ({days, plural, =0 {hoy} one {falta 1 día} other {faltan # días}}).",
+      "managed": "Sin pago en línea (menor o aliado): registra el pago aquí cuando llegue.",
+      "deliveredOn": "Entregado el {date}",
+      "account": "Ver su cartera",
+      "deliver": "Marcar entregado",
+      "markPaid": "Registrar pago",
+      "cancel": "Cancelar",
+      "cancelReason": "Motivo para cancelar {code}",
+      "cancelReasonPlaceholder": "Por qué se cancela",
+      "confirmCancel": "Sí, cancelar",
+      "back": "Volver",
+      "deliveredDone": "{code} quedó entregado.",
+      "paidDone": "{code} quedó pagado.",
+      "cancelledDone": "{code} quedó cancelado.",
+      "error": "No se pudo completar la acción."
+    },
     "home": "Inicio",
     "overline": "Operación",
     "title": "Solicitudes",
@@ -3740,7 +3891,9 @@
     "tabs": {
       "label": "Solicitudes",
       "open": "Abiertas",
-      "closed": "Cerradas"
+      "closed": "Cerradas",
+      "procedures": "Trámites",
+      "proceduresClosed": "Trámites cerrados"
     },
     "caption": "Solicitudes abiertas, la más antigua primero",
     "captionClosed": "Últimas solicitudes cerradas",
@@ -4163,7 +4316,7 @@
     "home": "Inicio",
     "overline": "Operación",
     "title": "Mensajes",
-    "description": "Los chats de WhatsApp. Con el bot apagado, cada chat nuevo espera aquí hasta que lo tomas; con el bot, cuando alguien pide un asesor. Quien lo toma es quien responde, hasta cerrarlo.",
+    "description": "Los chats de WhatsApp. Con el bot apagado, cada chat nuevo espera aquí hasta que lo tomas; con el bot, cuando alguien pide un tutor. Quien lo toma es quien responde, hasta cerrarlo.",
     "tabs": {
       "label": "Mensajes",
       "waiting": "Esperando",
@@ -4182,7 +4335,7 @@
     },
     "status": {
       "BOT": "Bot",
-      "WAITING": "Esperando asesor",
+      "WAITING": "Esperando tutor",
       "OPEN": "En curso",
       "CLOSED": "Cerrado",
       "UNATTENDED": "Sin atender"
@@ -4190,13 +4343,13 @@
     "fromYou": "Equipo:",
     "fromBot": "Bot:",
     "empty": "No hay conversaciones aquí",
-    "emptyHint": "Cuando alguien pida un asesor por WhatsApp, aparece en «Esperando» y les llega un aviso a quienes atienden.",
+    "emptyHint": "Cuando alguien pida un tutor por WhatsApp, aparece en «Esperando» y les llega un aviso a quienes atienden.",
     "nobody": "Nadie",
     "student": "En la plataforma: {name}",
     "rail": {
       "label": "Chats: {view}",
       "all": "Ver todos",
-      "waiting": "{count, plural, one {# chat espera asesor} other {# chats esperan asesor}}"
+      "waiting": "{count, plural, one {# chat espera tutor} other {# chats esperan tutor}}"
     },
     "file": {
       "label": "Ficha de {name}",
@@ -4234,6 +4387,14 @@
       "next": "Cuota {position} · {amount} · vence el {date}",
       "hint": "Por Bold. El link vence en 24 horas.",
       "takeFirst": "Toma el chat para enviarle el link."
+    },
+    "services": {
+      "title": "Trámites",
+      "hint": "Certificado de estudios y grado, con su código. El link de Bold vence en 24 horas; al pagarse, la solicitud pasa sola a pagada."
+    },
+    "quick": {
+      "title": "Cobro rápido",
+      "hint": "No tiene cuotas pendientes. Un solo link de Bold por los componentes que elijas; al pagarse se abren solos. Vence en 24 horas."
     },
     "thread": {
       "label": "Conversación con {name}",
@@ -4274,6 +4435,28 @@
       "linkInChat": "Link de pago enviado al chat.",
       "linkNoEmail": "No tiene correo registrado.",
       "linkNoWindow": "Pasaron más de 24 horas desde su último mensaje: no se le puede escribir.",
+      "quickCount": "Cuántos componentes",
+      "quickOption": "{count, plural, one {El siguiente} other {Los # siguientes}}",
+      "quickTotal": "{amount} por {names}.",
+      "link": "Enlazar",
+      "linkEmail": "Enlazar por correo",
+      "linkEmailHint": "El correo con el que se registró en la plataforma.",
+      "linked": "Chat enlazado.",
+      "service": {
+        "kind": {
+          "STUDY_CERTIFICATE": "Certificado",
+          "GRADUATION": "Grado"
+        },
+        "pending": "falta {amount}",
+        "paid": "pagado, por entregar",
+        "managed": "sin pago en línea",
+        "askCertificate": "Pedir certificado",
+        "askGraduation": "Pedir grado",
+        "documentPlace": "Lugar de expedición del documento",
+        "reason": "Para qué lo necesita",
+        "create": "Crear solicitud",
+        "created": "Solicitud creada."
+      },
       "error": "No se pudo completar la acción.",
       "quote": "Responder",
       "replyingTo": "Respondiendo a {name}",
@@ -4298,6 +4481,9 @@
       "followUpHint": "WhatsApp solo deja escribirle con una plantilla aprobada. Se envía una vez al día.",
       "quick": {
         "label": "Respuestas rápidas",
+        "team": "Del equipo",
+        "suggested": "Sugeridas",
+        "manage": "Administrar respuestas",
         "items": {
           "programas": "Precio",
           "detalle_precio": "Detalle del precio",
@@ -4308,6 +4494,30 @@
           "duracion": "Duración"
         }
       }
+    },
+    "savedReplies": {
+      "title": "Respuestas rápidas",
+      "inbox": "Mensajes",
+      "description": "Las del equipo: en la caja del chat escribe «/» y su atajo, o elígelas en el botón de respuestas. Todos ven las mismas, junto a las sugeridas del bot.",
+      "add": "Nueva respuesta",
+      "formLabel": "Respuesta rápida",
+      "shortcut": "Atajo",
+      "shortcutHint": "Lo que escribes después de «/»: de 2 a 30 letras, números o guiones. Por ejemplo, horario.",
+      "titleField": "Nombre",
+      "body": "Texto",
+      "bodyHint": "Se pone en la caja y lo puedes ajustar antes de enviar.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "saved": "Respuesta guardada",
+      "edit": "Editar",
+      "editLabel": "Editar {title}",
+      "delete": "Borrar",
+      "deleteLabel": "Borrar {title}",
+      "deleteTitle": "¿Borrar /{shortcut}?",
+      "deleteConfirm": "Deja de aparecer en la caja del chat para todo el equipo.",
+      "deleteConfirmButton": "Sí, borrar",
+      "deleted": "Respuesta borrada",
+      "error": "No se pudo guardar"
     }
   },
   "sitePages": {
@@ -4319,7 +4529,7 @@
       "sources": "Fuentes",
       "related": "Sigue leyendo",
       "ctaTitle": "Cuéntanos en qué grado quedaste",
-      "ctaBody": "Con ese dato te decimos desde dónde sigues y qué te falta para graduarte. Un asesor te responde por WhatsApp en minutos, todos los días.",
+      "ctaBody": "Con ese dato te decimos desde dónde sigues y qué te falta para graduarte. Un tutor te responde por WhatsApp en minutos, todos los días.",
       "whatsapp": "Escribir por WhatsApp",
       "write": "Escribir por correo",
       "enter": "Ir a mi cuenta",
@@ -4664,7 +4874,7 @@
           "id": "como-pagas",
           "title": "Cómo pagas",
           "paragraphs": [
-            "Pagas cada etapa con tarjeta, PSE o Nequi, con un link de pago seguro. Si necesitas un plan de pagos, lo acuerdas con un asesor."
+            "Pagas cada etapa con tarjeta, PSE o Nequi, con un link de pago seguro. Si necesitas un plan de pagos, lo acuerdas con un tutor."
           ]
         },
         {
@@ -4691,7 +4901,7 @@
         },
         {
           "q": "¿Puedo pagar a cuotas?",
-          "a": "Sí. Si necesitas un plan de pagos, lo acuerdas con un asesor."
+          "a": "Sí. Si necesitas un plan de pagos, lo acuerdas con un tutor."
         },
         {
           "q": "¿Cuánto cuesta un certificado de estudios?",
@@ -4746,7 +4956,7 @@
           "id": "inscripcion",
           "title": "Cómo te inscribes",
           "items": [
-            "Nos escribes por WhatsApp o llenas «Conocer mi ruta»: un asesor te responde en minutos.",
+            "Nos escribes por WhatsApp o llenas «Conocer mi ruta»: un tutor te responde en minutos.",
             "Revisamos tu certificado y te decimos en qué ciclo empiezas.",
             "Te matriculas y empiezas a estudiar en línea, a tu ritmo."
           ]

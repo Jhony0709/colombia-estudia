@@ -191,9 +191,10 @@ describe('scopeArgs', () => {
     // 39 desde el 6/10: `EnrollmentModule` (faltaba desde el 3/10) y `AccessRequest`.
     // 40 desde el 11/10: `ModuleFeedback`.
     // 44 desde el 24/11: `EnrollmentLesson`.
-    // 46 desde el 27/11: `PushDevice` y `PushDelivery`.
-    it('should have exactly 46 models', () => {
-      expect(TENANT_SCOPED_MODELS.length).toBe(46);
+    // 46 desde el 27/11: `PushDevice` y `PushDelivery`; 47 desde el 14/12: `ServiceRequest`.
+    // 48 desde el 14/12: `SavedReply`; 49: `PersonDocument`.
+    it('should have exactly 49 models', () => {
+      expect(TENANT_SCOPED_MODELS.length).toBe(49);
     });
 
     it('should not include Institution', () => {

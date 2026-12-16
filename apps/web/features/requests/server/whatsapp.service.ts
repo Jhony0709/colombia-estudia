@@ -43,7 +43,7 @@ export async function handleInboundMessage(message: InboundMessage): Promise<Inb
   });
   const ack = await sendText(
     message.from,
-    'Recibimos tu solicitud. Un asesor la revisa y te avisamos por aquí cuando tengas otra oportunidad.',
+    'Recibimos tu solicitud. Un tutor la revisa y te avisamos por aquí cuando tengas otra oportunidad.',
     message.phoneNumberId
   );
   if (!ack.sent)

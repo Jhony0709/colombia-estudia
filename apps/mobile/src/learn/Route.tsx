@@ -192,6 +192,7 @@ export function Route() {
 
   return (
     <BrandScreen
+      help
       onRefresh={() => load()}
       header={
         <BrandHeader

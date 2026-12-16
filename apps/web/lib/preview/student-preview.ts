@@ -1,6 +1,6 @@
 /**
  * Abrir la vista de estudiante desde el navegador (31/10): crea o reutiliza la matrícula de
- * prueba y devuelve adónde ir. Lo usan «Gestión» de la cohorte y el constructor del programa.
+ * prueba y devuelve adónde ir. Desde el 14/12 lo usa «Todos los cursos» de `/aprender`.
  */
 
 import { apiErrorText } from '@/lib/http/api-error-text';

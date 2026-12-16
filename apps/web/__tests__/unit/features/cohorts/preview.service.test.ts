@@ -24,7 +24,11 @@ jest.mock('@/lib/db/errors', () => ({
   isUniqueViolation: (err: unknown) => (err as { unique?: boolean })?.unique === true,
 }));
 
-import { resetPreview, startPreview } from '@/features/cohorts/server/preview.service';
+import {
+  listAllPreviewCohorts,
+  resetPreview,
+  startPreview,
+} from '@/features/cohorts/server/preview.service';
 
 const NOW = new Date('2026-10-31T12:00:00.000Z');
 const BASE = { institutionId: 'inst-1', actorId: 'admin-1', cohortId: 'c-1', now: NOW };
@@ -130,5 +134,46 @@ describe('resetPreview', () => {
   it('sin vista de estudiante propia en la cohorte es NOT_FOUND', async () => {
     await expect(resetPreview(BASE)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(tx.attempt.deleteMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('listAllPreviewCohorts', () => {
+  it('agrupa por programa y marca la vista que ya existe', async () => {
+    const program = { id: 'p-1', name: 'Bachillerato' };
+    db.cohort.findMany.mockResolvedValue([
+      { id: 'c-1', code: 'B-01', name: 'Enero', program, enrollments: [{ id: 'e-prev' }] },
+      { id: 'c-2', code: 'B-02', name: 'Febrero', program, enrollments: [] },
+      {
+        id: 'c-3',
+        code: 'I-01',
+        name: 'Intro',
+        program: { id: 'p-2', name: 'Introducción' },
+        enrollments: [],
+      },
+    ]);
+    await expect(
+      listAllPreviewCohorts({ institutionId: 'inst-1', personId: 'admin-1' })
+    ).resolves.toEqual([
+      {
+        id: 'p-1',
+        name: 'Bachillerato',
+        cohorts: [
+          { id: 'c-1', code: 'B-01', name: 'Enero', enrollmentId: 'e-prev' },
+          { id: 'c-2', code: 'B-02', name: 'Febrero', enrollmentId: null },
+        ],
+      },
+      {
+        id: 'p-2',
+        name: 'Introducción',
+        cohorts: [{ id: 'c-3', code: 'I-01', name: 'Intro', enrollmentId: null }],
+      },
+    ]);
+    expect(db.cohort.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          enrollments: { where: { studentId: 'admin-1', isPreview: true }, select: { id: true } },
+        }),
+      })
+    );
   });
 });

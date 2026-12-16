@@ -10,6 +10,7 @@
  * 1. cierra intentos vencidos (`expireIfDue`);
  * 2. emite constancias y cierra matrículas completas;
  * 3. acuerdos cumplidos → `FULFILLED`; acuerdos con cuota vencida → aviso a operación;
+ *    trámites sin pagar en su plazo → cancelados y su cuota anulada (14/12), antes de avisar mora;
  * 4. cuotas vencidas → aviso al pagador, solo si `notifyPayerOnOverdue` (y correo, si hay);
  * 5. sesiones en vivo en las próximas 24 h → aviso a los matriculados;
  * 6. concilia pagos de pasarela sin confirmar de más de una hora;
@@ -35,6 +36,7 @@ import {
 } from '@/features/notifications/server/notifications.service';
 import { getPolicy } from '@/features/admin/server/policies.service';
 import { sweepUnusedMedia } from '@/features/content/server/media.service';
+import { expireServiceRequests } from '@/features/requests/server/service-requests.service';
 import { removeChatMedia } from '@/features/messaging/server/chat-media.service';
 
 export interface DailyJobReport {
@@ -45,6 +47,7 @@ export interface DailyJobReport {
   agreementsFulfilled: number;
   agreementOverdueAlerts: number;
   overdueReminders: number;
+  serviceRequestsExpired: number;
   liveSessionReminders: number;
   gatewayReconciled: number;
   mediaSwept: number;
@@ -90,6 +93,7 @@ async function runForInstitution({
     agreementsFulfilled: 0,
     agreementOverdueAlerts: 0,
     overdueReminders: 0,
+    serviceRequestsExpired: 0,
     liveSessionReminders: 0,
     gatewayReconciled: 0,
     mediaSwept: 0,
@@ -144,6 +148,13 @@ async function runForInstitution({
       });
       report.agreementOverdueAlerts += r.created;
     }
+  }
+
+  // Trámites sin pagar en su plazo (14/12): su cuota se anula antes de mirar la mora.
+  try {
+    report.serviceRequestsExpired = await expireServiceRequests({ institutionId, now });
+  } catch (err) {
+    logger.warn({ event: 'job-service-requests-failed', institutionId, error: String(err) });
   }
 
   // 4. Cuotas vencidas → pagador (solo con la política encendida).

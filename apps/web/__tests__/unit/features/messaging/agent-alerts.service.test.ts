@@ -267,7 +267,7 @@ describe('runAgentReminders', () => {
       expect.objectContaining({
         type: 'conversation_waiting',
         title: 'Chat sin tomar',
-        body: 'Laura lleva 12 min esperando asesor por WhatsApp.',
+        body: 'Laura lleva 12 min esperando tutor por WhatsApp.',
         dedupeKey: `conversation_reminder:c-1:${ago(12 * MIN).getTime()}:1`,
       })
     );

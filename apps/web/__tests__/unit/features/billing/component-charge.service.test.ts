@@ -10,8 +10,8 @@ const tx = {
   auditLog: { create: jest.fn() },
 };
 const tenant = {
-  enrollment: { findFirst: jest.fn() },
-  module: { findFirst: jest.fn() },
+  enrollment: { findFirst: jest.fn(), findMany: jest.fn() },
+  module: { findFirst: jest.fn(), findMany: jest.fn() },
   installment: { findFirst: jest.fn() },
   accessRequest: { findFirst: jest.fn() },
   auditLog: { findFirst: jest.fn(), create: jest.fn() },
@@ -48,6 +48,9 @@ jest.mock('@/features/billing/server/account.service', () => ({
 import {
   componentCheckout,
   componentOffer,
+  quickChargeOffer,
+  quickChargeOfPerson,
+  quickCheckout,
   voidRequestCharge,
 } from '@/features/billing/server/component-charge.service';
 
@@ -260,10 +263,169 @@ describe('voidRequestCharge', () => {
     ['tiene un link vigente', open({ paymentLinks: [{ id: 'l1' }] }), { id: 1 }],
     ['tiene un pago', open({ payments: [{ id: 'p1' }] }), { id: 1 }],
     ['la creó el equipo en el plan', open(), null],
+    ['es un cobro rápido del equipo', open(), { id: 1, after: { quick: true } }],
   ])('no la anula si %s', async (_name, installment, audit) => {
     tenant.installment.findFirst.mockResolvedValue(installment);
     tenant.auditLog.findFirst.mockResolvedValue(audit);
     await expect(voidRequestCharge(args)).resolves.toBe(false);
     expect(tx.installment.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('cobro rápido', () => {
+  const quick = { institutionId: 'i1', enrollmentId: 'e1', now: NOW };
+  const route = [
+    { id: 'm1', name: 'Uno', grade: 6 },
+    { id: 'm2', name: 'Dos', grade: 6 },
+    { id: 'm3', name: 'Tres', grade: 8 },
+    { id: 'm4', name: 'Cuatro', grade: 8 },
+  ];
+  const checkout = {
+    ...quick,
+    actorId: 'staff1',
+    delivery: 'chat' as const,
+    payerEmail: null,
+    origin: 'https://alba',
+  };
+
+  beforeEach(() => {
+    tenant.module.findMany.mockResolvedValue(route);
+  });
+
+  it('ofrece, en orden, lo que no está abierto ni tiene cuota, con el precio de su grado', async () => {
+    tenant.enrollment.findFirst.mockResolvedValue(
+      enrollment({
+        startsAtModule: 1,
+        modules: [{ moduleId: 'm1' }],
+        paymentPlan: plan({ installments: [{ unlockModuleIds: ['m2'] }] }),
+      })
+    );
+    mockPrice.mockImplementation(async ({ grade }: { grade: number }) => ({
+      ...PER_MODULE,
+      amount: grade === 8 ? 120_000 : 95_000,
+    }));
+    await expect(quickChargeOffer(quick)).resolves.toEqual([
+      { moduleId: 'm3', name: 'Tres', amount: 120_000 },
+      { moduleId: 'm4', name: 'Cuatro', amount: 120_000 },
+    ]);
+    expect(tenant.module.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ position: { gte: 1 } }) })
+    );
+    // Un precio por grado, no uno por componente.
+    expect(mockPrice).toHaveBeenCalledTimes(1);
+  });
+
+  it('se corta en el primer componente sin precio por componente', async () => {
+    tenant.enrollment.findFirst.mockResolvedValue(enrollment());
+    mockPrice.mockImplementation(async ({ grade }: { grade: number }) =>
+      grade === 6 ? PER_MODULE : null
+    );
+    await expect(quickChargeOffer(quick)).resolves.toEqual([
+      { moduleId: 'm1', name: 'Uno', amount: 95_000 },
+      { moduleId: 'm2', name: 'Dos', amount: 95_000 },
+    ]);
+  });
+
+  it.each([
+    ['Bold sin configurar', () => mockBold.mockReturnValue(false), enrollment()],
+    ['un menor', () => undefined, enrollment({ isMinorAtEnrollment: true })],
+    ['plan de aliado', () => undefined, enrollment({ paymentPlan: plan({ partnerId: 'a1' }) })],
+    [
+      'un plan que cubre el programa',
+      () => undefined,
+      enrollment({ paymentPlan: plan({ price: { period: 'MONTHLY' } }) }),
+    ],
+    ['sin precio', () => mockPrice.mockResolvedValue(null), enrollment()],
+    ['sin matrícula activa', () => undefined, null],
+  ])('no se ofrece con %s', async (_name, setup, row) => {
+    setup();
+    tenant.enrollment.findFirst.mockResolvedValue(row);
+    await expect(quickChargeOffer(quick)).resolves.toBeNull();
+  });
+
+  it('de una persona: su matrícula activa más reciente que tenga algo que cobrar', async () => {
+    tenant.enrollment.findMany.mockResolvedValue([{ id: 'intro' }, { id: 'e1' }]);
+    tenant.enrollment.findFirst.mockImplementation(async ({ where }: { where: { id: string } }) =>
+      where.id === 'e1' ? enrollment() : null
+    );
+    const out = await quickChargeOfPerson({ institutionId: 'i1', personId: 's1', now: NOW });
+    expect(out).toMatchObject({ enrollmentId: 'e1' });
+    expect(out?.stages).toHaveLength(4);
+  });
+
+  it('sin plan: un plan y una sola cuota por la suma, que abre los elegidos', async () => {
+    tenant.enrollment.findFirst.mockResolvedValue(enrollment());
+    tx.paymentPlan.create.mockResolvedValue({ id: 'planN' });
+    tx.installment.create.mockResolvedValue({ id: 'cN' });
+
+    const out = await quickCheckout({ ...checkout, count: 3 });
+
+    expect(tx.paymentPlan.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ totalAmount: 285_000, priceId: 'price1' }),
+      })
+    );
+    expect(tx.installment.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        paymentPlanId: 'planN',
+        position: 1,
+        amount: 285_000,
+        unlockModuleIds: ['m1', 'm2', 'm3'],
+        dueOn: new Date('2026-12-01T00:00:00.000Z'),
+      }),
+      select: { id: true },
+    });
+    expect(tx.auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          actorId: 'staff1',
+          action: 'component_charge',
+          after: expect.objectContaining({ moduleIds: ['m1', 'm2', 'm3'], quick: true }),
+        }),
+      })
+    );
+    expect(mockLinkFor).toHaveBeenCalledWith(
+      expect.objectContaining({ installment: { id: 'cN', position: 1 }, pending: 285_000 })
+    );
+    expect(out).toMatchObject({ amount: 285_000, position: 1, names: ['Uno', 'Dos', 'Tres'] });
+  });
+
+  it('con plan por componente: sube el total y agrega la cuota al final', async () => {
+    tenant.enrollment.findFirst.mockResolvedValue(enrollment({ paymentPlan: plan() }));
+    tx.installment.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ position: 2 });
+    tx.installment.create.mockResolvedValue({ id: 'c3' });
+
+    const out = await quickCheckout({ ...checkout, count: 1 });
+
+    expect(tx.paymentPlan.update).toHaveBeenCalledWith({
+      where: { id: 'plan1' },
+      data: { totalAmount: { increment: 95_000 } },
+    });
+    expect(tx.paymentPlan.create).not.toHaveBeenCalled();
+    expect(out).toMatchObject({ position: 3, installmentId: 'c3', names: ['Uno'] });
+  });
+
+  it('CONFLICT si otra petición ya cobró alguno de esos componentes, y no pide link', async () => {
+    tenant.enrollment.findFirst.mockResolvedValue(enrollment({ paymentPlan: plan() }));
+    tx.installment.findFirst.mockResolvedValueOnce({ id: 'otra' });
+    await expect(quickCheckout({ ...checkout, count: 2 })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(tx.installment.create).not.toHaveBeenCalled();
+    expect(mockLinkFor).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 5])('CONFLICT si se piden %s componentes de 4', async (count) => {
+    tenant.enrollment.findFirst.mockResolvedValue(enrollment());
+    await expect(quickCheckout({ ...checkout, count })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect(tenant.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('por correo hace falta el correo', async () => {
+    await expect(quickCheckout({ ...checkout, delivery: 'email', count: 1 })).rejects.toMatchObject(
+      { code: 'CONFLICT' }
+    );
   });
 });

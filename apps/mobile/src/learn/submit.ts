@@ -80,15 +80,11 @@ export async function prepare(picked: Picked[]): Promise<Upload> {
 export const sizeOf = (upload: Upload) =>
   upload.kind === 'bytes' ? upload.bytes.byteLength : upload.size;
 
-/** Pide sitio, sube y confirma (los tres viajes de la web). Devuelve el `MediaAsset`. */
-export async function upload(file: Upload): Promise<string> {
-  const ticket = await request<{ mediaAssetId: string; signedUrl: string }>('/api/media/upload', {
-    method: 'POST',
-    body: { kind: 'SUBMISSION', mimeType: file.mimeType, sizeBytes: sizeOf(file) },
-  });
+/** Sube el archivo a la URL firmada de Storage (`requestUpload` de la web). */
+export async function putFile(signedUrl: string, file: Upload): Promise<void> {
   let ok: boolean;
   if (file.kind === 'bytes') {
-    const res = await expoFetch(ticket.signedUrl, {
+    const res = await expoFetch(signedUrl, {
       method: 'PUT',
       headers: { 'Content-Type': file.mimeType, 'x-upsert': 'false' },
       body: file.bytes.slice().buffer,
@@ -98,7 +94,7 @@ export async function upload(file: Upload): Promise<string> {
     // El archivo del selector va por multipart: el teléfono lo lee del disco.
     const form = new FormData();
     form.append('', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
-    const res = await fetch(ticket.signedUrl, {
+    const res = await fetch(signedUrl, {
       method: 'PUT',
       headers: { 'x-upsert': 'false' },
       body: form,
@@ -106,6 +102,15 @@ export async function upload(file: Upload): Promise<string> {
     ok = res.ok;
   }
   if (!ok) throw new Error('upload');
+}
+
+/** Pide sitio, sube y confirma (los tres viajes de la web). Devuelve el `MediaAsset`. */
+export async function upload(file: Upload): Promise<string> {
+  const ticket = await request<{ mediaAssetId: string; signedUrl: string }>('/api/media/upload', {
+    method: 'POST',
+    body: { kind: 'SUBMISSION', mimeType: file.mimeType, sizeBytes: sizeOf(file) },
+  });
+  await putFile(ticket.signedUrl, file);
   await request<unknown>(`/api/media/${ticket.mediaAssetId}/confirm`, { method: 'POST', body: {} });
   return ticket.mediaAssetId;
 }

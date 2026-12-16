@@ -4,7 +4,7 @@
  * Verifies that the tenant-scoped Prisma client properly isolates
  * data between institutions. This is a critical security test.
  *
- * Coverage: every tenant-scoped model in TENANT_SCOPED_MODELS (46 on 27/11)
+ * Coverage: every tenant-scoped model in TENANT_SCOPED_MODELS (47 on 14/12)
  *
  * Run with: set -a; source .env; set +a; RUN_DB_TESTS=1 pnpm --filter @colombia-estudia/web test:integration
  */
@@ -80,6 +80,9 @@ const PARENTS: Record<string, readonly string[]> = {
   PaymentLink: ['Installment'],
   PushDevice: ['Person'],
   PushDelivery: ['Notification', 'PushDevice'],
+  ServiceRequest: ['Person', 'Enrollment'],
+  SavedReply: [],
+  PersonDocument: ['Person', 'MediaAsset'],
 } as const;
 
 /**
@@ -449,6 +452,15 @@ async function createEntity(model: string, ctx: GraphContext, db: typeof prisma)
         entities.get('Notification')?.id as string,
         entities.get('PushDevice')?.id as string
       );
+
+    case 'ServiceRequest':
+      return factories.serviceRequest.create(db, institutionId, getPerson(), getEnrollment());
+
+    case 'SavedReply':
+      return factories.savedReply.create(db, institutionId);
+
+    case 'PersonDocument':
+      return factories.personDocument.create(db, institutionId, getPerson(), getMediaAsset());
 
     default:
       throw new Error(`Unknown model: ${model}`);

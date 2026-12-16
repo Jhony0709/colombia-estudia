@@ -28,6 +28,10 @@ import { createTenantClient } from '@/lib/db/tenant';
 import { APIError } from '@/lib/core/errors';
 import { toCsv } from '@/lib/csv/serialize';
 import { notify } from '@/features/notifications/server/notifications.service';
+import {
+  SERVICE_KIND_LABEL,
+  syncServiceRequest,
+} from '@/features/requests/server/service-request-sync.service';
 import { openPaidStages } from './stage-unlock.service';
 
 export type { AccountStatus };
@@ -55,6 +59,8 @@ export interface InstallmentView {
   externalInvoiceRef: string | null;
   /** Los componentes que abre al quedar pagada (20/11), por nombre. */
   unlocks: string[];
+  /** El trámite que cobra (14/12): `SOL-0004 · certificado de estudios`. */
+  service?: string | null;
 }
 
 export interface PaymentView {
@@ -128,6 +134,7 @@ const PLAN_SELECT = {
       agreementId: true,
       externalInvoiceRef: true,
       unlockModuleIds: true,
+      serviceRequest: { select: { code: true, kind: true } },
       payments: {
         orderBy: { paidAt: 'desc' as const },
         select: {
@@ -320,6 +327,9 @@ export async function getAccount({
           unlocks: e.isMinorAtEnrollment
             ? []
             : (i.unlockModuleIds ?? []).flatMap((id) => stageName.get(id) ?? []),
+          service: i.serviceRequest
+            ? `${i.serviceRequest.code} · ${SERVICE_KIND_LABEL[i.serviceRequest.kind]}`
+            : null,
         };
       })
     : [];
@@ -1089,6 +1099,7 @@ export async function confirmPayment({
   if (result.installmentStatus === 'PAID') {
     await openPaidStages({ institutionId, installmentId: result.installmentId, now });
   }
+  await syncServiceRequest({ institutionId, installmentId: result.installmentId, now });
 
   if (installment.paymentPlan.payerPersonId) {
     await notify(institutionId, {
@@ -1119,7 +1130,7 @@ export async function voidPayment({
   now?: Date;
 }): Promise<{ paymentId: string; installmentStatus: string }> {
   const db = createTenantClient(institutionId);
-  return db.$transaction(
+  const result = await db.$transaction(
     async (tx) => {
       const p = await tx.payment.findFirst({
         where: { id: paymentId },
@@ -1147,10 +1158,13 @@ export async function voidPayment({
           occurredAt: now,
         },
       });
-      return { paymentId: p.id, installmentStatus };
+      return { paymentId: p.id, installmentStatus, installmentId: p.installmentId };
     },
     { isolationLevel: 'Serializable' }
   );
+  // El trámite de esa cuota vuelve a esperar el pago si la cuota dejó de estar pagada.
+  await syncServiceRequest({ institutionId, installmentId: result.installmentId, now });
+  return { paymentId: result.paymentId, installmentStatus: result.installmentStatus };
 }
 
 // ─────────────────────────── acuerdos ───────────────────────────
@@ -1204,8 +1218,9 @@ export async function previewAgreement({
     throw new APIError('Ya hay un acuerdo vigente; cancélalo antes de firmar otro', 'CONFLICT');
   }
 
+  // Un trámite (14/12) no entra al acuerdo: se cancela solo si no se paga.
   const pending = e.paymentPlan.installments
-    .filter((i) => i.status === 'OPEN' || i.status === 'PARTIALLY_PAID')
+    .filter((i) => (i.status === 'OPEN' || i.status === 'PARTIALLY_PAID') && !i.serviceRequest)
     .map((i) => {
       const paid = i.payments
         .filter((p) => p.confirmedAt && !p.voidedAt)

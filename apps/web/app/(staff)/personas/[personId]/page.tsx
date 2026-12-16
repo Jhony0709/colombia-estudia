@@ -28,6 +28,8 @@ import { EntityLink } from '@/components/molecules/entity-link';
 import { staffLinks } from '@/lib/nav/staff-links';
 import { Badge } from '@fluxus-ui/ui/markup';
 import { STATUS_VARIANT } from '../../mensajes/status';
+import { listPersonDocuments } from '@/features/people/server/documents.service';
+import { PersonDocuments } from '@/features/people/components/person-documents';
 
 export const metadata: Metadata = { title: 'Detalle de persona' };
 
@@ -66,11 +68,16 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
     (ctx.capabilities.get(capability)?.length ?? 0) > 0;
   const links = staffLinks(ctx.capabilities);
   // Sus chats de WhatsApp (7/12), para quien atiende la bandeja.
-  const [chats, tm] = await Promise.all([
+  const [chats, tm, documents, td] = await Promise.all([
     can('cohort.manage')
       ? conversationsOfPerson({ institutionId: ctx.institution.id, personId })
       : Promise.resolve([]),
     getTranslations('messaging'),
+    // «Mis documentos» (14/12): el equipo los ve y sube por la persona.
+    person.anonymizedAt
+      ? Promise.resolve([])
+      : listPersonDocuments({ institutionId: ctx.institution.id, personId }),
+    getTranslations('documents'),
   ]);
   const latest = person.enrollments[0] ?? null;
   const enrollmentHref = (e: { id: string; cohortId: string }) =>
@@ -201,6 +208,19 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
               </li>
             ))}
           </ul>
+        </PageSection>
+      )}
+
+      {!person.anonymizedAt && (
+        <PageSection title={td('teamTitle')} id="documentos" card>
+          <PersonDocuments
+            personId={person.id}
+            audience="team"
+            documents={documents.map((doc) => ({
+              ...doc,
+              createdLabel: format.dateTime(new Date(doc.createdAt), { dateStyle: 'medium' }),
+            }))}
+          />
         </PageSection>
       )}
 

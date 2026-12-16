@@ -255,6 +255,8 @@ describe('cobrar desde una conversación', () => {
       partnerId: null,
       OR: [{ payerPersonId: 'per-1' }, { enrollment: { studentId: 'per-1' } }],
     });
+    // La cuota de un trámite (14/12) se cobra desde el trámite.
+    expect(tenant.installment.findMany.mock.calls[0][0].where.serviceRequest).toBeNull();
     tenant.installment.findMany.mockResolvedValue([]);
     await expect(nextChargeOf({ institutionId: 'inst-1', personId: 'per-1' })).resolves.toBeNull();
   });

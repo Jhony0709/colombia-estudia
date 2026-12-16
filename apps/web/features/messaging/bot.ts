@@ -36,7 +36,7 @@ const B = {
   prices: { id: CHOICES.programs, title: 'Precios y pagos' },
   trial: { id: CHOICES.trial, title: 'Crear mi cuenta' },
   enroll: { id: CHOICES.enroll, title: 'Inscribirme' },
-  advisor: { id: CHOICES.advisor, title: 'Hablar con asesor' },
+  advisor: { id: CHOICES.advisor, title: 'Hablar con un tutor' },
   more: { id: TOPICS.more, title: 'Más opciones' },
 };
 
@@ -56,7 +56,7 @@ const OPTIONS = [
     title: 'Crear mi cuenta gratis',
     description: 'Mira el programa sin compromiso',
   },
-  { id: CHOICES.enroll, title: 'Inscribirme', description: 'Formaliza tu matrícula con un asesor' },
+  { id: CHOICES.enroll, title: 'Inscribirme', description: 'Formaliza tu matrícula con un tutor' },
   { id: CHOICES.requirements, title: 'Requisitos', description: 'Qué necesitas para empezar' },
   {
     id: CHOICES.certificates,
@@ -76,7 +76,7 @@ const OPTIONS = [
   },
   {
     id: CHOICES.advisor,
-    title: 'Hablar con un asesor',
+    title: 'Hablar con un tutor',
     description: 'Te atiende una persona del equipo',
   },
 ];
@@ -96,7 +96,7 @@ interface BotReply {
   buttons?: Array<{ id: string; title: string }>;
   /** Lista (máximo 10 filas). */
   list?: { button: string; options: Array<{ id: string; title: string; description?: string }> };
-  /** Pasa la conversación a la bandeja: espera asesor y se avisa al equipo. */
+  /** Pasa la conversación a la bandeja: espera tutor y se avisa al equipo. */
   handoff?: boolean;
   /** Empieza a pedir datos por el chat (`intake.ts`). */
   intake?: IntakeKind;
@@ -178,12 +178,12 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
       return {
         text:
           `El detalle:\n\n• Cada etapa: ${cop(f.modulePrice)}\n• Derechos de grado al terminar: ${cop(f.graduationFee)}\n• Matrícula: gratis\n\n` +
-          `Cuántas etapas pagas depende del grado en el que quedaste: un asesor te dice cuáles te faltan. Pagas cada etapa con tarjeta, PSE o Nequi, o acuerdas un plan con un asesor.`,
+          `Cuántas etapas pagas depende del grado en el que quedaste: un tutor te dice cuáles te faltan. Pagas cada etapa con tarjeta, PSE o Nequi, o acuerdas un plan con un tutor.`,
         buttons: [B.trial, B.enroll, B.advisor],
       };
     case CHOICES.payments:
       return {
-        text: `Pagas por etapas: cada una vale ${cop(f.modulePrice)} y la matrícula es gratis 💳\n\nTe enviamos un link de pago seguro para pagar con tarjeta, PSE o Nequi. Si necesitas un plan de pagos, lo acuerdas con un asesor.`,
+        text: `Pagas por etapas: cada una vale ${cop(f.modulePrice)} y la matrícula es gratis 💳\n\nTe enviamos un link de pago seguro para pagar con tarjeta, PSE o Nequi. Si necesitas un plan de pagos, lo acuerdas con un tutor.`,
         buttons: [B.enroll, B.advisor, B.more],
       };
     case CHOICES.trial:
@@ -205,12 +205,12 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
       return ctx.student
         ? { ...intakeStart('CERTIFICATE', ctx.policyUrl), intake: 'CERTIFICATE' }
         : {
-            text: `Para pedirlo necesitamos saber que eres tú 🔒 Entra a la plataforma con tu cuenta y ve a *Certificados*: ${siteUrl}/aprender/certificados\n\nSi no puedes entrar, te paso con un asesor.`,
+            text: `Para pedirlo necesitamos saber que eres tú 🔒 Entra a la plataforma con tu cuenta y ve a *Certificados*: ${siteUrl}/aprender/certificados\n\nSi no puedes entrar, te paso con un tutor.`,
             buttons: [B.advisor, B.more],
           };
     case CHOICES.legal:
       return {
-        text: 'Sí ✅ Las instituciones aliadas se rigen por la resolución que expide la Secretaría de Educación, y todas cuentan con ella. Al inscribirte te asignamos la institución que valida tu proceso y un asesor te comparte sus datos.',
+        text: 'Sí ✅ Las instituciones aliadas se rigen por la resolución que expide la Secretaría de Educación, y todas cuentan con ella. Al inscribirte te asignamos la institución que valida tu proceso y un tutor te comparte sus datos.',
         buttons: [B.enroll, B.advisor, B.more],
       };
     case CHOICES.campus:
@@ -225,7 +225,7 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
       };
     case TOPICS.icfes:
       return {
-        text: 'Buena pregunta 🙌 Lo del ICFES (Saber 11) depende de tu caso: un asesor te orienta.',
+        text: 'Buena pregunta 🙌 Lo del ICFES (Saber 11) depende de tu caso: un tutor te orienta.',
         buttons: [B.advisor, B.more],
       };
     case CHOICES.support:
@@ -236,8 +236,8 @@ export function answerFor(choiceId: string | null, ctx: BotContext): BotReply | 
     case CHOICES.advisor:
       return {
         text: ctx.advisorsOpen
-          ? 'Listo 🙌 Le avisamos al equipo y un asesor te escribe por aquí lo antes posible. Mientras tanto, cuéntanos qué necesitas y en qué grado te quedaste.'
-          : `Listo 🙌 Nuestros asesores atienden ${ADVISOR_HOURS_TEXT}: te dejamos en la fila y te escriben apenas abran. Cuéntanos qué necesitas; mientras tanto, yo te ayudo a cualquier hora.`,
+          ? 'Listo 🙌 Le avisamos al equipo y un tutor te escribe por aquí lo antes posible. Mientras tanto, cuéntanos qué necesitas y en qué grado te quedaste.'
+          : `Listo 🙌 Nuestros tutores atienden ${ADVISOR_HOURS_TEXT}: te dejamos en la fila y te escriben apenas abran. Cuéntanos qué necesitas; mientras tanto, yo te ayudo a cualquier hora.`,
         handoff: true,
       };
     default:
@@ -254,7 +254,7 @@ export function asksForMenu(text: string): boolean {
 
 // En orden: lo más específico primero («certificado de bachillerato» es un certificado).
 const INTENTS: Array<[string, RegExp]> = [
-  // Pedir un asesor con todas las letras gana a todo (7/12: «Piedad» contiene «edad»).
+  // Pedir un tutor con todas las letras gana a todo (7/12: «Piedad» contiene «edad»).
   [CHOICES.advisor, /hablar con (un |una |el |mi )?(asesor|tutor)/],
   [CHOICES.certificates, /certificad/],
   [CHOICES.requirements, /requisit|que necesito|edad|cuantos anos|tengo \d+ anos/],
@@ -265,7 +265,7 @@ const INTENTS: Array<[string, RegExp]> = [
     /\bsede|direccion(?! de correo)|presencial|donde (quedan|estan)|oficina|virtual|en linea|online|horario/,
   ],
   [CHOICES.support, /no puedo (entrar|ingresar)|contrasena|clave|olvide|no me deja|no carga/],
-  [CHOICES.advisor, /asesor|una persona|humano|llamar|llamen/],
+  [CHOICES.advisor, /asesor|tutor|una persona|humano|llamar|llamen/],
   [CHOICES.enroll, /inscrib|matricul/],
   [CHOICES.trial, /probar|prueba gratis|crear (mi )?(usuario|cuenta)|registr/],
   [CHOICES.payments, /cuota|pagar|\bpago|financ|nequi|\bpse\b|tarjeta|daviplata|transferencia/],

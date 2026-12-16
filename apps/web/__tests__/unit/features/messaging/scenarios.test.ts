@@ -247,7 +247,7 @@ describe('escenarios', () => {
     await says('ana@correo.co');
     const r = await says('01/01/2012');
     expect(r.replies[0]!.body).toContain('menor de edad');
-    expect(r.replies[0]!.options).toEqual(['Hablar con asesor', 'Más opciones']);
+    expect(r.replies[0]!.options).toEqual(['Hablar con un tutor', 'Más opciones']);
     expect(store.conv!.intake).toBeNull();
     // Lo que escribió desde la autorización sale del hilo; lo de antes queda.
     const inbound = store.messages.filter((m) => m.direction === 'INBOUND').map((m) => m.body);
@@ -260,7 +260,7 @@ describe('escenarios', () => {
     await says('Quiero crear mi cuenta');
     const r = await taps('No');
     expect(r.replies[0]!.body).toContain('no te pedimos ningún dato');
-    expect(r.replies[0]!.options).toContain('Hablar con asesor');
+    expect(r.replies[0]!.options).toContain('Hablar con un tutor');
     expect(store.conv!.intakeKind).toBeNull();
   });
 
@@ -314,11 +314,11 @@ describe('escenarios', () => {
     expect(summary.body).toContain('+573001112233');
   });
 
-  it('no entiende dos veces: ofrece una persona, y «Hablar con asesor» la deja en la fila', async () => {
+  it('no entiende dos veces: ofrece una persona, y «Hablar con un tutor» la deja en la fila', async () => {
     expect((await says('ajá')).replies[0]!.body).toContain('Soy el asistente');
     const second = await says('mmm');
     expect(second.replies[0]!.body).toContain('No te entendí');
-    const handoff = await taps('Hablar con asesor');
+    const handoff = await taps('Hablar con un tutor');
     expect(handoff.outcome).toBe('waiting');
     expect(store.conv!.status).toBe('WAITING');
   });
@@ -397,7 +397,7 @@ describe('escenarios', () => {
   it('un audio fuera del formulario: le pide escribirlo o le ofrece una persona', async () => {
     const r = await says('[audio]');
     expect(r.replies[0]!.body).toContain('no puedo escuchar audios');
-    expect(r.replies[0]!.options).toEqual(['Hablar con asesor', 'Más opciones']);
+    expect(r.replies[0]!.options).toEqual(['Hablar con un tutor', 'Más opciones']);
   });
 
   it('un correo mal escrito: sugiere el bueno y lo toma con un toque', async () => {

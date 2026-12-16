@@ -21,6 +21,7 @@ describe('buildStudentNav', () => {
       '/aprender/resultados',
       '/aprender/biblioteca',
       '/aprender/certificados',
+      '/aprender/documentos',
     ]);
   });
 

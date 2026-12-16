@@ -25,6 +25,10 @@ jest.mock('../src/messages/api', () => ({
   closeConversation: jest.fn(),
   pulse: jest.fn(),
   mediaUrl: jest.fn(async () => 'https://storage.test/a.ogg'),
+  getQuickReplies: jest.fn(async () => ({
+    team: [{ id: 'r1', shortcut: 'horario', title: 'Horario', body: 'Atendemos de 8 a 6.' }],
+    suggested: [{ id: 'requisitos', text: 'Necesitas tu documento.' }],
+  })),
 }));
 jest.mock('../src/SessionProvider', () => ({
   useSession: () => ({
@@ -228,5 +232,20 @@ describe('Thread', () => {
     await open();
     await fireEvent.press(await screen.findByRole('button', { name: copy.back }));
     expect(router.back).toHaveBeenCalled();
+  });
+
+  // 15/12: «/» al empezar abre las respuestas rápidas y lo que sigue las filtra.
+  it('«/hor» ofrece la del equipo y la pone en la caja', async () => {
+    get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+    await open();
+    const box = await screen.findByLabelText(copy.reply);
+    await fireEvent.changeText(box, '/');
+    expect(await screen.findByRole('button', { name: '/horario, Horario' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '/requisitos, Requisitos' })).toBeTruthy();
+    await fireEvent.changeText(box, '/hor');
+    expect(screen.queryByRole('button', { name: '/requisitos, Requisitos' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '/horario, Horario' }));
+    expect(screen.getByLabelText(copy.reply).props.value).toBe('Atendemos de 8 a 6.');
+    expect(screen.queryByRole('button', { name: '/horario, Horario' })).toBeNull();
   });
 });

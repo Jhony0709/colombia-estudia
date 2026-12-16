@@ -64,6 +64,13 @@ const NAV: readonly StudentDefinition[] = [
     needs: 'score.read.own',
     section: 'historial',
   },
+  // «Mis documentos» (14/12): documento, notas y diploma en su cuenta.
+  {
+    href: '/aprender/documentos',
+    label: 'Mis documentos',
+    needs: 'score.read.own',
+    section: 'historial',
+  },
   // El estudiante que además es acudiente (Fase C, 23/9): su otra área, en el menú.
   {
     href: '/familia',

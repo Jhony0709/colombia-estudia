@@ -28,6 +28,8 @@ import { countUnread } from '@/features/notifications/server/notifications.servi
 import { hasResults } from '@/features/learn/server/attempt.service';
 import { primaryContact } from '@/features/marketing/contact-links';
 import { getTranslations } from 'next-intl/server';
+import { FloatingAction } from '@fluxus-ui/ui/react/floating-action';
+import { Mail, MessageCircle } from '@/components/atoms/icon';
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireStudentSession();
@@ -67,7 +69,17 @@ export default async function StudentLayout({ children }: { children: React.Reac
       <main id="contenido" className="min-w-0 pb-20 lg:pb-0">
         {children}
       </main>
-      <StudentTabBar items={nav} advisor={advisor} />
+      <StudentTabBar items={nav} />
+      {/* Ayuda flotante (14/12, pedido 14 de Fluxus): se va al bajar y vuelve al subir; en modo tarea la quita globals.css. */}
+      {advisor && (
+        <FloatingAction
+          href={advisor.href}
+          {...(advisor.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          label={t('fab')}
+          aria-label={advisor.external ? t('fabWhatsApp') : t('fabEmail')}
+          icon={advisor.external ? <MessageCircle /> : <Mail />}
+        />
+      )}
     </div>
   );
 }

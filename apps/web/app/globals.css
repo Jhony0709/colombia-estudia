@@ -31,6 +31,7 @@
 @import '@fluxus-ui/ui/toast.css';
 @import '@fluxus-ui/ui/disclosure.css';
 @import '@fluxus-ui/ui/carousel.css';
+@import '@fluxus-ui/ui/floating-action.css';
 
 /* Reset de Tailwind en una subcapa de fx.reset: queda bajo Fluxus sea cual sea el orden de las hojas. */
 @layer fx.reset.alba {
@@ -235,6 +236,17 @@ html[data-motion='reduced'] *::after {
   .task-mode main#contenido {
     padding-bottom: 0;
   }
+}
+
+/* Ayuda flotante (pedido 14): sobre la barra de pestañas, 63 px medidos a 390 y 1000 px (15/12). */
+@media (max-width: 1023.98px) {
+  :root {
+    --fx-floating-action-offset: 63px;
+  }
+}
+/* En modo tarea no hay ayuda flotante, en cualquier ancho: el layout no sabe del modo tarea. */
+.task-mode .fx-floating-action {
+  display: none;
 }
 
 /**

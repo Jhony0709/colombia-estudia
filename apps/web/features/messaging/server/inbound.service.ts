@@ -5,7 +5,7 @@ import 'server-only';
  *
  * - con el código de una solicitud de otra oportunidad, lo enlaza `handleInboundMessage`;
  * - si la atiende el bot (`BOT`, o `CLOSED` y vuelve a escribir), saluda con el menú o responde
- *   la opción; «Hablar con un asesor» la pasa a `WAITING` y avisa a quienes atienden;
+ *   la opción; «Hablar con un tutor» la pasa a `WAITING` y avisa a quienes atienden;
  * - si espera o la atiende alguien, solo se guarda: se responde desde `/mensajes`.
  *
  * Sin `WHATSAPP_BOT=on` (6/12, Kris: sin bot mientras se pulen sus mensajes) no hay menú: el chat
@@ -40,11 +40,15 @@ import {
   RESEND_ACCOUNT,
   TOPICS,
 } from '../bot';
+import {
+  createServiceRequest,
+  payServiceRequest,
+} from '@/features/requests/server/service-requests.service';
 import { createAccountFromChat, resendAccountEmail } from './chat-account.service';
 import { saveInboundMedia } from './chat-media.service';
 import { alertAssignedAgent } from './agent-alerts.service';
 import { botContext } from './facts.service';
-import { ADVISOR_HOURS_TEXT, advisorsOpen } from '../facts';
+import { ADVISOR_HOURS_TEXT, advisorsOpen, cop, DEFAULT_FACTS } from '../facts';
 import {
   cancelsIntake,
   intakeAnswer,
@@ -123,11 +127,11 @@ function say(
 }
 
 /** La única respuesta automática sin bot (6/12); «en minutos» es la promesa del equipo. */
-export const NO_BOT_TEXT = 'Gracias por escribirnos 🙌 Un asesor te responde por aquí en minutos.';
+export const NO_BOT_TEXT = 'Gracias por escribirnos 🙌 Un tutor te responde por aquí en minutos.';
 
-/** Lo que dice el bot si escriben a un asesor fuera de horario (27/11). */
+/** Lo que dice el bot si escriben a un tutor fuera de horario (27/11). */
 export function offHoursText(supportEmail: string): string {
-  return `Gracias por escribirnos 🙌 Nuestros asesores atienden ${ADVISOR_HOURS_TEXT}. Déjanos aquí tu mensaje, o escríbenos a ${supportEmail} con tus preguntas, y un asesor te contactará apenas abran.`;
+  return `Gracias por escribirnos 🙌 Nuestros tutores atienden ${ADVISOR_HOURS_TEXT}. Déjanos aquí tu mensaje, o escríbenos a ${supportEmail} con tus preguntas, y un tutor te contactará apenas abran.`;
 }
 
 /** Si ya se le dijo el horario en las últimas 12 h (aquí o al pasar a la fila), no se repite. */
@@ -155,11 +159,10 @@ async function offHoursNotice(
   await botSays(conversation, () => sendText(to, text, phoneNumberId), text, now);
 }
 
-/** Pasa a esperar asesor: los recordatorios (`waiting.service.ts`) cuentan desde aquí. */
+/** Pasa a esperar tutor: `waitingSince` marca desde cuándo (la bandeja y el cierre a las 24 h). */
 const waiting = (now: Date) => ({
   status: 'WAITING' as const,
   waitingSince: now,
-  waitingReminders: 0,
   assignedToId: null,
   assignedAt: null,
 });
@@ -218,7 +221,7 @@ async function callAdvisors(
   const staff = await staffPersonIds(institution.id, ['OPERATIONS', 'ADMIN']);
   await notifyMany(institution.id, staff, {
     type: 'conversation_waiting',
-    title: 'Chat esperando asesor',
+    title: 'Chat esperando tutor',
     body:
       intake === 'ENROLL'
         ? `${who} dejó sus datos de inscripción por WhatsApp.`
@@ -228,7 +231,7 @@ async function callAdvisors(
             ? `${who} quiso crear su cuenta por WhatsApp y necesita ayuda.`
             : intake === 'CHAT'
               ? `${who} escribió por WhatsApp.`
-              : `${who} pidió hablar con un asesor por WhatsApp.`,
+              : `${who} pidió hablar con un tutor por WhatsApp.`,
     href: `/mensajes/${conversation.id}`,
     dedupeKey: `conversation_waiting:${conversation.id}:${waitingSince.getTime()}`,
   });
@@ -267,6 +270,7 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
     intakeStep: true,
     intake: true,
     agentSeenAt: true,
+    personId: true,
   } as const;
   const touch = {
     ...(message.name ? { contactName: message.name } : {}),
@@ -448,11 +452,23 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
       if (intakeKind === 'ACCOUNT') {
         return accountDone(institution, phoneNumberId, conversation, message.from, step, ctx, now);
       }
+      if (intakeKind === 'CERTIFICATE' && conversation.personId) {
+        const outcome = await certificateDone(
+          institution,
+          phoneNumberId,
+          { ...conversation, personId: conversation.personId },
+          message.from,
+          step,
+          ctx,
+          now
+        );
+        if (outcome) return outcome;
+      }
       await prisma.conversation.update({
         where: { id: conversation.id },
         data: { intake: step.data, intakeStep: null, ...waiting(now) },
       });
-      const hours = ctx.advisorsOpen ? '' : `\n\nNuestros asesores atienden ${ADVISOR_HOURS_TEXT}.`;
+      const hours = ctx.advisorsOpen ? '' : `\n\nNuestros tutores atienden ${ADVISOR_HOURS_TEXT}.`;
       await say(
         conversation,
         message.from,
@@ -481,7 +497,7 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
         ? 'Listo 📧 Te reenviamos el correo. Ábrelo y toca «Confirmar mi correo».'
         : resent === 'has_account'
           ? `Ya confirmaste tu correo 🙌 Entra en ${ctx.siteUrl}/ingresar`
-          : 'No pude reenviarlo 😕 Escribe *asesor* y te ayudamos.';
+          : 'No pude reenviarlo 😕 Escribe *tutor* y te ayudamos.';
     await say(conversation, message.from, { text }, phoneNumberId, now);
     return 'answered';
   }
@@ -536,6 +552,81 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
 }
 
 /** Terminó de pedir los datos de la cuenta (22/11): se crea y se le dice qué sigue. */
+/**
+ * El pedido de certificado del bot terminado (14/12): crea el trámite y deja su link de pago en el
+ * chat, sin pasar por un tutor. Sin pago en línea (menor, aliado, sin Bold), lo dice con su código
+ * y pasa a la fila. Si no se puede crear, `null`: sigue el camino de siempre (a la fila).
+ */
+async function certificateDone(
+  institution: { id: string; whatsappAgentPhones: string[] },
+  phoneNumberId: string,
+  conversation: Conversation & { contactName: string | null; personId: string },
+  to: string,
+  step: { data: IntakeData },
+  ctx: { siteUrl: string; advisorsOpen: boolean },
+  now: Date
+): Promise<InboundOutcome | null> {
+  const institutionId = institution.id;
+  const personId = conversation.personId;
+  let request: Awaited<ReturnType<typeof createServiceRequest>>;
+  try {
+    request = await createServiceRequest({
+      institutionId,
+      actorId: personId,
+      personId,
+      kind: 'STUDY_CERTIFICATE',
+      details: { documentPlace: step.data.documentPlace, reason: step.data.reason },
+      now,
+    });
+  } catch (err) {
+    logger.warn({
+      event: 'whatsapp-certificate-request-failed',
+      conversationId: conversation.id,
+      error: String(err),
+    });
+    return null;
+  }
+  const link =
+    request.status === 'AWAITING_PAYMENT' && request.payable && request.pending > 0
+      ? await payServiceRequest({
+          institutionId,
+          personId,
+          requestId: request.id,
+          delivery: 'chat',
+          email: null,
+          origin: ctx.siteUrl,
+          now,
+        }).catch((err: unknown) => {
+          logger.warn({
+            event: 'whatsapp-certificate-link-failed',
+            conversationId: conversation.id,
+            error: String(err),
+          });
+          return null;
+        })
+      : null;
+  const days = DEFAULT_FACTS.certificateBusinessDays;
+  const code = `*${request.code}*`;
+  const text = link
+    ? `¡Listo! ✅ Tu solicitud es la ${code}. Para pagarla (${cop(link.amount)}) entra a este link; puedes pagar con tarjeta, PSE o Nequi y vence en 24 horas:\n${link.url}\n\nCuando se confirme el pago te avisamos y te lo enviamos en máximo ${days} días hábiles.`
+    : request.status === 'PAID'
+      ? `Ya tienes la solicitud ${code} pagada 👍 El equipo te envía el certificado en máximo ${days} días hábiles.`
+      : `¡Listo! ✅ Tu solicitud es la ${code}. Un tutor te escribe para el pago.${
+          ctx.advisorsOpen ? '' : `\n\nNuestros tutores atienden ${ADVISOR_HOURS_TEXT}.`
+        }`;
+  const toQueue = !link && request.status !== 'PAID';
+  await prisma.conversation.update({
+    where: { id: conversation.id },
+    data: { intake: step.data, intakeStep: null, ...(toQueue ? waiting(now) : {}) },
+  });
+  await say(conversation, to, { text }, phoneNumberId, now);
+  if (toQueue) {
+    await callAdvisors(institution, phoneNumberId, conversation, now, 'CERTIFICATE');
+    return 'waiting';
+  }
+  return 'answered';
+}
+
 async function accountDone(
   institution: { id: string; whatsappAgentPhones: string[] },
   phoneNumberId: string,
@@ -576,7 +667,7 @@ async function accountDone(
       to,
       {
         text: `Ya tienes una cuenta con ese correo 🙌 Entra en ${ctx.siteUrl}/ingresar. Si no recuerdas la contraseña: ${ctx.siteUrl}/auth/recuperar`,
-        buttons: [{ id: 'asesor', title: 'Hablar con asesor' }, more],
+        buttons: [{ id: 'asesor', title: 'Hablar con un tutor' }, more],
       },
       phoneNumberId,
       new Date(now.getTime() + 1)
@@ -591,10 +682,10 @@ async function accountDone(
     {
       text:
         result.status === 'has_profile'
-          ? 'Ese correo ya está registrado con nosotros. Un asesor te escribe por aquí para enviarte tu enlace de acceso.'
+          ? 'Ese correo ya está registrado con nosotros. Un tutor te escribe por aquí para enviarte tu enlace de acceso.'
           : result.status === 'not_delivered'
-            ? 'Creamos tu cuenta, pero no pudimos enviarte el correo 😕 Un asesor te escribe por aquí con tu enlace.'
-            : 'No pudimos crear tu cuenta en este momento 😕 Un asesor te escribe por aquí para ayudarte.',
+            ? 'Creamos tu cuenta, pero no pudimos enviarte el correo 😕 Un tutor te escribe por aquí con tu enlace.'
+            : 'No pudimos crear tu cuenta en este momento 😕 Un tutor te escribe por aquí para ayudarte.',
     },
     phoneNumberId,
     new Date(now.getTime() + 1)
