@@ -52,9 +52,11 @@ function Student({
     <Card>
       <Stack gap="2">
         <Text weight="medium">{row.name}</Text>
-        <Text variant="caption" tone="muted">
-          {`${row.programName} · ${row.cohortCode}`}
-        </Text>
+        {row.programs.map((program) => (
+          <Text key={program.cohortCode} variant="caption" tone="muted">
+            {`${program.programName} · ${program.cohortCode}`}
+          </Text>
+        ))}
         <Row wrap gap="2">
           <Badge tone={tone}>{t.days(row.days)}</Badge>
           {row.isMinor && <Badge tone="neutral">{t.minor}</Badge>}
@@ -164,7 +166,7 @@ export function FollowUp() {
                   </Text>
                   {rows.map((row) => (
                     <Student
-                      key={row.enrollmentId}
+                      key={row.personId}
                       row={row}
                       tone={bucket.tone}
                       mail={list.mail}

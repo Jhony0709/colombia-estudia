@@ -48,6 +48,11 @@ const row = (id: string, enrolledDaysAgo: number, phone?: string | null) => ({
   student: student(id, phone),
   cohort: { code: 'B-01', program: { name: 'Bachillerato' } },
 });
+const course = (id: string, person: string, enrolledDaysAgo: number) => ({
+  ...row(person, enrolledDaysAgo),
+  id,
+  cohort: { code: `C-${id}`, program: { name: `Curso ${id}` } },
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -82,11 +87,44 @@ describe('listInactiveStudents', () => {
     expect(rows[0]).toMatchObject({ lastActivityAt: null, hasWhatsapp: false, lastContact: null });
     expect(rows[1]!.lastContact).toEqual({ channel: 'whatsapp', at: daysAgo(1).toISOString() });
   });
+
+  it('una tarjeta por persona: cuenta su actividad más reciente y lista sus programas', async () => {
+    db.enrollment.findMany.mockResolvedValue([
+      row('a', 30),
+      course('a2', 'a', 30),
+      row('b', 30),
+      course('b2', 'b', 30),
+    ]);
+    db.learningEvent.groupBy.mockResolvedValue([
+      { enrollmentId: 'a', _max: { occurredAt: daysAgo(12) } },
+      { enrollmentId: 'a2', _max: { occurredAt: daysAgo(4) } },
+      { enrollmentId: 'b2', _max: { occurredAt: daysAgo(1) } },
+    ]);
+    db.auditLog.findMany.mockResolvedValue([
+      { entityId: 'a', after: { channel: 'email' }, occurredAt: daysAgo(2) },
+    ]);
+
+    const { rows, total } = await listInactiveStudents({ institutionId: 'inst-1', now: NOW });
+    expect(total).toBe(1);
+    expect(rows[0]).toMatchObject({
+      enrollmentId: 'a2',
+      personId: 'p-a',
+      days: 4,
+      programName: 'Curso a2',
+      lastActivityAt: daysAgo(4).toISOString(),
+      lastContact: { channel: 'email', at: daysAgo(2).toISOString() },
+      programs: [
+        { programName: 'Bachillerato', cohortCode: 'B-01' },
+        { programName: 'Curso a2', cohortCode: 'C-a2' },
+      ],
+    });
+  });
 });
 
 describe('contactInactiveStudent', () => {
   const BASE = { institutionId: 'inst-1', actorId: 'staff-1', enrollmentId: 'a', now: NOW };
   beforeEach(() => {
+    db.enrollment.findMany.mockResolvedValue([{ id: 'a' }]);
     db.enrollment.findFirst.mockResolvedValue({
       id: 'a',
       student: student('a'),
@@ -115,11 +153,20 @@ describe('contactInactiveStudent', () => {
     });
   });
 
-  it('una vez por día y por medio', async () => {
+  it('una vez por día y por medio, contando todas sus matrículas', async () => {
+    db.enrollment.findMany.mockResolvedValue([{ id: 'a' }, { id: 'a2' }]);
     db.auditLog.findFirst.mockResolvedValue({ id: 1n });
     await expect(contactInactiveStudent({ ...BASE, channel: 'email' })).rejects.toThrow(
       'Ya se le escribió hoy por este medio'
     );
+    expect(db.enrollment.findMany).toHaveBeenCalledWith({
+      where: { studentId: 'p-a' },
+      select: { id: true },
+    });
+    expect(db.auditLog.findFirst).toHaveBeenCalledWith({
+      where: expect.objectContaining({ entityId: { in: ['a', 'a2'] } }),
+      select: { id: true },
+    });
     expect(mockSend).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 /**
  * `/seguimiento` (14/12, Cristian): quien tiene la matrícula activa y lleva 3 días o más sin
- * estudiar, en tarjetas por tramo, con «Correo» y «WhatsApp» para escribirle sin salir.
+ * estudiar, una tarjeta por persona en su tramo, con «Correo» y «WhatsApp» para escribirle.
  * SSOT: reference/01-routing/routes.md; reglas en `features/people/server/inactivity.service.ts`.
  */
 
@@ -46,7 +46,7 @@ export default async function FollowUpPage() {
     const href = links.person(row.personCode);
     return (
       <li
-        key={row.enrollmentId}
+        key={row.personId}
         className="bg-surface-base border-border-muted rounded-card elevation-resting flex flex-col gap-3 border p-4"
       >
         <div className="min-w-0 space-y-1">
@@ -57,9 +57,11 @@ export default async function FollowUpPage() {
           ) : (
             <p className="type-body-emphasis text-text m-0">{row.name}</p>
           )}
-          <p className="type-caption text-text-muted m-0">
-            {row.programName} · {row.cohortCode}
-          </p>
+          {row.programs.map((program) => (
+            <p key={program.cohortCode} className="type-caption text-text-muted m-0">
+              {program.programName} · {program.cohortCode}
+            </p>
+          ))}
           <p className="m-0 flex flex-wrap items-center gap-2">
             <Badge tone={tone}>{t('days', { days: row.days })}</Badge>
             {row.isMinor && <Badge tone="neutral">{t('minor')}</Badge>}

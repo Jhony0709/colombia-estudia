@@ -2316,3 +2316,12 @@ subir documentos médicos. Borrar un documento borra el archivo de inmediato.
 desde `/familia`, con la misma regla de acceso del resto del área (`progress.read.ward` por
 matrícula). No sube ni borra: el área de familia es de solo lectura. Si hace falta que suba, es
 cambiar una línea en `lib/http/document-access.ts` y mostrar el formulario.
+
+---
+
+## 2026-12-16 — Seguimiento: una persona, una tarjeta
+
+**Decisión** (Jhonny, 16/12): en `/seguimiento` y en la app, quien tiene varias matrículas activas
+sale una sola vez. Está inactiva solo si no estudió en ninguna en 3 días o más; los días cuentan
+desde su actividad más reciente. Se le escribe una vez por día y por medio, sin importar desde qué
+matrícula.

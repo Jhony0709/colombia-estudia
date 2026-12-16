@@ -1,7 +1,8 @@
 /**
  * Seguimiento de inactivos (14/12, Cristian): quien tiene la matrícula activa y lleva 3 días o
- * más sin estudiar. Última actividad = el `LearningEvent` más reciente, como «en riesgo»
- * (`progress.service.ts`); sin ninguno, cuenta desde la matrícula. El equipo le escribe desde
+ * más sin estudiar; una tarjeta por persona aunque tenga varias matrículas (16/12). Última
+ * actividad = el `LearningEvent` más reciente, como «en riesgo» (`progress.service.ts`); sin
+ * ninguno, cuenta desde la matrícula. El equipo le escribe desde
  * `/seguimiento` por correo o con la plantilla de WhatsApp, una vez por día y por medio.
  */
 
@@ -25,8 +26,11 @@ export interface InactiveStudent {
   personId: string;
   personCode: string;
   name: string;
+  /** El programa por el que se le escribe: el de su actividad más reciente. */
   programName: string;
   cohortCode: string;
+  /** Todas sus matrículas activas (16/12): una tarjeta por persona, no por matrícula. */
+  programs: Array<{ programName: string; cohortCode: string }>;
   isMinor: boolean;
   /** ISO; nulo si nunca estudió. */
   lastActivityAt: string | null;
@@ -92,24 +96,42 @@ export async function listInactiveStudents({
     lastContact.set(c.entityId, { channel, at: c.occurredAt.toISOString() });
   }
 
-  const rows = enrollments.flatMap((e): InactiveStudent[] => {
-    const last = lastEvent.get(e.id) ?? null;
-    const days = Math.floor((now.getTime() - (last ?? e.enrolledAt).getTime()) / DAY_MS);
+  // Una persona, una tarjeta (16/12): cuenta su actividad más reciente en cualquier programa;
+  // si estudia en uno, no está inactiva aunque no entre al otro.
+  const byPerson = new Map<string, typeof enrollments>();
+  for (const e of enrollments) {
+    byPerson.set(e.student.id, [...(byPerson.get(e.student.id) ?? []), e]);
+  }
+  const rows = [...byPerson.values()].flatMap((list): InactiveStudent[] => {
+    const since = (e: (typeof list)[number]) => lastEvent.get(e.id) ?? e.enrolledAt;
+    const main = list.reduce((a, b) => (since(b) > since(a) ? b : a));
+    const days = Math.floor((now.getTime() - since(main).getTime()) / DAY_MS);
     if (days < INACTIVE_AFTER_DAYS) return [];
+    const last = list
+      .map((e) => lastEvent.get(e.id) ?? null)
+      .reduce<Date | null>((a, b) => (b && (!a || b > a) ? b : a), null);
+    const contact = list
+      .map((e) => lastContact.get(e.id) ?? null)
+      .reduce<InactiveStudent['lastContact']>((a, b) => (b && (!a || b.at > a.at) ? b : a), null);
+    const student = main.student;
     return [
       {
-        enrollmentId: e.id,
-        personId: e.student.id,
-        personCode: e.student.code,
-        name: `${e.student.givenName} ${e.student.familyName}`.trim(),
-        programName: e.cohort.program.name,
-        cohortCode: e.cohort.code,
-        isMinor: e.isMinorAtEnrollment,
+        enrollmentId: main.id,
+        personId: student.id,
+        personCode: student.code,
+        name: `${student.givenName} ${student.familyName}`.trim(),
+        programName: main.cohort.program.name,
+        cohortCode: main.cohort.code,
+        programs: list.map((e) => ({
+          programName: e.cohort.program.name,
+          cohortCode: e.cohort.code,
+        })),
+        isMinor: list.some((e) => e.isMinorAtEnrollment),
         lastActivityAt: last ? last.toISOString() : null,
         days,
-        hasEmail: Boolean(e.student.email),
-        hasWhatsapp: whatsappIdOf(e.student.phone) !== null,
-        lastContact: lastContact.get(e.id) ?? null,
+        hasEmail: Boolean(student.email),
+        hasWhatsapp: whatsappIdOf(student.phone) !== null,
+        lastContact: contact,
       },
     ];
   });
@@ -156,10 +178,15 @@ export async function contactInactiveStudent({
   });
   if (!enrollment) throw new APIError('Not found', 'NOT_FOUND');
 
+  // Una vez al día por persona, aunque se le escriba desde otra de sus matrículas.
+  const siblings = await db.enrollment.findMany({
+    where: { studentId: enrollment.student.id },
+    select: { id: true },
+  });
   const recent = await db.auditLog.findFirst({
     where: {
       entity: 'enrollment',
-      entityId: enrollmentId,
+      entityId: { in: siblings.map((e) => e.id) },
       action: 'inactivity_contacted',
       after: { path: ['channel'], equals: channel },
       occurredAt: { gte: new Date(now.getTime() - DAY_MS) },

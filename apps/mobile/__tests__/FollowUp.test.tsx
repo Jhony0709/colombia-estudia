@@ -15,9 +15,11 @@ const t = copy.followUp;
 
 const row = (over: Partial<InactiveStudent> = {}): InactiveStudent => ({
   enrollmentId: 'e-1',
+  personId: 'p-1',
   name: 'Ana Ruiz',
   programName: 'Bachillerato',
   cohortCode: 'B-01',
+  programs: [{ programName: 'Bachillerato', cohortCode: 'B-01' }],
   isMinor: false,
   lastActivityAt: '2026-12-10T15:00:00.000Z',
   days: 5,
@@ -40,7 +42,20 @@ afterEach(() => jest.clearAllMocks());
 describe('FollowUp (15/12)', () => {
   it('agrupa por tramo y escribe por WhatsApp', async () => {
     list.mockResolvedValue({
-      rows: [row(), row({ enrollmentId: 'e-2', name: 'Luis Gil', days: 20, lastActivityAt: null })],
+      rows: [
+        row(),
+        row({
+          enrollmentId: 'e-2',
+          personId: 'p-2',
+          name: 'Luis Gil',
+          days: 20,
+          lastActivityAt: null,
+          programs: [
+            { programName: 'Bachillerato', cohortCode: 'B-02' },
+            { programName: 'Inglés', cohortCode: 'I-01' },
+          ],
+        }),
+      ],
       total: 2,
       mail: true,
       whatsapp: true,
@@ -49,6 +64,8 @@ describe('FollowUp (15/12)', () => {
     expect(await screen.findByText(`${t.bucket.recent} · ${t.count(1)}`)).toBeTruthy();
     expect(screen.getByText(`${t.bucket.long} · ${t.count(1)}`)).toBeTruthy();
     expect(screen.getByText(t.never)).toBeTruthy();
+    // Una tarjeta por persona con todos sus programas.
+    expect(screen.getByText('Inglés · I-01')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: t.label('WhatsApp', 'Ana Ruiz') }));
     expect(contact).toHaveBeenCalledWith('e-1', 'whatsapp');
     expect(await screen.findByText(t.sent('Ana Ruiz', 'WhatsApp'))).toBeTruthy();

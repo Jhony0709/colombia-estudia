@@ -10659,3 +10659,31 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   `prisma/migrations/20261216000000_drop_waiting_reminders` (el código nuevo no usa la columna y
   Prisma ignora una columna que el schema no tiene); cuando ese deploy esté vivo, otro push con
   esa carpeta.
+
+## 2026-12-16 — Producción con fx95–fx112 (commit `14ad5cb`)
+
+- **Vercel** desplegó `14ad5cb` por la integración de Git. **GitHub Actions** no migra ni despliega
+  desde el Deploy #52: `ci` falla (en #73, `ci / security`: `pnpm audit` marca `ws` <8.23.0, alta,
+  por `apps/mobile > @fluxus-ui/native@0.5.0`), y `migrate-prod` depende de `ci`.
+- Por eso el deploy salió **sin migraciones**: `/mensajes/respuestas` falló con P2021 (`SavedReply`
+  no existe, 15:07). Jhonny aplicó las cuatro a mano (`service_request`, `saved_reply`,
+  `person_document`, `drop_waiting_reminders`).
+- **Revisado después, en el navegador** (solo lectura): `/mensajes/respuestas`, `/seguimiento`,
+  `/solicitudes?seccion=tramites`, `/mensajes` y un chat cerrado, `/aprender` como admin («Todos
+  los cursos») y `/cartera` cargan; en los logs de Vercel no hay errores nuevos.
+- **Queda**: arreglar `ws` para que el workflow vuelva a migrar solo; en `/seguimiento` una persona
+  con dos matrículas sale dos veces (una tarjeta por matrícula).
+
+## 2026-12-16 — fx113: `ws` en el lockfile y `/seguimiento` con una tarjeta por persona
+
+- **`ws` 8.23.1** por `pnpm.overrides` (`"ws@^8": "8.23.1"`, `package.json`); `pnpm-lock.yaml`
+  solo cambia `ws` (8.21.3 → 8.23.1), su integridad y el override. `pnpm audit --audit-level high
+--prod` pasa (0 altas). **Queda**: `pnpm audit --audit-level high` (con dev, el segundo paso de
+  `ci / security`) sigue con 15 altas y 1 crítica de herramientas de desarrollo (storybook, faker,
+  brace-expansion@1, follow-redirects, vite, zod, undici, joi); sin arreglarlas el workflow sigue
+  rojo.
+- **`/seguimiento` y la pestaña de la app**: una tarjeta por persona (`listInactiveStudents`): cuenta
+  su actividad más reciente en cualquiera de sus matrículas activas; si estudió en una en los
+  últimos 3 días, no sale. La tarjeta lista todos sus programas y cohortes; se le escribe por la
+  matrícula con la actividad más reciente, y el límite de una vez por día y por medio cuenta todas
+  sus matrículas. `InactiveStudent` gana `programs`; la app la tipa igual.

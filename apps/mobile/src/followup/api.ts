@@ -4,10 +4,14 @@ export type FollowUpChannel = 'email' | 'whatsapp';
 
 /** `InactiveStudent` de apps/web/features/people/server/inactivity.service.ts. */
 export interface InactiveStudent {
+  /** La matrícula por la que se le escribe: la de su actividad más reciente. */
   enrollmentId: string;
+  personId: string;
   name: string;
   programName: string;
   cohortCode: string;
+  /** Todas sus matrículas activas: una tarjeta por persona. */
+  programs: { programName: string; cohortCode: string }[];
   isMinor: boolean;
   lastActivityAt: string | null;
   days: number;
