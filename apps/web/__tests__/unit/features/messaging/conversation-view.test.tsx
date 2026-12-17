@@ -111,7 +111,9 @@ const render = async (conversation: ConversationDetail) =>
   renderToStaticMarkup(
     await ConversationView({
       conversation,
-      file: conversation.personId ? { enrollment: null, more: 0, account: null } : null,
+      file: conversation.personId
+        ? { enrollment: null, more: 0, account: null, route: null }
+        : null,
       personHref: conversation.personCode ? `/personas/${conversation.personCode}` : null,
       personId: 'staff-1',
       can: { createPerson: true, charge: true },

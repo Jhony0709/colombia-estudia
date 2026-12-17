@@ -2333,3 +2333,16 @@ matrícula.
 **Decisión** (Jhonny, 16/12): se quita Storybook. No estaba en CI, nadie lo abría y era la única
 vulnerabilidad crítica de `pnpm audit`. Las pruebas de interacción que necesitan el componente
 colocado en pantalla (menús, desplegables) van en un e2e con Playwright; hoy no hay ninguna.
+
+---
+
+## 2026-12-17 — Registro corto y entrada por último grado aprobado
+
+**Decisión** (Jhonny, 17/12, pedido de Cristian): el registro pide nombre y apellido, fecha de
+nacimiento, correo, celular, último grado aprobado y la política (mayores); ya no pide documento
+ni contraseña. El grado decide por dónde entra al bachillerato: empieza en el siguiente; desde
+6.º o 7.º ve 10 componentes, desde 8.º 8, desde 9.º o 10.º 6 y desde 11.º 4. Un menor ve el
+componente gratis; los de pago siguen pidiendo acudiente.
+
+**Por qué la fecha de nacimiento se queda**: sin ella no se sabe si es menor ni si tiene 16 años,
+y no se puede matricular ni en la Introducción.

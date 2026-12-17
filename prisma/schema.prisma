@@ -151,6 +151,9 @@ model Person {
   /// Normalizado a minúsculas por Zod antes de guardar. Único por institución (Supabase lo exige global).
   email              String?
   phone              String?
+  /// Último grado escolar aprobado (17/12, registro corto): de 5 («5.º o menos») a 10; decide el
+  /// componente de entrada al bachillerato (`features/people/entry-route.ts`). Nulo = no lo dijo.
+  lastApprovedGrade  Int?
   /// Supabase Auth uid. Nulo para personas sin credencial.
   authUserId         String?   @unique
   /// Referencia de origen para importaciones idempotentes: "learndash:user:123".

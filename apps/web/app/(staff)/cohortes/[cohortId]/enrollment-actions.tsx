@@ -5,7 +5,7 @@
  * SSOT: plan/06-cohortes-y-personas.md:72-77.
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
@@ -112,6 +112,8 @@ export function EnrollSheet({
   // '' = desde el primer módulo (se manda `null`); si no, la posición del módulo elegido.
   const [startsAt, setStartsAt] = useState('');
   const [unlock, setUnlock] = useState<string[]>([]);
+  // La propuesta por su grado se cambia al comprobar a otra persona; la elegida a mano, no.
+  const suggested = useRef<string | null>(null);
   const [preview, setPreview] = useState<EnrollmentPreview | null>(null);
   const [checking, setChecking] = useState(false);
   const [checkError, setCheckError] = useState<string | null>(null);
@@ -125,6 +127,7 @@ export function EnrollSheet({
   const reset = () => {
     setHandle(initialHandle);
     setStartsAt(initialStartsAt);
+    suggested.current = null;
     setUnlock(initialUnlock);
     setPreview(null);
     setCheckError(null);
@@ -150,6 +153,12 @@ export function EnrollSheet({
         return;
       }
       setPreview(payload.data);
+      // La entrada que dice su último grado (17/12), si no se eligió otra; se puede cambiar.
+      const entry = payload.data.suggestedEntry;
+      const next = entry && entry.fromComponent > 1 ? String(entry.fromComponent) : '';
+      const last = suggested.current;
+      setStartsAt((prev) => (prev === '' || prev === last ? next : prev));
+      suggested.current = next;
     } catch {
       setCheckError(t('sheet.checkError'));
     } finally {
@@ -393,6 +402,17 @@ function PreviewCard({ preview }: { preview: EnrollmentPreview }) {
       ok: true,
       text: t('sheet.elsewhere', { count: preview.activeElsewhere.length }),
       items: preview.activeElsewhere.map((e) => `${e.cohortCode} · ${e.programName}`),
+    });
+  }
+  if (preview.suggestedEntry) {
+    const entry = preview.suggestedEntry;
+    rows.push({
+      ok: true,
+      text: t('sheet.entry', {
+        grade: entry.lastApprovedGrade,
+        from: entry.fromComponent,
+        count: entry.components,
+      }),
     });
   }
   if (preview.accessUntil !== null && preview.blockers.length === 0) {

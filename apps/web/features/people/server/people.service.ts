@@ -521,6 +521,8 @@ export interface PersonDetail {
   isMinor: boolean;
   email: string | null;
   phone: string | null;
+  /** Registro corto (17/12); nulo si no lo dijo. */
+  lastApprovedGrade: number | null;
   roles: Role[];
   invitation: InvitationState;
   enrollments: Array<{
@@ -586,6 +588,7 @@ export async function getPersonDetail({
       documentType: true,
       documentNumber: true,
       birthDate: true,
+      lastApprovedGrade: true,
       email: true,
       phone: true,
       anonymizedAt: true,
@@ -655,6 +658,7 @@ export async function getPersonDetail({
     documentType: person.documentType,
     documentNumber: person.documentNumber,
     birthDate: person.birthDate ? dateOnly(person.birthDate) : null,
+    lastApprovedGrade: person.lastApprovedGrade,
     isMinor: person.birthDate ? calculateAgeAt(person.birthDate, now) < 18 : false,
     email: person.email,
     phone: person.phone,

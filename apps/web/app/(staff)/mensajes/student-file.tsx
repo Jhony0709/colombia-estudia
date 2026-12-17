@@ -35,6 +35,15 @@ export async function StudentFile({
     <div className="space-y-4">
       <div>
         <p className="type-body-emphasis text-text m-0">{name}</p>
+        {file?.route && (
+          <p className="type-caption text-text-muted m-0">
+            {t('route', {
+              grade: file.route.lastApprovedGrade,
+              start: file.route.startGrade,
+              count: file.route.components,
+            })}
+          </p>
+        )}
         {href && (
           <Link href={href as Route} className={LINK}>
             {t('open')}

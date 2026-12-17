@@ -11,6 +11,7 @@ import { calculateAgeAt, bogotaDate } from '@colombia-estudia/domain';
 import { createTenantClient } from '@/lib/db/tenant';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { APIError } from '@/lib/core/errors';
+import { entryRouteOf, type EntryRoute } from '@/features/people/entry-route';
 
 export interface CohortDetail {
   id: string;
@@ -480,6 +481,8 @@ export interface EnrollmentPreview {
   warning: string | null;
   /** Lo que impide matricular, en el orden en que `enrollPerson` lo rechazaría. */
   blockers: Array<'NOT_FOUND' | 'NO_BIRTH_DATE' | 'MINOR_WITHOUT_GUARDIAN' | 'ALREADY_ENROLLED'>;
+  /** Bachillerato sin grados: por dónde entra según su último grado aprobado (17/12). */
+  suggestedEntry: (EntryRoute & { lastApprovedGrade: number }) | null;
 }
 
 /**
@@ -508,6 +511,7 @@ export async function previewEnrollment({
     accessUntil: null,
     warning: null,
     blockers: ['NOT_FOUND'],
+    suggestedEntry: null,
   };
   if (handle === '') return empty;
 
@@ -522,6 +526,7 @@ export async function previewEnrollment({
       givenName: true,
       familyName: true,
       birthDate: true,
+      lastApprovedGrade: true,
       guardians: {
         take: 1,
         select: { guardian: { select: { givenName: true, familyName: true } } },
@@ -540,9 +545,28 @@ export async function previewEnrollment({
 
   const cohort = await db.cohort.findFirst({
     where: { id: cohortId },
-    select: { accessUntil: true, program: { select: { defaultAccessDays: true } } },
+    select: {
+      accessUntil: true,
+      program: {
+        select: {
+          defaultAccessDays: true,
+          kind: true,
+          modules: { where: { archivedAt: null }, select: { position: true, grade: true } },
+        },
+      },
+    },
   });
   if (!cohort) throw new APIError('Cohort not found', 'NOT_FOUND');
+  const { modules } = cohort.program;
+  const grade = person.lastApprovedGrade;
+  const route = grade === null ? null : { ...entryRouteOf(grade), lastApprovedGrade: grade };
+  const suggestedEntry =
+    route &&
+    cohort.program.kind === 'BACHILLERATO' &&
+    modules.every((m) => m.grade === null) &&
+    modules.some((m) => m.position === route.fromComponent)
+      ? route
+      : null;
 
   const isMinor = person.birthDate ? calculateAgeAt(person.birthDate, now) < 18 : false;
   const guardian = person.guardians[0]?.guardian ?? null;
@@ -578,6 +602,7 @@ export async function previewEnrollment({
     ),
     warning: await overdueWithoutAgreementWarning({ institutionId, personId: person.id, now }),
     blockers,
+    suggestedEntry,
   };
 }
 

@@ -414,6 +414,8 @@
     "document": "Documento",
     "birthDate": "Fecha de nacimiento",
     "phone": "Teléfono",
+    "lastApprovedGrade": "Último grado aprobado",
+    "lastApprovedGradeValue": "{grade}.º · ruta de {count} componentes",
     "rolesTitle": "Roles",
     "noRoles": "Sin roles asignados.",
     "addRole": "Añadir rol",
@@ -853,7 +855,8 @@
       "alreadyEnrolled": "Ya está matriculada en esta cohorte",
       "notEnrolled": "No está en esta cohorte",
       "elsewhere": "{count, plural, one {Cursa también otra cohorte} other {Cursa también # cohortes}}",
-      "accessUntil": "Tendría acceso hasta el {date}"
+      "accessUntil": "Tendría acceso hasta el {date}",
+      "entry": "Aprobó {grade}.º: entra por el componente {from} ({count} componentes)"
     },
     "unlock": {
       "legend": "Componentes abiertos desde ya",
@@ -3634,23 +3637,22 @@
     "familyName": "Apellido",
     "email": "Correo electrónico",
     "emailHint": "Con él entras y recibes avisos.",
-    "phone": "Teléfono",
-    "phoneHint": "Opcional. Por si el equipo necesita contactarte.",
+    "phone": "Celular",
+    "phoneHint": "Ahí te escribimos por WhatsApp.",
     "birthDate": "Fecha de nacimiento",
     "birthDateHint": "Hace falta para matricularte.",
-    "documentType": "Tipo de documento",
-    "documentNumber": "Número de documento",
-    "documentTypes": {
-      "CC": "Cédula de ciudadanía",
-      "TI": "Tarjeta de identidad",
-      "CE": "Cédula de extranjería",
-      "PPT": "Permiso por protección temporal",
-      "PA": "Pasaporte"
+    "grade": "Último grado que aprobaste",
+    "gradeHint": "Con él sabemos desde qué componente empiezas.",
+    "gradeUnsure": "No estoy seguro",
+    "gradePlaceholder": "Elige uno",
+    "grades": {
+      "5": "5.º o menos",
+      "6": "6.º",
+      "7": "7.º",
+      "8": "8.º",
+      "9": "9.º",
+      "10": "10.º (o empecé 11.º sin terminarlo)"
     },
-    "password": "Contraseña",
-    "passwordHint": "Mínimo 12 caracteres.",
-    "repeatPassword": "Repite la contraseña",
-    "passwordMismatch": "Las contraseñas no coinciden.",
     "acceptPolicy": "Acepto la política de tratamiento de datos",
     "viewPolicy": "Ver política",
     "minorNotice": "Como eres menor de edad, puedes empezar la etapa de introducción sin costo. Para matricularte en un programa de pago, tu acudiente firmará la política de datos y la matrícula.",
@@ -3661,6 +3663,8 @@
     "enrolled": "Ya estás en {code} — {name}. Puedes empezar a estudiar.",
     "enrolledFree": "Tu etapa de introducción es gratis y ya está lista: estás en {code} — {name}. Entra y empieza a estudiar.",
     "operationsPending": "Tu cuenta está lista. El equipo te matriculará en tu cohorte y te avisará.",
+    "route": "Empiezas en {start}.º: tu bachillerato son {count} componentes.",
+    "passwordLater": "Para volver a entrar, en «Inicia sesión» pide un enlace a tu correo, o crea tu contraseña con «¿Olvidaste tu contraseña?».",
     "enter": "Entrar",
     "goToLogin": "Ir a iniciar sesión",
     "genericError": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
@@ -3668,7 +3672,7 @@
       "sections": {
         "you": "Sobre ti",
         "contact": "Contacto",
-        "account": "Tu cuenta",
+        "route": "Tu ruta",
         "ready": "Listo"
       },
       "name": "Para empezar, ¿cómo te llamas?",
@@ -3676,14 +3680,13 @@
       "birthDate": "Gracias, {name}. ¿Cuál es tu fecha de nacimiento?",
       "birthDateInvalid": "Escribe una fecha de nacimiento válida.",
       "birthDateTooYoung": "Para estudiar con nosotros necesitas tener {age} años o más.",
-      "document": "¿Cuál es tu documento de identidad?",
-      "documentInvalid": "Escribe el número del documento, sin puntos ni espacios.",
       "email": "¿A qué correo te escribimos?",
       "emailInvalid": "Revisa el correo: le falta algo, como la @ o el dominio.",
-      "phone": "¿Y un número de celular? Es opcional.",
-      "noPhone": "Sin celular",
-      "skip": "Omitir",
-      "password": "Crea una contraseña para entrar a tu cuenta.",
+      "phone": "¿Y tu número de celular?",
+      "phoneInvalid": "Escribe tu número de celular, con indicativo si no es de Colombia.",
+      "grade": "¿Cuál fue el último grado que aprobaste?",
+      "gradeMissing": "Elige un grado, o «No estoy seguro».",
+      "gradeAnswer": "{grade} · empiezas en {start}.º con {count} componentes",
       "policy": "Antes de terminar, ¿aceptas la política de tratamiento de datos?",
       "accept": "Acepto la política",
       "ready": "Todo listo, {name}. Revisa tus datos arriba y crea tu cuenta."
@@ -4364,7 +4367,8 @@
       "account": "Cartera",
       "pending": "Pendiente",
       "overdue": "Vencido",
-      "openAccount": "Abrir la cartera"
+      "openAccount": "Abrir la cartera",
+      "route": "Aprobó {grade}.º: empieza en {start}.º, {count} componentes"
     },
     "shortcuts": {
       "move": "cambiar de chat",

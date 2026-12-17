@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 /**
- * «Repite la contraseña» (23/11) al restablecer y al registrarse: si no coinciden, no se envía.
- * SSOT: app/(public)/auth/restablecer/page.tsx, app/(public)/registro/registration-content.tsx.
+ * «Repite la contraseña» (23/11) al restablecer: si no coinciden, no se envía. El registro ya no
+ * pide contraseña (17/12). SSOT: app/(public)/auth/restablecer/page.tsx.
  */
 
 import React from 'react';

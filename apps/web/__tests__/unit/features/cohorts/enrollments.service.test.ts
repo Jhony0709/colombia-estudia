@@ -425,7 +425,45 @@ describe('enrollPerson', () => {
 });
 
 describe('previewEnrollment', () => {
-  const cohort = { accessUntil: null, program: { defaultAccessDays: 30 } };
+  const cohort = {
+    accessUntil: null,
+    program: { defaultAccessDays: 30, kind: 'OTRO', modules: [{ position: 1, grade: null }] },
+  };
+  const bachillerato = {
+    accessUntil: null,
+    program: {
+      defaultAccessDays: 30,
+      kind: 'BACHILLERATO',
+      modules: Array.from({ length: 10 }, (_, i) => ({ position: i + 1, grade: null })),
+    },
+  };
+  const adult = (lastApprovedGrade: number | null) => ({
+    id: 'p-1',
+    code: 'PER-0001',
+    givenName: 'Ana',
+    familyName: 'Pérez',
+    birthDate: new Date('1990-01-01T00:00:00.000Z'),
+    lastApprovedGrade,
+    guardians: [],
+    enrollments: [],
+  });
+
+  it('en bachillerato sugiere la entrada por su último grado aprobado (17/12)', async () => {
+    db.person.findFirst.mockResolvedValue(adult(9));
+    db.cohort.findFirst.mockResolvedValue(bachillerato);
+    const args = { institutionId: 'inst-1', cohortId: 'c-1', personHandle: 'a@x.co', now: NOW };
+    await expect(previewEnrollment(args)).resolves.toMatchObject({
+      suggestedEntry: { lastApprovedGrade: 9, startGrade: 10, components: 6, fromComponent: 5 },
+    });
+
+    db.person.findFirst.mockResolvedValue(adult(null));
+    await expect(previewEnrollment(args)).resolves.toMatchObject({ suggestedEntry: null });
+
+    // Otro programa no sigue esta regla.
+    db.person.findFirst.mockResolvedValue(adult(9));
+    db.cohort.findFirst.mockResolvedValue(cohort);
+    await expect(previewEnrollment(args)).resolves.toMatchObject({ suggestedEntry: null });
+  });
 
   it('says who it found and what blocks the enrolment, without writing', async () => {
     db.person.findFirst.mockResolvedValue({

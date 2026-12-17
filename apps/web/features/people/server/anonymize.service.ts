@@ -64,6 +64,7 @@ export async function anonymizePerson({
         documentType: null,
         documentNumber: null,
         birthDate: null,
+        lastApprovedGrade: null,
         email: null,
         phone: null,
         authUserId: null,

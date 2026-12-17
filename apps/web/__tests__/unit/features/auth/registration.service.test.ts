@@ -3,6 +3,7 @@
  * `registerPerson`: el registro público (Fase B, 23/9).
  * SSOT: features/auth/server/registration.service.ts, docs/plan-redefinicion-2009.md Fase B.1.
  *
+ * Registro corto (17/12): sin documento; guarda el último grado aprobado.
  * Lo que importa aquí: que un correo ya conocido no se registre encima; que el menor no
  * firme la política ni se matricule solo; que la matrícula pase por `enrollPerson` y su
  * fallo no tumbe la cuenta; y que si la base falla, el usuario de Auth se borre.
@@ -43,10 +44,9 @@ const BASE = {
   givenName: 'Ana',
   familyName: 'Pérez',
   email: 'Ana@Example.com',
-  phone: null,
-  documentType: 'CC',
-  documentNumber: '1020304050',
-  password: 'una-contraseña-larga',
+  phone: '3001234567',
+  lastApprovedGrade: 9,
+  password: 'generada-en-el-servidor',
   acceptsDataPolicy: true,
   now: NOW,
 };
@@ -81,8 +81,8 @@ describe('registerPerson', () => {
         data: expect.objectContaining({
           email: 'ana@example.com',
           authUserId: 'auth-1',
-          documentType: 'CC',
-          documentNumber: '1020304050',
+          phone: '3001234567',
+          lastApprovedGrade: 9,
         }),
       })
     );
@@ -108,20 +108,6 @@ describe('registerPerson', () => {
     await expect(registerPerson({ ...BASE, birthDate: '1990-05-01' })).rejects.toMatchObject({
       code: 'CONFLICT',
     });
-    expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
-  });
-
-  it('refuses a document already registered, before creating the account', async () => {
-    db.person.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ authUserId: 'auth-0' });
-    await expect(registerPerson({ ...BASE, birthDate: '1990-05-01' })).rejects.toMatchObject({
-      code: 'CONFLICT',
-      message: expect.stringContaining('documento'),
-    });
-    expect(db.person.findFirst).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ documentType: 'CC', documentNumber: '1020304050' }),
-      })
-    );
     expect(admin.auth.admin.createUser).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,8 @@
 /**
  * El registro público (Fase B, 23/9): una persona se da de alta sola y, si la institución
- * tiene cohorte de introducción, entra a estudiar en el acto.
+ * tiene cohorte de introducción, entra a estudiar en el acto. Desde el 17/12 (registro corto)
+ * no pide documento ni contraseña: la contraseña la genera la ruta y la persona crea la suya
+ * con «Olvidé mi contraseña»; el documento lo pide el equipo al matricular.
  * SSOT: docs/plan-redefinicion-2009.md Fase B.1, reference/02-api/endpoints.md (Auth).
  *
  * Lo que crea, en este orden: el usuario de Auth (Supabase), la `Person`, la membresía
@@ -36,12 +38,12 @@ export interface RegistrationInput {
   givenName: string;
   familyName: string;
   email: string;
-  phone: string | null;
+  phone: string;
   /** ISO `YYYY-MM-DD`. Obligatoria: sin ella no hay matrícula (schema.prisma, `Person.birthDate`). */
   birthDate: string;
-  /** CC, TI, CE, PPT o PA (14/11); el número llega sin puntos ni espacios. */
-  documentType: string;
-  documentNumber: string;
+  /** `features/people/entry-route.ts`; nulo = «no estoy seguro». */
+  lastApprovedGrade: number | null;
+  /** Generada en el servidor (registro corto): la persona no la conoce. */
   password: string;
   acceptsDataPolicy: boolean;
   now?: Date;
@@ -96,25 +98,6 @@ export async function registerPerson(input: RegistrationInput): Promise<Registra
     );
   }
 
-  // El documento identifica a la persona en la institución (`@@unique`): si ya hay una ficha
-  // con él, es la misma persona y su camino es entrar o pedir la invitación.
-  const sameDocument = await db.person.findFirst({
-    where: {
-      documentType: input.documentType,
-      documentNumber: input.documentNumber,
-      anonymizedAt: null,
-    },
-    select: { authUserId: true },
-  });
-  if (sameDocument) {
-    throw new APIError(
-      sameDocument.authUserId
-        ? 'Ya hay una cuenta con este documento: inicia sesión o recupera tu contraseña.'
-        : 'Este documento ya está registrado en la institución. Pide tu enlace de invitación al equipo.',
-      'CONFLICT'
-    );
-  }
-
   const institution = await db.institution.findUniqueOrThrow({
     where: { id: institutionId },
     select: { introCohortId: true, dataPolicyVersion: true },
@@ -134,12 +117,6 @@ export async function registerPerson(input: RegistrationInput): Promise<Registra
         'CONFLICT'
       );
     }
-    if (authError?.code === 'weak_password') {
-      throw new APIError(
-        'Esa contraseña es demasiado débil o apareció en filtraciones de datos; elige otra',
-        'VALIDATION_ERROR'
-      );
-    }
     throw new APIError('Failed to create account', 'INTERNAL');
   }
   const authUserId = authData.user.id;
@@ -155,8 +132,7 @@ export async function registerPerson(input: RegistrationInput): Promise<Registra
           email,
           phone: input.phone,
           birthDate,
-          documentType: input.documentType,
-          documentNumber: input.documentNumber,
+          lastApprovedGrade: input.lastApprovedGrade,
           authUserId,
         },
         select: { id: true },
@@ -182,7 +158,12 @@ export async function registerPerson(input: RegistrationInput): Promise<Registra
           entity: 'person',
           entityId: person.id,
           action: 'registered',
-          after: { isMinor, introCohortId, consent: !isMinor },
+          after: {
+            isMinor,
+            introCohortId,
+            consent: !isMinor,
+            lastApprovedGrade: input.lastApprovedGrade,
+          },
         },
       });
       return person.id;

@@ -53,6 +53,12 @@ Reglas de `progression`:
   cuenta para aprobar; sus resultados los ve operaciones.
 - `FREE`: todo abierto, con el orden como sugerencia.
 
+**Por dónde entra al bachillerato (17/12, Jhonny con los chats de Cristian).** Empieza en el
+grado siguiente al último aprobado (`Person.lastApprovedGrade`): desde 6.º o 7.º ve los 10
+componentes, desde 8.º ve 8 (entra por el 3), desde 9.º o 10.º ve 6 (por el 5) y desde 11.º ve
+4 (por el 7). Los componentes no tienen grado, así que la entrada es una posición; la propone
+la hoja de matrícula y se puede cambiar (`features/people/entry-route.ts`).
+
 **El componente es la unidad de bloqueo (3/10, cliente).** En `LINEAR`, el primer componente
 de la ruta de la matrícula (su `startsAtModule`) está abierto; cada uno de los siguientes está
 **bloqueado hasta que operación lo habilita a mano** desde la ficha de la matrícula

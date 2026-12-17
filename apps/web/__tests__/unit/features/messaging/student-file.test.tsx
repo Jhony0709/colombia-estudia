@@ -42,11 +42,15 @@ jest.mock('@/app/(staff)/personas/progress-summary', () => ({
 }));
 
 const mockEnrollments = jest.fn();
+const mockPerson = jest.fn();
 const mockProgress = jest.fn();
 const mockAccount = jest.fn();
 jest.mock('server-only', () => ({}));
 jest.mock('@/lib/db/tenant', () => ({
-  createTenantClient: () => ({ enrollment: { findMany: mockEnrollments } }),
+  createTenantClient: () => ({
+    enrollment: { findMany: mockEnrollments },
+    person: { findFirst: mockPerson },
+  }),
 }));
 jest.mock('@/features/cohorts/server/progress.service', () => ({
   progressByEnrollment: (...args: unknown[]) => mockProgress(...args),
@@ -76,6 +80,7 @@ const file = {
   },
   more: 1,
   account: { status: 'OVERDUE' as const, pending: 180000, overdue: 90000 },
+  route: null,
 };
 const render = async (value: Parameters<typeof StudentFile>[0]['file']) =>
   renderToStaticMarkup(
@@ -131,12 +136,19 @@ describe('StudentFile', () => {
   });
 
   it('sin matrícula lo dice; si no se pudo leer, queda el nombre con su enlace', async () => {
-    expect(await render({ enrollment: null, more: 0, account: null })).toContain(
+    expect(await render({ enrollment: null, more: 0, account: null, route: null })).toContain(
       'No tiene matrícula.'
     );
     const bare = await render(null);
     expect(bare).toContain('Laura Gómez');
     expect(bare).not.toContain('Matrícula');
+  });
+
+  it('con su último grado aprobado dice por dónde empieza (17/12)', async () => {
+    const route = { lastApprovedGrade: 9, startGrade: 10, components: 6 };
+    expect(await render({ ...file, route })).toContain(
+      'Aprobó 9.º: empieza en 10.º, 6 componentes'
+    );
   });
 });
 
@@ -158,6 +170,7 @@ describe('studentFileOf', () => {
     ]);
     mockProgress.mockResolvedValue(new Map([['new', { percent: 40 }]]));
     mockAccount.mockResolvedValue({ status: 'CURRENT', summary: { pending: 90000, overdue: 0 } });
+    mockPerson.mockResolvedValue({ lastApprovedGrade: null });
   });
 
   it('resume la matrícula activa más reciente, sin las de prueba, y cuenta las demás', async () => {
@@ -175,6 +188,7 @@ describe('studentFileOf', () => {
       },
       more: 1,
       account: { status: 'CURRENT', pending: 90000, overdue: 0 },
+      route: null,
     });
     expect(mockAccount).toHaveBeenCalledWith({
       institutionId: 'inst-1',
@@ -199,7 +213,19 @@ describe('studentFileOf', () => {
       enrollment: null,
       more: 0,
       account: null,
+      route: null,
     });
     expect(mockProgress).not.toHaveBeenCalled();
+  });
+
+  it('su ruta por el último grado aprobado, también sin matrícula (17/12)', async () => {
+    mockPerson.mockResolvedValue({ lastApprovedGrade: 10 });
+    mockEnrollments.mockResolvedValue([]);
+    expect((await studentFileOf({ ...BASE, withAccount: false })).route).toEqual({
+      lastApprovedGrade: 10,
+      startGrade: 11,
+      components: 4,
+      fromComponent: 7,
+    });
   });
 });

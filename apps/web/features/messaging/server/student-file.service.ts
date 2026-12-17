@@ -13,6 +13,7 @@ import {
 } from '@/features/cohorts/server/progress.service';
 import { getAccount, type AccountStatus } from '@/features/billing/server/billing.service';
 import { mainEnrollmentId } from '@/features/people/server/people.service';
+import { entryRouteOf } from '@/features/people/entry-route';
 
 export interface StudentFile {
   /** La matrícula que resume a la persona (la activa más reciente); nula si no tiene. */
@@ -27,6 +28,8 @@ export interface StudentFile {
   more: number;
   /** La cartera de esa matrícula; nula si quien mira no cobra. */
   account: { status: AccountStatus | 'NO_PLAN'; pending: number; overdue: number } | null;
+  /** Su ruta por el último grado aprobado (17/12); nula si no lo dijo. */
+  route: { lastApprovedGrade: number; startGrade: number; components: number } | null;
 }
 
 export async function studentFileOf({
@@ -42,6 +45,12 @@ export async function studentFileOf({
   now?: Date;
 }): Promise<StudentFile> {
   const db = createTenantClient(institutionId);
+  const person = await db.person.findFirst({
+    where: { id: personId },
+    select: { lastApprovedGrade: true },
+  });
+  const grade = person?.lastApprovedGrade ?? null;
+  const route = grade === null ? null : { lastApprovedGrade: grade, ...entryRouteOf(grade) };
   const enrollments = await db.enrollment.findMany({
     where: { studentId: personId, isPreview: false },
     select: {
@@ -54,7 +63,7 @@ export async function studentFileOf({
   });
   const mainId = mainEnrollmentId(enrollments);
   const main = enrollments.find((e) => e.id === mainId);
-  if (!main) return { enrollment: null, more: 0, account: null };
+  if (!main) return { enrollment: null, more: 0, account: null, route };
 
   const [progress, account] = await Promise.all([
     progressByEnrollment({ institutionId, enrollmentIds: [main.id], now }),
@@ -76,5 +85,6 @@ export async function studentFileOf({
           overdue: account.summary.overdue,
         }
       : null,
+    route,
   };
 }

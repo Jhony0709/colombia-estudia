@@ -34,6 +34,7 @@ import { intakeSummary, type IntakeData, type IntakeKind } from '../intake';
 import { CHANNEL_FEATURES, type MessagingChannel } from '../channels';
 import { CSAT } from '../bot';
 import { chatMediaHref } from './chat-media.service';
+import { approvedGradeOf } from '@/features/people/entry-route';
 
 // El saludo y la despedida no detienen la acción: si no salen, queda en el log.
 const logNotSent = (conversationId: string, err: unknown) =>
@@ -1088,6 +1089,7 @@ export async function createPersonFromIntake({
           familyName: rest.join(' ') || '—',
           email,
           phone: data.phone ?? null,
+          lastApprovedGrade: approvedGradeOf(data.grade),
         },
         select: { id: true, code: true },
       });

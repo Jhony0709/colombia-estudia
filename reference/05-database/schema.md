@@ -59,6 +59,11 @@ cambia en `/admin/institucion`. Apagarlo no borra factores ya configurados.
 **`Enrollment.isMinorAtEnrollment` se congela**, y `birthDate` es obligatoria para
 matricular aunque sea opcional en `Person` (un contacto de aliado no la necesita).
 
+**`Person.lastApprovedGrade`** (17/12, registro corto; `CHECK` 0–11, nulo = no lo dijo): el último
+grado escolar aprobado. Con él, al matricular en bachillerato, la hoja propone el componente de
+entrada (`features/people/entry-route.ts`); la matrícula sigue guardando `startsAtModule`. Se
+vacía al anonimizar.
+
 **Lo publicado es inmutable; la asignación es (cohorte, tema) y sigue a lo publicado.**
 `LessonVersion` y `AssessmentVersion` no se editan. `LessonAssignment` apunta a una versión
 que cambia sola al publicar salvo que `pinnedVersion` sea `true` (27/9; auditado);

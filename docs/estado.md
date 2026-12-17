@@ -10703,3 +10703,31 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
 - **Queda en `pnpm audit --audit-level high`** (con dev): 12 altas, ninguna crítica: faker, zod,
   brace-expansion@1, follow-redirects (por `wait-on`), joi y undici. Sin ellas, `ci / security`
   sigue rojo.
+
+## 2026-12-17 — fx115: registro corto y entrada al bachillerato por último grado
+
+- **Pedido de Cristian**: al registrarse, solo lo necesario y el último grado aprobado, para
+  enrutar a la persona al componente por el que empieza. Regla de Jhonny (17/12), contrastada con
+  los chats de Cristian en `/mensajes` (aprobó 5.º → 10, 7.º → 8, 9.º → 6, 10.º y 11.º sin terminar
+  → 4): empieza en el grado siguiente; desde 6.º o 7.º ve 10 componentes, desde 8.º 8 (entra por el
+  3), desde 9.º o 10.º 6 (por el 5) y desde 11.º 4 (por el 7). En producción ningún componente de
+  BACH-CICLOS tiene grado, así que la entrada es una posición (`features/people/entry-route.ts`).
+- **`/registro`**: nombre y apellido, fecha de nacimiento (menor de edad y mínimo de 16; sin ella
+  no hay matrícula), correo, celular (obligatorio), último grado (o «No estoy seguro») y la
+  política (mayores). Sin documento ni contraseña: la ruta genera una contraseña aleatoria, abre
+  la sesión y la persona entra a la Introducción en el acto; para volver, enlace por correo o
+  «¿Olvidaste tu contraseña?». La pantalla final dice por dónde empieza.
+- **Schema**: `Person.lastApprovedGrade Int?` con `CHECK` 0–11 (migración
+  `20261217000000_person_last_approved_grade`, aprobada por Jhonny el 17/12). Se vacía al
+  anonimizar. «Crear persona» desde un chat lo toma de la respuesta del bot («9°»).
+- **Dónde se usa**: la hoja de matrícula de un bachillerato propone el componente de entrada
+  (fila «Aprobó 9.º: entra por el componente 5»; se puede cambiar); la ficha de la persona y la
+  del chat dicen su ruta.
+- **Verificado**: la migración aplica en Postgres 16 local y el `CHECK` rechaza 12; `tsc`, ESLint,
+  depcruise y prettier limpios; 1993 pruebas unitarias en verde (nuevas: regla, ruta del registro,
+  formulario corto, hoja de matrícula, ficha del chat). Sin probar en un navegador ni contra
+  Supabase.
+- **Para desplegar**: la migración primero y sola (Vercel despliega sin esperar a
+  `migrate-prod`); cuando el workflow la aplique, el resto.
+- **Queda**: el documento se pide al matricular (el registro ya no lo pide); el bot al crear la
+  cuenta por WhatsApp no pregunta el grado; no hay pantalla para corregir el grado de una ficha.

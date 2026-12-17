@@ -9,13 +9,13 @@
  * (`Person.birthDate` es obligatoria para matricular) y decide si la persona firma la
  * política o si la firma su acudiente (Ley 1581). Con menos de 18, la casilla de la
  * política no se enseña y se dice que operación completará la matrícula.
+ * Registro corto (17/12, Cristian): sin documento ni contraseña; pide celular y último grado.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
-import { FormPasswordInput } from '@/components/atoms/password-input';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import {
@@ -25,6 +25,7 @@ import {
 import { apiErrorText } from '@/lib/http/api-error-text';
 import { HOME_AFTER_LOGIN } from '@/lib/authz/routes';
 import { MIN_STUDENT_AGE } from '@/features/auth/age';
+import { APPROVED_GRADES, entryRouteOf } from '@/features/people/entry-route';
 
 type Enrollment =
   | { status: 'ENROLLED'; cohortCode: string; cohortName: string; free: boolean }
@@ -36,8 +37,6 @@ interface Done {
   isMinor: boolean;
   enrollment: Enrollment;
 }
-
-const MIN_PASSWORD = 12;
 
 function ageFromIso(iso: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
@@ -66,37 +65,31 @@ const STEP_OF_FIELD: Record<string, string> = {
   givenName: 'name',
   familyName: 'name',
   birthDate: 'birthDate',
-  documentType: 'document',
-  documentNumber: 'document',
   email: 'email',
   phone: 'phone',
-  password: 'password',
+  lastApprovedGrade: 'grade',
   acceptsDataPolicy: 'policy',
 };
 
 /**
  * La pregunta a la que vuelve un rechazo del servidor (`registration.service.ts`): por campo
  * cuando zod dice cuál, y por código cuando es una regla del servicio (correo ya registrado,
- * política sin aceptar, fecha imposible, contraseña filtrada).
+ * política sin aceptar, fecha imposible).
  */
 function stepOfError(
   error: { code?: string; message?: string; details?: Record<string, unknown> } | undefined
 ): string | null {
   const field = Object.keys(error?.details ?? {}).find((k) => STEP_OF_FIELD[k]);
   if (field) return STEP_OF_FIELD[field]!;
-  if (error?.code === 'CONFLICT')
-    return /documento/i.test(error.message ?? '') ? 'document' : 'email';
+  if (error?.code === 'CONFLICT') return 'email';
   if (error?.code === 'CONSENT_REQUIRED') return 'policy';
-  if (error?.code === 'VALIDATION_ERROR') {
-    if (/contraseña/i.test(error.message ?? '')) return 'password';
-    if (/fecha/i.test(error.message ?? '')) return 'birthDate';
-  }
+  if (error?.code === 'VALIDATION_ERROR' && /fecha/i.test(error.message ?? '')) return 'birthDate';
   return null;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DOCUMENT_TYPES = ['CC', 'TI', 'CE', 'PPT', 'PA'] as const;
-const DOCUMENT = /^[A-Za-z0-9]{4,20}$/;
+// La misma regla que `/api/auth/register`.
+const PHONE = /^\+?[\d\s().-]{7,20}$/;
 
 export default function RegistrationContent({
   institutionName,
@@ -113,12 +106,9 @@ export default function RegistrationContent({
     email: '',
     phone: '',
     birthDate: '',
-    documentType: 'CC',
-    documentNumber: '',
-    password: '',
+    // '' = sin responder; 'unsure' = «No estoy seguro».
+    grade: '',
   });
-  // Se compara en el navegador; al servidor solo va `password`.
-  const [repeat, setRepeat] = useState('');
   const [acceptsPolicy, setAcceptsPolicy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +127,8 @@ export default function RegistrationContent({
   const birthRange = useMemo(() => birthDateRange(new Date()), []);
   const isMinor = age !== null && age < 18;
   const given = values.givenName.trim();
+  const grade = /^\d+$/.test(values.grade) ? Number(values.grade) : null;
+  const route = grade === null ? null : entryRouteOf(grade);
 
   const onSubmit = async () => {
     setError(null);
@@ -145,16 +137,23 @@ export default function RegistrationContent({
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, acceptsDataPolicy: isMinor ? undefined : acceptsPolicy }),
+        body: JSON.stringify({
+          givenName: values.givenName,
+          familyName: values.familyName,
+          email: values.email,
+          phone: values.phone,
+          birthDate: values.birthDate,
+          lastApprovedGrade: grade,
+          acceptsDataPolicy: isMinor ? undefined : acceptsPolicy,
+        }),
       });
       const payload = (await res.json().catch(() => null)) as {
         data?: Done;
         error?: { code?: string; message?: string; details?: Record<string, unknown> };
       } | null;
       if (!res.ok || !payload?.data) {
-        // Un dato rechazado vuelve a su pregunta con el motivo de ese campo («La contraseña debe
-        // tener al menos 12 caracteres»), no con la lista de `apiErrorText`, que lleva el nombre
-        // interno del campo; lo demás se dice junto al botón.
+        // Un dato rechazado vuelve a su pregunta con el motivo de ese campo, no con la lista de
+        // `apiErrorText`, que lleva el nombre interno del campo; lo demás se dice junto al botón.
         const step = stepOfError(payload?.error);
         const fieldMessage = Object.entries(payload?.error?.details ?? {})
           .filter(([key]) => STEP_OF_FIELD[key] === step)
@@ -190,6 +189,12 @@ export default function RegistrationContent({
         ) : (
           <Alert severity="info">{t('operationsPending')}</Alert>
         )}
+        {route && (
+          <p className="type-body text-text m-0">
+            {t('route', { start: route.startGrade, count: route.components })}
+          </p>
+        )}
+        <p className="type-body text-text-muted m-0">{t('passwordLater')}</p>
         <div className="pt-2">
           <Button asChild className="w-full">
             <a href={done.next === '/auth/login' ? '/auth/login' : HOME_AFTER_LOGIN}>
@@ -204,7 +209,7 @@ export default function RegistrationContent({
   const sections = {
     you: t('convo.sections.you'),
     contact: t('convo.sections.contact'),
-    account: t('convo.sections.account'),
+    route: t('convo.sections.route'),
     ready: t('convo.sections.ready'),
   };
 
@@ -270,42 +275,6 @@ export default function RegistrationContent({
       ),
     },
     {
-      id: 'document',
-      section: sections.you,
-      prompt: t('convo.document'),
-      answer: `${values.documentType} ${values.documentNumber.trim()}`,
-      validate: () =>
-        DOCUMENT.test(values.documentNumber.replace(/[\s.-]/g, ''))
-          ? null
-          : t('convo.documentInvalid'),
-      field: () => (
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
-          <FormField label={t('documentType')} name="documentType" required>
-            <FormSelect
-              name="documentType"
-              value={values.documentType}
-              onChange={(e) => set('documentType', e.target.value)}
-            >
-              {DOCUMENT_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`documentTypes.${type}`)}
-                </option>
-              ))}
-            </FormSelect>
-          </FormField>
-          <FormField label={t('documentNumber')} name="documentNumber" required>
-            <FormInput
-              name="documentNumber"
-              inputMode={values.documentType === 'PA' ? 'text' : 'numeric'}
-              autoComplete="off"
-              value={values.documentNumber}
-              onChange={(e) => set('documentNumber', e.target.value)}
-            />
-          </FormField>
-        </div>
-      ),
-    },
-    {
       id: 'email',
       section: sections.contact,
       prompt: t('convo.email'),
@@ -328,10 +297,10 @@ export default function RegistrationContent({
       id: 'phone',
       section: sections.contact,
       prompt: t('convo.phone'),
-      answer: values.phone.trim() || t('convo.noPhone'),
-      secondary: { label: t('convo.skip'), onSelect: () => set('phone', '') },
+      answer: values.phone.trim(),
+      validate: () => (PHONE.test(values.phone.trim()) ? null : t('convo.phoneInvalid')),
       field: () => (
-        <FormField label={t('phone')} name="phone" hint={t('phoneHint')}>
+        <FormField label={t('phone')} name="phone" required hint={t('phoneHint')}>
           <FormInput
             name="phone"
             type="tel"
@@ -344,45 +313,35 @@ export default function RegistrationContent({
       ),
     },
     {
-      id: 'password',
-      section: sections.account,
-      prompt: t('convo.password'),
-      answer: '••••••••',
-      validate: () =>
-        values.password.length < MIN_PASSWORD
-          ? t('passwordHint')
-          : repeat !== values.password
-            ? t('passwordMismatch')
-            : null,
+      id: 'grade',
+      section: sections.route,
+      prompt: t('convo.grade'),
+      answer: route
+        ? t('convo.gradeAnswer', {
+            grade: t(`grades.${grade}`),
+            start: route.startGrade,
+            count: route.components,
+          })
+        : t('gradeUnsure'),
+      validate: () => (values.grade === '' ? t('convo.gradeMissing') : null),
       field: () => (
-        <>
-          {/* El gestor de contraseñas guarda la pareja: el correo va aquí aunque ya se respondió. */}
-          <input
-            type="email"
-            name="username"
-            autoComplete="username"
-            value={values.email}
-            readOnly
-            hidden
-          />
-          <FormField label={t('password')} name="password" required hint={t('passwordHint')}>
-            <FormPasswordInput
-              name="password"
-              autoComplete="new-password"
-              value={values.password}
-              onChange={(e) => set('password', e.target.value)}
-              minLength={MIN_PASSWORD}
-            />
-          </FormField>
-          <FormField label={t('repeatPassword')} name="passwordRepeat" required>
-            <FormPasswordInput
-              name="passwordRepeat"
-              autoComplete="new-password"
-              value={repeat}
-              onChange={(e) => setRepeat(e.target.value)}
-            />
-          </FormField>
-        </>
+        <FormField label={t('grade')} name="lastApprovedGrade" required hint={t('gradeHint')}>
+          <FormSelect
+            name="lastApprovedGrade"
+            value={values.grade}
+            onChange={(e) => set('grade', e.target.value)}
+          >
+            <option value="" disabled>
+              {t('gradePlaceholder')}
+            </option>
+            {APPROVED_GRADES.map((g) => (
+              <option key={g} value={String(g)}>
+                {t(`grades.${g}`)}
+              </option>
+            ))}
+            <option value="unsure">{t('gradeUnsure')}</option>
+          </FormSelect>
+        </FormField>
       ),
     },
     ...(isMinor
@@ -390,7 +349,7 @@ export default function RegistrationContent({
       : [
           {
             id: 'policy',
-            section: sections.account,
+            section: sections.route,
             prompt: t('convo.policy'),
             answer: t('acceptPolicy'),
             kind: 'choice' as const,
@@ -437,23 +396,6 @@ export default function RegistrationContent({
           prompt: t('convo.ready', { name: given }),
           content: (
             <div className="space-y-4">
-              {/* La pareja para el gestor de contraseñas al enviar: los pasos ya no están montados. */}
-              <input
-                type="email"
-                name="username"
-                autoComplete="username"
-                value={values.email}
-                readOnly
-                hidden
-              />
-              <input
-                type="password"
-                name="password"
-                autoComplete="new-password"
-                value={values.password}
-                readOnly
-                hidden
-              />
               {isMinor && <Alert severity="info">{t('minorNotice')}</Alert>}
               {error && <Alert severity="error">{error}</Alert>}
               <Button type="submit" loading={loading} className="w-full">

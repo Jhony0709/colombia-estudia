@@ -30,6 +30,7 @@ import { Badge } from '@fluxus-ui/ui/markup';
 import { STATUS_VARIANT } from '../../mensajes/status';
 import { listPersonDocuments } from '@/features/people/server/documents.service';
 import { PersonDocuments } from '@/features/people/components/person-documents';
+import { entryRouteOf } from '@/features/people/entry-route';
 
 export const metadata: Metadata = { title: 'Detalle de persona' };
 
@@ -140,6 +141,17 @@ export default async function PersonDetailPage({ params }: { params: Params }) {
           <div>
             <dt className="type-overline text-text-muted uppercase">{t('phone')}</dt>
             <dd className="type-body text-text">{person.phone ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="type-overline text-text-muted uppercase">{t('lastApprovedGrade')}</dt>
+            <dd className="type-body text-text">
+              {person.lastApprovedGrade === null
+                ? '—'
+                : t('lastApprovedGradeValue', {
+                    grade: person.lastApprovedGrade,
+                    count: entryRouteOf(person.lastApprovedGrade).components,
+                  })}
+            </dd>
           </div>
           <div>
             <dt className="type-overline text-text-muted uppercase">{t('invitation')}</dt>
