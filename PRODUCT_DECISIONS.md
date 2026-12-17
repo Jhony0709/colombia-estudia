@@ -2346,3 +2346,13 @@ componente gratis; los de pago siguen pidiendo acudiente.
 
 **Por qué la fecha de nacimiento se queda**: sin ella no se sabe si es menor ni si tiene 16 años,
 y no se puede matricular ni en la Introducción.
+
+---
+
+## 2026-12-17 — «Tu bachillerato»: los componentes de su ruta, bloqueados, con pagar o tutor
+
+**Decisión** (Jhonny, 17/12; revisa en parte «Sin catálogo», 1/12): quien aún no cursa el
+bachillerato ve solo los componentes de su ruta según su último grado aprobado, bloqueados. El
+siguiente se puede pagar en línea (un adulto queda matriculado y el componente se abre al pagar) o
+pedir a un tutor por WhatsApp; los demás se abren en orden. Un menor solo habla con un tutor: los
+programas de pago piden acudiente. Sigue sin haber catálogo de otros programas.

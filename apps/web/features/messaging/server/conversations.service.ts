@@ -526,10 +526,10 @@ export async function takeConversation({
   return { status: 'OPEN' };
 }
 
-/** El saludo al tomar un chat (14/12, Cristian): con el nombre de los dos y para qué está. */
+/** El saludo al tomar un chat (14/12, Cristian); sin «¿En qué te ayudo?» (17/12, Kris): ya lo dijo. */
 export function takeGreeting(student: string | null, tutor: string | undefined): string {
   const first = student?.trim().split(/\s+/)[0];
-  return `Hola${first ? `, ${first}` : ''} 👋 Soy ${tutor ?? 'tu tutor'}, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato. ¿En qué te ayudo?`;
+  return `Hola${first ? `, ${first}` : ''} 👋 Soy ${tutor ?? 'tu tutor'}, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato.`;
 }
 
 /** Responder: solo quien la tomó. Puede citar un mensaje y llevar botones, si el canal los admite. */

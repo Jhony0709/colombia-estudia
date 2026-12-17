@@ -807,3 +807,19 @@ export async function revokeRole({
     return { revoked: true };
   });
 }
+
+/** Su último grado aprobado (17/12), sin datos personales: para el héroe de «Terminaste». */
+export async function lastApprovedGradeOf({
+  institutionId,
+  personId,
+}: {
+  institutionId: string;
+  personId: string;
+}): Promise<number | null> {
+  const db = createTenantClient(institutionId);
+  const person = await db.person.findFirst({
+    where: { id: personId },
+    select: { lastApprovedGrade: true },
+  });
+  return person?.lastApprovedGrade ?? null;
+}

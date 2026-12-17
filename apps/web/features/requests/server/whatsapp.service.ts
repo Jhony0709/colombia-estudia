@@ -22,8 +22,9 @@ export async function handleInboundMessage(message: InboundMessage): Promise<Inb
   if (!code) return 'no_code';
 
   // Sin sesión ni institución: la solicitud dice de cuál es, como la cuota en el pago en línea.
+  // La de matrícula (17/12) enlaza el chat en `linkChatByRequestCode` y sigue a la fila.
   const found = await prisma.accessRequest.findFirst({
-    where: { id: code },
+    where: { id: code, kind: { not: 'ENROLL' } },
     select: { id: true, institutionId: true, status: true },
   });
   if (!found) return 'unknown_code';

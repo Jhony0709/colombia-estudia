@@ -114,7 +114,7 @@ beforeEach(() => {
 describe('takeGreeting', () => {
   it('saluda con el primer nombre y el del tutor', () => {
     expect(takeGreeting('Ana María', 'Kris')).toBe(
-      'Hola, Ana 👋 Soy Kris, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato. ¿En qué te ayudo?'
+      'Hola, Ana 👋 Soy Kris, de ALBA. Estoy para ayudarte a que logres terminar tu bachillerato.'
     );
   });
 

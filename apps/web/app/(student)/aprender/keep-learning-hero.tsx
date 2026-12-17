@@ -1,7 +1,8 @@
 /**
  * El héroe del programa terminado (8/10, Jhonny: «uno que invite a seguir aprendiendo y a escoger
  * uno de los cursos, con un mensaje motivacional que cambie cada vez que se recarga»). El logro va
- * de antetítulo; el título es el mensaje. Sin catálogo (1/12): seguir es hablar con un tutor.
+ * de antetítulo; el título es el mensaje. Sin catálogo (1/12): seguir es hablar con un tutor, y
+ * desde el 17/12 con su grado y un mensaje ya escrito (`ContinueForm`).
  */
 
 import Image from 'next/image';
@@ -11,15 +12,22 @@ import { getTranslations } from 'next-intl/server';
 import { ArrowRight, Award, CircleCheck } from '@/components/atoms/icon';
 import { Button } from '@/components/atoms/button';
 import { BrandWave } from '@/components/atoms/brand-wave';
+import { ContinueForm } from './continue-form';
 
 const MESSAGES = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8'] as const;
 
 export async function KeepLearningHero({
   program,
   switcher,
+  grade,
+  hasOffer,
 }: {
   program: string;
   switcher: ReactNode;
+  /** Su último grado aprobado, si ya lo dijo. */
+  grade: number | null;
+  /** Debajo está «Tu bachillerato» (17/12): el héroe lleva allá en vez de pedir el grado. */
+  hasOffer: boolean;
 }) {
   const t = await getTranslations('learn.keepLearning');
   // Server Component dinámico: cada carga es una petición y un mensaje.
@@ -59,7 +67,16 @@ export async function KeepLearningHero({
           </h2>
         </div>
 
-        <p className="type-body max-w-reading m-0 opacity-90">{t('body')}</p>
+        {hasOffer ? (
+          <p className="type-body max-w-reading m-0 opacity-90">
+            {t('continue.bodyOffer')}{' '}
+            <a href="#tu-bachillerato" className="underline underline-offset-4">
+              {t('continue.toOffer')}
+            </a>
+          </p>
+        ) : (
+          <ContinueForm initialGrade={grade} />
+        )}
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <Button asChild size="lg" variant="secondary">

@@ -20,6 +20,7 @@ import { studentFileOf } from '@/features/messaging/server/student-file.service'
 import { botContext } from '@/features/messaging/server/facts.service';
 import { quickReplies } from '@/features/messaging/quick-replies';
 import { listSavedReplies } from '@/features/messaging/server/saved-replies.service';
+import { pendingContinueOf } from '@/features/learn/server/continue.service';
 import { logger } from '@/lib/observability/logger';
 import { staffLinks } from '@/lib/nav/staff-links';
 import { ConversationView } from '../conversation-view';
@@ -54,7 +55,7 @@ export default async function ConversationPage({
   const links = staffLinks(ctx.capabilities);
   const can = (capability: Parameters<typeof ctx.capabilities.get>[0]) =>
     (ctx.capabilities.get(capability)?.length ?? 0) > 0;
-  const [rows, waiting, bot, file, teamReplies] = await Promise.all([
+  const [rows, waiting, bot, file, teamReplies, wantsToContinue] = await Promise.all([
     listConversations({ institutionId, personId, view, take: QUEUE_SIZE }),
     countWaitingConversations(institutionId),
     botContext(institutionId, now),
@@ -71,6 +72,9 @@ export default async function ConversationPage({
         })
       : null,
     listSavedReplies(institutionId),
+    conversation.personId
+      ? pendingContinueOf({ institutionId, personId: conversation.personId })
+      : null,
   ]);
 
   return (
@@ -86,6 +90,7 @@ export default async function ConversationPage({
       teamReplies={teamReplies}
       stamps={{ conversation: stamp, inbox: inboxStamp }}
       now={now}
+      wantsToContinue={wantsToContinue}
     />
   );
 }

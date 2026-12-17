@@ -46,6 +46,8 @@ import { QuoteButton, ReplyTargetProvider } from './reply-target';
 import { ScrollToLatest } from './scroll-to-latest';
 import { StudentFile } from './student-file';
 import { ThreadItem, ThreadList } from './thread-motion';
+import type { PendingContinue } from '@/features/learn/server/continue.service';
+import { EnrollSheet } from '../cohortes/[cohortId]/enrollment-actions';
 
 // Un carril que se queda a la vista mientras el hilo baja; si no cabe, se desplaza él.
 const PINNED = 'sticky top-6 max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto';
@@ -62,8 +64,11 @@ export async function ConversationView({
   teamReplies = [],
   stamps,
   now,
+  wantsToContinue = null,
 }: {
   conversation: ConversationDetail;
+  /** Pidió seguir con su bachillerato desde «Terminaste» (17/12): matricularla desde aquí. */
+  wantsToContinue?: PendingContinue | null;
   /** La matrícula y la cartera de la persona enlazada; nulo sin persona o si no se pudo leer. */
   file: File | null;
   /** La ficha de la persona enlazada, si quien mira puede abrirla (`staffLinks`). */
@@ -164,6 +169,38 @@ export async function ConversationView({
                 </div>
               )}
             </Card>
+            {wantsToContinue && (
+              <Card
+                title={t('continue.title')}
+                description={t('continue.description', {
+                  grade: wantsToContinue.lastApprovedGrade ?? '—',
+                  from: wantsToContinue.module.position,
+                  count: wantsToContinue.components,
+                  cohort: wantsToContinue.cohort.code,
+                })}
+              >
+                <div className="space-y-3">
+                  {wantsToContinue.handle ? (
+                    <EnrollSheet
+                      cohortId={wantsToContinue.cohort.id}
+                      disabled={!wantsToContinue.cohort.open}
+                      modules={wantsToContinue.cohort.modules}
+                      initialHandle={wantsToContinue.handle}
+                      initialStartsAt={
+                        wantsToContinue.module.isFirst
+                          ? ''
+                          : String(wantsToContinue.module.position)
+                      }
+                      progression={wantsToContinue.cohort.progression}
+                      triggerLabel={t('continue.enroll', { from: wantsToContinue.module.position })}
+                    />
+                  ) : (
+                    <p className="type-body text-text-muted m-0">{t('continue.noHandle')}</p>
+                  )}
+                  <p className="type-caption text-text-muted m-0">{t('continue.thenCharge')}</p>
+                </div>
+              </Card>
+            )}
             {conversation.intake && (
               <Card
                 title={t(`intake.${conversation.intake.kind}`)}

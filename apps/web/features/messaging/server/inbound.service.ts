@@ -28,6 +28,7 @@ import {
 } from '@/lib/whatsapp/cloud-api';
 import { notifyMany, staffPersonIds } from '@/features/notifications/server/notifications.service';
 import { handleInboundMessage } from '@/features/requests/server/whatsapp.service';
+import { linkChatByRequestCode } from '@/features/learn/server/continue.service';
 import { whatsappIdOf } from '@/features/requests/server/requests.service';
 import {
   answerFor,
@@ -337,6 +338,15 @@ export async function handleWhatsAppMessage(message: InboundMessage): Promise<In
     after(() => saveInboundMedia({ institutionId: institution.id, messageId: stored.id, media }));
   }
 
+  if (!conversation.personId) {
+    await linkChatByRequestCode({
+      institutionId: institution.id,
+      conversationId: conversation.id,
+      text: message.text,
+      from: message.from,
+      at: now,
+    });
+  }
   if ((await handleInboundMessage(message)) === 'linked') return 'attempt_request';
 
   if (conversation.status === 'WAITING' || conversation.status === 'OPEN') {

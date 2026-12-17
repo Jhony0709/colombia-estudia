@@ -10745,3 +10745,34 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   ni enlaces de pago (3.1.1): los trámites y Pagos solo se consultan. Desde el build 1.0.0 solo
   cambian dependencias JS (`@fluxus-ui/native` e `icons` 0.5.0).
 - **Sin verificar**: el build en EAS, el envío a TestFlight y la app en el iPhone.
+
+## 2026-12-17 — fx116: «Seguir por WhatsApp» con mensaje para el tutor, y saludo sin «¿En qué te ayudo?»
+
+- **Kris**: al tomar un chat, el saludo ya no pregunta «¿En qué te ayudo?» (quien escribe ya lo dijo).
+- **Pedido de Jhonny** (opción A): en el héroe de «Terminaste» (`/aprender`), la persona elige su
+  último grado aprobado, ve su ruta y «Seguir por WhatsApp» (`POST /api/learn/continue`): guarda el
+  grado, deja (o mueve de componente) la solicitud `ENROLL` en la cohorte de bachillerato abierta más
+  reciente por el componente de su ruta, avisa al equipo y abre WhatsApp con un mensaje para el tutor
+  (grado, ruta, correo, código de la persona e id de la solicitud).
+- **Chat**: si el mensaje trae ese id y el chat no está enlazado, se enlaza a la persona aunque
+  escriba desde otro número (`linkChatByRequestCode`); el código de «otra oportunidad» ya no toma
+  las de matrícula. La ficha del chat muestra «Quiere seguir con su bachillerato» con la hoja de
+  matrícula desde ese componente; matriculada, el «Cobro rápido» de siempre manda el link de pago.
+- **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2002 pruebas unitarias en verde
+  (nuevas: servicio, mensaje y formulario). Sin probar en un navegador ni con WhatsApp.
+
+## 2026-12-17 — fx117: «Tu bachillerato» con componentes bloqueados, pagar o hablar con un tutor
+
+- **Pedido de Jhonny** (cambia «Sin catálogo», 1/12): en `/aprender`, quien aún no cursa el
+  bachillerato ve «Tu bachillerato». Sin grado, lo elige (`PUT /api/learn/continue`); con grado, los
+  componentes de su ruta en la cohorte abierta más reciente, bloqueados. El siguiente tiene «Pagar
+  {precio} para desbloquear» (`POST /api/learn/continue/pay`: un adulto queda matriculado desde ese
+  componente y va a Bold; la cuota lo abre al pagarse; si el link no sale, la matrícula se retira) y
+  «Hablar con un tutor» (el WhatsApp con el mensaje de fx116). Un menor solo ve «Hablar con un
+  tutor». El héroe de «Terminaste» lleva a la sección.
+- **Registrados antes**: `prisma/backfills/20261217_last_approved_grade.preview.sql` (solo lee) y
+  `.apply.sql` (escribe, en una transacción). Fuentes aprobadas: su matrícula de bachillerato (el
+  componente de entrada; manda) y el mensaje de la portada con que abrieron el chat. Probado en un
+  Postgres 16 local con datos de prueba y `ROLLBACK`. **Pendiente — Jhonny**: correrlos en Supabase.
+- **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2011 pruebas unitarias en verde.
+  Sin probar en un navegador ni contra Bold.

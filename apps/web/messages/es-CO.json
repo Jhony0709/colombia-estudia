@@ -1433,6 +1433,22 @@
       "cta": "Escribir a un tutor",
       "message": "Hola, soy {name}. Quiero hablar con un tutor para que me asigne mi plan de estudio."
     },
+    "offer": {
+      "title": "Tu bachillerato",
+      "description": "Los componentes de tu ruta. Paga el siguiente para abrirlo, o habla con un tutor.",
+      "noGrade": "Dinos el último grado que aprobaste y te mostramos tus componentes.",
+      "save": "Ver mi ruta",
+      "route": "Aprobaste {grade}.º: empiezas en {start}.º y tu bachillerato son {count} componentes.",
+      "minor": "Como eres menor de edad, tu acudiente hace la matrícula con un tutor.",
+      "component": "Componente {position}",
+      "locked": "Bloqueado",
+      "pay": "Pagar {amount} para desbloquear",
+      "payLabel": "Pagar {amount} para desbloquear {name}",
+      "payError": "No se pudo generar el link de pago. Inténtalo de nuevo o habla con un tutor.",
+      "tutor": "Hablar con un tutor",
+      "afterPrevious": "Se abre después del componente {position}.",
+      "change": "Cambiar mi grado"
+    },
     "keepLearning": {
       "overline": "Terminaste {program}",
       "messages": {
@@ -1445,7 +1461,26 @@
         "m7": "Hoy es un buen día para empezar algo nuevo.",
         "m8": "Un curso más es una meta más cerca."
       },
-      "body": "Para seguir con otro curso, escríbele a un tutor y te asigna tu plan de estudio.",
+      "continue": {
+        "label": "¿Cuál fue el último grado que aprobaste?",
+        "placeholder": "Elige uno",
+        "grades": {
+          "5": "5.º o menos",
+          "6": "6.º",
+          "7": "7.º",
+          "8": "8.º",
+          "9": "9.º",
+          "10": "10.º (o empecé 11.º sin terminarlo)"
+        },
+        "hint": "Con tu grado, un tutor te arma tu plan de estudio y te escribe por WhatsApp.",
+        "route": "Empiezas en {start}.º: tu bachillerato son {count} componentes.",
+        "submit": "Seguir por WhatsApp",
+        "sent": "Listo: envía el mensaje en WhatsApp y un tutor te responde.",
+        "noWhatsapp": "Listo: le avisamos a un tutor y te escribe.",
+        "error": "No se pudo enviar. Inténtalo de nuevo."
+      },
+      "bodyOffer": "Abajo están los componentes de tu bachillerato: paga el siguiente o habla con un tutor.",
+      "toOffer": "Ver mi bachillerato",
       "results": "Mis resultados",
       "certificates": "Mis constancias"
     },
@@ -4498,6 +4533,13 @@
           "duracion": "Duración"
         }
       }
+    },
+    "continue": {
+      "title": "Quiere seguir con su bachillerato",
+      "description": "Aprobó {grade}.º: entra por el componente {from} ({count} componentes) en {cohort}.",
+      "enroll": "Matricular desde el componente {from}",
+      "noHandle": "Su ficha no tiene correo ni documento: complétala para matricularla.",
+      "thenCharge": "Al matricularla, en «Cobro rápido» le envías el link de pago del componente."
     },
     "savedReplies": {
       "title": "Respuestas rápidas",

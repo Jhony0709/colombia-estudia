@@ -57,7 +57,13 @@ Reglas de `progression`:
 grado siguiente al último aprobado (`Person.lastApprovedGrade`): desde 6.º o 7.º ve los 10
 componentes, desde 8.º ve 8 (entra por el 3), desde 9.º o 10.º ve 6 (por el 5) y desde 11.º ve
 4 (por el 7). Los componentes no tienen grado, así que la entrada es una posición; la propone
-la hoja de matrícula y se puede cambiar (`features/people/entry-route.ts`).
+la hoja de matrícula y se puede cambiar (`features/people/entry-route.ts`). Quien termina la Introducción dice su grado en el héroe de «Terminaste» y «Seguir por
+WhatsApp» deja la solicitud de matrícula por ese componente y abre el chat con el mensaje para
+el tutor (`features/learn/server/continue.service.ts`). Desde el mismo día, quien aún no cursa el bachillerato ve en
+`/aprender` «Tu bachillerato»: si no dijo su grado, lo elige; con grado, los componentes de su ruta
+bloqueados y, en el siguiente, «Pagar» (adultos: lo matricula y abre el link de Bold; el componente
+se abre al pagar) y «Hablar con un tutor». Los registrados antes reciben el grado con
+`prisma/backfills/20261217_last_approved_grade.*.sql` (su matrícula, o el mensaje de la portada).
 
 **El componente es la unidad de bloqueo (3/10, cliente).** En `LINEAR`, el primer componente
 de la ruta de la matrícula (su `startsAtModule`) está abierto; cada uno de los siguientes está

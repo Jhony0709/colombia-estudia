@@ -47,6 +47,9 @@ import { EnrollmentSwitcher } from './enrollment-switcher';
 import { InView } from '@/components/atoms/motion';
 import { cn } from '@/lib/utils';
 import { listOwnAccounts } from '@/features/billing/server/account.service';
+import { lastApprovedGradeOf } from '@/features/people/server/people.service';
+import { bachilleratoOfferOf } from '@/features/learn/server/continue.service';
+import { BachilleratoOffer } from './bachillerato-offer';
 import { componentOffer } from '@/features/billing/server/component-charge.service';
 import type { StageInstallment } from '@/features/billing/server/stage-installments';
 
@@ -113,15 +116,19 @@ export default async function LearnPage({
   }
 
   if (mine.length === 0) {
-    // Sin matrícula: el vacío y a quién escribir; la matrícula la hace el equipo (1/12).
+    // Sin matrícula: el vacío, a quién escribir y su bachillerato (17/12).
+    const noEnrollmentOffer = await bachilleratoOfferOf({ institutionId, personId });
     return (
       <Page wide>
         <PageHeader title={t('greeting', { name: ctx.person.givenName })} />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
-          <EmptyState title={t('gate.NO_ENROLLMENT.title')} titleAs="p">
-            {t('gate.NO_ENROLLMENT.body')}
-            <SupportLine email={ctx.institution.supportEmail} />
-          </EmptyState>
+          <div className="min-w-0 space-y-8">
+            <EmptyState title={t('gate.NO_ENROLLMENT.title')} titleAs="p">
+              {t('gate.NO_ENROLLMENT.body')}
+              <SupportLine email={ctx.institution.supportEmail} />
+            </EmptyState>
+            {noEnrollmentOffer && <BachilleratoOffer offer={noEnrollmentOffer} />}
+          </div>
           <aside className="min-w-0" aria-label={t('aside.label')}>
             {help}
           </aside>
@@ -175,6 +182,11 @@ export default async function LearnPage({
   // Un curso es un componente: también salen los terminados de un programa aún en curso.
   const completedCourses = await listCompletedCourses({ institutionId, personId });
   const finished = selected.gate?.kind === 'COMPLETED';
+  const [grade, offer] = await Promise.all([
+    finished ? lastApprovedGradeOf({ institutionId, personId }) : null,
+    bachilleratoOfferOf({ institutionId, personId }),
+  ]);
+  const offerSection = offer ? <BachilleratoOffer offer={offer} /> : null;
   // El primer día (6/10): matrícula abierta y nada completado. Sin datos, el panel de métricas
   // era un muro de ceros; lo que sirve es el siguiente paso, la ruta y cómo funciona.
   const firstDay = !selected.gate && selected.progress.completed === 0;
@@ -232,7 +244,12 @@ export default async function LearnPage({
 
       {finished ? (
         // Terminado (8/10): el héroe invita a seguir; el plan lo asigna un tutor (1/12).
-        <KeepLearningHero program={selected.cohort.programName} switcher={switcher} />
+        <KeepLearningHero
+          program={selected.cohort.programName}
+          switcher={switcher}
+          grade={grade}
+          hasOffer={offer !== null}
+        />
       ) : (
         // El inicio en grid (20/11, maqueta «Inicio A · Foco»): lo que toca hoy en grande y,
         // al lado, módulos chicos que responden una pregunta cada uno.
@@ -277,6 +294,8 @@ export default async function LearnPage({
           {helpTile}
         </section>
       )}
+
+      {offerSection}
 
       {firstDay && <HowItWorks />}
 
