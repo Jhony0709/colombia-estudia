@@ -10731,3 +10731,17 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   `migrate-prod`); cuando el workflow la aplique, el resto.
 - **Queda**: el documento se pide al matricular (el registro ya no lo pide); el bot al crear la
   cuenta por WhatsApp no pregunta el grado; no hay pantalla para corregir el grado de una ficha.
+
+## 2026-12-17 — Plantillas de Supabase en producción y app 1.1.0 para TestFlight
+
+- **Supabase** (proyecto ALBA, Authentication > Emails, pegadas por Claude con permiso de Jhonny):
+  «Reset password» y «Magic link or OTP» con la paleta ALBA (`#2563EB`, `#FBBF24`); antes tenían
+  `#0047BA` y `#F5C400`. «Reset password» ahora sirve para crear la contraseña (registro corto):
+  asunto «Elige tu contraseña de ALBA Futuro Educativo», título «Elige tu contraseña», botón
+  «Elegir mi contraseña» (`supabase/templates/recovery.html`). Verificado recargando cada una.
+- **App**: `app.json` pasa a `1.1.0` (la 1.0.0 ya está en la tienda; un build con la misma versión
+  no entra). Auditoría antes del build: `tsc`, ESLint y 241 pruebas en verde; `expo config` resuelve;
+  `expo-doctor` 18/20 (las dos que faltan necesitan la API de Expo, sin red en la nube). Sin botones
+  ni enlaces de pago (3.1.1): los trámites y Pagos solo se consultan. Desde el build 1.0.0 solo
+  cambian dependencias JS (`@fluxus-ui/native` e `icons` 0.5.0).
+- **Sin verificar**: el build en EAS, el envío a TestFlight y la app en el iPhone.
