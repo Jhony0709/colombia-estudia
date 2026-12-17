@@ -4,6 +4,8 @@
 const db = {
   person: { update: jest.fn(), findFirst: jest.fn(), findFirstOrThrow: jest.fn() },
   enrollment: { findFirst: jest.fn(), update: jest.fn() },
+  installment: { findFirst: jest.fn() },
+  auditLog: { create: jest.fn() },
   cohort: { findFirst: jest.fn() },
   accessRequest: { findFirst: jest.fn(), update: jest.fn() },
 };
@@ -156,8 +158,14 @@ it('el mensaje lleva su grado, su ruta, su correo, su código y el de la solicit
 
 describe('«Tu bachillerato»', () => {
   const ADULT = new Date('1990-01-01T00:00:00.000Z');
+  const student = (grade: number | null, birthDate: Date | null, roles = ['STUDENT']) => ({
+    lastApprovedGrade: grade,
+    birthDate,
+    memberships: roles.map((role) => ({ role })),
+  });
   beforeEach(() => {
-    db.person.findFirst.mockResolvedValue({ lastApprovedGrade: 9, birthDate: ADULT });
+    db.person.findFirst.mockResolvedValue(student(9, ADULT));
+    db.installment.findFirst.mockResolvedValue(null);
     db.person.findFirstOrThrow.mockResolvedValue({ email: 'ana@x.co', documentNumber: null });
     mockPrice.mockResolvedValue({ period: 'PER_MODULE', amount: 95000 });
     mockEnroll.mockResolvedValue({ enrollmentId: 'e-9', warning: null });
@@ -172,12 +180,13 @@ describe('«Tu bachillerato»', () => {
   });
 
   it('a un menor no le ofrece pagar; sin grado no hay componentes; cursándolo, nada', async () => {
-    db.person.findFirst.mockResolvedValue({
-      lastApprovedGrade: 9,
-      birthDate: new Date('2009-06-01T00:00:00.000Z'),
+    db.person.findFirst.mockResolvedValue(student(9, new Date('2009-06-01T00:00:00.000Z')));
+    expect(await bachilleratoOfferOf(args)).toMatchObject({
+      isMinor: true,
+      price: null,
+      payBlock: 'MINOR',
     });
-    expect(await bachilleratoOfferOf(args)).toMatchObject({ isMinor: true, price: null });
-    db.person.findFirst.mockResolvedValue({ lastApprovedGrade: null, birthDate: ADULT });
+    db.person.findFirst.mockResolvedValue(student(null, ADULT));
     expect(await bachilleratoOfferOf(args)).toMatchObject({ components: [], route: null });
     db.enrollment.findFirst.mockResolvedValue({ id: 'e-1' });
     expect(await bachilleratoOfferOf(args)).toBeNull();
@@ -208,5 +217,53 @@ describe('«Tu bachillerato»', () => {
     mockPrice.mockResolvedValue(null);
     await expect(payToContinue({ ...args, origin: 'https://x.co' })).rejects.toThrow('tutor');
     expect(mockEnroll).not.toHaveBeenCalled();
+  });
+
+  it('sin fecha de nacimiento o retirada antes por el equipo, solo tutor; del equipo, nada', async () => {
+    db.person.findFirst.mockResolvedValue(student(9, null));
+    expect(await bachilleratoOfferOf(args)).toMatchObject({
+      payBlock: 'NO_BIRTH_DATE',
+      price: null,
+    });
+    db.person.findFirst.mockResolvedValue(student(9, ADULT));
+    db.enrollment.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ withdrawReason: 'Retiro voluntario' });
+    expect(await bachilleratoOfferOf(args)).toMatchObject({ payBlock: 'PREVIOUS', price: null });
+    db.person.findFirst.mockResolvedValue(student(9, ADULT, ['STUDENT', 'ADMIN']));
+    expect(await bachilleratoOfferOf(args)).toBeNull();
+  });
+
+  it('quien ya terminó el bachillerato no lo vuelve a ver', async () => {
+    await bachilleratoOfferOf(args);
+    expect(db.enrollment.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ status: { in: ['ACTIVE', 'COMPLETED'] } }),
+      })
+    );
+  });
+
+  it('un intento que no llegó a Bold se reactiva al reintentar, sin matricular otra vez', async () => {
+    db.enrollment.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ withdrawReason: 'No se generó el link de pago' })
+      .mockResolvedValueOnce({ id: 'e-old' });
+    db.enrollment.update.mockResolvedValue({ id: 'e-old' });
+    await payToContinue({ ...args, origin: 'https://x.co' });
+    expect(mockEnroll).not.toHaveBeenCalled();
+    expect(db.enrollment.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'e-old' },
+        data: expect.objectContaining({ status: 'ACTIVE', startsAtModule: 5 }),
+      })
+    );
+    expect(mockCheckout).toHaveBeenCalledWith(expect.objectContaining({ enrollmentId: 'e-old' }));
+  });
+
+  it('si la cuota ya se creó y falla Bold, la matrícula se queda: el componente sigue bloqueado', async () => {
+    mockCheckout.mockRejectedValue(new Error('bold'));
+    db.installment.findFirst.mockResolvedValue({ id: 'i-1' });
+    await expect(payToContinue({ ...args, origin: 'https://x.co' })).rejects.toThrow('bold');
+    expect(db.enrollment.update).not.toHaveBeenCalled();
   });
 });

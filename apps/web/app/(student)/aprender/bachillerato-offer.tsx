@@ -36,7 +36,9 @@ export async function BachilleratoOffer({ offer }: { offer: Offer }) {
           <p className="type-body text-text m-0">
             {t('route', { grade, start: route.startGrade, count: route.components })}
           </p>
-          {offer.isMinor && <p className="type-body text-text-muted m-0">{t('minor')}</p>}
+          {offer.payBlock && offer.payBlock !== 'NO_PRICE' && (
+            <p className="type-body text-text-muted m-0">{t(`payBlock.${offer.payBlock}`)}</p>
+          )}
           <ol className="m-0 grid list-none gap-3 p-0">
             {offer.components.map((c, index) => (
               <li

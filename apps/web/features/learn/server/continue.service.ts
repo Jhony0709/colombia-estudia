@@ -195,10 +195,17 @@ export async function pendingContinueOf({
   };
 }
 
+/** Por qué no se ofrece pagar en línea, si no se ofrece: la pantalla lo explica o solo deja el tutor. */
+export type PayBlock = 'MINOR' | 'NO_BIRTH_DATE' | 'PREVIOUS' | 'NO_PRICE';
+
+/** El motivo con que se retira la matrícula de un pago que no arrancó: se reactiva al reintentar. */
+const UNPAID = 'No se generó el link de pago';
+
 export interface BachilleratoOffer {
   cohortId: string;
   lastApprovedGrade: number | null;
   isMinor: boolean;
+  payBlock: PayBlock | null;
   /** Los componentes de su ruta, en orden; vacío sin grado. */
   components: Array<{ id: string; name: string; position: number }>;
   route: EntryRoute | null;
@@ -224,12 +231,17 @@ export async function bachilleratoOfferOf({
   const [person, studying, cohort] = await Promise.all([
     db.person.findFirst({
       where: { id: personId },
-      select: { lastApprovedGrade: true, birthDate: true },
+      select: {
+        lastApprovedGrade: true,
+        birthDate: true,
+        memberships: { where: { revokedAt: null }, select: { role: true } },
+      },
     }),
     db.enrollment.findFirst({
+      // Quien lo cursa o ya lo terminó no lo vuelve a ver.
       where: {
         studentId: personId,
-        status: 'ACTIVE',
+        status: { in: ['ACTIVE', 'COMPLETED'] },
         isPreview: false,
         cohort: { program: { kind: 'BACHILLERATO' } },
       },
@@ -238,14 +250,31 @@ export async function bachilleratoOfferOf({
     openBachillerato(institutionId),
   ]);
   if (!person || studying || !cohort) return null;
-  const isMinor = person.birthDate ? calculateAgeAt(person.birthDate, now) < 18 : true;
+  // Solo estudiantes: quien también es del equipo (o abre la vista de estudiante) no se matricula aquí.
+  const roles = person.memberships.map((m) => m.role);
+  if (!roles.includes('STUDENT') || roles.some((r) => r !== 'STUDENT' && r !== 'GUARDIAN')) {
+    return null;
+  }
+  const isMinor = person.birthDate ? calculateAgeAt(person.birthDate, now) < 18 : false;
+  // Retirada por el equipo en esa cohorte: lo decide un tutor, no el botón.
+  const previous = await db.enrollment.findFirst({
+    where: { studentId: personId, cohortId: cohort.id },
+    select: { withdrawReason: true },
+  });
   const grade = person.lastApprovedGrade;
   const route = grade === null ? null : entryRouteOf(grade);
   const components = route
     ? cohort.program.modules.filter((m) => m.position >= route.fromComponent)
     : [];
+  const blocked: PayBlock | null = !person.birthDate
+    ? 'NO_BIRTH_DATE'
+    : isMinor
+      ? 'MINOR'
+      : previous && previous.withdrawReason !== UNPAID
+        ? 'PREVIOUS'
+        : null;
   const price =
-    !isMinor && route && isBoldConfigured()
+    !blocked && route && isBoldConfigured()
       ? await currentPriceFor({
           institutionId,
           programId: cohort.program.id,
@@ -253,13 +282,15 @@ export async function bachilleratoOfferOf({
           on: now,
         })
       : null;
+  const amount = price && price.period === 'PER_MODULE' && price.amount > 0 ? price.amount : null;
   return {
     cohortId: cohort.id,
     lastApprovedGrade: grade,
     isMinor,
+    payBlock: blocked ?? (amount === null ? 'NO_PRICE' : null),
     components,
     route,
-    price: price && price.period === 'PER_MODULE' && price.amount > 0 ? price.amount : null,
+    price: blocked ? null : amount,
   };
 }
 
@@ -280,7 +311,8 @@ export async function setLastApprovedGrade({
 /**
  * «Pagar para desbloquear» (17/12, Jhonny): un adulto que aún no cursa el bachillerato queda
  * matriculado desde su componente y recibe el link de Bold; la cuota abre ese componente al
- * pagarse. Si el link no sale, la matrícula se retira: no queda un componente abierto sin pagar.
+ * pagarse. Si la cuota no llega a crearse, la matrícula se retira (y se reactiva al reintentar):
+ * no queda un componente abierto sin pagar.
  */
 export async function payToContinue({
   institutionId,
@@ -309,14 +341,47 @@ export async function payToContinue({
   const handle = person.email ?? person.documentNumber;
   if (!handle) throw new APIError('Tu cuenta no tiene correo: habla con un tutor', 'CONFLICT');
 
-  const { enrollmentId } = await enrollPerson({
-    institutionId,
-    actorId: personId,
-    cohortId: offer.cohortId,
-    personHandle: handle,
-    startsAtModule: first.position,
-    now,
+  // Un intento anterior que no llegó a Bold se reactiva: la cohorte admite una matrícula por persona.
+  const retry = await db.enrollment.findFirst({
+    where: { studentId: personId, cohortId: offer.cohortId, withdrawReason: UNPAID },
+    select: { id: true },
   });
+  if (retry) {
+    await db.auditLog.create({
+      data: {
+        institutionId,
+        actorId: personId,
+        entity: 'enrollment',
+        entityId: retry.id,
+        action: 'reactivated_to_pay',
+        after: { startsAtModule: first.position },
+        occurredAt: now,
+      },
+    });
+  }
+  const enrollmentId = retry
+    ? (
+        await db.enrollment.update({
+          where: { id: retry.id },
+          data: {
+            status: 'ACTIVE',
+            withdrawnAt: null,
+            withdrawReason: null,
+            startsAtModule: first.position,
+          },
+          select: { id: true },
+        })
+      ).id
+    : (
+        await enrollPerson({
+          institutionId,
+          actorId: personId,
+          cohortId: offer.cohortId,
+          personHandle: handle,
+          startsAtModule: first.position,
+          now,
+        })
+      ).enrollmentId;
   try {
     const link = await componentCheckout({
       institutionId,
@@ -330,14 +395,21 @@ export async function payToContinue({
     });
     return { url: link.url };
   } catch (err) {
-    await db.enrollment.update({
-      where: { id: enrollmentId },
-      data: {
-        status: 'WITHDRAWN',
-        withdrawnAt: now,
-        withdrawReason: 'No se generó el link de pago',
+    // Con la cuota ya creada el componente sigue bloqueado: se paga después desde «Mis pagos».
+    const staged = await db.installment.findFirst({
+      where: {
+        status: { not: 'VOID' },
+        unlockModuleIds: { has: first.id },
+        paymentPlan: { enrollmentId },
       },
+      select: { id: true },
     });
+    if (!staged) {
+      await db.enrollment.update({
+        where: { id: enrollmentId },
+        data: { status: 'WITHDRAWN', withdrawnAt: now, withdrawReason: UNPAID },
+      });
+    }
     throw err;
   }
 }

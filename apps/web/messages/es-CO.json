@@ -1439,7 +1439,11 @@
       "noGrade": "Dinos el último grado que aprobaste y te mostramos tus componentes.",
       "save": "Ver mi ruta",
       "route": "Aprobaste {grade}.º: empiezas en {start}.º y tu bachillerato son {count} componentes.",
-      "minor": "Como eres menor de edad, tu acudiente hace la matrícula con un tutor.",
+      "payBlock": {
+        "MINOR": "Como eres menor de edad, tu acudiente hace la matrícula con un tutor.",
+        "NO_BIRTH_DATE": "Para pagar en línea falta tu fecha de nacimiento: habla con un tutor.",
+        "PREVIOUS": "Ya estuviste en esta cohorte: un tutor revisa cómo sigues."
+      },
       "component": "Componente {position}",
       "locked": "Bloqueado",
       "pay": "Pagar {amount} para desbloquear",

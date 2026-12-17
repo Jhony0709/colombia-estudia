@@ -10776,3 +10776,18 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   Postgres 16 local con datos de prueba y `ROLLBACK`. **Pendiente — Jhonny**: correrlos en Supabase.
 - **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2011 pruebas unitarias en verde.
   Sin probar en un navegador ni contra Bold.
+
+## 2026-12-17 — fx118: auditoría de fx116–fx117 por escenarios
+
+- **Corregido**:
+  - un pago que no llegaba a Bold retiraba la matrícula y el reintento chocaba con «ya está
+    matriculada en esta cohorte»: ahora se reactiva esa matrícula (`reactivated_to_pay`, auditado);
+  - si la cuota ya se creó y solo falla Bold, la matrícula se queda (el componente sigue bloqueado
+    por su cuota y se paga desde «Mis pagos»); antes se retiraba igual;
+  - quien terminó el bachillerato (`COMPLETED`) volvía a ver «Tu bachillerato» con «Pagar»;
+  - un adulto sin fecha de nacimiento salía como «menor de edad»: ahora dice que falta la fecha;
+  - retirada antes por el equipo en esa cohorte: solo «Hablar con un tutor» (el botón no la
+    vuelve a matricular);
+  - alguien del equipo (o en la vista de estudiante) veía «Pagar» y podía matricularse: ahora la
+    sección es solo para estudiantes sin rol de equipo.
+- **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2015 pruebas unitarias en verde.
