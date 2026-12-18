@@ -9,13 +9,15 @@
  * (`Person.birthDate` es obligatoria para matricular) y decide si la persona firma la
  * política o si la firma su acudiente (Ley 1581). Con menos de 18, la casilla de la
  * política no se enseña y se dice que operación completará la matrícula.
- * Registro corto (17/12, Cristian): sin documento ni contraseña; pide celular y último grado.
+ * Registro corto (17/12, Cristian): sin documento; pide celular y último grado. La contraseña volvió
+ * el mismo día (Kris: «no me pidió crear clave»): sin ella, en la app no se podía entrar.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { FormDate, FormField, FormInput, FormSelect } from '@/components/atoms/form-field';
+import { FormPasswordInput } from '@/components/atoms/password-input';
 import { Button } from '@/components/atoms/button';
 import { Alert } from '@/components/atoms/alert';
 import {
@@ -68,6 +70,7 @@ const STEP_OF_FIELD: Record<string, string> = {
   email: 'email',
   phone: 'phone',
   lastApprovedGrade: 'grade',
+  password: 'password',
   acceptsDataPolicy: 'policy',
 };
 
@@ -83,20 +86,27 @@ function stepOfError(
   if (field) return STEP_OF_FIELD[field]!;
   if (error?.code === 'CONFLICT') return 'email';
   if (error?.code === 'CONSENT_REQUIRED') return 'policy';
-  if (error?.code === 'VALIDATION_ERROR' && /fecha/i.test(error.message ?? '')) return 'birthDate';
+  if (error?.code === 'VALIDATION_ERROR') {
+    if (/contraseña/i.test(error.message ?? '')) return 'password';
+    if (/fecha/i.test(error.message ?? '')) return 'birthDate';
+  }
   return null;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 12;
 // La misma regla que `/api/auth/register`.
 const PHONE = /^\+?[\d\s().-]{7,20}$/;
 
 export default function RegistrationContent({
   institutionName,
   dataPolicyUrl,
+  initialGrade = null,
 }: {
   institutionName: string;
   dataPolicyUrl: string | null;
+  /** El que tocó en la portada (`?grado=`). */
+  initialGrade?: number | null;
 }) {
   const t = useTranslations('registration');
   const format = useFormatter();
@@ -107,8 +117,11 @@ export default function RegistrationContent({
     phone: '',
     birthDate: '',
     // '' = sin responder; 'unsure' = «No estoy seguro».
-    grade: '',
+    grade: initialGrade === null ? '' : String(initialGrade),
+    password: '',
   });
+  // Se compara en el navegador; al servidor solo va `password`.
+  const [repeat, setRepeat] = useState('');
   const [acceptsPolicy, setAcceptsPolicy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +157,7 @@ export default function RegistrationContent({
           phone: values.phone,
           birthDate: values.birthDate,
           lastApprovedGrade: grade,
+          password: values.password,
           acceptsDataPolicy: isMinor ? undefined : acceptsPolicy,
         }),
       });
@@ -194,7 +208,6 @@ export default function RegistrationContent({
             {t('route', { start: route.startGrade, count: route.components })}
           </p>
         )}
-        <p className="type-body text-text-muted m-0">{t('passwordLater')}</p>
         <div className="pt-2">
           <Button asChild className="w-full">
             <a href={done.next === '/auth/login' ? '/auth/login' : HOME_AFTER_LOGIN}>
@@ -210,6 +223,7 @@ export default function RegistrationContent({
     you: t('convo.sections.you'),
     contact: t('convo.sections.contact'),
     route: t('convo.sections.route'),
+    account: t('convo.sections.account'),
     ready: t('convo.sections.ready'),
   };
 
@@ -344,12 +358,54 @@ export default function RegistrationContent({
         </FormField>
       ),
     },
+    {
+      id: 'password',
+      section: sections.account,
+      prompt: t('convo.password'),
+      answer: '••••••••',
+      validate: () =>
+        values.password.length < MIN_PASSWORD
+          ? t('passwordHint')
+          : repeat !== values.password
+            ? t('passwordMismatch')
+            : null,
+      field: () => (
+        <>
+          {/* El gestor de contraseñas guarda la pareja: el correo va aquí aunque ya se respondió. */}
+          <input
+            type="email"
+            name="username"
+            autoComplete="username"
+            value={values.email}
+            readOnly
+            hidden
+          />
+          <FormField label={t('password')} name="password" required hint={t('passwordHint')}>
+            <FormPasswordInput
+              name="password"
+              autoComplete="new-password"
+              value={values.password}
+              onChange={(e) => set('password', e.target.value)}
+              minLength={MIN_PASSWORD}
+            />
+          </FormField>
+          <FormField label={t('repeatPassword')} name="passwordRepeat" required>
+            <FormPasswordInput
+              name="passwordRepeat"
+              autoComplete="new-password"
+              value={repeat}
+              onChange={(e) => setRepeat(e.target.value)}
+            />
+          </FormField>
+        </>
+      ),
+    },
     ...(isMinor
       ? []
       : [
           {
             id: 'policy',
-            section: sections.route,
+            section: sections.account,
             prompt: t('convo.policy'),
             answer: t('acceptPolicy'),
             kind: 'choice' as const,
@@ -396,6 +452,23 @@ export default function RegistrationContent({
           prompt: t('convo.ready', { name: given }),
           content: (
             <div className="space-y-4">
+              {/* La pareja para el gestor de contraseñas al enviar: los pasos ya no están montados. */}
+              <input
+                type="email"
+                name="username"
+                autoComplete="username"
+                value={values.email}
+                readOnly
+                hidden
+              />
+              <input
+                type="password"
+                name="password"
+                autoComplete="new-password"
+                value={values.password}
+                readOnly
+                hidden
+              />
               {isMinor && <Alert severity="info">{t('minorNotice')}</Alert>}
               {error && <Alert severity="error">{error}</Alert>}
               <Button type="submit" loading={loading} className="w-full">

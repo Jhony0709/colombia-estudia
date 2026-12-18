@@ -2701,6 +2701,11 @@
       "lead": "No empiezas de cero: sigues desde el último grado que aprobaste. Matrícula gratis y {modulePrice} por etapa.",
       "rating": "{value} de 5 según nuestros estudiantes",
       "ctaSecondary": "Cómo funciona",
+      "explain": {
+        "label": "Explícame en 1 minuto",
+        "title": "Así funciona ALBA",
+        "close": "Cerrar el video"
+      },
       "benefitsLabel": "Lo que encuentras",
       "benefits": {
         "pace": {
@@ -2708,8 +2713,8 @@
           "body": "Tú decides cuándo y cómo."
         },
         "support": {
-          "title": "Acompañamiento real",
-          "body": "Siempre tendrás orientación."
+          "title": "Tutoría 24/7",
+          "body": "Por WhatsApp, todos los días."
         },
         "anywhere": {
           "title": "Desde donde estés",
@@ -2878,6 +2883,7 @@
       "titleA": "Tu próximo comienzo",
       "titleB": "puede ser hoy.",
       "ctaSecondary": "Escribir por WhatsApp",
+      "register": "Crea tu usuario gratis",
       "reply": "Un tutor te responde por WhatsApp en minutos, todos los días."
     },
     "videos": {
@@ -2887,13 +2893,16 @@
         "enroll": "Cómo te matriculas",
         "payment": "Cómo pagas una etapa",
         "finish": "Cómo terminas el bachillerato",
-        "study": "Así se estudia en la plataforma"
+        "study": "Así se estudia en la plataforma",
+        "explain": "Así funciona ALBA"
       },
       "descriptions": {
         "enroll": "Los cuatro pasos para matricularte en el bachillerato por ciclos de ALBA, gratis.",
         "payment": "Cómo se paga el bachillerato por ciclos en ALBA: matrícula gratis y pago por etapas.",
         "finish": "Cómo terminar el bachillerato siendo adulto en Colombia: por ciclos, en línea y desde el último grado que aprobaste.",
-        "study": "La plataforma de ALBA por dentro: tu ruta, tu semana y a quién escribir si te trabas."
+        "study": "La plataforma de ALBA por dentro: tu ruta, tu semana y a quién escribir si te trabas.",
+        "explain": "ALBA en un minuto: 100 % virtual, tu ruta desde el último grado, componentes que desbloqueas a tu tiempo y tutoría por WhatsApp todos los días.",
+        "explain": "ALBA en un minuto: 100 % virtual, tu ruta desde el último grado, componentes que desbloqueas a tu tiempo y tutoría por WhatsApp todos los días."
       }
     },
     "ratings": {
@@ -2960,7 +2969,9 @@
       "done": "ya lo aprobaste",
       "todo": "te falta",
       "diploma": "Diploma",
-      "reply": "Se abre WhatsApp con tu mensaje listo."
+      "reply": "Se abre WhatsApp con tu mensaje listo.",
+      "register": "Crea tu usuario gratis",
+      "registerReply": "Empiezas ya la Introducción, gratis y sin compromiso de matrícula."
     }
   },
   "crumbs": {
@@ -3682,6 +3693,10 @@
     "birthDateHint": "Hace falta para matricularte.",
     "grade": "Último grado que aprobaste",
     "gradeHint": "Con él sabemos desde qué componente empiezas.",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 12 caracteres.",
+    "repeatPassword": "Repite la contraseña",
+    "passwordMismatch": "Las contraseñas no coinciden.",
     "gradeUnsure": "No estoy seguro",
     "gradePlaceholder": "Elige uno",
     "grades": {
@@ -3703,7 +3718,6 @@
     "enrolledFree": "Tu etapa de introducción es gratis y ya está lista: estás en {code} — {name}. Entra y empieza a estudiar.",
     "operationsPending": "Tu cuenta está lista. El equipo te matriculará en tu cohorte y te avisará.",
     "route": "Empiezas en {start}.º: tu bachillerato son {count} componentes.",
-    "passwordLater": "Para volver a entrar, en «Inicia sesión» pide un enlace a tu correo, o crea tu contraseña con «¿Olvidaste tu contraseña?».",
     "enter": "Entrar",
     "goToLogin": "Ir a iniciar sesión",
     "genericError": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
@@ -3712,6 +3726,7 @@
         "you": "Sobre ti",
         "contact": "Contacto",
         "route": "Tu ruta",
+        "account": "Tu cuenta",
         "ready": "Listo"
       },
       "name": "Para empezar, ¿cómo te llamas?",
@@ -3725,6 +3740,7 @@
       "phoneInvalid": "Escribe tu número de celular, con indicativo si no es de Colombia.",
       "grade": "¿Cuál fue el último grado que aprobaste?",
       "gradeMissing": "Elige un grado, o «No estoy seguro».",
+      "password": "Crea una contraseña para entrar a tu cuenta, en la web y en la app.",
       "gradeAnswer": "{grade} · empiezas en {start}.º con {count} componentes",
       "policy": "Antes de terminar, ¿aceptas la política de tratamiento de datos?",
       "accept": "Acepto la política",

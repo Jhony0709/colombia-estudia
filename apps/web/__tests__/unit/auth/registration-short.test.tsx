@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-/** Registro corto (17/12): sin documento ni contraseña; manda celular y último grado. */
+/** Registro corto (17/12): sin documento; manda celular, último grado y la contraseña que elige. */
 
 import React from 'react';
 import { render, screen } from '@testing-library/react';
@@ -31,7 +31,7 @@ beforeEach(() => {
   global.fetch = fetchMock as unknown as typeof fetch;
 });
 
-it('pide solo lo necesario y manda el grado como número', async () => {
+it('pide lo necesario, la contraseña y manda el grado como número', async () => {
   const user = userEvent.setup();
   render(<RegistrationContent institutionName="ALBA" dataPolicyUrl={null} />);
   const next = () => user.click(screen.getByRole('button', { name: 'continue' }));
@@ -47,10 +47,12 @@ it('pide solo lo necesario y manda el grado como número', async () => {
   await next();
   await user.selectOptions(screen.getByRole('combobox', { name: /^grade/ }), '9');
   await next();
+  await user.type(screen.getByLabelText(/^password/), 'una-contraseña-larga');
+  await user.type(screen.getByLabelText(/^repeatPassword/), 'una-contraseña-larga');
+  await next();
   await user.click(screen.getByRole('button', { name: 'convo.accept' }));
   await user.click(screen.getByRole('button', { name: 'submit' }));
 
-  expect(screen.queryByLabelText(/password/i)).toBeNull();
   const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
   expect(body).toEqual({
     givenName: 'Ana',
@@ -59,6 +61,7 @@ it('pide solo lo necesario y manda el grado como número', async () => {
     phone: '3001234567',
     birthDate: '1990-05-01',
     lastApprovedGrade: 9,
+    password: 'una-contraseña-larga',
     acceptsDataPolicy: true,
   });
   expect(await screen.findByText('route')).toBeTruthy();

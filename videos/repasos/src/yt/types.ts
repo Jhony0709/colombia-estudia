@@ -83,6 +83,8 @@ export interface Fase extends Cue {
   respuesta?: Cue & { puntos: string[] };
   valor?: string;
   cta?: string;
+  /** El icono del botón de `cierre`; sin él, el de WhatsApp. */
+  ctaIcono?: Icono;
 }
 
 export interface EscenaYT {

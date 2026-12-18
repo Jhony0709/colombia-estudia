@@ -1,0 +1,165 @@
+{
+  "id": "asi-funciona",
+  "tema": "yt-asi-funciona",
+  "titulo": "Así funciona ALBA: termina tu bachillerato a tu ritmo, 100 % virtual",
+  "short": "Así funciona ALBA en 1 minuto",
+  "pagina": "/",
+  "descripcion": "Así funciona ALBA Futuro Educativo, en un minuto.\n\nEstudias 100 % en línea, desde el celular o el computador. El bachillerato está dividido en componentes: nos dices el último grado que aprobaste y armamos tu ruta, sin empezar de cero. Desbloqueas cada componente cuando estés listo, sin pagar todo de una vez, y un tutor te acompaña por WhatsApp todos los días, a cualquier hora.\n\nCrea tu usuario y empieza gratis el componente de introducción, sin compromiso de matrícula.",
+  "etiquetas": [
+    "bachillerato virtual",
+    "bachillerato para adultos",
+    "terminar el bachillerato",
+    "bachillerato por ciclos",
+    "bachillerato en línea",
+    "ALBA Futuro Educativo"
+  ],
+  "revisar": "Kris (17/12): video para la portada, tranquilo. Sin precio (cambia). «Todos los días, a cualquier hora» sale de ADVISOR_HOURS (apps/web/features/messaging/facts.ts, 6/12): confirmar con Kris antes de grabar la voz.",
+  "miniatura": {
+    "lineas": ["Así", "funciona", "ALBA"],
+    "destacar": "funciona",
+    "sub": "En 1 minuto",
+    "icono": "play"
+  },
+  "escenas": [
+    {
+      "id": "s0",
+      "texto": "Termina tu bachillerato a tu ritmo. Así funciona ALBA.",
+      "voz": "Termina tu bachillerato a tu ritmo. Así funciona ALBA.",
+      "capitulo": "Inicio",
+      "fases": [
+        {
+          "tipo": "gancho",
+          "pill": "En 1 minuto",
+          "lineas": [
+            {
+              "texto": "Termina tu bachillerato",
+              "palabra": "termina"
+            },
+            {
+              "texto": "a tu ritmo",
+              "palabra": "ritmo",
+              "destacar": "ritmo"
+            },
+            {
+              "texto": "Así funciona ALBA",
+              "palabra": "así"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "texto": "Todo es en línea: estudias desde el celular o el computador, en los ratos que tengas, sin ir a ninguna sede.",
+      "voz": "Todo es en línea: estudias desde el celular o el computador, en los ratos que tengas, sin ir a ninguna sede.",
+      "capitulo": "100 % virtual",
+      "fases": [
+        {
+          "tipo": "lista",
+          "titulo": "100 % virtual",
+          "items": [
+            {
+              "titulo": "En línea",
+              "texto": "Desde el celular o el computador",
+              "icono": "phone",
+              "palabra": "línea"
+            },
+            {
+              "titulo": "Cuando puedas",
+              "texto": "En los ratos que tengas",
+              "icono": "clock",
+              "palabra": "ratos"
+            },
+            {
+              "titulo": "Sin sede",
+              "texto": "Estudias desde donde estés",
+              "icono": "check",
+              "palabra": "sede"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "texto": "El bachillerato está dividido en componentes. Nos dices el último grado que aprobaste y armamos tu ruta: no empiezas de cero.",
+      "voz": "El bachillerato está dividido en componentes. Nos dices el último grado que aprobaste y armamos tu ruta: no empiezas de cero.",
+      "capitulo": "Tu ruta",
+      "fases": [
+        {
+          "tipo": "pasos",
+          "titulo": "Arma tu ruta",
+          "items": [
+            {
+              "titulo": "Tu último grado",
+              "texto": "Por ejemplo, 9.º",
+              "icono": "cap",
+              "palabra": "grado"
+            },
+            {
+              "titulo": "Tu ruta",
+              "texto": "Sigues desde 10.º",
+              "icono": "route",
+              "palabra": "ruta"
+            },
+            {
+              "titulo": "Tus componentes",
+              "texto": "Solo los que te faltan",
+              "icono": "book",
+              "palabra": "cero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "texto": "Cada componente lo desbloqueas cuando estés listo. No tienes que pagar todo de una vez.",
+      "voz": "Cada componente lo desbloqueas cuando estés listo. No tienes que pagar todo de una vez.",
+      "capitulo": "A tu tiempo",
+      "fases": [
+        {
+          "tipo": "cifra",
+          "pill": "Desbloqueas",
+          "valor": "A tu tiempo",
+          "sub": "Un componente a la vez"
+        },
+        {
+          "tipo": "cifra",
+          "palabra": "pagar",
+          "pill": "Sin pagar todo",
+          "valor": "De a uno",
+          "sub": "Pagas el componente que vas a estudiar"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "texto": "Un tutor te acompaña por WhatsApp, todos los días y a cualquier hora.",
+      "voz": "Un tutor te acompaña por WhatsApp, todos los días y a cualquier hora.",
+      "capitulo": "Tutoría",
+      "fases": [
+        {
+          "tipo": "cifra",
+          "pill": "Tutoría",
+          "valor": "24/7",
+          "sub": "Por WhatsApp, todos los días"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "texto": "Crea tu usuario y empieza gratis el componente de introducción, sin compromiso de matrícula.",
+      "voz": "Crea tu usuario y empieza gratis el componente de introducción, sin compromiso de matrícula.",
+      "capitulo": "Empieza gratis",
+      "fases": [
+        {
+          "tipo": "cierre",
+          "titulo": "Empieza gratis",
+          "cta": "Crea tu usuario gratis",
+          "ctaIcono": "user"
+        }
+      ]
+    }
+  ]
+}

@@ -28,6 +28,7 @@ const BODY = {
   phone: '300 123 4567',
   birthDate: '1990-05-01',
   lastApprovedGrade: 9,
+  password: 'una-contraseña-larga',
   acceptsDataPolicy: true,
 };
 let ip = 0;
@@ -50,11 +51,11 @@ beforeEach(() => {
   mockSignIn.mockResolvedValue({ error: null });
 });
 
-it('genera la contraseña en el servidor y entra con ella', async () => {
+it('crea la cuenta con la contraseña que eligió y entra con ella', async () => {
   const res = await POST(req(BODY), params);
   expect(res.status).toBe(200);
-  const password = mockRegister.mock.calls[0][0].password as string;
-  expect(password.length).toBeGreaterThanOrEqual(40);
+  const password = 'una-contraseña-larga';
+  expect(mockRegister).toHaveBeenCalledWith(expect.objectContaining({ password }));
   expect(mockRegister).toHaveBeenCalledWith(
     expect.objectContaining({ lastApprovedGrade: 9, phone: '300 123 4567' })
   );
@@ -65,4 +66,5 @@ it('acepta «no estoy seguro» y rechaza un grado fuera de la lista o sin celula
   expect((await POST(req({ ...BODY, lastApprovedGrade: null }), params)).status).toBe(200);
   expect((await POST(req({ ...BODY, lastApprovedGrade: 11 }), params)).status).toBe(400);
   expect((await POST(req({ ...BODY, phone: '' }), params)).status).toBe(400);
+  expect((await POST(req({ ...BODY, password: 'corta' }), params)).status).toBe(400);
 });

@@ -34,6 +34,8 @@ import { Faq, type LandingPrices } from './sections/faq';
 import { FinalCta } from './sections/final-cta';
 import { RouteForm } from './route-form';
 import { GradePicker } from './grade-picker';
+import { HeroExplainer } from './hero-explainer';
+import { SITE_VIDEOS } from './videos';
 import { Gtm } from './gtm';
 import { Ratings } from './sections/ratings';
 import type { PublicRating } from '@/features/feedback/server/public-rating.service';
@@ -84,7 +86,19 @@ export async function Landing({
         <Hero
           modulePrice={prices.modulePrice}
           rating={rating}
-          picker={<GradePicker contact={contact} copy={await gradePickerCopy()} />}
+          picker={
+            <GradePicker contact={contact} copy={await gradePickerCopy()} register={!signedIn} />
+          }
+          explainer={
+            SITE_VIDEOS.explain ? (
+              <HeroExplainer
+                id={SITE_VIDEOS.explain}
+                label={t('hero.explain.label')}
+                title={t('hero.explain.title')}
+                close={t('hero.explain.close')}
+              />
+            ) : null
+          }
         />
         <AdultLearning />
         <WaveSeparator from="white" to="tint" variant="fall" accent="blue" origin="left" />

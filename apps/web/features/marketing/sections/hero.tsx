@@ -30,10 +30,13 @@ export async function Hero({
   picker,
   modulePrice,
   rating = null,
+  explainer = null,
 }: {
   picker: ReactNode;
   modulePrice: string;
   rating?: PublicRating | null;
+  /** «Explícame» sobre la foto (17/12), si ya está el video. */
+  explainer?: ReactNode;
 }) {
   const [t, format] = await Promise.all([getTranslations('landing.hero'), getFormatter()]);
   return (
@@ -90,6 +93,7 @@ export async function Hero({
               sizes="(min-width: 1024px) 50vw, 100vw"
             />
           </Parallax>
+          {explainer && <div className="site-hero-explain-wrap">{explainer}</div>}
         </div>
 
         <HeroBenefits label={t('benefitsLabel')} />

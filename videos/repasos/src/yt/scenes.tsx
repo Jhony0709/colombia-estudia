@@ -1351,7 +1351,7 @@ export function Cierre(p: FaseProps) {
             borderRadius: 999,
           }}
         >
-          <Icon name="chat" size={v ? 50 : 46} color={C.ink} width={2.4} />
+          <Icon name={p.ctaIcono ?? 'chat'} size={v ? 50 : 46} color={C.ink} width={2.4} />
           {p.cta ?? 'Escríbenos por WhatsApp'}
         </div>
       </div>

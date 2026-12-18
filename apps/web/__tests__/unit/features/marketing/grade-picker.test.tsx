@@ -24,6 +24,8 @@ const copy: GradePickerCopy = {
   todo: 'te falta',
   diploma: 'Diploma',
   reply: 'Se abre WhatsApp con tu mensaje listo.',
+  register: 'Crea tu usuario gratis',
+  registerReply: 'Empiezas ya la Introducción.',
 };
 const contact = { href: 'https://wa.me/573001234567?text=Hola', external: true };
 const bar = {
@@ -101,11 +103,12 @@ it('cada grado elegido reinicia la microinteracción de los dos botones', () => 
     [...document.querySelectorAll('.site-picker-cta, .site-bar-btn')].map((el) =>
       el.getAttribute('data-nudge')
     );
-  expect(nudges()).toEqual([null, null]);
+  // Registro, WhatsApp de la portada (secundario desde el 17/12: no se anima) y la barra.
+  expect(nudges()).toEqual([null, null, null]);
   fireEvent.click(screen.getByRole('button', { name: '7.º' }));
-  expect(nudges()).toEqual(['a', 'a']);
+  expect(nudges()).toEqual(['a', null, 'a']);
   fireEvent.click(screen.getByRole('button', { name: '9.º' }));
-  expect(nudges()).toEqual(['b', 'b']);
+  expect(nudges()).toEqual(['b', null, 'b']);
   unmount();
   // Al montar otra página con el grado ya elegido, no se anima sola.
   render(<ContactBar contact={contact} copy={bar} />);
@@ -117,4 +120,30 @@ it('withMessage cambia el texto de WhatsApp y el cuerpo del correo', () => {
   expect(withMessage({ href: 'mailto:a@b.co', external: false }, 'Hola').href).toBe(
     'mailto:a@b.co?body=Hola'
   );
+});
+
+it('sin sesión, «Crea tu usuario» va primero y lleva el grado al registro (17/12)', () => {
+  const dataLayer: object[] = [];
+  (window as { dataLayer?: object[] }).dataLayer = dataLayer;
+  render(<GradePicker contact={contact} copy={copy} />);
+  expect(screen.getByRole('link', { name: 'Crea tu usuario gratis' })).toHaveAttribute(
+    'href',
+    '/registro'
+  );
+  fireEvent.click(screen.getByRole('button', { name: '9.º' }));
+  const register = screen.getByRole('link', { name: 'Crea tu usuario gratis' });
+  expect(register).toHaveAttribute('href', '/registro?grado=9');
+  expect(register).toHaveClass('site-btn--primary');
+  expect(screen.getByRole('link', { name: 'Conocer mi ruta desde 10.º' })).toHaveClass(
+    'site-btn--secondary'
+  );
+  register.addEventListener('click', (event) => event.preventDefault());
+  fireEvent.click(register);
+  expect(dataLayer).toEqual([{ event: 'crear_usuario', grade: '9', origin: 'hero' }]);
+});
+
+it('con sesión no hay registro y WhatsApp vuelve a ser el principal', () => {
+  render(<GradePicker contact={contact} copy={copy} register={false} />);
+  expect(screen.queryByRole('link', { name: 'Crea tu usuario gratis' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Conocer mi ruta' })).toHaveClass('site-btn--primary');
 });

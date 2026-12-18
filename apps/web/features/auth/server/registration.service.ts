@@ -1,8 +1,7 @@
 /**
  * El registro público (Fase B, 23/9): una persona se da de alta sola y, si la institución
  * tiene cohorte de introducción, entra a estudiar en el acto. Desde el 17/12 (registro corto)
- * no pide documento ni contraseña: la contraseña la genera la ruta y la persona crea la suya
- * con «Olvidé mi contraseña»; el documento lo pide el equipo al matricular.
+ * no pide documento: lo pide el equipo al matricular.
  * SSOT: docs/plan-redefinicion-2009.md Fase B.1, reference/02-api/endpoints.md (Auth).
  *
  * Lo que crea, en este orden: el usuario de Auth (Supabase), la `Person`, la membresía
@@ -43,7 +42,6 @@ export interface RegistrationInput {
   birthDate: string;
   /** `features/people/entry-route.ts`; nulo = «no estoy seguro». */
   lastApprovedGrade: number | null;
-  /** Generada en el servidor (registro corto): la persona no la conoce. */
   password: string;
   acceptsDataPolicy: boolean;
   now?: Date;
@@ -115,6 +113,12 @@ export async function registerPerson(input: RegistrationInput): Promise<Registra
       throw new APIError(
         'Ya hay una cuenta con este correo: inicia sesión o recupera tu contraseña.',
         'CONFLICT'
+      );
+    }
+    if (authError?.code === 'weak_password') {
+      throw new APIError(
+        'Esa contraseña es demasiado débil o apareció en filtraciones de datos; elige otra',
+        'VALIDATION_ERROR'
       );
     }
     throw new APIError('Failed to create account', 'INTERNAL');

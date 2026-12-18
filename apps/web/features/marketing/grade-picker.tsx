@@ -2,8 +2,9 @@
 
 /**
  * «¿Hasta qué grado llegaste?» (6/12, portada A+B): un toque en el último grado aprobado y el
- * botón abre WhatsApp con el grado ya escrito. No se guarda nada. El camino hasta el diploma se
- * pinta con `data-state` (la CSP no admite estilos en línea).
+ * botón abre WhatsApp con el grado ya escrito. No se guarda nada. Desde el 17/12 (Kris), sin
+ * sesión, «Crea tu usuario gratis» va primero y lleva el grado a `/registro?grado=`. El camino
+ * hasta el diploma se pinta con `data-state` (la CSP no admite estilos en línea).
  */
 
 import { Check, GraduationCap } from '@/components/atoms/icon';
@@ -27,12 +28,24 @@ export interface GradePickerCopy {
   todo: string;
   diploma: string;
   reply: string;
+  /** 17/12 (Kris): «Crea tu usuario gratis», la acción principal. */
+  register: string;
+  registerReply: string;
 }
 
 const LAST_GRADE = 11;
 const PATH = [6, 7, 8, 9, 10, 11] as const;
 
-export function GradePicker({ contact, copy }: { contact: ContactLink; copy: GradePickerCopy }) {
+export function GradePicker({
+  contact,
+  copy,
+  register = true,
+}: {
+  contact: ContactLink;
+  copy: GradePickerCopy;
+  /** Sin sesión: crear usuario va primero y WhatsApp queda de segundo. */
+  register?: boolean;
+}) {
   const grade = useGrade();
   const nudge = useNudge();
   const next = grade === null ? null : grade + 1;
@@ -90,12 +103,32 @@ export function GradePicker({ contact, copy }: { contact: ContactLink; copy: Gra
           <span className="site-path-goal">{copy.diploma}</span>
         </li>
       </ol>
+      {register && (
+        <a
+          href={grade === null ? '/registro' : `/registro?grado=${grade}`}
+          className="site-btn site-btn--primary site-picker-cta"
+          data-nudge={nudge}
+          onClick={() => {
+            (window as { dataLayer?: object[] }).dataLayer?.push({
+              event: 'crear_usuario',
+              grade: grade === null ? undefined : `${grade}`,
+              origin: 'hero',
+            });
+          }}
+        >
+          {copy.register}
+        </a>
+      )}
       <a
         href={target.href}
         target={target.external ? '_blank' : undefined}
         rel={target.external ? 'noreferrer' : undefined}
-        className="site-btn site-btn--primary site-picker-cta"
-        data-nudge={nudge}
+        className={
+          register
+            ? 'site-btn site-btn--secondary site-picker-cta'
+            : 'site-btn site-btn--primary site-picker-cta'
+        }
+        data-nudge={register ? undefined : nudge}
         onClick={() => {
           // Para la medición (GTM): el grado y de dónde se pulsó, nada personal.
           (window as { dataLayer?: object[] }).dataLayer?.push({
@@ -107,7 +140,7 @@ export function GradePicker({ contact, copy }: { contact: ContactLink; copy: Gra
       >
         {next === null ? copy.cta : copy.ctaFrom.replace('{next}', String(next))}
       </a>
-      <p className="site-picker-reply m-0">{copy.reply}</p>
+      <p className="site-picker-reply m-0">{register ? copy.registerReply : copy.reply}</p>
     </div>
   );
 }

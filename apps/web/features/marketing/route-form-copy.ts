@@ -37,6 +37,8 @@ export async function gradePickerCopy(): Promise<GradePickerCopy> {
     todo: t('todo'),
     diploma: t('diploma'),
     reply: t('reply'),
+    register: t('register'),
+    registerReply: t('registerReply'),
   };
 }
 

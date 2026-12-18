@@ -10791,3 +10791,35 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   - alguien del equipo (o en la vista de estudiante) veía «Pagar» y podía matricularse: ahora la
     sección es solo para estudiantes sin rol de equipo.
 - **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2015 pruebas unitarias en verde.
+
+## 2026-12-17 — fx119: portada con «Explícame», «Crea tu usuario gratis» y tutoría 24/7 (Kris)
+
+- **Pedido de Kris**: el video que explique la metodología como lo primero que se ve; tutoría 24/7;
+  «crea tu usuario y empieza gratis la Introducción, sin compromiso». Jhonny: el video sobre la foto
+  del hero, con un botón tipo «Explícame».
+- **Hero**: «Explícame en 1 minuto» sobre la foto abre «Así funciona ALBA» en un diálogo
+  (`hero-explainer.tsx`; YouTube no carga hasta pulsar). Sale cuando `SITE_VIDEOS.explain` tenga ID.
+- **Acción principal**: sin sesión, «Crea tu usuario gratis» va primero en el selector de grado
+  (`/registro?grado=N`, el registro llega con el grado elegido) y en el cierre; WhatsApp queda de
+  segundo. Evento GTM `crear_usuario`.
+- **Beneficio**: «Acompañamiento real» pasa a «Tutoría 24/7: por WhatsApp, todos los días»
+  (`ADVISOR_HOURS`, `features/messaging/facts.ts`). En el teléfono los beneficios siguen ocultos (6/12).
+- **Video**: guion `videos/repasos/youtube/guiones/explica/asi-funciona.json` (6 escenas, sin
+  precio, con `revisar` para Kris). El `cierre` acepta `ctaIcono` (antes siempre el de WhatsApp).
+- **Verificado**: `tsc`, ESLint, depcruise y prettier limpios; 2018 pruebas unitarias en verde.
+  Sin probar en un navegador.
+- **Pendiente**: grabar la voz, renderizar y subir a YouTube; poner el ID y la fecha en
+  `features/marketing/videos.ts`.
+
+## 2026-12-17 — fx120: el registro vuelve a pedir contraseña
+
+- **Kris**: «hice un usuario, pero no me pidió crear clave». En fx115 la contraseña la generaba el
+  servidor y la persona creaba la suya después con «¿Olvidaste tu contraseña?»: confundía, y en la
+  app solo se entra con contraseña. Jhonny eligió volver a pedirla al registrarse.
+- `/registro`: paso «Crea una contraseña para entrar a tu cuenta, en la web y en la app» (≥12 y
+  repetida) antes de la política; `POST /api/auth/register` vuelve a exigir `password` (≥12) y el
+  servicio vuelve a decir si es débil o apareció en filtraciones. Sigue sin documento.
+- **Queda**: quienes se registraron entre fx115 y este cambio tienen una contraseña que no conocen;
+  entran con el enlace por correo o la crean con «¿Olvidaste tu contraseña?» (plantilla «Elige tu
+  contraseña»).
+- **Verificado**: `tsc`, ESLint y 2018 pruebas unitarias en verde. Sin probar en un navegador.

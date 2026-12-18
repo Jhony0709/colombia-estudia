@@ -13,7 +13,7 @@ import type { ContactLink } from '../contact-links';
 /**
  * Cierre (ALBA, 5/10): navy a sangre con el paisaje detrás bajo un velo, el sol de la marca
  * asomando y la onda que lo une a la sección de arriba. Sin sesión, el formulario «Conocer mi
- * ruta» (6/12; antes, el registro público) y WhatsApp; con sesión, solo WhatsApp.
+ * ruta» (6/12), «Crea tu usuario gratis» (17/12, Kris) y WhatsApp; con sesión, solo WhatsApp.
  *
  * Movimiento («tomas acción»): al entrar, el paisaje se asienta (1.04 → 1 en 1 s), la estela
  * amarilla de la onda sube, el sol crece de .96 a 1, el título sube y los botones aparecen.
@@ -81,6 +81,11 @@ export async function FinalCta({
             </Reveal>
           )}
           <Reveal variant="fade" delay={0.16} className="flex flex-wrap items-center gap-3 pt-2">
+            {!signedIn && (
+              <a href="/registro" className="site-btn site-btn--yellow">
+                {t('register')}
+              </a>
+            )}
             <CtaLink contact={contact} variant={signedIn ? 'yellow' : 'ghost'}>
               {external ? (
                 <WhatsAppIcon className="size-5" />

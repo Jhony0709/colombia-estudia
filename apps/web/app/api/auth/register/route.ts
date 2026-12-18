@@ -5,10 +5,9 @@
  * Sin sesión, con límite por IP (`lib/http/rate-limit.ts`: por instancia, vale contra un
  * bucle, no contra un ataque distribuido). Crea la cuenta y arranca la sesión en el
  * servidor, como `POST /api/invitations/[token]/accept`, para que las cookies sean HttpOnly.
- * Registro corto (17/12): sin documento ni contraseña; la contraseña la genera el servidor.
+ * Registro corto (17/12): sin documento; la contraseña la elige la persona (Kris, 17/12).
  */
 
-import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { apiHandler } from '@/lib/http/api-handler';
 import { APIError } from '@/lib/core/errors';
@@ -34,6 +33,8 @@ const schema = z.object({
     .int()
     .refine((g) => (APPROVED_GRADES as readonly number[]).includes(g), 'Elige un grado')
     .nullable(),
+  // Mismo mínimo que la invitación (`/api/invitations/[token]/accept`): 12.
+  password: z.string().min(12, 'La contraseña debe tener al menos 12 caracteres'),
   acceptsDataPolicy: z.boolean().optional(),
 });
 
@@ -47,7 +48,6 @@ export const POST = apiHandler<Input>({ schema })(async (req, _ctx, input) => {
 
   const institution = await resolveInstitutionBySlug(COLOMBIA_ESTUDIA);
   if (!institution) throw new APIError('Institution not found', 'INTERNAL');
-  const password = randomBytes(32).toString('base64url');
 
   const result = await registerPerson({
     institutionId: institution.id,
@@ -57,7 +57,7 @@ export const POST = apiHandler<Input>({ schema })(async (req, _ctx, input) => {
     phone: input.phone,
     birthDate: input.birthDate,
     lastApprovedGrade: input.lastApprovedGrade,
-    password,
+    password: input.password,
     acceptsDataPolicy: input.acceptsDataPolicy === true,
   });
 
@@ -65,7 +65,7 @@ export const POST = apiHandler<Input>({ schema })(async (req, _ctx, input) => {
   const supabase = await createServerSupabaseClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: result.email,
-    password,
+    password: input.password,
   });
 
   return {
