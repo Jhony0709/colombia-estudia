@@ -22,8 +22,9 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-  /** JSON, o `FormData` tal cual (la nota de voz, 18/12). */
   body?: unknown;
+  /** Bytes con su tipo, en lugar de JSON (la nota de voz, 18/12). */
+  bytes?: { data: Uint8Array<ArrayBuffer>; type: string };
   /** `false`: sin sesión (entrar y renovar). */
   auth?: boolean;
   /** Con `auth: false`, un token que aún no es la sesión (el `aal1` del segundo factor). */
@@ -42,13 +43,13 @@ function field(payload: unknown, key: string): unknown {
 /** Status 0 y código `NETWORK`: no hubo respuesta (sin conexión o tiempo agotado). */
 async function send(
   path: string,
-  { method = 'GET', body }: RequestOptions,
+  { method = 'GET', body, bytes }: RequestOptions,
   token?: string
 ): Promise<Response> {
   const controller = new AbortController();
-  const form = body instanceof FormData;
   // Un archivo sube y el servidor lo reenvía a WhatsApp: más margen.
-  const timer = setTimeout(() => controller.abort(), form ? 3 * TIMEOUT_MS : TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), bytes ? 3 * TIMEOUT_MS : TIMEOUT_MS);
+  const type = bytes ? bytes.type : body === undefined ? null : 'application/json';
   try {
     return await fetch(`${API_URL}${path}`, {
       method,
@@ -56,9 +57,9 @@ async function send(
       headers: {
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body === undefined || form ? {} : { 'Content-Type': 'application/json' }),
+        ...(type ? { 'Content-Type': type } : {}),
       },
-      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
+      body: bytes ? bytes.data : body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch {

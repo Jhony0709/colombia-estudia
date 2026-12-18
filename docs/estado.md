@@ -10884,3 +10884,16 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   mono. `sendAudio` lo pone cuando el archivo es `audio/ogg`; la grabadora pide un canal
   (`channelCount: 1`). El MP4 (Safari y la app) sigue como archivo de audio.
 - **Verificado**: `tsc`, ESLint y las pruebas de mensajería. Falta confirmarlo con un envío real.
+
+## 2026-12-18 — fx125: la nota de voz de la app no salía
+
+- **Jhonny** (TestFlight): «Nota de voz · No se envió». Ningún pedido llegó al servidor (logs de
+  Vercel: solo los de la web). Causa: Expo 58 cambia el `fetch` global por `expo/fetch`
+  (`expo/src/winter/runtime.native.ts`), que no sube una parte `{ uri }` de un `FormData`
+  (`fetch/convertFormData.ts`: «Unsupported FormDataPart implementation»); el error salía como
+  `NETWORK`.
+- **Arreglo**: `src/files.ts` lee los bytes del archivo y `request` los manda con su tipo
+  (`bytes`). Lo mismo para el PDF elegido en una actividad (`learn/submit.ts`), que tenía el mismo
+  problema sin que nadie lo hubiera visto.
+- Solo JavaScript: llega con `eas update`, sin build nueva.
+- **Verificado**: `tsc`, ESLint y 249 pruebas de la app. Falta probarlo en el teléfono.

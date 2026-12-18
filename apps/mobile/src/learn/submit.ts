@@ -2,6 +2,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { PDFDocument } from 'pdf-lib';
 import { request } from '../api';
+import { readFileBytes } from '../files';
 
 // Espejo de apps/web/lib/media/limits.ts (SUBMISSION) y del formulario de la web.
 export const MAX_BYTES = 50 * 1024 * 1024;
@@ -82,26 +83,14 @@ export const sizeOf = (upload: Upload) =>
 
 /** Sube el archivo a la URL firmada de Storage (`requestUpload` de la web). */
 export async function putFile(signedUrl: string, file: Upload): Promise<void> {
-  let ok: boolean;
-  if (file.kind === 'bytes') {
-    const res = await expoFetch(signedUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.mimeType, 'x-upsert': 'false' },
-      body: file.bytes.slice().buffer,
-    });
-    ok = res.ok;
-  } else {
-    // El archivo del selector va por multipart: el teléfono lo lee del disco.
-    const form = new FormData();
-    form.append('', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
-    const res = await fetch(signedUrl, {
-      method: 'PUT',
-      headers: { 'x-upsert': 'false' },
-      body: form,
-    });
-    ok = res.ok;
-  }
-  if (!ok) throw new Error('upload');
+  // El PDF del selector se lee del disco: `fetch` de Expo no sube `{ uri }` en un FormData (18/12).
+  const bytes = file.kind === 'bytes' ? file.bytes.slice() : await readFileBytes(file.uri);
+  const res = await expoFetch(signedUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.mimeType, 'x-upsert': 'false' },
+    body: bytes.buffer,
+  });
+  if (!res.ok) throw new Error('upload');
 }
 
 /** Pide sitio, sube y confirma (los tres viajes de la web). Devuelve el `MediaAsset`. */

@@ -1,4 +1,5 @@
 import { request } from '../api';
+import { readFileBytes } from '../files';
 
 // Las formas de apps/web/features/messaging/server/conversations.service.ts (ConversationRow, ConversationDetail).
 export type View = 'waiting' | 'mine' | 'open';
@@ -45,13 +46,12 @@ export const takeConversation = (id: string) =>
 export const replyToConversation = (id: string, body: string) =>
   request<unknown>(`/api/conversations/${id}/messages`, { method: 'POST', body: { body } });
 
-/** Nota de voz (18/12): el archivo que dejó la grabadora, por multipart; el teléfono lo lee del disco. */
-export function sendVoiceNote(id: string, uri: string) {
-  const form = new FormData();
-  form.append('file', { uri, name: 'nota.m4a', type: 'audio/mp4' } as unknown as Blob);
+/** Nota de voz (18/12): los bytes del `.m4a` que dejó la grabadora. */
+export async function sendVoiceNote(id: string, uri: string) {
+  const data = await readFileBytes(uri);
   return request<unknown>(`/api/conversations/${id}/messages/audio`, {
     method: 'POST',
-    body: form,
+    bytes: { data, type: 'audio/mp4' },
   });
 }
 
