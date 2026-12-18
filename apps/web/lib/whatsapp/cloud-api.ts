@@ -259,6 +259,49 @@ export function sendText(
   return send(to, { type: 'text', text: { body, preview_url: false } }, phoneNumberId, replyTo);
 }
 
+/**
+ * Nota de voz (18/12): se sube a Meta (`POST /{phone-number-id}/media`) y se manda por su id.
+ * `mime` sin parámetros: `audio/ogg` (Opus) o `audio/mp4`.
+ */
+export async function sendAudio(
+  to: string,
+  bytes: Uint8Array<ArrayBuffer>,
+  mime: string,
+  phoneNumberId?: string | null,
+  replyTo?: string | null
+): Promise<SendResult> {
+  const from = phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const token = process.env.WHATSAPP_ACCESS_TOKEN;
+  if (!token || !from) return { sent: false, reason: 'not_configured' };
+  const version = process.env.WHATSAPP_API_VERSION || 'v23.0';
+  const form = new FormData();
+  form.append('messaging_product', 'whatsapp');
+  form.append('type', mime);
+  form.append(
+    'file',
+    new Blob([bytes], { type: mime }),
+    mime === 'audio/ogg' ? 'nota.ogg' : 'nota.m4a'
+  );
+  try {
+    const res = await fetch(`${GRAPH_URL}/${version}/${from}/media`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+      signal: AbortSignal.timeout(20_000),
+    });
+    const json = (await res.json().catch(() => null)) as {
+      id?: string;
+      error?: { message?: string };
+    } | null;
+    if (!res.ok || !json?.id) {
+      return { sent: false, reason: json?.error?.message ?? `upload_http_${res.status}` };
+    }
+    return send(to, { type: 'audio', audio: { id: json.id } }, from, replyTo);
+  } catch (err) {
+    return { sent: false, reason: err instanceof Error ? err.message : 'network' };
+  }
+}
+
 export interface ListOption {
   /** Lo que vuelve en `choiceId` cuando la elige. */
   id: string;

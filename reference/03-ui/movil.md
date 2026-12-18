@@ -241,7 +241,7 @@ entrega de un aviso de la campana: nace en `notify` y nada más lo crea.
   revisar (`submission_received`, por el canal de solicitudes), en horario de asesores
   (`advisorsOpen`).
 - **Qué avisa al estudiante:** pagos (`payment_confirmed`, `payment_failed`, `overdue_reminder`,
-  `agreement_signed`) y aprendizaje (`enrollment_created`, `module_unlocked`, `lesson_reopened`,
+  `installment_due_soon`, `agreement_signed`) y aprendizaje (`enrollment_created`, `module_unlocked`, `lesson_reopened`,
   `submission_approved`, `submission_returned`, `attempt_graded`, `attempt_granted`,
   `request_dismissed`, `certificate_issued`, `live_session_soon`), de 7:00 a 21:00 de Bogotá.
   Solo a quien abre la app como estudiante: con rol de operación o administración, no.

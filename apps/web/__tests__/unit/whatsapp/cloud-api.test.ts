@@ -8,6 +8,7 @@ import { createHmac } from 'node:crypto';
 import {
   downloadMedia,
   inboundMessages,
+  sendAudio,
   sendText,
   verifyChallenge,
   verifySignature,
@@ -310,5 +311,69 @@ describe('downloadMedia', () => {
         headers: new Headers(),
       });
     expect(await downloadMedia('media-1')).toBeNull();
+  });
+});
+
+// 18/12: la nota de voz se sube a Meta y se manda por su id.
+describe('sendAudio', () => {
+  const fetchMock = jest.fn();
+  const json = (body: unknown, ok = true) => ({
+    ok,
+    status: ok ? 200 : 400,
+    json: async () => body,
+  });
+  const bytes = new Uint8Array([79, 103, 103, 83]);
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    global.fetch = fetchMock as unknown as typeof fetch;
+    process.env.WHATSAPP_ACCESS_TOKEN = 'tok';
+  });
+  afterEach(() => delete process.env.WHATSAPP_ACCESS_TOKEN);
+
+  it('sube el archivo y envía el audio con la cita', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ id: 'media-9' }))
+      .mockResolvedValueOnce(json({ messages: [{ id: 'wamid.voz' }] }));
+
+    expect(await sendAudio('573001112233', bytes, 'audio/ogg', 'pn-1', 'wamid.in')).toEqual({
+      sent: true,
+      id: 'wamid.voz',
+    });
+    const [uploadUrl, upload] = fetchMock.mock.calls[0];
+    expect(uploadUrl).toBe('https://graph.facebook.com/v23.0/pn-1/media');
+    expect(upload.headers).toEqual({ Authorization: 'Bearer tok' });
+    const form = upload.body as FormData;
+    expect(form.get('messaging_product')).toBe('whatsapp');
+    expect(form.get('type')).toBe('audio/ogg');
+    expect((form.get('file') as File).name).toBe('nota.ogg');
+    const [sendUrl, sent] = fetchMock.mock.calls[1];
+    expect(sendUrl).toBe('https://graph.facebook.com/v23.0/pn-1/messages');
+    expect(JSON.parse(sent.body)).toEqual({
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: '573001112233',
+      context: { message_id: 'wamid.in' },
+      type: 'audio',
+      audio: { id: 'media-9' },
+    });
+  });
+
+  it('si Meta no recibe el archivo, no envía nada', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: { message: 'Formato no admitido' } }, false));
+    expect(await sendAudio('573001112233', bytes, 'audio/mp4', 'pn-1')).toEqual({
+      sent: false,
+      reason: 'Formato no admitido',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin token no llama a Meta', async () => {
+    delete process.env.WHATSAPP_ACCESS_TOKEN;
+    expect(await sendAudio('573001112233', bytes, 'audio/ogg', 'pn-1')).toEqual({
+      sent: false,
+      reason: 'not_configured',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

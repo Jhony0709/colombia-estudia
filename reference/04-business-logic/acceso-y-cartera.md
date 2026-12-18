@@ -108,6 +108,13 @@ por defecto, ninguno.
   habilitado. Lo que la persona ya había empezado al crear el plan queda habilitado.
 - En un acuerdo de pago, las etapas de las cuotas anuladas pasan a las cuotas nuevas, en orden.
 
+**Plan hasta el grado (18/12, Kris).** Al crear el plan, «Fecha de grado» (opcional) muestra cuántas
+cuotas caben hasta esa fecha, incluida, con cada periodicidad desde el primer vencimiento
+(`installmentsUntil`, `features/billing/plan-fit.ts`). «Ajustar» pone las que caben con la periodicidad
+elegida, sin pasar del número de componentes de la ruta, y reparte los componentes en orden: uno por
+cuota si alcanzan; si no, las primeras abren uno más (`spreadStages`). Solo rellena el formulario: no
+guarda la fecha de grado ni cambia cómo se crea el plan.
+
 **Pagar el componente al pedirlo (1/12).** Una cuota también puede nacer de una solicitud `UNLOCK`
 (`component-charge.service.ts`): el estudiante pulsa «Pagar {monto} y seguir», que pide y paga (desde
 el 14/12 va primero y «Prefiero pedírselo a mi tutor» queda debajo; antes era una casilla «Quiero
@@ -269,7 +276,11 @@ acuerdo incumplido e intento vencido se **derivan** con `now`. Lo único program
 job diario idempotente (`POST /api/jobs/daily`, Vercel Cron, `CRON_SECRET`) que:
 
 1. envía recordatorios de cuotas vencidas a quien paga, si `notifyPayerOnOverdue`
-   (`Notification` con `dedupeKey` + correo);
+   (`Notification` con `dedupeKey` + correo); con la misma política (18/12), un aviso
+   `installment_due_soon` por cuota que vence de mañana a 3 días (`DUE_SOON_DAYS`), solo en la
+   plataforma y por push, una sola vez (`dedupeKey` por cuota); un plan de aliado no avisa.
+   Desde el 18/12 el job cuenta la mora por día de Bogotá, como `isInstallmentOverdue`: la cuota
+   que vence hoy no recibe «venció» esa mañana (antes, con `dueOn < now`, sí);
 2. avisa a operaciones de acuerdos con cuota vencida;
 3. ~~avisa a autores de `convertUntil` a menos de 14 días~~ (RETIRADO 18/9: el campo ya no existe);
 4. cierra intentos `IN_PROGRESS` con `deadlineAt < now` (entrega lo guardado y califica);

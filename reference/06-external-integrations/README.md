@@ -142,6 +142,12 @@ Para la otra oportunidad en un examen (`PRODUCT_DECISIONS.md`, 5/11). Código en
   La bandeja los pide a `GET /api/conversations/[id]/messages/[id]/media`, que firma en cada
   pedido; se borran con la conversación (retención y anonimización). La descarga corre después de
   responder al webhook (`after`); si falla, el mensaje queda como `[audio]`.
+- **Notas de voz** (18/12, Kris): desde `/mensajes` (web), con la caja vacía el micrófono ocupa el
+  lugar de enviar; hasta 3 minutos. Se graba en Ogg/Opus (Firefox), WebM/Opus (Chrome; el servidor
+  cambia el contenedor a Ogg sin recodificar) o MP4 (Safari). Se sube con `POST /{phone-number-id}/media`
+  y se envía `type: audio` con ese id (`sendAudio`). Ogg/Opus se espera como nota de voz y MP4 como
+  archivo de audio: sin probar todavía con un envío real. En la app móvil, pendiente. Para grabar,
+  `Permissions-Policy` pasa a `microphone=(self)` en todo el sitio (`middleware.ts`).
 - **Avisos al asesor** (27/11): un mensaje nuevo en el chat que atiende, si no lo tiene abierto
   (`Conversation.agentSeenAt`, que marca la bandeja cada 10 s), y recordatorios a los 10 y 30 min
   de lo que sigue sin tomar o sin respuesta, en horario de asesores. Campana y plantilla

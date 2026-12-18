@@ -67,9 +67,11 @@ function applySecurityHeaders(response: NextResponse, csp: string, nonce: string
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // Micrófono solo para el propio sitio: notas de voz en `/mensajes` (18/12). Todo el sitio, porque
+  // la navegación del cliente conserva la cabecera de la primera página.
   response.headers.set(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(), payment=()'
+    'camera=(), microphone=(self), geolocation=(), payment=()'
   );
   // Also exposed on the response so layouts/tests can read it; the authoritative copy for
   // Next is the request header set in middleware().

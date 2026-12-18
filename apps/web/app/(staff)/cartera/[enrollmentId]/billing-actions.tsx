@@ -19,6 +19,14 @@ import { useAnnounce } from '@/lib/a11y/announce';
 import { apiErrorText } from '@/lib/http/api-error-text';
 import type { ProgramPriceView } from '@/features/billing/server/prices.service';
 import {
+  PERIODICITIES,
+  graduationFit,
+  installmentsUntil,
+  parseDay,
+  spreadStages,
+  type Periodicity,
+} from '@/features/billing/plan-fit';
+import {
   StageMatrix,
   presetMap,
   toUnlocks,
@@ -96,7 +104,8 @@ export function CreatePlan({
     setTotal(String(price.period === 'ONE_TIME' ? price.amount : price.amount * n));
   };
   const [firstDueOn, setFirstDueOn] = useState('');
-  const [periodicity, setPeriodicity] = useState('MONTHLY');
+  const [periodicity, setPeriodicity] = useState<Periodicity>('MONTHLY');
+  const [graduateBy, setGraduateBy] = useState('');
   const [preset, setPreset] = useState<StagePreset>('none');
   const [stageMap, setStageMap] = useState<StageMap>({});
   const installments = Math.min(36, Math.max(1, Number(count) || 1));
@@ -108,6 +117,28 @@ export function CreatePlan({
     setPreset('custom');
     setStageMap(({ [stageId]: current, ...rest }) =>
       current === installment ? rest : { ...rest, [stageId]: installment }
+    );
+  };
+  const first = parseDay(firstDueOn);
+  const deadline = parseDay(graduateBy);
+  const fits =
+    first && deadline
+      ? Object.fromEntries(PERIODICITIES.map((p) => [p, installmentsUntil(first, deadline, p)]))
+      : null;
+  const fit = first && deadline ? graduationFit(first, deadline, periodicity, stages.length) : null;
+  const longDay = (d: Date) =>
+    format.dateTime(d, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const applyGraduation = (n: number) => {
+    setCount(String(n));
+    if (priceId !== '') applyPrice(priceId, String(n));
+    if (stages.length === 0) return;
+    if (n === stages.length) return choosePreset('each', n);
+    setPreset('custom');
+    setStageMap(
+      spreadStages(
+        stages.map((stage) => stage.id),
+        n
+      )
     );
   };
   const [busy, setBusy] = useState(false);
@@ -217,13 +248,46 @@ export function CreatePlan({
           <FormSelect
             name="periodicity"
             value={periodicity}
-            onChange={(e) => setPeriodicity(e.target.value)}
+            onChange={(e) => setPeriodicity(e.target.value as Periodicity)}
           >
             <option value="MONTHLY">{t('monthly')}</option>
             <option value="BIWEEKLY">{t('biweekly')}</option>
             <option value="WEEKLY">{t('weekly')}</option>
           </FormSelect>
         </FormField>
+        <FormField label={t('graduation.label')} name="graduateBy" hint={t('graduation.hint')}>
+          <FormDate name="graduateBy" value={graduateBy} onChange={setGraduateBy} />
+        </FormField>
+      </div>
+      <div className="space-y-2" aria-live="polite">
+        {fits && fit && deadline && (
+          <>
+            <p className="type-caption text-text-muted m-0">
+              {t('graduation.fits', {
+                date: longDay(deadline),
+                monthly: fits.MONTHLY ?? 0,
+                biweekly: fits.BIWEEKLY ?? 0,
+                weekly: fits.WEEKLY ?? 0,
+              })}
+            </p>
+            {fit.lastDueOn ? (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => applyGraduation(fit.count)}
+                >
+                  {t('graduation.apply', { count: fit.count })}
+                </Button>
+                <span className="type-caption text-text-muted">
+                  {t('graduation.last', { date: longDay(fit.lastDueOn) })}
+                </span>
+              </div>
+            ) : (
+              <Alert severity="warning">{t('graduation.none')}</Alert>
+            )}
+          </>
+        )}
       </div>
       {stages.length > 0 && (
         <StageMatrix

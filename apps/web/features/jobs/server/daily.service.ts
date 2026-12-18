@@ -12,6 +12,7 @@
  * 3. acuerdos cumplidos → `FULFILLED`; acuerdos con cuota vencida → aviso a operación;
  *    trámites sin pagar en su plazo → cancelados y su cuota anulada (14/12), antes de avisar mora;
  * 4. cuotas vencidas → aviso al pagador, solo si `notifyPayerOnOverdue` (y correo, si hay);
+ *    con la misma política, un aviso por cuota a 3 días de vencer (18/12);
  * 5. sesiones en vivo en las próximas 24 h → aviso a los matriculados;
  * 6. concilia pagos de pasarela sin confirmar de más de una hora;
  * 7. borra los medios que nada usa pasado el periodo de gracia (`sweepUnusedMedia`);
@@ -21,6 +22,7 @@
 
 import 'server-only';
 
+import { bogotaDate } from '@colombia-estudia/domain';
 import { createTenantClient, prisma } from '@/lib/db/tenant';
 import { getMailer, isMailConfigured } from '@/lib/mail';
 import { renderOverdueEmail } from '@/lib/mail/templates/overdue';
@@ -47,6 +49,7 @@ export interface DailyJobReport {
   agreementsFulfilled: number;
   agreementOverdueAlerts: number;
   overdueReminders: number;
+  dueSoonReminders: number;
   serviceRequestsExpired: number;
   liveSessionReminders: number;
   gatewayReconciled: number;
@@ -55,6 +58,10 @@ export interface DailyJobReport {
 }
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Cuántos días antes del vencimiento se avisa al pagador. */
+export const DUE_SOON_DAYS = 3;
+const DAY_MS = 24 * 3600 * 1000;
 
 export async function runDailyJob({ now = new Date() }: { now?: Date } = {}): Promise<
   DailyJobReport[]
@@ -85,6 +92,8 @@ async function runForInstitution({
 }): Promise<DailyJobReport> {
   const institutionId = institution.id;
   const db = createTenantClient(institutionId);
+  // Hoy en Bogotá, como `@db.Date`: una cuota que vence hoy todavía no está vencida.
+  const today = new Date(`${bogotaDate(now)}T00:00:00.000Z`);
   const report: DailyJobReport = {
     institutionId,
     expiredAttempts: 0,
@@ -93,6 +102,7 @@ async function runForInstitution({
     agreementsFulfilled: 0,
     agreementOverdueAlerts: 0,
     overdueReminders: 0,
+    dueSoonReminders: 0,
     serviceRequestsExpired: 0,
     liveSessionReminders: 0,
     gatewayReconciled: 0,
@@ -127,7 +137,7 @@ async function runForInstitution({
   const overdueAgreements = await db.paymentAgreement.findMany({
     where: {
       status: 'ACTIVE',
-      installments: { some: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueOn: { lt: now } } },
+      installments: { some: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueOn: { lt: today } } },
     },
     select: {
       id: true,
@@ -161,7 +171,7 @@ async function runForInstitution({
   const policy = await getPolicy({ institutionId });
   if (policy.notifyPayerOnOverdue) {
     const overdue = await db.installment.findMany({
-      where: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueOn: { lt: now } },
+      where: { status: { in: ['OPEN', 'PARTIALLY_PAID'] }, dueOn: { lt: today } },
       select: {
         id: true,
         position: true,
@@ -219,6 +229,40 @@ async function runForInstitution({
           }
         }
       }
+    }
+
+    // Por vencer: de mañana a 3 días, una vez por cuota; las de hoy son cobros recién hechos.
+    const dueSoon = await db.installment.findMany({
+      where: {
+        status: { in: ['OPEN', 'PARTIALLY_PAID'] },
+        dueOn: { gt: today, lte: new Date(today.getTime() + DUE_SOON_DAYS * DAY_MS) },
+      },
+      select: {
+        id: true,
+        position: true,
+        amount: true,
+        dueOn: true,
+        paymentPlan: {
+          select: {
+            payerType: true,
+            payerPerson: { select: { id: true } },
+            enrollment: { select: { cohort: { select: { program: { select: { name: true } } } } } },
+          },
+        },
+      },
+    });
+    for (const i of dueSoon) {
+      const payer = i.paymentPlan.payerPerson;
+      if (i.paymentPlan.payerType !== 'PERSON' || !payer) continue;
+      const r = await notify(institutionId, {
+        personId: payer.id,
+        type: 'installment_due_soon',
+        title: 'Tu cuota vence pronto',
+        body: `La cuota ${i.position} de ${i.paymentPlan.enrollment.cohort.program.name} ($${i.amount.toNumber().toLocaleString('es-CO')}) vence el ${day(i.dueOn)}. Puedes pagarla en «Mis pagos».`,
+        href: '/aprender/mi-cuenta',
+        dedupeKey: `installment_due_soon:${i.id}`,
+      });
+      if (r.created) report.dueSoonReminders++;
     }
   }
 

@@ -269,7 +269,7 @@ borra el usuario en Supabase Auth); `Consent.revokedAt`; se conservan `Attempt`,
   `accommodation.{created,updated}`, `payment.{confirmed,voided}`, `agreement.{signed,fulfilled,cancelled}`,
   `policy.updated`, `membership.{granted,revoked}`, `person.{pii_read,anonymized}`,
   `progress.override`, `import.run`, `job.daily`, `invitation.{sent,accepted}`.
-- `Notification.type`: `overdue_reminder`, `agreement_overdue`, `attempt_graded`,
+- `Notification.type`: `overdue_reminder`, `installment_due_soon` (18/12), `agreement_overdue`, `attempt_graded`,
   `lesson_reopened`, ~~`accessible_ready`~~ (RETIRADO 18/9), `problem_reported`,
   `submission_reviewed`, `submission_received`, `live_session_soon`, `certificate_issued`,
   `payment_confirmed`.

@@ -38,6 +38,8 @@ export const NOTIFICATION_TYPES = [
   'payment_failed',
   'agreement_signed',
   'overdue_reminder',
+  // 18/12: la cuota vence en 3 días.
+  'installment_due_soon',
   'agreement_overdue',
   'live_session_soon',
   // Ola 2 UX (23/9): la cohorte cambió de versión un tema que ya habías completado y se reabre.

@@ -226,7 +226,7 @@ describe('middleware', () => {
 
       const pp = response.headers.get('Permissions-Policy');
       expect(pp).toContain('camera=()');
-      expect(pp).toContain('microphone=()');
+      expect(pp).toContain('microphone=(self)');
       expect(pp).toContain('geolocation=()');
     });
 

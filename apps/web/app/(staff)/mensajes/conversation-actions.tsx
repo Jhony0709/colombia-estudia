@@ -16,6 +16,7 @@ import {
   Italic,
   List,
   MessageSquareText,
+  Mic,
   MousePointerClick,
   Plus,
   Quote,
@@ -34,6 +35,7 @@ import type { ChannelFeatures } from '@/features/messaging/channels';
 import type { QuickReply } from '@/features/messaging/quick-replies';
 import { MessageText } from './message-text';
 import { useReplyTarget } from './reply-target';
+import { VoiceRecorder, useRecordingType } from './voice-recorder';
 import { Menu, MenuGroup, MenuItem, Textarea } from '@fluxus-ui/ui/react';
 
 function usePost(conversationId: string) {
@@ -161,6 +163,8 @@ export function ReplyForm({
   const [closing, setClosing] = useState(false);
   const [active, setActive] = useState(0);
   const [dismissed, setDismissed] = useState(false);
+  const recordingType = useRecordingType();
+  const [recording, setRecording] = useState(false);
 
   const picks: Pick[] = [
     ...teamReplies.map((r) => ({
@@ -338,177 +342,209 @@ export function ReplyForm({
           )}
         </fieldset>
       )}
-      <div className="bg-surface-base border-border focus-within:border-accent-base focus-within:ring-accent-base rounded-card relative flex items-end gap-1 border p-1 focus-within:ring-2">
-        <Menu
-          label={t('more')}
-          placement="top-start"
-          trigger={
-            <button type="button" aria-label={t('more')} title={t('more')} className={iconButton}>
-              <Plus aria-hidden className="size-5" />
-            </button>
-          }
-        >
-          {features.format === 'whatsapp' && (
-            <MenuItem icon={<Bold aria-hidden />} onSelect={() => setShowFormat(!showFormat)}>
-              {showFormat ? t('formatHide') : t('formatShow')}
-            </MenuItem>
-          )}
-          {limits && (
-            <MenuItem
-              icon={<MousePointerClick aria-hidden />}
-              disabled={buttons !== null}
-              onSelect={() => setButtons([''])}
-            >
-              {t('addButtons')}
-            </MenuItem>
-          )}
-          <MenuItem icon={<CircleX aria-hidden />} onSelect={() => setClosing(true)}>
-            {t('close')}
-          </MenuItem>
-        </Menu>
-        {picks.length > 0 && (
+      {recording && recordingType ? (
+        <VoiceRecorder
+          conversationId={conversationId}
+          type={recordingType}
+          replyToId={target?.id ?? null}
+          onClose={() => {
+            setRecording(false);
+            if (!touch()) requestAnimationFrame(() => area.current?.focus());
+          }}
+          onSent={() => {
+            setRecording(false);
+            setTarget(null);
+          }}
+        />
+      ) : (
+        <div className="bg-surface-base border-border focus-within:border-accent-base focus-within:ring-accent-base rounded-card relative flex items-end gap-1 border p-1 focus-within:ring-2">
           <Menu
-            label={t('quick.label')}
+            label={t('more')}
             placement="top-start"
             trigger={
-              <button
-                type="button"
-                aria-label={t('quick.label')}
-                title={t('quick.label')}
-                disabled={busy}
-                className={iconButton}
-              >
-                <MessageSquareText aria-hidden className="size-5" />
+              <button type="button" aria-label={t('more')} title={t('more')} className={iconButton}>
+                <Plus aria-hidden className="size-5" />
               </button>
             }
           >
-            {teamReplies.length > 0 && (
-              <MenuGroup label={t('quick.team')}>
-                {teamReplies.map((reply) => (
-                  <MenuItem
-                    key={reply.id}
-                    lines={1}
-                    description={`/${reply.shortcut}`}
-                    onSelect={() => insert(reply.body)}
-                  >
-                    {reply.title}
-                  </MenuItem>
-                ))}
-              </MenuGroup>
+            {features.format === 'whatsapp' && (
+              <MenuItem icon={<Bold aria-hidden />} onSelect={() => setShowFormat(!showFormat)}>
+                {showFormat ? t('formatHide') : t('formatShow')}
+              </MenuItem>
             )}
-            {quickReplies.length > 0 && (
-              <MenuGroup label={t('quick.suggested')}>
-                {quickReplies.map((reply) => (
-                  <MenuItem
-                    key={reply.id}
-                    lines={1}
-                    description={
-                      reply.text.length > 42 ? `${reply.text.slice(0, 42).trimEnd()}…` : reply.text
-                    }
-                    onSelect={() => insert(reply.text)}
-                  >
-                    {t(`quick.items.${reply.id}`)}
-                  </MenuItem>
-                ))}
-              </MenuGroup>
+            {limits && (
+              <MenuItem
+                icon={<MousePointerClick aria-hidden />}
+                disabled={buttons !== null}
+                onSelect={() => setButtons([''])}
+              >
+                {t('addButtons')}
+              </MenuItem>
             )}
-            <MenuItem as={Link} href="/mensajes/respuestas" icon={<Settings2 aria-hidden />}>
-              {t('quick.manage')}
+            <MenuItem icon={<CircleX aria-hidden />} onSelect={() => setClosing(true)}>
+              {t('close')}
             </MenuItem>
           </Menu>
-        )}
-        {listOpen && (
-          <div
-            id="chat-quick-list"
-            role="listbox"
-            aria-label={t('quick.label')}
-            className="bg-surface-base border-border-muted rounded-card elevation-floating absolute inset-x-0 bottom-full z-10 mb-2 max-h-72 overflow-y-auto border p-1"
-          >
-            {matches.map((pick, i) => (
-              <div
-                key={pick.key}
-                id={`chat-quick-${i}`}
-                role="option"
-                aria-selected={i === current}
-                // El foco se queda en la caja: el clic no se lo quita.
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => choose(pick)}
-                // El teclado va por la caja (`aria-activedescendant`); esto es por si llega aquí.
-                tabIndex={-1}
-                onKeyDown={(e) => e.key === 'Enter' && choose(pick)}
-                className={`rounded-control cursor-pointer px-3 py-2 ${
-                  i === current ? 'bg-surface-sunken' : ''
-                }`}
-              >
-                <span className="type-body-emphasis text-text block">
-                  <span className="font-mono">/{pick.shortcut}</span> · {pick.label}
-                </span>
-                <span className="type-caption text-text-muted block truncate">{pick.text}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        <Textarea
-          ref={area}
-          id="chat-reply"
-          name="body"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setActive(0);
-            setDismissed(false);
-          }}
-          // Caja de texto con lista (14/12): `textarea` no admite el rol combobox.
-          aria-autocomplete={picks.length > 0 ? 'list' : undefined}
-          aria-controls={listOpen ? 'chat-quick-list' : undefined}
-          aria-activedescendant={listOpen ? `chat-quick-${current}` : undefined}
-          onKeyDown={(e) => {
-            if (listOpen) {
-              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                const step = e.key === 'ArrowDown' ? 1 : -1;
-                setActive((current + step + matches.length) % matches.length);
-                return;
+          {picks.length > 0 && (
+            <Menu
+              label={t('quick.label')}
+              placement="top-start"
+              trigger={
+                <button
+                  type="button"
+                  aria-label={t('quick.label')}
+                  title={t('quick.label')}
+                  disabled={busy}
+                  className={iconButton}
+                >
+                  <MessageSquareText aria-hidden className="size-5" />
+                </button>
               }
-              if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
-                e.preventDefault();
-                choose(matches[current]!);
-                return;
+            >
+              {teamReplies.length > 0 && (
+                <MenuGroup label={t('quick.team')}>
+                  {teamReplies.map((reply) => (
+                    <MenuItem
+                      key={reply.id}
+                      lines={1}
+                      description={`/${reply.shortcut}`}
+                      onSelect={() => insert(reply.body)}
+                    >
+                      {reply.title}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+              )}
+              {quickReplies.length > 0 && (
+                <MenuGroup label={t('quick.suggested')}>
+                  {quickReplies.map((reply) => (
+                    <MenuItem
+                      key={reply.id}
+                      lines={1}
+                      description={
+                        reply.text.length > 42
+                          ? `${reply.text.slice(0, 42).trimEnd()}…`
+                          : reply.text
+                      }
+                      onSelect={() => insert(reply.text)}
+                    >
+                      {t(`quick.items.${reply.id}`)}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+              )}
+              <MenuItem as={Link} href="/mensajes/respuestas" icon={<Settings2 aria-hidden />}>
+                {t('quick.manage')}
+              </MenuItem>
+            </Menu>
+          )}
+          {listOpen && (
+            <div
+              id="chat-quick-list"
+              role="listbox"
+              aria-label={t('quick.label')}
+              className="bg-surface-base border-border-muted rounded-card elevation-floating absolute inset-x-0 bottom-full z-10 mb-2 max-h-72 overflow-y-auto border p-1"
+            >
+              {matches.map((pick, i) => (
+                <div
+                  key={pick.key}
+                  id={`chat-quick-${i}`}
+                  role="option"
+                  aria-selected={i === current}
+                  // El foco se queda en la caja: el clic no se lo quita.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => choose(pick)}
+                  // El teclado va por la caja (`aria-activedescendant`); esto es por si llega aquí.
+                  tabIndex={-1}
+                  onKeyDown={(e) => e.key === 'Enter' && choose(pick)}
+                  className={`rounded-control cursor-pointer px-3 py-2 ${
+                    i === current ? 'bg-surface-sunken' : ''
+                  }`}
+                >
+                  <span className="type-body-emphasis text-text block">
+                    <span className="font-mono">/{pick.shortcut}</span> · {pick.label}
+                  </span>
+                  <span className="type-caption text-text-muted block truncate">{pick.text}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <Textarea
+            ref={area}
+            id="chat-reply"
+            name="body"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setActive(0);
+              setDismissed(false);
+            }}
+            // Caja de texto con lista (14/12): `textarea` no admite el rol combobox.
+            aria-autocomplete={picks.length > 0 ? 'list' : undefined}
+            aria-controls={listOpen ? 'chat-quick-list' : undefined}
+            aria-activedescendant={listOpen ? `chat-quick-${current}` : undefined}
+            onKeyDown={(e) => {
+              if (listOpen) {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  const step = e.key === 'ArrowDown' ? 1 : -1;
+                  setActive((current + step + matches.length) % matches.length);
+                  return;
+                }
+                if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+                  e.preventDefault();
+                  choose(matches[current]!);
+                  return;
+                }
+                if (e.key === 'Escape') {
+                  // Escape cierra la lista; el segundo suelta la caja (atajos).
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setDismissed(true);
+                  return;
+                }
               }
-              if (e.key === 'Escape') {
-                // Escape cierra la lista; el segundo suelta la caja (atajos).
+              // Enter envía; Mayús+Enter es salto de línea, como en WhatsApp Web. En el celular
+              // Enter es salto de línea: se envía con el botón.
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !touch()) {
                 e.preventDefault();
-                e.stopPropagation();
-                setDismissed(true);
-                return;
+                e.currentTarget.form?.requestSubmit();
               }
-            }
-            // Enter envía; Mayús+Enter es salto de línea, como en WhatsApp Web. En el celular
-            // Enter es salto de línea: se envía con el botón.
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !touch()) {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-          rows={1}
-          maxLength={4_000}
-          placeholder={t('placeholder')}
-          // El anillo de foco lo lleva la barra entera (`focus-within`), no la caja.
-          className="min-h-11 flex-1 resize-none !border-0 bg-transparent py-2.5 !shadow-none !outline-none"
-        />
-        <button
-          type="submit"
-          aria-label={t('send')}
-          title={t('send')}
-          disabled={busy || !text.trim()}
-          aria-busy={busy || undefined}
-          // Tocar enviar no le quita el foco a la caja: el teclado del celular no se cierra.
-          onPointerDown={(e) => e.preventDefault()}
-          className="bg-accent-base text-text-on-accent hover:bg-accent-hover inline-flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50"
-        >
-          <Send aria-hidden className="size-5" />
-        </button>
-      </div>
+            }}
+            rows={1}
+            maxLength={4_000}
+            placeholder={t('placeholder')}
+            // El anillo de foco lo lleva la barra entera (`focus-within`), no la caja.
+            className="min-h-11 flex-1 resize-none !border-0 bg-transparent py-2.5 !shadow-none !outline-none"
+          />
+          {/* Con la caja vacía, el micrófono ocupa el lugar de enviar, como en WhatsApp (18/12). */}
+          {recordingType && !text.trim() && buttons === null ? (
+            <button
+              type="button"
+              aria-label={t('voice.record')}
+              title={t('voice.record')}
+              disabled={busy}
+              onClick={() => setRecording(true)}
+              className="bg-accent-base text-text-on-accent hover:bg-accent-hover inline-flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50"
+            >
+              <Mic aria-hidden className="size-5" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              aria-label={t('send')}
+              title={t('send')}
+              disabled={busy || !text.trim()}
+              aria-busy={busy || undefined}
+              // Tocar enviar no le quita el foco a la caja: el teclado del celular no se cierra.
+              onPointerDown={(e) => e.preventDefault()}
+              className="bg-accent-base text-text-on-accent hover:bg-accent-hover inline-flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-50"
+            >
+              <Send aria-hidden className="size-5" />
+            </button>
+          )}
+        </div>
+      )}
       <ErrorText error={error} />
       {/* La tecla E de los atajos pulsa este botón: cerrar vive en «+». */}
       <button type="button" hidden data-shortcut="close" onClick={() => setClosing(true)} />

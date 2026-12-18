@@ -87,6 +87,7 @@ export { MapPin } from './MapPin';
 export { Menu } from './Menu';
 export { MessageCircle } from './MessageCircle';
 export { MessageSquareText } from './MessageSquareText';
+export { Mic } from './Mic';
 export { Minus } from './Minus';
 export { Monitor } from './Monitor';
 export { Moon } from './Moon';

@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { randomUUID } from 'node:crypto';
+
 /**
  * La bandeja `/mensajes` (5/11): conversaciones por contacto, «Tomar chat», responder y cerrar.
  * Quien la toma es el único que responde hasta cerrarla. En WhatsApp solo se puede escribir
@@ -10,7 +12,15 @@ import 'server-only';
 
 import { createTenantClient, prisma } from '@/lib/db/tenant';
 import { APIError } from '@/lib/core/errors';
-import { SERVICE_WINDOW_MS, sendButtons, sendTemplate, sendText } from '@/lib/whatsapp/cloud-api';
+import {
+  SERVICE_WINDOW_MS,
+  sendAudio,
+  sendButtons,
+  sendTemplate,
+  sendText,
+} from '@/lib/whatsapp/cloud-api';
+import { objectPath, putBytes, removeObjects } from '@/lib/media/storage';
+import { webmToOgg } from '@/lib/media/webm-to-ogg';
 import { logger } from '@/lib/observability/logger';
 import { isBoldConfigured } from '@/lib/billing/bold';
 import {
@@ -34,6 +44,7 @@ import { intakeSummary, type IntakeData, type IntakeKind } from '../intake';
 import { CHANNEL_FEATURES, type MessagingChannel } from '../channels';
 import { CSAT } from '../bot';
 import { chatMediaHref } from './chat-media.service';
+import { VOICE_NOTE_BODY, VOICE_NOTE_MAX_BYTES, VOICE_NOTE_TYPES, baseType } from '../voice-note';
 import { approvedGradeOf } from '@/features/people/entry-route';
 
 // El saludo y la despedida no detienen la acción: si no salen, queda en el log.
@@ -400,6 +411,7 @@ async function deliver(
     now,
     replyToId = null,
     buttons = [],
+    audio = null,
   }: {
     institutionId: string;
     actorId: string;
@@ -407,6 +419,8 @@ async function deliver(
     now: Date;
     replyToId?: string | null;
     buttons?: string[];
+    /** Nota de voz (18/12), ya en `audio/ogg` o `audio/mp4`. */
+    audio?: { bytes: Uint8Array<ArrayBuffer>; mime: string } | null;
   }
 ) {
   if (!inWindow(conversation.lastInboundAt, now)) throw new APIError(OUT_OF_WINDOW, 'CONFLICT');
@@ -421,10 +435,34 @@ async function deliver(
   const phoneNumberId = await phoneNumberIdOf(institutionId);
   // Los ids `agent:n` no chocan con los del menú del bot.
   const replies = buttons.map((title, i) => ({ id: `agent:${i + 1}`, title }));
-  const result = replies.length
-    ? await sendButtons(conversation.contact, body, replies, phoneNumberId, quoted?.externalId)
-    : await sendText(conversation.contact, body, phoneNumberId, quoted?.externalId);
+  // La nota se guarda antes de enviarla: lo que sale queda en la bandeja.
+  const mediaPath = audio
+    ? objectPath({
+        institutionId,
+        kind: 'chat',
+        id: randomUUID(),
+        extension: audio.mime === 'audio/ogg' ? 'ogg' : 'm4a',
+      })
+    : null;
+  if (audio && mediaPath)
+    await putBytes(
+      mediaPath,
+      audio.bytes.buffer.slice(audio.bytes.byteOffset, audio.bytes.byteOffset + audio.bytes.length),
+      audio.mime
+    );
+  const result = audio
+    ? await sendAudio(
+        conversation.contact,
+        audio.bytes,
+        audio.mime,
+        phoneNumberId,
+        quoted?.externalId
+      )
+    : replies.length
+      ? await sendButtons(conversation.contact, body, replies, phoneNumberId, quoted?.externalId)
+      : await sendText(conversation.contact, body, phoneNumberId, quoted?.externalId);
   if (!result.sent) {
+    if (mediaPath) await removeObjects([mediaPath]).catch(() => undefined);
     throw new APIError(`No se pudo enviar por WhatsApp (${result.reason})`, 'INTERNAL');
   }
   await prisma.$transaction([
@@ -438,6 +476,7 @@ async function deliver(
         externalId: result.id,
         ...(quoted ? { replyToId: quoted.id } : {}),
         ...(replies.length ? { buttons: replies } : {}),
+        ...(audio ? { mediaType: 'audio', mediaMime: audio.mime, mediaPath } : {}),
         createdAt: now,
       },
     }),
@@ -577,6 +616,59 @@ export async function replyToConversation({
     now,
     replyToId,
     buttons: titles,
+  });
+  return { sent: true };
+}
+
+/** Nota de voz desde `/mensajes` (18/12, Kris): la de Chrome (WebM) sale como Ogg. */
+export async function sendVoiceNote({
+  institutionId,
+  actorId,
+  conversationId,
+  bytes,
+  mime,
+  replyToId = null,
+  now = new Date(),
+}: {
+  institutionId: string;
+  actorId: string;
+  conversationId: string;
+  bytes: Uint8Array<ArrayBuffer>;
+  mime: string;
+  replyToId?: string | null;
+  now?: Date;
+}): Promise<{ sent: true }> {
+  const conversation = await load(institutionId, conversationId);
+  if (conversation.status !== 'OPEN' || conversation.assignedToId !== actorId) {
+    throw new APIError('Solo responde quien tomó el chat', 'CONFLICT');
+  }
+  if (replyToId && !CHANNEL_FEATURES[conversation.channel].quote) {
+    throw new APIError('Este canal no permite citar mensajes', 'VALIDATION_ERROR');
+  }
+  const type = baseType(mime);
+  if (!(VOICE_NOTE_TYPES as readonly string[]).includes(type)) {
+    throw new APIError('Formato de audio no admitido', 'VALIDATION_ERROR');
+  }
+  if (bytes.length === 0 || bytes.length > VOICE_NOTE_MAX_BYTES) {
+    throw new APIError('La nota de voz está vacía o es demasiado larga', 'VALIDATION_ERROR');
+  }
+  let audio: { bytes: Uint8Array<ArrayBuffer>; mime: string };
+  try {
+    audio =
+      type === 'audio/webm'
+        ? { bytes: webmToOgg(bytes), mime: 'audio/ogg' }
+        : { bytes, mime: type };
+  } catch (err) {
+    logger.warn({ event: 'voice-note-remux-failed', conversationId, error: String(err) });
+    throw new APIError('No se pudo leer la grabación', 'VALIDATION_ERROR');
+  }
+  await deliver(conversation, {
+    institutionId,
+    actorId,
+    body: VOICE_NOTE_BODY,
+    now,
+    replyToId,
+    audio,
   });
   return { sent: true };
 }

@@ -10823,3 +10823,40 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   entran con el enlace por correo o la crean con «¿Olvidaste tu contraseña?» (plantilla «Elige tu
   contraseña»).
 - **Verificado**: `tsc`, ESLint y 2018 pruebas unitarias en verde. Sin probar en un navegador.
+
+## 2026-12-18 — fx121: aviso antes del vencimiento y plan hasta el grado
+
+- **Kris**: la plataforma debe avisar los pagos y armar el plan según el grado de julio u octubre.
+- **Aviso por vencer**: el job diario manda `installment_due_soon` («Tu cuota vence pronto») una
+  vez por cuota que vence de mañana a 3 días, a quien paga (plan `PERSON`), en la campana y por push
+  (canal de pagos). Va con la misma política `notifyPayerOnOverdue`; la copia de `/admin/politicas`
+  lo dice. Sin correo.
+- **Mora por día de Bogotá**: el job usaba `dueOn < now` y a las 7:00 avisaba «venció» el mismo día
+  del vencimiento; ahora compara con hoy en Bogotá, como `isInstallmentOverdue`. Igual para el aviso
+  de acuerdos incumplidos.
+- **Plan hasta el grado**: en `/cartera/[matrícula]`, «Fecha de grado (opcional)» dice cuántas
+  cuotas mensuales, quincenales o semanales caben desde el primer vencimiento; «Ajustar» pone las
+  que caben (sin pasar de los componentes) y reparte los componentes: uno por cuota si alcanzan, si
+  no las primeras abren dos. Solo rellena el formulario; no se guarda la fecha
+  (`features/billing/plan-fit.ts`, que ahora tiene `scheduleDates`).
+- **Verificado**: `tsc` web y móvil, ESLint, depcruise y prettier limpios; 2038 pruebas unitarias en
+  verde (falla solo `supabase-templates`, de entorno). Sin probar en un navegador.
+- **Pendiente**: confirmar con Kris las fechas de grado de julio y octubre (si son fijas, botones
+  con la fecha); revisar en producción que `notifyPayerOnOverdue` esté encendida.
+
+## 2026-12-18 — fx122: notas de voz desde /mensajes (web)
+
+- **Kris**: enviar audios desde la plataforma. Con la caja vacía, el micrófono ocupa el lugar de
+  enviar; al tocarlo graba (hasta 3 minutos) con descartar y enviar.
+- **Formato**: Firefox graba Ogg/Opus; Chrome graba WebM/Opus y el servidor cambia el contenedor a
+  Ogg sin recodificar (`lib/media/webm-to-ogg.ts`, sin dependencias; probado con una grabación de
+  Chromium: ffmpeg la decodifica y valida el CRC); Safari graba MP4. Se guarda en `media`
+  (`chat/`), se sube a Meta (`POST /{phone-number-id}/media`) y sale como `audio`
+  (`POST /api/conversations/[id]/messages/audio`, cuerpo binario, tope 4 MB). Queda en el chat como
+  `[audio]` con su reproductor, también en la app.
+- **Cabecera**: `Permissions-Policy` pasa de `microphone=()` a `microphone=(self)` en todo el sitio
+  (la navegación del cliente conserva la cabecera de la primera página).
+- **Verificado**: `tsc` web y móvil, ESLint, depcruise y prettier limpios; 2061 pruebas unitarias en
+  verde (falla solo `supabase-templates`). Sin probar en un navegador ni con un envío real a
+  WhatsApp: falta confirmar que Ogg llega como nota de voz y que el MP4 de Safari lo acepta Meta.
+- **Pendiente**: notas de voz en la app móvil (necesita `expo-audio` y una build nueva).

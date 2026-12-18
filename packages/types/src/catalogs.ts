@@ -85,6 +85,7 @@ export type AuditLogEntityAction = {
 
 export const NOTIFICATION_TYPES = [
   'overdue_reminder',
+  'installment_due_soon',
   'agreement_overdue',
   'attempt_graded',
   'lesson_reopened',

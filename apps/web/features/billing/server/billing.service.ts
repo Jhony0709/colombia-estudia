@@ -33,13 +33,13 @@ import {
   syncServiceRequest,
 } from '@/features/requests/server/service-request-sync.service';
 import { openPaidStages } from './stage-unlock.service';
+import { PERIODICITIES, scheduleDates, type Periodicity } from '@/features/billing/plan-fit';
 
 export type { AccountStatus };
 export type PayerType = 'PERSON' | 'PARTNER';
 export type PaymentMethod = 'TRANSFER' | 'BRE_B' | 'CASH' | 'GATEWAY';
-export type Periodicity = 'MONTHLY' | 'BIWEEKLY' | 'WEEKLY';
-
-export const PERIODICITIES: readonly Periodicity[] = ['MONTHLY', 'BIWEEKLY', 'WEEKLY'];
+export type { Periodicity };
+export { PERIODICITIES, scheduleDates };
 export const ACCOUNT_STATUSES: readonly AccountStatus[] = [
   'CURRENT',
   'OVERDUE',
@@ -580,18 +580,6 @@ export function splitAmount(total: number, count: number): number[] {
   const base = Math.floor(total / count);
   const remainder = total - base * count;
   return Array.from({ length: count }, (_, i) => (i === count - 1 ? base + remainder : base));
-}
-
-/** Fechas de vencimiento desde la primera, sumando un periodo cada vez (en UTC, `@db.Date`). */
-export function scheduleDates(first: Date, count: number, periodicity: Periodicity): Date[] {
-  const out: Date[] = [];
-  for (let i = 0; i < count; i++) {
-    const d = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), first.getUTCDate()));
-    if (periodicity === 'MONTHLY') d.setUTCMonth(d.getUTCMonth() + i);
-    else d.setUTCDate(d.getUTCDate() + i * (periodicity === 'BIWEEKLY' ? 14 : 7));
-    out.push(d);
-  }
-  return out;
 }
 
 export interface CreatePlanInput {

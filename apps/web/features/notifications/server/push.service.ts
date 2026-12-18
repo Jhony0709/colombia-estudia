@@ -26,6 +26,7 @@ export const PUSH_CHANNEL: Record<string, Channel> = {
   payment_confirmed: 'pagos',
   payment_failed: 'pagos',
   overdue_reminder: 'pagos',
+  installment_due_soon: 'pagos',
   agreement_signed: 'pagos',
   enrollment_created: 'aprendizaje',
   module_unlocked: 'aprendizaje',

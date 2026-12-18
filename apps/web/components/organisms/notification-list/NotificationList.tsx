@@ -74,6 +74,7 @@ const ACTION_BY_TYPE: Record<string, string> = {
   payment_confirmed: 'viewAccount',
   payment_failed: 'reviewPayment',
   overdue_reminder: 'reviewPayment',
+  installment_due_soon: 'reviewPayment',
   agreement_signed: 'viewAgreement',
   agreement_overdue: 'reviewPayment',
   submission_approved: 'viewLesson',
