@@ -10876,3 +10876,11 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   nueva**, no llega por EAS Update.
 - **Verificado**: `tsc`, ESLint y 246 pruebas de la app; `tsc` web y las pruebas de la ruta. Sin
   probar en un teléfono.
+
+## 2026-12-18 — fx124: la nota de la web llega como nota de voz
+
+- **Jhonny**: la nota enviada desde `/mensajes` llegó a WhatsApp como archivo de audio. Según la
+  documentación de Meta (Audio messages), la nota de voz necesita `audio.voice: true` y Ogg/Opus
+  mono. `sendAudio` lo pone cuando el archivo es `audio/ogg`; la grabadora pide un canal
+  (`channelCount: 1`). El MP4 (Safari y la app) sigue como archivo de audio.
+- **Verificado**: `tsc`, ESLint y las pruebas de mensajería. Falta confirmarlo con un envío real.

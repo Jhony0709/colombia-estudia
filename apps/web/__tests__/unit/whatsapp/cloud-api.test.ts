@@ -355,8 +355,17 @@ describe('sendAudio', () => {
       to: '573001112233',
       context: { message_id: 'wamid.in' },
       type: 'audio',
-      audio: { id: 'media-9' },
+      audio: { id: 'media-9', voice: true },
     });
+  });
+
+  it('el MP4 de Safari o de la app sale como archivo de audio, sin `voice`', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json({ id: 'media-10' }))
+      .mockResolvedValueOnce(json({ messages: [{ id: 'wamid.m4a' }] }));
+    await sendAudio('573001112233', bytes, 'audio/mp4', 'pn-1');
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).audio).toEqual({ id: 'media-10' });
+    expect((fetchMock.mock.calls[0][1].body as FormData).get('type')).toBe('audio/mp4');
   });
 
   it('si Meta no recibe el archivo, no envía nada', async () => {

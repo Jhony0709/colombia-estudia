@@ -296,7 +296,9 @@ export async function sendAudio(
     if (!res.ok || !json?.id) {
       return { sent: false, reason: json?.error?.message ?? `upload_http_${res.status}` };
     }
-    return send(to, { type: 'audio', audio: { id: json.id } }, from, replyTo);
+    // Ogg/Opus mono sale como nota de voz; lo demás, como archivo de audio (doc. de Meta).
+    const voice = mime === 'audio/ogg' ? { voice: true } : {};
+    return send(to, { type: 'audio', audio: { id: json.id, ...voice } }, from, replyTo);
   } catch (err) {
     return { sent: false, reason: err instanceof Error ? err.message : 'network' };
   }

@@ -60,7 +60,8 @@ export function VoiceRecorder({
     let cancelled = false;
     void (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Mono: WhatsApp solo muestra como nota de voz el Opus de un canal.
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
       } catch {
         if (!cancelled) setError(t('denied'));
         return;
