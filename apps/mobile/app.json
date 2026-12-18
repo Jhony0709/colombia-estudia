@@ -36,7 +36,14 @@
         {
           "photosPermission": "ALBA usa tus fotos para entregar las hojas de tus actividades.",
           "cameraPermission": "ALBA usa la cámara para fotografiar las hojas de tus actividades.",
-          "microphonePermission": false
+          "microphonePermission": "ALBA usa el micrófono para grabar notas de voz en el chat."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "ALBA usa el micrófono para grabar notas de voz en el chat.",
+          "enableBackgroundPlayback": false
         }
       ],
       [

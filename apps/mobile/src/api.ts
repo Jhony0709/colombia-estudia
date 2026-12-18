@@ -22,6 +22,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  /** JSON, o `FormData` tal cual (la nota de voz, 18/12). */
   body?: unknown;
   /** `false`: sin sesión (entrar y renovar). */
   auth?: boolean;
@@ -45,7 +46,9 @@ async function send(
   token?: string
 ): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const form = body instanceof FormData;
+  // Un archivo sube y el servidor lo reenvía a WhatsApp: más margen.
+  const timer = setTimeout(() => controller.abort(), form ? 3 * TIMEOUT_MS : TIMEOUT_MS);
   try {
     return await fetch(`${API_URL}${path}`, {
       method,
@@ -53,9 +56,9 @@ async function send(
       headers: {
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(body === undefined || form ? {} : { 'Content-Type': 'application/json' }),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch {

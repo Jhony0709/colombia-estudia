@@ -45,6 +45,16 @@ export const takeConversation = (id: string) =>
 export const replyToConversation = (id: string, body: string) =>
   request<unknown>(`/api/conversations/${id}/messages`, { method: 'POST', body: { body } });
 
+/** Nota de voz (18/12): el archivo que dejó la grabadora, por multipart; el teléfono lo lee del disco. */
+export function sendVoiceNote(id: string, uri: string) {
+  const form = new FormData();
+  form.append('file', { uri, name: 'nota.m4a', type: 'audio/mp4' } as unknown as Blob);
+  return request<unknown>(`/api/conversations/${id}/messages/audio`, {
+    method: 'POST',
+    body: form,
+  });
+}
+
 /** Las respuestas rápidas (15/12): las del equipo (`/atajo`) y las sugeridas del bot. */
 export interface QuickReplies {
   team: { id: string; shortcut: string; title: string; body: string }[];

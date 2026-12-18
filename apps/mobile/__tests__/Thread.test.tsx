@@ -10,9 +10,11 @@ import {
   getConversation,
   pulse,
   replyToConversation,
+  sendVoiceNote,
   takeConversation,
   type Conversation,
 } from '../src/messages/api';
+import * as audio from 'expo-audio';
 import { Thread } from '../src/messages/Thread';
 import * as push from '../src/push/push';
 import { theme } from '../theme/alba';
@@ -22,6 +24,7 @@ jest.mock('../src/messages/api', () => ({
   getConversation: jest.fn(),
   takeConversation: jest.fn(),
   replyToConversation: jest.fn(),
+  sendVoiceNote: jest.fn(),
   closeConversation: jest.fn(),
   pulse: jest.fn(),
   mediaUrl: jest.fn(async () => 'https://storage.test/a.ogg'),
@@ -126,13 +129,11 @@ describe('Thread', () => {
     expect(await screen.findByText('Lo atiende Pedro Ruiz')).toBeTruthy();
   });
 
-  it('answers in a chat of its own; send stays off until there is a text', async () => {
+  it('answers in a chat of its own; with the field empty the mic takes the place of send', async () => {
     get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
     await open();
-    const sendButton = await screen.findByRole('button', { name: copy.send });
-    expect(sendButton.props.accessibilityState.disabled).toBe(true);
-    await fireEvent.press(sendButton);
-    expect(replyToConversation).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: copy.chat.voice.record })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: copy.send })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(copy.reply), '  Cuesta 120.000  ');
     await fireEvent.press(screen.getByRole('button', { name: copy.send }));
     expect(replyToConversation).toHaveBeenCalledWith('c-1', 'Cuesta 120.000');
@@ -247,5 +248,75 @@ describe('Thread', () => {
     await fireEvent.press(screen.getByRole('button', { name: '/horario, Horario' }));
     expect(screen.getByLabelText(copy.reply).props.value).toBe('Atendemos de 8 a 6.');
     expect(screen.queryByRole('button', { name: '/horario, Horario' })).toBeNull();
+  });
+
+  describe('nota de voz (18/12)', () => {
+    const recorder = (audio as unknown as { recorder: { isRecording: boolean; uri: string } })
+      .recorder;
+    // El borrador de otras pruebas sigue en memoria: con la caja vacía aparece el micrófono.
+    async function record() {
+      await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.voice.record }));
+    }
+    beforeEach(() => {
+      recorder.isRecording = false;
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+    });
+
+    it('graba al tocar el micrófono y la envía; se ve al instante', async () => {
+      let done: () => void = () => undefined;
+      (sendVoiceNote as jest.Mock).mockReturnValue(new Promise<void>((r) => (done = r)));
+      await open();
+      await record();
+      expect(audio.requestRecordingPermissionsAsync).toHaveBeenCalled();
+      expect(audio.setAudioModeAsync).toHaveBeenCalledWith({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+      expect(recorder.isRecording).toBe(true);
+      expect(screen.queryByLabelText(copy.reply)).toBeNull();
+
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.voice.send }));
+      expect(sendVoiceNote).toHaveBeenCalledWith('c-1', 'file:///cache/nota.m4a');
+      expect(recorder.isRecording).toBe(false);
+      expect(screen.getByText(copy.chat.voice.note)).toBeTruthy();
+      expect(screen.getByText(copy.chat.sending)).toBeTruthy();
+      expect(await screen.findByLabelText(copy.reply)).toBeTruthy();
+      await act(async () => done());
+      expect(screen.queryByText(copy.chat.sending)).toBeNull();
+    });
+
+    it('descartar vuelve a la caja sin enviar', async () => {
+      await open();
+      await record();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.voice.discard }));
+      expect(await screen.findByLabelText(copy.reply)).toBeTruthy();
+      expect(sendVoiceNote).not.toHaveBeenCalled();
+      expect(recorder.isRecording).toBe(false);
+    });
+
+    it('si no salió, se reintenta con el mismo archivo', async () => {
+      (sendVoiceNote as jest.Mock).mockRejectedValueOnce(new ApiError(0, 'NETWORK', 'x'));
+      await open();
+      await record();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.voice.send }));
+      expect(await screen.findByText(copy.chat.failed)).toBeTruthy();
+      (sendVoiceNote as jest.Mock).mockResolvedValue(undefined);
+      await fireEvent.press(screen.getByRole('button', { name: copy.retry }));
+      expect(sendVoiceNote).toHaveBeenLastCalledWith('c-1', 'file:///cache/nota.m4a');
+      expect(replyToConversation).not.toHaveBeenCalled();
+    });
+
+    it('sin permiso del micrófono lo dice y no deja enviar', async () => {
+      (audio.requestRecordingPermissionsAsync as jest.Mock).mockResolvedValueOnce({
+        granted: false,
+      });
+      await open();
+      await record();
+      expect(await screen.findByText(copy.chat.voice.denied)).toBeTruthy();
+      const sendButton = screen.getByRole('button', { name: copy.chat.voice.send });
+      expect(sendButton.props.accessibilityState.disabled).toBe(true);
+      expect(recorder.isRecording).toBe(false);
+    });
   });
 });

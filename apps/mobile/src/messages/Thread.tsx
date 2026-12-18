@@ -26,6 +26,7 @@ import {
   getQuickReplies,
   nameOf,
   replyToConversation,
+  sendVoiceNote,
   takeConversation,
   type ChatMessage,
   type Conversation,
@@ -33,6 +34,7 @@ import {
 } from './api';
 import { ChatBar, Composer, MoreButton } from './Composer';
 import { MediaMessage } from './MediaMessage';
+import { VoiceBar } from './VoiceBar';
 import { clock } from './time';
 import { usePulse } from './usePulse';
 
@@ -48,6 +50,8 @@ interface Pending {
   key: string;
   body: string;
   failed: boolean;
+  /** La nota de voz grabada (18/12): el archivo en el teléfono. */
+  voice?: string;
 }
 
 function ChatBubble({ message }: { message: ChatMessage }) {
@@ -88,6 +92,7 @@ export function Thread({ id }: { id: string }) {
   const [pending, setPending] = useState<Pending[]>([]);
   const [more, setMore] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [recording, setRecording] = useState(false);
   const me = state.kind === 'in' ? state.me.person.id : null;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const atEnd = useRef(true);
@@ -150,7 +155,7 @@ export function Thread({ id }: { id: string }) {
   async function deliver(item: Pending) {
     setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: false } : p)));
     try {
-      await replyToConversation(id, item.body);
+      await (item.voice ? sendVoiceNote(id, item.voice) : replyToConversation(id, item.body));
     } catch (error) {
       setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: true } : p)));
       if (error instanceof ApiError && error.status === 409) setProblem(error.message);
@@ -168,6 +173,15 @@ export function Thread({ id }: { id: string }) {
     setProblem(null);
     atEnd.current = true;
     const item = { key: `local-${Date.now()}`, body, failed: false };
+    setPending((list) => [...list, item]);
+    void deliver(item);
+  }
+
+  function sendVoice(uri: string) {
+    setRecording(false);
+    setProblem(null);
+    atEnd.current = true;
+    const item = { key: `local-${Date.now()}`, body: t.voice.note, failed: false, voice: uri };
     setPending((list) => [...list, item]);
     void deliver(item);
   }
@@ -273,12 +287,19 @@ export function Thread({ id }: { id: string }) {
           ))}
           {problem && <Message tone="danger">{problem}</Message>}
         </ScrollView>
-        {chat && mine && chat.canReply && (
+        {chat && mine && chat.canReply && recording && (
+          <VoiceBar onSend={sendVoice} onClose={() => setRecording(false)} />
+        )}
+        {chat && mine && chat.canReply && !recording && (
           <Composer
             value={draft}
             onChange={setDraft}
             onSend={sendDraft}
             onMore={openMore}
+            onRecord={() => {
+              Keyboard.dismiss();
+              setRecording(true);
+            }}
             quick={quick}
           />
         )}

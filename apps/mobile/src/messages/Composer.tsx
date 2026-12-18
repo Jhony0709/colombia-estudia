@@ -1,6 +1,6 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { plus, send } from '@fluxus-ui/icons';
+import { mic, plus, send } from '@fluxus-ui/icons';
 import { Button, Text, textStyle, useTheme } from '@fluxus-ui/native';
 import { Icon } from '@fluxus-ui/native/icon';
 import { copy } from '../copy';
@@ -86,18 +86,23 @@ export function matchesFor(value: string, picks: Pick[]): Pick[] {
   return picks.filter((p) => p.shortcut.startsWith(query) || p.label.toLowerCase().includes(query));
 }
 
-/** Escribir y enviar, como en WhatsApp: el campo crece hasta seis líneas y enviar se apaga si está vacío. */
+/**
+ * Escribir y enviar, como en WhatsApp: el campo crece hasta seis líneas y enviar se apaga si está
+ * vacío; con `onRecord`, el campo vacío muestra el micrófono en su lugar (18/12).
+ */
 export function Composer({
   value,
   onChange,
   onSend,
   onMore,
+  onRecord,
   quick = null,
 }: {
   value: string;
   onChange: (text: string) => void;
   onSend: () => void;
   onMore: () => void;
+  onRecord?: () => void;
   quick?: QuickReplies | null;
 }) {
   const theme = useTheme();
@@ -172,15 +177,26 @@ export function Composer({
             },
           ]}
         />
-        <Button
-          variant="primary"
-          aria-label={copy.send}
-          disabled={empty}
-          onPress={submit}
-          style={round(theme)}
-        >
-          <Icon icon={send} />
-        </Button>
+        {empty && onRecord ? (
+          <Button
+            variant="primary"
+            aria-label={t.voice.record}
+            onPress={onRecord}
+            style={round(theme)}
+          >
+            <Icon icon={mic} />
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            aria-label={copy.send}
+            disabled={empty}
+            onPress={submit}
+            style={round(theme)}
+          >
+            <Icon icon={send} />
+          </Button>
+        )}
       </ChatBar>
     </View>
   );

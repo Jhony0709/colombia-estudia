@@ -49,6 +49,22 @@ describe('request', () => {
     expect(bearerOf(init)).toBeUndefined();
   });
 
+  it('sends a FormData as it is, with the session and without a JSON type (18/12)', async () => {
+    await startSession(tokens(1));
+    const fetch = server({
+      '/api/conversations/c-1/messages/audio': { status: 200, body: { data: { sent: true } } },
+    });
+    const form = new FormData();
+    form.append('file', 'x');
+    await expect(
+      request('/api/conversations/c-1/messages/audio', { method: 'POST', body: form })
+    ).resolves.toEqual({ sent: true });
+    const [, init] = fetch.mock.calls[0]!;
+    expect(init?.body).toBe(form);
+    expect(bearerOf(init)).toBe('Bearer at-1');
+    expect((init?.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+
   it('turns the error of the envelope into an ApiError', async () => {
     server({
       '/api/auth/token': {

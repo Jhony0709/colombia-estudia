@@ -33,11 +33,35 @@ jest.mock('expo-router', () => {
   };
 });
 
-// Sin audio nativo: un reproductor que se puede inspeccionar.
+// Sin audio nativo: un reproductor y una grabadora que se pueden inspeccionar.
 jest.mock('expo-audio', () => {
   const player = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(async () => undefined) };
+  const recorder = {
+    isRecording: false,
+    uri: 'file:///cache/nota.m4a',
+    prepareToRecordAsync: jest.fn(async () => undefined),
+    record: jest.fn(() => {
+      recorder.isRecording = true;
+    }),
+    stop: jest.fn(async () => {
+      recorder.isRecording = false;
+    }),
+  };
   return {
     player,
+    recorder,
+    AudioQuality: { MEDIUM: 64 },
+    IOSOutputFormat: { MPEG4AAC: 'aac ' },
+    useAudioRecorder: jest.fn(() => recorder),
+    useAudioRecorderState: jest.fn(() => ({
+      canRecord: true,
+      isRecording: recorder.isRecording,
+      durationMillis: 0,
+      fileSize: 0,
+      mediaServicesDidReset: false,
+      url: null,
+    })),
+    requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
     setAudioModeAsync: jest.fn(async () => undefined),
     useAudioPlayer: jest.fn(() => player),
     useAudioPlayerStatus: jest.fn(() => ({

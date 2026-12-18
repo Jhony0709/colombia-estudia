@@ -10860,3 +10860,19 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   verde (falla solo `supabase-templates`). Sin probar en un navegador ni con un envío real a
   WhatsApp: falta confirmar que Ogg llega como nota de voz y que el MP4 de Safari lo acepta Meta.
 - **Pendiente**: notas de voz en la app móvil (necesita `expo-audio` y una build nueva).
+
+## 2026-12-18 — fx123: notas de voz en la app
+
+- **App**: en un chat propio, con la caja vacía el micrófono ocupa el lugar de enviar. Graba con
+  `expo-audio` (ya estaba, para reproducir; sin librerías nuevas) AAC mono a 64 kb/s en `.m4a`,
+  hasta 3 minutos, con descartar y enviar; sale al instante como los mensajes y se reintenta si
+  falla (`src/messages/VoiceBar.tsx`, `Thread.tsx`). Se manda por multipart (`file`): `request`
+  pasa un `FormData` tal cual, con 45 s de margen.
+- **Servidor**: `POST …/messages/audio` acepta también `multipart/form-data`.
+- **Permisos** (`app.json`): `expo-image-picker` tenía `microphonePermission: false`, que quitaba
+  `RECORD_AUDIO` en Android y la descripción del micrófono en iOS; ahora las dos llevan «ALBA usa el
+  micrófono para grabar notas de voz en el chat.». Plugin `expo-audio` sin reproducción en segundo
+  plano. Verificado con `expo config --type introspect`. Cambia el fingerprint: **necesita una build
+  nueva**, no llega por EAS Update.
+- **Verificado**: `tsc`, ESLint y 246 pruebas de la app; `tsc` web y las pruebas de la ruta. Sin
+  probar en un teléfono.

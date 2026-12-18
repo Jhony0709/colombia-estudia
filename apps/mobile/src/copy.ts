@@ -67,6 +67,20 @@ export const copy = {
     closeQuestion: '¿Cerrar este chat?',
     confirmClose: 'Sí, cerrar',
     readOnly: 'Solo lectura',
+    // Notas de voz (18/12): los de `messaging.actions.voice` de apps/web/messages/es-CO.json.
+    voice: {
+      record: 'Grabar nota de voz',
+      recording: 'Grabando nota de voz',
+      elapsed: (time: string) => `Duración de la nota: ${time}`,
+      limit: 'Llegaste al máximo de 3 minutos: envíala o descártala.',
+      discard: 'Descartar la nota',
+      send: 'Enviar la nota de voz',
+      note: 'Nota de voz',
+      denied:
+        'ALBA no tiene permiso para usar el micrófono. Actívalo en Ajustes y vuelve a intentarlo.',
+      settings: 'Abrir Ajustes',
+      failed: 'No se pudo grabar la nota.',
+    },
     // Respuestas rápidas (15/12): los de `messaging.actions.quick` de apps/web/messages/es-CO.json.
     quick: {
       label: 'Respuestas rápidas',

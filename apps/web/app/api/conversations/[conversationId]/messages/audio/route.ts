@@ -1,7 +1,8 @@
 /**
  * POST /api/conversations/[conversationId]/messages/audio — nota de voz desde `/mensajes` (18/12).
  * Cuerpo: los bytes de la grabación, con su `Content-Type` (`audio/ogg`, `audio/webm` o
- * `audio/mp4`); `?replyToId=` para citar. Las mismas reglas que responder con texto.
+ * `audio/mp4`), o `multipart/form-data` con `file` (la app, 18/12); `?replyToId=` para citar.
+ * Las mismas reglas que responder con texto.
  * `cohort.manage`. SSOT: reference/02-api/endpoints.md (Operación).
  */
 
@@ -22,12 +23,20 @@ export const POST = apiHandler({ capability: 'cohort.manage' })(async (req, ctx)
   }
   const parsed = replyTo.safeParse(req.nextUrl.searchParams.get('replyToId'));
   if (!parsed.success) throw new APIError('Mensaje citado no válido', 'VALIDATION_ERROR');
+  const type = req.headers.get('content-type') ?? '';
+  let file: { bytes: Uint8Array<ArrayBuffer>; mime: string };
+  if (type.startsWith('multipart/form-data')) {
+    const part = (await req.formData().catch(() => null))?.get('file');
+    if (!(part instanceof Blob)) throw new APIError('Falta la grabación', 'VALIDATION_ERROR');
+    file = { bytes: new Uint8Array(await part.arrayBuffer()), mime: part.type };
+  } else {
+    file = { bytes: new Uint8Array(await req.arrayBuffer()), mime: type };
+  }
   return sendVoiceNote({
     institutionId: requireInstitutionId(ctx.institutionId),
     actorId: ctx.personId,
     conversationId: await routeParam(ctx.params, 'conversationId'),
-    bytes: new Uint8Array(await req.arrayBuffer()),
-    mime: req.headers.get('content-type') ?? '',
+    ...file,
     replyToId: parsed.data,
   });
 });
