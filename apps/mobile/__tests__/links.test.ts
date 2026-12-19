@@ -13,6 +13,7 @@ describe('follow', () => {
     ['/aprender/certificados', '/aprender/certificados'],
     ['/mensajes/c-1', '/mensajes/c-1'],
     ['/solicitudes', '/solicitudes'],
+    ['/solicitudes?seccion=tramites', '/solicitudes'],
     ['/cohortes/c-1/actividades?estado=SUBMITTED&actividad=s-1', '/entregas/c-1/s-1'],
     ['/cohortes/c-1/actividades', '/entregas'],
   ])('opens %s in the app', async (href, to) => {

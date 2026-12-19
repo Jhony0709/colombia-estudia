@@ -180,7 +180,9 @@ function TemplateRow({
         role="button"
         disabled={disabled}
         aria-label={t.useLabel(item.title)}
-        accessibilityHint={item.buttons.length > 0 ? t.legend(item.buttons) : undefined}
+        accessibilityHint={
+          item.buttons.length > 0 ? `${item.body}. ${t.legend(item.buttons)}` : item.body
+        }
         accessibilityActions={onEdit ? [{ name: 'edit', label: t.edit }] : undefined}
         onAccessibilityAction={(e) => e.nativeEvent.actionName === 'edit' && onEdit?.()}
         onPress={onUse}
@@ -243,8 +245,13 @@ export function TemplateList({
   onUse,
   onEdit,
   onNew,
+  failed = false,
+  onRetry,
 }: {
   quick: QuickReplies | null;
+  /** No se pudieron cargar: lo dice y deja reintentar. */
+  failed?: boolean;
+  onRetry?: () => Promise<unknown>;
   /** Lo escrito en la caja: con texto, se ofrece guardarlo. */
   draft: string;
   /** Solo quien tomó el chat, dentro de las 24 h. */
@@ -282,7 +289,19 @@ export function TemplateList({
           {t.saveDraft}
         </Button>
       )}
-      {quick === null && <Text tone="muted">{t.loading}</Text>}
+      {quick === null &&
+        (failed ? (
+          <Stack gap="2">
+            <Message tone="danger">{t.loadFailed}</Message>
+            {onRetry && (
+              <Button variant="secondary" onPress={onRetry}>
+                {copy.retry}
+              </Button>
+            )}
+          </Stack>
+        ) : (
+          <Text tone="muted">{t.loading}</Text>
+        ))}
       {shownTeam.length > 0 && (
         <Stack gap="2">
           <Text variant="caption" tone="muted" weight="medium">
@@ -341,10 +360,13 @@ export function TemplateEditor({
   onSave,
   onUse,
   onDelete,
+  forMessage = false,
 }: {
   initial: Template;
   quote: { author: string; body: string } | null;
   canUse: boolean;
+  /** Abierto desde la franja de botones: lo principal es usarlo en este mensaje, no guardarlo. */
+  forMessage?: boolean;
   onBack: () => void;
   onSave: (input: TemplateInput, use: boolean) => Promise<unknown>;
   onUse: (item: Template) => void;
@@ -352,7 +374,7 @@ export function TemplateEditor({
 }) {
   const theme = useTheme();
   const [title, setTitle] = useState(initial.title);
-  const [shortcut, setShortcut] = useState(initial.shortcut);
+  const [shortcut, setShortcut] = useState(initial.shortcut || shortcutOf(initial.title));
   // El atajo sigue al nombre hasta que se escribe a mano (o si ya tenía uno).
   const [ownShortcut, setOwnShortcut] = useState(initial.shortcut !== '');
   const [body, setBody] = useState(initial.body);
@@ -475,25 +497,49 @@ export function TemplateEditor({
       </Stack>
       <Preview body={body} buttons={buttons} quote={canUse ? quote : null} />
       {error && <Message tone="danger">{error}</Message>}
-      <Stack gap="2">
-        <Button variant="primary" disabled={dupes || missing !== null} onPress={() => save(canUse)}>
-          {canUse ? t.saveAndUse : t.save}
-        </Button>
-        {missing && (
-          <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
-            {missing}
-          </Text>
-        )}
-        {canUse && (
+      {forMessage && canUse ? (
+        <Stack gap="2">
           <Button
-            variant="ghost"
+            variant="primary"
             disabled={dupes || !body.trim()}
             onPress={() => onUse({ ...initial, title: title.trim(), body, buttons: titles })}
           >
-            {t.useWithoutSaving}
+            {t.useInMessage}
           </Button>
-        )}
-      </Stack>
+          <Button variant="ghost" disabled={dupes || missing !== null} onPress={() => save(true)}>
+            {t.saveAsTemplate}
+          </Button>
+          {missing && missing !== t.needBody && (
+            <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+              {t.toSave(missing)}
+            </Text>
+          )}
+        </Stack>
+      ) : (
+        <Stack gap="2">
+          <Button
+            variant="primary"
+            disabled={dupes || missing !== null}
+            onPress={() => save(canUse)}
+          >
+            {canUse ? t.saveAndUse : t.save}
+          </Button>
+          {missing && (
+            <Text variant="caption" tone="muted" style={{ textAlign: 'center' }}>
+              {missing}
+            </Text>
+          )}
+          {canUse && (
+            <Button
+              variant="ghost"
+              disabled={dupes || !body.trim()}
+              onPress={() => onUse({ ...initial, title: title.trim(), body, buttons: titles })}
+            >
+              {t.useWithoutSaving}
+            </Button>
+          )}
+        </Stack>
+      )}
       {onDelete && (
         <Swap id={deleting ? 'confirm' : 'ask'}>
           {deleting ? (

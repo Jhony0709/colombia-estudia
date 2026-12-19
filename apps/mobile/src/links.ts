@@ -14,7 +14,8 @@ const IN_APP: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/aprender\/mi-cuenta\/?$/, () => '/aprender/pagos'],
   [/^\/aprender\/certificados\/?$/, () => '/aprender/certificados'],
   [/^\/mensajes\/([^/?#]+)$/, (m) => `/mensajes/${m[1]}`],
-  [/^\/solicitudes\/?$/, () => '/solicitudes'],
+  // Con o sin `?seccion=` (el aviso de trámites lleva `?seccion=tramites`).
+  [/^\/solicitudes\/?(?:\?.*)?$/, () => '/solicitudes'],
   // El aviso de una entrega (29/11): la abre si trae `actividad`, si no la bandeja.
   [
     /^\/cohortes\/([^/?#]+)\/actividades\/?(?:\?(.*))?$/,

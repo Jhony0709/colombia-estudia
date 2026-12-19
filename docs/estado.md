@@ -10964,3 +10964,10 @@ Lo que se quería (Jhonny): crear, editar y guardar plantillas para responder, c
 - App: «+» abre con «Plantillas»; la hoja cambia de página (lista con buscador → editor). Usar una pone el texto en la caja y los botones en una franja encima (Editar, ×; sin nota de voz y lo dice); con algo escrito pregunta «Reemplazar» o «Añadir al final». Guardar y usar, usar sin guardar, borrar con confirmación, «Guardar lo escrito como plantilla». Fuera de las 24 h se editan pero no se usan. Sale `ButtonsMessage.tsx` (fx129).
 - Las del bot siguen sin botones: los suyos («Hablar con un asesor») no sirven cuando ya atiende una persona.
 - Verificado: web `tsc`, ESLint, depcruise, 2091 pruebas (falla solo `supabase-templates`); app `tsc`, ESLint, 297 pruebas. Sin probar en un teléfono.
+
+## fx133 — Auditoría de la app antes de publicar (19/12)
+
+- Plantillas: «Editar» en la franja de botones abre «Botones del mensaje» con «Usar en este mensaje» primero (antes ofrecía «Guardar y usar» y sin atajo no dejaba seguir); el atajo sale del nombre también al abrir. Si las plantillas no cargan, lo dice con «Reintentar» (antes «Cargando…» para siempre). Los botones puestos se guardan por chat como lo escrito. Cada fila lee su texto al lector de pantalla.
+- `links.ts`: `/solicitudes?seccion=tramites` (aviso de trámites al equipo) abre Solicitudes en la app; antes iba a la web.
+- Huella de la build (`@expo/fingerprint`): la misma en `27b14f6` (la build de TestFlight) y en HEAD, `0986f34b…`: lo de fx125 a fx133 llega por `eas update` a esa build.
+- Verificado: app `tsc`, ESLint, 301 pruebas.

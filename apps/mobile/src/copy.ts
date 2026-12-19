@@ -227,6 +227,12 @@ export const copy = {
       save: 'Guardar',
       saveAndUse: 'Guardar y usar',
       useWithoutSaving: 'Usar sin guardar',
+      useInMessage: 'Usar en este mensaje',
+      saveAsTemplate: 'Guardar también como plantilla',
+      toSave: (missing: string) =>
+        `Para guardarla: ${missing.charAt(0).toLowerCase()}${missing.slice(1)}`,
+      messageTitle: 'Botones del mensaje',
+      loadFailed: 'No se pudieron cargar las plantillas.',
       saved: 'Plantilla guardada.',
       deleted: 'Plantilla borrada.',
       delete: 'Borrar plantilla',

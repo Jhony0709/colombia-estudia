@@ -67,6 +67,13 @@ const NEAR_END = 48;
 /** Lo escrito y sin enviar, por chat, mientras la app está abierta. */
 const drafts = new Map<string, string>();
 
+/** Los botones que llevará el próximo mensaje (19/12), por chat, como lo escrito. */
+interface Attached {
+  title: string | null;
+  buttons: string[];
+}
+const attachedByChat = new Map<string, Attached>();
+
 /** Un mensaje que salió del teléfono y aún no está en el chat del servidor. */
 interface Pending {
   key: string;
@@ -163,7 +170,18 @@ export function Thread({ id }: { id: string }) {
   const [draft, setDraftState] = useState(() => drafts.get(id) ?? '');
   // Las respuestas rápidas (15/12): una vez por chat abierto; si fallan, el chat sigue igual.
   const [quick, setQuick] = useState<QuickReplies | null>(null);
-  const refreshTemplates = useCallback(() => getQuickReplies().then(setQuick, () => undefined), []);
+  const [quickFailed, setQuickFailed] = useState(false);
+  const refreshTemplates = useCallback(
+    () =>
+      getQuickReplies().then(
+        (next) => {
+          setQuick(next);
+          setQuickFailed(false);
+        },
+        () => setQuickFailed(true)
+      ),
+    []
+  );
   useEffect(() => {
     void refreshTemplates();
   }, [refreshTemplates]);
@@ -175,10 +193,17 @@ export function Thread({ id }: { id: string }) {
   // Plantillas (19/12): páginas de la hoja de «+» y los botones que llevará el próximo mensaje.
   const [page, setPage] = useState<'menu' | 'templates' | 'editor' | 'replace'>('menu');
   const [editing, setEditing] = useState<Template | null>(null);
+  // El editor abierto desde la franja: es para este mensaje antes que para guardar.
+  const [forMessage, setForMessage] = useState(false);
   const [pendingUse, setPendingUse] = useState<Template | null>(null);
-  const [attached, setAttached] = useState<{ title: string | null; buttons: string[] } | null>(
-    null
+  const [attached, setAttachedState] = useState<Attached | null>(
+    () => attachedByChat.get(id) ?? null
   );
+  function setAttached(next: Attached | null) {
+    if (next) attachedByChat.set(id, next);
+    else attachedByChat.delete(id);
+    setAttachedState(next);
+  }
   const [fileOpen, setFileOpen] = useState(false);
   // La plantilla sale una vez al día: enviada, el botón no vuelve hasta que responda.
   const [followedUp, setFollowedUp] = useState(false);
@@ -294,7 +319,8 @@ export function Thread({ id }: { id: string }) {
     } else applyTemplate(item, 'replace');
   }
 
-  function openEditor(item: Template | null, fromDraft = false) {
+  function openEditor(item: Template | null, fromDraft = false, message = false) {
+    setForMessage(message);
     setEditing(
       item ?? {
         id: null,
@@ -384,9 +410,11 @@ export function Thread({ id }: { id: string }) {
     page === 'menu'
       ? t.more
       : page === 'editor'
-        ? editing?.id
-          ? t.templates.editTitle
-          : t.templates.newTitle
+        ? forMessage
+          ? t.templates.messageTitle
+          : editing?.id
+            ? t.templates.editTitle
+            : t.templates.newTitle
         : t.templates.title;
 
   return (
@@ -518,7 +546,7 @@ export function Thread({ id }: { id: string }) {
             buttons={attached.buttons}
             onEdit={() => {
               setConfirming(false);
-              openEditor(null, true);
+              openEditor(null, true, true);
               setMore(true);
             }}
             onRemove={() => setAttached(null)}
@@ -626,6 +654,8 @@ export function Thread({ id }: { id: string }) {
               onUse={pickTemplate}
               onEdit={(item) => openEditor(item)}
               onNew={(fromDraft) => openEditor(null, fromDraft)}
+              failed={quickFailed}
+              onRetry={refreshTemplates}
             />
           ) : page === 'editor' && editing ? (
             <TemplateEditor
@@ -637,6 +667,7 @@ export function Thread({ id }: { id: string }) {
               onSave={saveTemplate}
               onUse={(item) => applyTemplate(item, 'replace')}
               onDelete={editing.id ? removeTemplate : undefined}
+              forMessage={forMessage}
             />
           ) : page === 'replace' && pendingUse ? (
             <Stack gap="3">

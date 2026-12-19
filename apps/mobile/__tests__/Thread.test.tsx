@@ -813,6 +813,42 @@ describe('Thread', () => {
         expect(screen.queryByRole('button', { name: tt.useWithoutSaving })).toBeNull();
       });
 
+      it('«Editar» en la franja es para este mensaje: se usa sin guardar', async () => {
+        await openTemplates();
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), '');
+        await fireEvent.press(
+          await screen.findByRole('button', { name: tt.useLabel('¿Seguimos?') })
+        );
+        await fireEvent.press(screen.getByRole('button', { name: tt.edit }));
+        expect(await screen.findByText(tt.messageTitle)).toBeTruthy();
+        await fireEvent.changeText(await screen.findByLabelText(tt.buttonLabel(2)), 'Más tarde');
+        await fireEvent.press(screen.getByRole('button', { name: tt.useInMessage }));
+        expect(await screen.findByText('Sí · Más tarde')).toBeTruthy();
+        expect(createTemplate).not.toHaveBeenCalled();
+      });
+
+      it('si las plantillas no cargan, lo dice y deja reintentar', async () => {
+        (getQuickReplies as jest.Mock).mockRejectedValueOnce(new Error('red'));
+        await openTemplates();
+        expect(await screen.findByText(tt.loadFailed)).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: copy.retry }));
+        expect(await screen.findByText(tt.team)).toBeTruthy();
+      });
+
+      it('los botones puestos siguen ahí al salir del chat y volver, como lo escrito', async () => {
+        await openTemplates();
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), '');
+        await fireEvent.press(
+          await screen.findByRole('button', { name: tt.useLabel('¿Seguimos?') })
+        );
+        await screen.unmount();
+        await open();
+        expect(await screen.findByText(tt.barTitle('¿Seguimos?'))).toBeTruthy();
+        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Te matriculo?');
+        await fireEvent.press(screen.getByRole('button', { name: tt.removeAll }));
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), '');
+      });
+
       it('«/» con una plantilla con botones también los deja encima', async () => {
         get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
         await open();
