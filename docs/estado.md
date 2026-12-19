@@ -10953,3 +10953,14 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
 
 - De las 22 variantes de `generar.mjs` (`portadas/base/`), sin texto ni números (revisadas a tamaño completo, también la regla y el dial de la radio). Elegidas: fundamentos-2, consolidacion-1, desarrollo-2, profundizacion-2, dominio-2, expansion-1, preparacion-2, proyeccion-1, transicion-1, bachillerato-1, gestion-emocional-1.
 - En 3:2 la banda de la app cortaba bombillo, ADN, canasta y búho. `portadas/final/<componente>.webp`: 1600×800 (2:1), el dibujo recortado de su fondo y centrado sobre el mismo fondo, con el borde difuminado. Cabe entero en la banda de la app (ahora 2:1) y en el 16:9 de «Cursos completados».
+- **Subidas a producción (19/12, con permiso de Jhonny):** las 11 desde «Editar» de cada componente en `/contenido/programas` (COM-0001 y COM-0011 a COM-0020), cada una vista en la vista previa del diálogo antes de guardar. Comprobado al recargar: 11 `coverMediaId` distintos y 11 `coverUrl` firmadas, ninguna nula.
+
+## fx132 — Plantillas con botones, en la web y en la app (19/12)
+
+Lo que se quería (Jhonny): crear, editar y guardar plantillas para responder, como los mensajes del bot, en web y app. Propuesta aprobada (artefacto «Plantillas del chat»).
+
+- Datos: `SavedReply.buttons text[]` (vacío por defecto, `cardinality ≤ 3`), migración `20261219000000_saved_reply_buttons` (la aplica el deploy). Reglas en `saved-reply-input.ts` (`replyButtonsSchema`: 1–20 caracteres, sin repetir), las mismas al enviar desde el chat.
+- Web: `/mensajes/respuestas` pasa a «Plantillas»: nombre, atajo que sale del nombre, mensaje, botones con contador, «Así le llega por WhatsApp» y buscador. En el chat, elegir una con «/» o el botón de plantillas deja también sus botones.
+- App: «+» abre con «Plantillas»; la hoja cambia de página (lista con buscador → editor). Usar una pone el texto en la caja y los botones en una franja encima (Editar, ×; sin nota de voz y lo dice); con algo escrito pregunta «Reemplazar» o «Añadir al final». Guardar y usar, usar sin guardar, borrar con confirmación, «Guardar lo escrito como plantilla». Fuera de las 24 h se editan pero no se usan. Sale `ButtonsMessage.tsx` (fx129).
+- Las del bot siguen sin botones: los suyos («Hablar con un asesor») no sirven cuando ya atiende una persona.
+- Verificado: web `tsc`, ESLint, depcruise, 2091 pruebas (falla solo `supabase-templates`); app `tsc`, ESLint, 297 pruebas. Sin probar en un teléfono.

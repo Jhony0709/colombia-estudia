@@ -101,11 +101,20 @@ pantalla grande.
 (`GET /api/conversations/[id]/file`): la persona (ruta, matrícula, cartera y su ficha en la web) o,
 sin enlazar, «Enlazar por correo»; «Quiere seguir con su bachillerato», que comprueba
 (`…/enrollments/preview`) y matricula desde su componente (`POST …/enrollments`, sin dejar otros
-abiertos: eso, en la web); y lo que contó al bot, con «Crear persona». En «+»: «Mensaje con
-botones» (una hoja con el mensaje, que es lo escrito en la caja, hasta 3 botones y cómo le llega por
-WhatsApp; se envía desde ahí) y los trámites (link del certificado o del grado, pedir el
+abiertos: eso, en la web); y lo que contó al bot, con «Crear persona». En «+»: «Plantillas» (abajo) y los trámites (link del certificado o del grado, pedir el
 certificado o el grado). Fuera de las 24 h, «Enviar plantilla para retomar». Siguen en la web: el formato del texto y, de las solicitudes, matricular con la hoja
 completa, habilitar con fechas y la cartera.
+
+**Plantillas (19/12):** «+» abre con «Plantillas»; la hoja cambia de página con «‹ Volver»
+(`src/messages/Templates.tsx`). La lista busca por nombre, atajo, texto o botones, con «Del equipo» y
+«Del bot»; tocar una la usa (el texto va a la caja y sus botones quedan en una franja encima, con
+«Editar» y «×»; con ellos no hay nota de voz y la franja lo dice), y «Editar» abre el editor. Si ya
+había algo escrito, pregunta «Reemplazar lo escrito» o «Añadir al final». El editor (nombre, atajo
+que sale del nombre, mensaje, hasta 3 botones con contador y «Así le llega por WhatsApp») guarda y
+usa, usa sin guardar o borra con confirmación; «Guardar lo escrito como plantilla» arriba de la
+lista. Fuera de las 24 h o sin tomar el chat, se crean y editan pero no se usan. «/» deja también
+los botones. Las del bot van sin botones: los suyos («Hablar con un asesor») no tienen sentido
+cuando ya atiende una persona. Reemplaza «Mensaje con botones» (fx129).
 
 **Revisión de escenarios (19/12):** tocar el nombre arriba también abre la ficha (como en WhatsApp).
 Las hojas de la app (`src/ui/Sheet.tsx`) dejan lo de abajo sobre la raya de inicio y sobre el

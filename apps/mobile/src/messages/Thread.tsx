@@ -6,6 +6,7 @@ import {
   Bubble,
   Button,
   feel,
+  ListItem,
   Message,
   Row,
   Skeleton,
@@ -25,6 +26,8 @@ import { Sheet } from '../ui/Sheet';
 import { WebLink } from '../ui/WebLink';
 import {
   closeConversation,
+  createTemplate,
+  deleteTemplate,
   getConversation,
   getQuickReplies,
   nameOf,
@@ -35,13 +38,22 @@ import {
   sendServiceLink,
   sendVoiceNote,
   takeConversation,
+  updateTemplate,
   type ChatMessage,
   type Conversation,
   type QuickReplies,
+  type TemplateInput,
 } from './api';
 import { ChargeSheet, ServicesCard } from './ChargeSheet';
 import { ChatBar, Composer, MoreButton, QuoteBar, QuoteBlock } from './Composer';
-import { buttonsProblem, ButtonsMessage, ReplyButtons } from './ButtonsMessage';
+import {
+  ButtonsBar,
+  buttonsProblem,
+  ReplyButtons,
+  TemplateEditor,
+  TemplateList,
+  type Template,
+} from './Templates';
 import { FileSheet } from './FileSheet';
 import { MediaMessage } from './MediaMessage';
 import { VoiceBar } from './VoiceBar';
@@ -151,17 +163,22 @@ export function Thread({ id }: { id: string }) {
   const [draft, setDraftState] = useState(() => drafts.get(id) ?? '');
   // Las respuestas rápidas (15/12): una vez por chat abierto; si fallan, el chat sigue igual.
   const [quick, setQuick] = useState<QuickReplies | null>(null);
+  const refreshTemplates = useCallback(() => getQuickReplies().then(setQuick, () => undefined), []);
   useEffect(() => {
-    getQuickReplies().then(setQuick, () => undefined);
-  }, []);
+    void refreshTemplates();
+  }, [refreshTemplates]);
   const [pending, setPending] = useState<Pending[]>([]);
   const [more, setMore] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [recording, setRecording] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
-  // «Mensaje con botones» (19/12): en la hoja de «+», con lo escrito en la caja como mensaje.
-  const [composing, setComposing] = useState(false);
-  const [buttons, setButtons] = useState<string[]>(['', '']);
+  // Plantillas (19/12): páginas de la hoja de «+» y los botones que llevará el próximo mensaje.
+  const [page, setPage] = useState<'menu' | 'templates' | 'editor' | 'replace'>('menu');
+  const [editing, setEditing] = useState<Template | null>(null);
+  const [pendingUse, setPendingUse] = useState<Template | null>(null);
+  const [attached, setAttached] = useState<{ title: string | null; buttons: string[] } | null>(
+    null
+  );
   const [fileOpen, setFileOpen] = useState(false);
   // La plantilla sale una vez al día: enviada, el botón no vuelve hasta que responda.
   const [followedUp, setFollowedUp] = useState(false);
@@ -243,10 +260,12 @@ export function Thread({ id }: { id: string }) {
   }
 
   // Como en WhatsApp: el mensaje sale al instante y el campo queda libre; si falla, se reintenta.
-  function sendDraft(titles: string[] = []) {
+  function sendDraft() {
     const body = draft.trim();
-    if (!body) return;
+    const titles = attached?.buttons ?? [];
+    if (!body || buttonsProblem(titles)) return;
     setDraft('');
+    setAttached(null);
     setProblem(null);
     atEnd.current = true;
     const item = { key: `local-${Date.now()}`, body, failed: false, quote, buttons: titles };
@@ -255,12 +274,55 @@ export function Thread({ id }: { id: string }) {
     void deliver(item);
   }
 
-  function sendWithButtons() {
-    if (buttonsProblem(draft, buttons)) return;
-    sendDraft(buttons.map((b) => b.trim()).filter(Boolean));
-    setButtons(['', '']);
-    setComposing(false);
+  /** La plantilla a la caja: el texto para ajustarlo y los botones encima; no se envía. */
+  function applyTemplate(item: Template, how: 'replace' | 'append') {
+    setDraft(how === 'append' ? `${draft.trimEnd()}\n\n${item.body}` : item.body);
+    if (item.buttons.length > 0)
+      setAttached({ title: item.id ? item.title : item.title || null, buttons: item.buttons });
+    else if (how === 'replace') setAttached(null);
+    setPendingUse(null);
     setMore(false);
+    void feel('selection');
+  }
+
+  // Si ya hay algo escrito, pregunta antes de pisarlo.
+  function pickTemplate(item: Template) {
+    const written = draft.trim();
+    if (written && written !== item.body.trim()) {
+      setPendingUse(item);
+      setPage('replace');
+    } else applyTemplate(item, 'replace');
+  }
+
+  function openEditor(item: Template | null, fromDraft = false) {
+    setEditing(
+      item ?? {
+        id: null,
+        title: attached?.title ?? '',
+        shortcut: '',
+        body: fromDraft ? draft : '',
+        buttons: fromDraft ? (attached?.buttons ?? []) : [],
+      }
+    );
+    setPage('editor');
+  }
+
+  async function saveTemplate(input: TemplateInput, use: boolean) {
+    const saved = editing?.id
+      ? await updateTemplate(editing.id, input)
+      : await createTemplate(input);
+    await refreshTemplates();
+    toast({ title: t.templates.saved, tone: 'success' });
+    if (use) applyTemplate({ ...input, id: saved.id ?? editing?.id ?? null }, 'replace');
+    else setPage('templates');
+  }
+
+  async function removeTemplate() {
+    if (!editing?.id) return;
+    await deleteTemplate(editing.id);
+    await refreshTemplates();
+    toast({ title: t.templates.deleted, tone: 'success' });
+    setPage('templates');
   }
 
   function sendVoice(uri: string) {
@@ -314,9 +376,18 @@ export function Thread({ id }: { id: string }) {
   );
   const openMore = () => {
     setConfirming(false);
-    setComposing(false);
+    setPage('menu');
     setMore(true);
   };
+  const canUse = Boolean(mine && chat?.canReply && !recording);
+  const sheetTitle =
+    page === 'menu'
+      ? t.more
+      : page === 'editor'
+        ? editing?.id
+          ? t.templates.editTitle
+          : t.templates.newTitle
+        : t.templates.title;
 
   return (
     <Screen padded={false}>
@@ -441,6 +512,18 @@ export function Thread({ id }: { id: string }) {
           {problem && <Message tone="danger">{problem}</Message>}
         </ScrollView>
         {quoteBar}
+        {attached && canUse && (
+          <ButtonsBar
+            title={attached.title}
+            buttons={attached.buttons}
+            onEdit={() => {
+              setConfirming(false);
+              openEditor(null, true);
+              setMore(true);
+            }}
+            onRemove={() => setAttached(null)}
+          />
+        )}
         {chat && mine && chat.canReply && recording && (
           <VoiceBar onSend={sendVoice} onClose={() => setRecording(false)} />
         )}
@@ -448,13 +531,30 @@ export function Thread({ id }: { id: string }) {
           <Composer
             value={draft}
             onChange={setDraft}
-            onSend={() => sendDraft()}
+            onSend={sendDraft}
             onMore={openMore}
-            onRecord={() => {
-              Keyboard.dismiss();
-              setRecording(true);
-            }}
+            // Con botones, el mensaje lleva texto: no hay nota de voz (la franja lo dice).
+            onRecord={
+              attached
+                ? undefined
+                : () => {
+                    Keyboard.dismiss();
+                    setRecording(true);
+                  }
+            }
             quick={quick}
+            onPick={(pick) =>
+              applyTemplate(
+                {
+                  id: pick.key.startsWith('team:') ? pick.key.slice(5) : null,
+                  title: pick.label,
+                  shortcut: pick.shortcut,
+                  body: pick.text,
+                  buttons: pick.buttons,
+                },
+                'replace'
+              )
+            }
           />
         )}
         {chat && mine && !chat.canReply && (
@@ -515,86 +615,109 @@ export function Thread({ id }: { id: string }) {
           {fileOpen && <FileSheet chat={chat} onChanged={load} />}
         </Sheet>
       )}
-      <Sheet
-        open={more}
-        onClose={() => setMore(false)}
-        title={composing ? t.buttons.title : t.more}
-      >
-        {composing ? (
-          <ButtonsMessage
-            text={draft}
-            onText={setDraft}
-            buttons={buttons}
-            onButtons={setButtons}
-            quote={quote && canQuote ? quote : null}
-            onSend={sendWithButtons}
-            onBack={() => setComposing(false)}
-          />
-        ) : (
-          <Stack gap="3">
-            {mine && chat?.canReply && !recording && (
-              <Button variant="secondary" onPress={() => setComposing(true)}>
-                {t.buttons.add}
+      <Sheet open={more} onClose={() => setMore(false)} title={sheetTitle}>
+        <Swap id={page}>
+          {page === 'templates' ? (
+            <TemplateList
+              quick={quick}
+              draft={draft}
+              canUse={canUse}
+              onBack={() => setPage('menu')}
+              onUse={pickTemplate}
+              onEdit={(item) => openEditor(item)}
+              onNew={(fromDraft) => openEditor(null, fromDraft)}
+            />
+          ) : page === 'editor' && editing ? (
+            <TemplateEditor
+              key={editing.id ?? 'new'}
+              initial={editing}
+              quote={quote && canQuote ? quote : null}
+              canUse={canUse}
+              onBack={() => setPage('templates')}
+              onSave={saveTemplate}
+              onUse={(item) => applyTemplate(item, 'replace')}
+              onDelete={editing.id ? removeTemplate : undefined}
+            />
+          ) : page === 'replace' && pendingUse ? (
+            <Stack gap="3">
+              <Text>{t.templates.replaceQuestion}</Text>
+              <Button variant="primary" onPress={() => applyTemplate(pendingUse, 'replace')}>
+                {t.templates.replace}
               </Button>
-            )}
-            {mine && charges && chat && (
-              <ChargeSheet
-                charge={chat.charge}
-                quick={chat.quick}
-                canChat={chat.canReply}
-                onSend={charge}
+              <Button variant="secondary" onPress={() => applyTemplate(pendingUse, 'append')}>
+                {t.templates.append}
+              </Button>
+              <Button variant="ghost" onPress={() => setPage('templates')}>
+                {t.templates.cancel}
+              </Button>
+            </Stack>
+          ) : (
+            <Stack gap="3">
+              <ListItem
+                title={t.templates.entry}
+                description={t.templates.entryHint}
+                trailing={<Text tone="muted">›</Text>}
+                onPress={() => setPage('templates')}
               />
-            )}
-            {mine &&
-              charges &&
-              chat?.services &&
-              (chat.services.open.length > 0 ||
-                chat.services.can.STUDY_CERTIFICATE ||
-                chat.services.can.GRADUATION) && (
-                <ServicesCard
-                  services={chat.services}
+              {mine && charges && chat && (
+                <ChargeSheet
+                  charge={chat.charge}
+                  quick={chat.quick}
                   canChat={chat.canReply}
-                  onLink={(requestId, delivery) =>
-                    sheetAct(
-                      () => sendServiceLink(id, requestId, delivery),
-                      delivery === 'chat' ? t.charge.inChat : t.charge.emailed
-                    )
-                  }
-                  onRequest={(input) =>
-                    sheetAct(() => requestService(id, input), t.services.created)
-                  }
+                  onSend={charge}
                 />
               )}
-            {mine && (
-              <Swap id={confirming ? 'confirm' : 'ask'}>
-                {confirming ? (
-                  <Stack gap="2">
-                    <Text>{t.closeQuestion}</Text>
-                    <Row wrap>
-                      <Button
-                        variant="danger"
-                        onPress={async () => {
-                          await act(() => closeConversation(id));
-                          setMore(false);
-                        }}
-                      >
-                        {t.confirmClose}
-                      </Button>
-                      <Button variant="ghost" onPress={() => setConfirming(false)}>
-                        {copy.requests.actions.cancel}
-                      </Button>
-                    </Row>
-                  </Stack>
-                ) : (
-                  <Button variant="secondary" onPress={() => setConfirming(true)}>
-                    {copy.close}
-                  </Button>
+              {mine &&
+                charges &&
+                chat?.services &&
+                (chat.services.open.length > 0 ||
+                  chat.services.can.STUDY_CERTIFICATE ||
+                  chat.services.can.GRADUATION) && (
+                  <ServicesCard
+                    services={chat.services}
+                    canChat={chat.canReply}
+                    onLink={(requestId, delivery) =>
+                      sheetAct(
+                        () => sendServiceLink(id, requestId, delivery),
+                        delivery === 'chat' ? t.charge.inChat : t.charge.emailed
+                      )
+                    }
+                    onRequest={(input) =>
+                      sheetAct(() => requestService(id, input), t.services.created)
+                    }
+                  />
                 )}
-              </Swap>
-            )}
-            <WebLink path={`/mensajes/${id}`}>{copy.doOnWeb}</WebLink>
-          </Stack>
-        )}
+              {mine && (
+                <Swap id={confirming ? 'confirm' : 'ask'}>
+                  {confirming ? (
+                    <Stack gap="2">
+                      <Text>{t.closeQuestion}</Text>
+                      <Row wrap>
+                        <Button
+                          variant="danger"
+                          onPress={async () => {
+                            await act(() => closeConversation(id));
+                            setMore(false);
+                          }}
+                        >
+                          {t.confirmClose}
+                        </Button>
+                        <Button variant="ghost" onPress={() => setConfirming(false)}>
+                          {copy.requests.actions.cancel}
+                        </Button>
+                      </Row>
+                    </Stack>
+                  ) : (
+                    <Button variant="secondary" onPress={() => setConfirming(true)}>
+                      {copy.close}
+                    </Button>
+                  )}
+                </Swap>
+              )}
+              <WebLink path={`/mensajes/${id}`}>{copy.doOnWeb}</WebLink>
+            </Stack>
+          )}
+        </Swap>
       </Sheet>
     </Screen>
   );

@@ -102,7 +102,9 @@ el 6/10, junto con `EnrollmentModule`, que faltaba desde el 3/10.
 **Respuestas rápidas del equipo (14/12).** `SavedReply` (`shortcut` único por institución, SQL
 `^[a-z0-9-]{2,30}$`; `title` 1–60; `body` 1–4000; `createdById` → `Person` `SET NULL`). De la
 institución, no de una persona. Migración `20261214100000_saved_reply`. RLS y en
-`TENANT_SCOPED_MODELS` (48).
+`TENANT_SCOPED_MODELS` (48). Desde el 19/12 son «plantillas» con `buttons text[]` (vacío por defecto,
+SQL `cardinality ≤ 3`; títulos de 1 a 20 caracteres y sin repetir en `saved-reply-input.ts`), migración
+`20261219000000_saved_reply_buttons`.
 
 **Documentos de la persona (14/12).** `PersonDocument` (`kind` `ID_DOCUMENT | GRADE_CERTIFICATE |
 DIPLOMA | OTHER`, sin tipo médico por la regla 3; `name` 1–80; `mediaAssetId` único → `MediaAsset`

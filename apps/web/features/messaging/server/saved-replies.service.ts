@@ -14,15 +14,18 @@ export interface SavedReplyView {
   shortcut: string;
   title: string;
   body: string;
+  /** Botones de respuesta (19/12); vacío sin botones. */
+  buttons: string[];
 }
 
 interface SavedReplyInput {
   shortcut: string;
   title: string;
   body: string;
+  buttons: string[];
 }
 
-const SELECT = { id: true, shortcut: true, title: true, body: true } as const;
+const SELECT = { id: true, shortcut: true, title: true, body: true, buttons: true } as const;
 const TAKEN = 'Ese atajo ya existe';
 
 export async function listSavedReplies(institutionId: string): Promise<SavedReplyView[]> {

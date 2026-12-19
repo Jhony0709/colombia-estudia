@@ -123,7 +123,13 @@ it('«/atajo» filtra las respuestas: del equipo y sugeridas; Enter la pone en l
         features={CHANNEL_FEATURES.WHATSAPP}
         quickReplies={[{ id: 'programas', text: 'Cada etapa vale $90.000.' }]}
         teamReplies={[
-          { id: 'r1', shortcut: 'horario', title: 'Horario', body: 'Atendemos de 8 a 6.' },
+          {
+            id: 'r1',
+            shortcut: 'horario',
+            title: 'Horario',
+            body: 'Atendemos de 8 a 6.',
+            buttons: [],
+          },
         ]}
       />
     </ReplyTargetProvider>
@@ -139,6 +145,39 @@ it('«/atajo» filtra las respuestas: del equipo y sugeridas; Enter la pone en l
   await userEvent.keyboard('{Enter}');
   expect(area.value).toBe('Atendemos de 8 a 6.');
   expect(screen.queryByRole('listbox')).toBeNull();
+});
+
+it('una plantilla con botones (19/12) los deja puestos para ajustarlos y salen con el mensaje', async () => {
+  fetchMock.mockResolvedValue({ ok: true, json: async () => ({ data: { sent: true } }) });
+  render(
+    <ReplyTargetProvider>
+      <ReplyForm
+        conversationId="conv-1"
+        features={CHANNEL_FEATURES.WHATSAPP}
+        teamReplies={[
+          {
+            id: 'r2',
+            shortcut: 'seguir',
+            title: '¿Seguimos?',
+            body: '¿Te matriculo?',
+            buttons: ['Sí', 'Todavía no'],
+          },
+        ]}
+      />
+    </ReplyTargetProvider>
+  );
+  const area = screen.getByLabelText('replyLabel') as HTMLTextAreaElement;
+  await userEvent.type(area, '/seg');
+  await userEvent.keyboard('{Enter}');
+  expect(area.value).toBe('¿Te matriculo?');
+  expect(screen.getByLabelText('buttonLabel 1')).toHaveValue('Sí');
+  expect(screen.getByLabelText('buttonLabel 2')).toHaveValue('Todavía no');
+  await userEvent.click(screen.getByRole('button', { name: 'send' }));
+  const [, init] = fetchMock.mock.calls.at(-1)!;
+  expect(JSON.parse(init.body)).toMatchObject({
+    body: '¿Te matriculo?',
+    buttons: ['Sí', 'Todavía no'],
+  });
 });
 
 it('Escape cierra la lista y lo escrito se queda; «/» en medio del texto no abre nada', async () => {

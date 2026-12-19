@@ -119,11 +119,13 @@ export function MoreButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-interface Pick {
+export interface Pick {
   key: string;
   shortcut: string;
   label: string;
   text: string;
+  /** Los botones de la plantilla (19/12). */
+  buttons: string[];
 }
 
 /** Las del equipo primero; las sugeridas, con su tema como atajo (como en la web). */
@@ -135,12 +137,14 @@ export function picksOf(quick: QuickReplies | null): Pick[] {
       shortcut: r.shortcut,
       label: r.title,
       text: r.body,
+      buttons: r.buttons ?? [],
     })),
     ...quick.suggested.map((r) => ({
       key: `bot:${r.id}`,
       shortcut: r.id.replace(/_/g, '-'),
       label: t.quick.items[r.id] ?? r.id,
       text: r.text,
+      buttons: [],
     })),
   ];
 }
@@ -163,6 +167,7 @@ export function Composer({
   onMore,
   onRecord,
   quick = null,
+  onPick,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -170,6 +175,8 @@ export function Composer({
   onMore: () => void;
   onRecord?: () => void;
   quick?: QuickReplies | null;
+  /** Elegir una de la lista de «/»: con ella, la plantilla entera (texto y botones). */
+  onPick?: (pick: Pick) => void;
 }) {
   const theme = useTheme();
   const s = theme.size;
@@ -200,7 +207,7 @@ export function Composer({
               key={pick.key}
               role="button"
               aria-label={t.quick.pick(pick.shortcut, pick.label)}
-              onPress={() => onChange(pick.text)}
+              onPress={() => (onPick ? onPick(pick) : onChange(pick.text))}
               style={({ pressed }) => ({
                 minHeight: s['target.min'],
                 justifyContent: 'center',
@@ -209,7 +216,12 @@ export function Composer({
                 backgroundColor: pressed ? theme.color['surface.sunken'] : undefined,
               })}
             >
-              <Text weight="medium">{`/${pick.shortcut} · ${pick.label}`}</Text>
+              <Text weight="medium">
+                {`/${pick.shortcut} · ${pick.label}`}
+                {pick.buttons.length > 0 && (
+                  <Text tone="accent">{` · ${t.quick.withButtons(pick.buttons.length)}`}</Text>
+                )}
+              </Text>
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {pick.text}
               </Text>

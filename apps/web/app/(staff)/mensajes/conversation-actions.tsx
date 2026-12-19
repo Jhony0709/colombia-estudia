@@ -131,6 +131,8 @@ interface Pick {
   shortcut: string;
   label: string;
   text: string;
+  /** Los botones de la plantilla (19/12). */
+  buttons: string[];
 }
 
 export interface TeamReply {
@@ -138,6 +140,7 @@ export interface TeamReply {
   shortcut: string;
   title: string;
   body: string;
+  buttons: string[];
 }
 
 export function ReplyForm({
@@ -172,12 +175,14 @@ export function ReplyForm({
       shortcut: r.shortcut,
       label: r.title,
       text: r.body,
+      buttons: r.buttons,
     })),
     ...quickReplies.map((r) => ({
       key: `bot:${r.id}`,
       shortcut: r.id.replace(/_/g, '-'),
       label: t(`quick.items.${r.id}`),
       text: r.text,
+      buttons: [],
     })),
   ];
   // «/» al empezar abre la lista y lo que sigue la filtra, como en WhatsApp Business (14/12).
@@ -230,8 +235,14 @@ export function ReplyForm({
     requestAnimationFrame(() => area.current?.focus());
   };
 
+  // Una plantilla con botones los deja puestos, para ajustarlos antes de enviar (19/12).
+  const applyButtons = (titles: string[]) => {
+    if (features.buttons && titles.length > 0) setButtons(titles.slice(0, features.buttons.max));
+  };
+
   const choose = (pick: Pick) => {
     setText(pick.text);
+    applyButtons(pick.buttons);
     setActive(0);
     requestAnimationFrame(() => area.current?.focus());
   };
@@ -407,8 +418,15 @@ export function ReplyForm({
                     <MenuItem
                       key={reply.id}
                       lines={1}
-                      description={`/${reply.shortcut}`}
-                      onSelect={() => insert(reply.body)}
+                      description={
+                        reply.buttons.length > 0
+                          ? `/${reply.shortcut} · ${t('quick.withButtons', { count: reply.buttons.length })}`
+                          : `/${reply.shortcut}`
+                      }
+                      onSelect={() => {
+                        insert(reply.body);
+                        applyButtons(reply.buttons);
+                      }}
                     >
                       {reply.title}
                     </MenuItem>

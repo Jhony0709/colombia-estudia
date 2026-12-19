@@ -10,18 +10,12 @@ import { apiHandler } from '@/lib/http/api-handler';
 import { APIError } from '@/lib/core/errors';
 import { requireInstitutionId, routeParam } from '@/lib/http/admin-input';
 import { replyToConversation } from '@/features/messaging/server/conversations.service';
+import { replyButtonsSchema } from '@/features/messaging/saved-reply-input';
 
 const schema = z.object({
   body: z.string().trim().min(1, 'Escribe un mensaje').max(4_000),
   replyToId: z.string().cuid().nullish(),
-  buttons: z
-    .array(z.string().trim().min(1, 'Un botón está vacío').max(20))
-    .max(3)
-    // WhatsApp no acepta dos botones con el mismo título.
-    .refine((titles) => new Set(titles.map((b) => b.toLowerCase())).size === titles.length, {
-      message: 'Dos botones dicen lo mismo',
-    })
-    .optional(),
+  buttons: replyButtonsSchema.optional(),
 });
 type Input = z.infer<typeof schema>;
 

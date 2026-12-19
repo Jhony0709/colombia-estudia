@@ -7,7 +7,10 @@ import { ApiError } from '../src/api';
 import { copy } from '../src/copy';
 import {
   closeConversation,
+  createTemplate,
+  deleteTemplate,
   getConversation,
+  getQuickReplies,
   pulse,
   createPersonFromChat,
   enrollFromChat,
@@ -45,6 +48,9 @@ jest.mock('../src/messages/api', () => ({
   previewEnrollment: jest.fn(),
   enrollFromChat: jest.fn(),
   closeConversation: jest.fn(),
+  createTemplate: jest.fn(),
+  updateTemplate: jest.fn(),
+  deleteTemplate: jest.fn(),
   pulse: jest.fn(),
   mediaUrl: jest.fn(async () => 'https://storage.test/a.ogg'),
   getQuickReplies: jest.fn(async () => ({
@@ -689,67 +695,133 @@ describe('Thread', () => {
       expect(screen.queryByText(copy.noReply)).toBeNull();
     });
 
-    describe('mensaje con botones', () => {
-      const b = copy.chat.buttons;
-      const compose = async () => {
-        get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+    describe('plantillas (19/12)', () => {
+      const tt = copy.chat.templates;
+      const seguir = {
+        id: 'r2',
+        shortcut: 'seguir',
+        title: '¿Seguimos?',
+        body: '¿Te matriculo?',
+        buttons: ['Sí', 'Todavía no'],
+      };
+      beforeEach(() => {
+        (getQuickReplies as jest.Mock).mockResolvedValue({
+          team: [
+            {
+              id: 'r1',
+              shortcut: 'horario',
+              title: 'Horario',
+              body: 'Atendemos de 8 a 6.',
+              buttons: [],
+            },
+            seguir,
+          ],
+          suggested: [{ id: 'requisitos', text: 'Necesitas tu documento.' }],
+        });
         (replyToConversation as jest.Mock).mockResolvedValue(undefined);
+      });
+      const openTemplates = async (over: Partial<Conversation> = {}) => {
+        get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1', ...over }));
         await open();
-        await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
+        await screen.findByText('Hola');
         await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
-        await fireEvent.press(screen.getByRole('button', { name: b.add }));
+        await fireEvent.press(screen.getByRole('button', { name: new RegExp(tt.entry) }));
       };
 
-      it('todo en una hoja: mensaje, botones y cómo le llega; al enviar, sale y se cierra', async () => {
-        await compose();
-        expect(screen.getByText(b.intro)).toBeTruthy();
-        expect(screen.getByText(b.preview)).toBeTruthy();
-        // Vacío no se envía, y dice qué falta.
-        expect(screen.getByRole('button', { name: b.send })).toBeDisabled();
-        expect(screen.getByText(b.needText)).toBeTruthy();
-        await fireEvent.changeText(screen.getByLabelText(b.text), '¿Te matriculo?');
-        expect(screen.getByText(b.needButton)).toBeTruthy();
-        await fireEvent.changeText(screen.getByLabelText(b.label(1)), 'Sí');
-        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'No');
-        // La vista previa: el mensaje y sus botones, como en WhatsApp.
-        expect(screen.getByLabelText(b.legend(['Sí', 'No']))).toBeTruthy();
-        await fireEvent.press(screen.getByRole('button', { name: b.send }));
+      it('elegir una con botones la pone en la caja, con los botones encima, y sale con ellos', async () => {
+        await openTemplates();
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), '');
+        expect(await screen.findByText(tt.team)).toBeTruthy();
+        expect(screen.getByText(tt.bot)).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: tt.useLabel('¿Seguimos?') }));
+        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Te matriculo?');
+        expect(screen.getByText(tt.barTitle('¿Seguimos?'))).toBeTruthy();
+        expect(screen.getByText('Sí · Todavía no')).toBeTruthy();
+        // Con botones no hay nota de voz: lo dice la franja.
+        expect(screen.getByText(tt.noVoice)).toBeTruthy();
+        expect(screen.queryByRole('button', { name: copy.chat.voice.record })).toBeNull();
+        await fireEvent.press(screen.getByRole('button', { name: copy.send }));
         expect(replyToConversation).toHaveBeenLastCalledWith('c-1', '¿Te matriculo?', null, [
           'Sí',
-          'No',
+          'Todavía no',
         ]);
-        expect(screen.queryByText(b.intro)).toBeNull();
-        // La caja queda como siempre: vacía y con el micrófono.
-        expect(screen.getByRole('button', { name: copy.chat.voice.record })).toBeTruthy();
+        expect(screen.queryByText(tt.barTitle('¿Seguimos?'))).toBeNull();
       });
 
-      it('lo escrito en la caja es el mensaje; volver lo deja ahí', async () => {
+      it('con algo escrito pregunta; «Añadir al final» lo conserva', async () => {
+        await openTemplates();
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), 'Hola Laura');
+        await fireEvent.press(await screen.findByRole('button', { name: tt.useLabel('Horario') }));
+        expect(await screen.findByText(tt.replaceQuestion)).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: tt.append }));
+        expect(screen.getByLabelText(copy.reply).props.value).toBe(
+          'Hola Laura\n\nAtendemos de 8 a 6.'
+        );
+      });
+
+      it('crear: el atajo sale del nombre, se ve cómo le llega y «Guardar y usar» la deja en la caja', async () => {
+        (createTemplate as jest.Mock).mockResolvedValue({ id: 'r9' });
+        await openTemplates();
+        await fireEvent.changeText(screen.getByLabelText(copy.reply), '');
+        await fireEvent.press(await screen.findByRole('button', { name: tt.add }));
+        await fireEvent.changeText(await screen.findByLabelText(tt.name), '¿Empezamos ya?');
+        expect(screen.getByLabelText(tt.shortcut).props.value).toBe('empezamos-ya');
+        await fireEvent.changeText(screen.getByLabelText(tt.body), '¿Te inscribo hoy?');
+        await fireEvent.press(screen.getByRole('button', { name: tt.addButton }));
+        await fireEvent.changeText(screen.getByLabelText(tt.buttonLabel(1)), 'Sí');
+        await fireEvent.press(screen.getByRole('button', { name: tt.addButton }));
+        await fireEvent.changeText(screen.getByLabelText(tt.buttonLabel(2)), 'sí');
+        expect(screen.getByText(tt.repeated)).toBeTruthy();
+        expect(screen.getByRole('button', { name: tt.saveAndUse })).toBeDisabled();
+        await fireEvent.changeText(screen.getByLabelText(tt.buttonLabel(2)), 'Mañana');
+        expect(screen.getByText(tt.preview)).toBeTruthy();
+        expect(screen.getByLabelText(tt.legend(['Sí', 'Mañana']))).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: tt.saveAndUse }));
+        expect(createTemplate).toHaveBeenCalledWith({
+          title: '¿Empezamos ya?',
+          shortcut: 'empezamos-ya',
+          body: '¿Te inscribo hoy?',
+          buttons: ['Sí', 'Mañana'],
+        });
+        expect(await screen.findByText(tt.barTitle('¿Empezamos ya?'))).toBeTruthy();
+        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Te inscribo hoy?');
+      });
+
+      it('editar y borrar, con confirmación que dice su nombre', async () => {
+        (deleteTemplate as jest.Mock).mockResolvedValue({});
+        await openTemplates();
+        await fireEvent.press(
+          await screen.findByRole('button', { name: tt.editLabel('¿Seguimos?') })
+        );
+        expect((await screen.findByLabelText(tt.shortcut)).props.value).toBe('seguir');
+        // Al cambiar el nombre, el atajo guardado se queda.
+        await fireEvent.changeText(screen.getByLabelText(tt.name), '¿Seguimos ya?');
+        expect(screen.getByLabelText(tt.shortcut).props.value).toBe('seguir');
+        await fireEvent.press(screen.getByRole('button', { name: tt.delete }));
+        expect(await screen.findByText(tt.deleteQuestion('¿Seguimos?'))).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: tt.deleteConfirm }));
+        expect(deleteTemplate).toHaveBeenCalledWith('r2');
+        expect(await screen.findByText(tt.team)).toBeTruthy();
+      });
+
+      it('fuera de las 24 h se editan pero no se usan', async () => {
+        await openTemplates({ canReply: false });
+        expect(await screen.findByText(tt.cannotUse)).toBeTruthy();
+        expect(screen.getByRole('button', { name: tt.useLabel('¿Seguimos?') })).toBeDisabled();
+        await fireEvent.press(screen.getByRole('button', { name: tt.add }));
+        expect(await screen.findByRole('button', { name: tt.save })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: tt.useWithoutSaving })).toBeNull();
+      });
+
+      it('«/» con una plantilla con botones también los deja encima', async () => {
         get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
         await open();
-        await fireEvent.changeText(await screen.findByLabelText(copy.reply), '¿Seguimos?');
-        await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
-        await fireEvent.press(screen.getByRole('button', { name: b.add }));
-        expect(screen.getByLabelText(b.text).props.value).toBe('¿Seguimos?');
-        await fireEvent.press(screen.getByRole('button', { name: b.back }));
-        expect(screen.getByRole('button', { name: b.add })).toBeTruthy();
-        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Seguimos?');
-      });
-
-      it('dos botones iguales: lo dice y no deja enviar; hasta 3', async () => {
-        await compose();
-        await fireEvent.changeText(screen.getByLabelText(b.text), '¿Seguimos?');
-        await fireEvent.changeText(screen.getByLabelText(b.label(1)), 'Sí');
-        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'sí ');
-        expect(screen.getByText(b.repeated)).toBeTruthy();
-        expect(screen.getByRole('button', { name: b.send })).toBeDisabled();
-        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'No');
-        expect(screen.queryByText(b.repeated)).toBeNull();
-        expect(screen.getByRole('button', { name: b.send })).toBeEnabled();
-        await fireEvent.press(screen.getByRole('button', { name: b.another }));
-        expect(screen.getByLabelText(b.label(3))).toBeTruthy();
-        expect(screen.queryByRole('button', { name: b.another })).toBeNull();
-        await fireEvent.press(screen.getByRole('button', { name: b.remove(3) }));
-        expect(screen.queryByLabelText(b.label(3))).toBeNull();
+        await fireEvent.changeText(await screen.findByLabelText(copy.reply), '/seg');
+        await fireEvent.press(
+          await screen.findByRole('button', { name: copy.chat.quick.pick('seguir', '¿Seguimos?') })
+        );
+        expect(screen.getByText(tt.barTitle('¿Seguimos?'))).toBeTruthy();
+        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Te matriculo?');
       });
     });
 

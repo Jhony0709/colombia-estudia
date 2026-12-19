@@ -128,11 +128,29 @@ export const sendPaymentLink = (id: string, delivery: 'chat' | 'email', componen
 
 /** Las respuestas rápidas (15/12): las del equipo (`/atajo`) y las sugeridas del bot. */
 export interface QuickReplies {
-  team: { id: string; shortcut: string; title: string; body: string }[];
+  /** Las plantillas del equipo; `buttons` desde el 19/12 (un servidor de antes no lo manda). */
+  team: { id: string; shortcut: string; title: string; body: string; buttons?: string[] }[];
   suggested: { id: string; text: string }[];
 }
 
 export const getQuickReplies = () => request<QuickReplies>('/api/saved-replies');
+
+/** Lo que se guarda de una plantilla (19/12): las mismas reglas que la web. */
+export interface TemplateInput {
+  title: string;
+  shortcut: string;
+  body: string;
+  buttons: string[];
+}
+
+export const createTemplate = (input: TemplateInput) =>
+  request<{ id: string }>('/api/saved-replies', { method: 'POST', body: input });
+
+export const updateTemplate = (id: string, input: TemplateInput) =>
+  request<{ id: string }>(`/api/saved-replies/${id}`, { method: 'PATCH', body: input });
+
+export const deleteTemplate = (id: string) =>
+  request<unknown>(`/api/saved-replies/${id}`, { method: 'DELETE' });
 
 export const closeConversation = (id: string) =>
   request<unknown>(`/api/conversations/${id}/close`, { method: 'POST' });

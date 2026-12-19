@@ -25,7 +25,7 @@ import {
 } from '@/features/messaging/server/saved-replies.service';
 import { savedReplySchema } from '@/features/messaging/saved-reply-input';
 
-const INPUT = { shortcut: 'horario', title: 'Horario', body: 'Atendemos de 8 a 6.' };
+const INPUT = { shortcut: 'horario', title: 'Horario', body: 'Atendemos de 8 a 6.', buttons: [] };
 const BASE = { institutionId: 'inst-1', actorId: 'staff-1' };
 
 beforeEach(() => jest.clearAllMocks());
@@ -34,6 +34,21 @@ it('el atajo se guarda sin barra y en minúsculas; con espacios no vale', () => 
   expect(savedReplySchema.parse({ ...INPUT, shortcut: ' /Horario ' }).shortcut).toBe('horario');
   expect(savedReplySchema.safeParse({ ...INPUT, shortcut: 'mi horario' }).success).toBe(false);
   expect(savedReplySchema.safeParse({ ...INPUT, shortcut: 'h' }).success).toBe(false);
+});
+
+it('los botones (19/12): opcionales, hasta 3, sin vacíos ni repetidos', () => {
+  const { buttons: _none, ...plain } = INPUT;
+  expect(savedReplySchema.parse(plain).buttons).toEqual([]);
+  expect(savedReplySchema.parse({ ...INPUT, buttons: [' Sí ', 'No'] }).buttons).toEqual([
+    'Sí',
+    'No',
+  ]);
+  expect(savedReplySchema.safeParse({ ...INPUT, buttons: ['Sí', 'sí'] }).success).toBe(false);
+  expect(savedReplySchema.safeParse({ ...INPUT, buttons: ['Sí', ' '] }).success).toBe(false);
+  expect(savedReplySchema.safeParse({ ...INPUT, buttons: ['a', 'b', 'c', 'd'] }).success).toBe(
+    false
+  );
+  expect(savedReplySchema.safeParse({ ...INPUT, buttons: ['x'.repeat(21)] }).success).toBe(false);
 });
 
 it('crea con quien la escribió y lo audita', async () => {

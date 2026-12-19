@@ -13,7 +13,7 @@ import { Breadcrumbs } from '@fluxus-ui/ui/markup';
 import { listSavedReplies } from '@/features/messaging/server/saved-replies.service';
 import { SavedRepliesEditor } from './saved-replies-editor';
 
-export const metadata: Metadata = { title: 'Respuestas rápidas' };
+export const metadata: Metadata = { title: 'Plantillas' };
 
 export default async function SavedRepliesPage() {
   await requireCapability('cohort.manage');
