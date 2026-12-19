@@ -3,7 +3,6 @@ import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'rea
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  BottomSheet,
   Bubble,
   Button,
   feel,
@@ -22,6 +21,7 @@ import { copy } from '../copy';
 import { setOpenChat } from '../push/push';
 import { canCharge } from '../roles';
 import { useSession } from '../SessionProvider';
+import { Sheet } from '../ui/Sheet';
 import { WebLink } from '../ui/WebLink';
 import {
   closeConversation,
@@ -29,15 +29,28 @@ import {
   getQuickReplies,
   nameOf,
   replyToConversation,
+  requestService,
+  sendFollowUp,
   sendPaymentLink,
+  sendServiceLink,
   sendVoiceNote,
   takeConversation,
   type ChatMessage,
   type Conversation,
   type QuickReplies,
 } from './api';
-import { ChargeSheet } from './ChargeSheet';
-import { ChatBar, Composer, MoreButton, QuoteBar, QuoteBlock } from './Composer';
+import { ChargeSheet, ServicesCard } from './ChargeSheet';
+import {
+  ButtonsEditor,
+  buttonsProblem,
+  ChatBar,
+  Composer,
+  MoreButton,
+  QuoteBar,
+  QuoteBlock,
+  ReplyButtons,
+} from './Composer';
+import { FileSheet } from './FileSheet';
 import { MediaMessage } from './MediaMessage';
 import { VoiceBar } from './VoiceBar';
 import { clock } from './time';
@@ -59,6 +72,8 @@ interface Pending {
   voice?: string;
   /** Lo que cita (18/12). */
   quote?: Quote | null;
+  /** Botones de respuesta (19/12). */
+  buttons?: string[];
 }
 
 /** El mensaje al que se responde: su id para el servidor y lo que se ve encima. */
@@ -111,6 +126,7 @@ function ChatBubble({
       )}
       {message.media && <MediaMessage media={message.media} />}
       {body !== '' && <Text>{body}</Text>}
+      {message.buttons && message.buttons.length > 0 && <ReplyButtons titles={message.buttons} />}
     </Bubble>
   );
   if (!onQuote) return bubble;
@@ -151,6 +167,10 @@ export function Thread({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const [recording, setRecording] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [buttons, setButtons] = useState<string[] | null>(null);
+  const [fileOpen, setFileOpen] = useState(false);
+  // La plantilla sale una vez al día: enviada, el botón no vuelve hasta que responda.
+  const [followedUp, setFollowedUp] = useState(false);
   const toast = useToast();
   const me = state.kind === 'in' ? state.me.person.id : null;
   const charges = state.kind === 'in' && canCharge(state.me);
@@ -218,7 +238,7 @@ export function Thread({ id }: { id: string }) {
       const replyToId = item.quote?.id ?? null;
       await (item.voice
         ? sendVoiceNote(id, item.voice, replyToId)
-        : replyToConversation(id, item.body, replyToId));
+        : replyToConversation(id, item.body, replyToId, item.buttons ?? []));
     } catch (error) {
       setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: true } : p)));
       if (error instanceof ApiError && error.status === 409) setProblem(error.message);
@@ -231,12 +251,14 @@ export function Thread({ id }: { id: string }) {
   // Como en WhatsApp: el mensaje sale al instante y el campo queda libre; si falla, se reintenta.
   function sendDraft() {
     const body = draft.trim();
-    if (!body) return;
+    if (!body || buttonsProblem(buttons)) return;
     setDraft('');
     setProblem(null);
     atEnd.current = true;
-    const item = { key: `local-${Date.now()}`, body, failed: false, quote };
+    const titles = (buttons ?? []).map((b) => b.trim()).filter(Boolean);
+    const item = { key: `local-${Date.now()}`, body, failed: false, quote, buttons: titles };
     setQuote(null);
+    setButtons(null);
     setPending((list) => [...list, item]);
     void deliver(item);
   }
@@ -257,10 +279,10 @@ export function Thread({ id }: { id: string }) {
     void deliver(item);
   }
 
-  /** El link de Bold (18/12): al chat queda como un mensaje; al correo, lo dice un aviso. */
-  async function charge(delivery: 'chat' | 'email', components?: number) {
+  /** Una acción de la hoja «+» (18/12): el resultado o el motivo, en un aviso encima de la hoja. */
+  async function sheetAct(action: () => Promise<unknown>, ok: string) {
     try {
-      await act(() => sendPaymentLink(id, delivery, components));
+      await act(action);
     } catch (error) {
       // La hoja tapa el aviso del chat: el motivo sale encima.
       toast({
@@ -270,11 +292,18 @@ export function Thread({ id }: { id: string }) {
             : copy.actionFailed,
         tone: 'danger',
       });
-      return;
+      throw error;
     }
     setMore(false);
-    toast({ title: delivery === 'chat' ? t.charge.inChat : t.charge.emailed, tone: 'success' });
+    toast({ title: ok, tone: 'success' });
   }
+
+  /** El link de Bold (18/12): al chat queda como un mensaje; al correo, lo dice un aviso. */
+  const charge = (delivery: 'chat' | 'email', components?: number) =>
+    sheetAct(
+      () => sendPaymentLink(id, delivery, components),
+      delivery === 'chat' ? t.charge.inChat : t.charge.emailed
+    );
 
   const mine = chat?.status === 'OPEN' && chat.assignedToId === me;
   const takenByOther = chat?.status === 'OPEN' && !mine;
@@ -302,7 +331,19 @@ export function Thread({ id }: { id: string }) {
         <Button variant="ghost" onPress={() => router.back()}>
           {copy.back}
         </Button>
-        <View style={{ flex: 1 }}>
+        {/* Como en WhatsApp: tocar el nombre abre su ficha. */}
+        <Pressable
+          role="button"
+          disabled={!chat}
+          accessibilityHint={chat ? t.file.hint : undefined}
+          onPress={() => setFileOpen(true)}
+          style={({ pressed }) => ({
+            flex: 1,
+            justifyContent: 'center',
+            minHeight: theme.size['target.min'],
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
           <Text weight="medium" numberOfLines={1}>
             {chat ? nameOf(chat) : copy.inbox}
           </Text>
@@ -313,7 +354,12 @@ export function Thread({ id }: { id: string }) {
                 : copy.status[chat.status]}
             </Text>
           )}
-        </View>
+        </Pressable>
+        {chat && (
+          <Button variant="ghost" onPress={() => setFileOpen(true)}>
+            {t.file.open}
+          </Button>
+        )}
       </Row>
       {/* `padding` también en Android (borde a borde); el desfase suma el área segura de arriba, que su `y` no cuenta. */}
       <KeyboardAvoidingView
@@ -378,6 +424,7 @@ export function Thread({ id }: { id: string }) {
               >
                 {item.quote && <QuoteBlock author={item.quote.author} body={item.quote.body} />}
                 <Text>{item.body}</Text>
+                {item.buttons && item.buttons.length > 0 && <ReplyButtons titles={item.buttons} />}
               </Bubble>
               {item.failed && (
                 <Button
@@ -393,6 +440,9 @@ export function Thread({ id }: { id: string }) {
           {problem && <Message tone="danger">{problem}</Message>}
         </ScrollView>
         {quoteBar}
+        {buttons && mine && chat?.canReply && !recording && (
+          <ButtonsEditor value={buttons} onChange={setButtons} />
+        )}
         {chat && mine && chat.canReply && recording && (
           <VoiceBar onSend={sendVoice} onClose={() => setRecording(false)} />
         )}
@@ -401,20 +451,48 @@ export function Thread({ id }: { id: string }) {
             value={draft}
             onChange={setDraft}
             onSend={sendDraft}
+            blocked={Boolean(buttonsProblem(buttons))}
             onMore={openMore}
-            onRecord={() => {
-              Keyboard.dismiss();
-              setRecording(true);
-            }}
+            // Con botones, el mensaje lleva texto: no hay nota de voz.
+            onRecord={
+              buttons
+                ? undefined
+                : () => {
+                    Keyboard.dismiss();
+                    setRecording(true);
+                  }
+            }
             quick={quick}
           />
         )}
         {chat && mine && !chat.canReply && (
           <ChatBar>
             <MoreButton onPress={openMore} />
-            <Message tone="warning" style={{ flex: 1 }}>
-              {copy.noReply}
-            </Message>
+            {followedUp || chat.followedUp ? (
+              <Message tone="success" style={{ flex: 1 }}>
+                {t.followUp.sent}
+              </Message>
+            ) : chat.canFollowUp ? (
+              <Stack gap="1" style={{ flex: 1 }}>
+                <Button
+                  variant="primary"
+                  onPress={async () => {
+                    await act(() => sendFollowUp(id));
+                    setFollowedUp(true);
+                    void feel('success');
+                  }}
+                >
+                  {t.followUp.action}
+                </Button>
+                <Text variant="caption" tone="muted">
+                  {t.followUp.hint}
+                </Text>
+              </Stack>
+            ) : (
+              <Message tone="warning" style={{ flex: 1 }}>
+                {copy.noReply}
+              </Message>
+            )}
           </ChatBar>
         )}
         {chat && !mine && (
@@ -436,8 +514,28 @@ export function Thread({ id }: { id: string }) {
           </ChatBar>
         )}
       </KeyboardAvoidingView>
-      <BottomSheet open={more} onClose={() => setMore(false)} title={t.more}>
+      {chat && (
+        <Sheet
+          open={fileOpen}
+          onClose={() => setFileOpen(false)}
+          title={t.file.title(nameOf(chat))}
+        >
+          {fileOpen && <FileSheet chat={chat} onChanged={load} />}
+        </Sheet>
+      )}
+      <Sheet open={more} onClose={() => setMore(false)} title={t.more}>
         <Stack gap="3">
+          {mine && chat?.canReply && !recording && (
+            <Button
+              variant="secondary"
+              onPress={() => {
+                setButtons(buttons ? null : ['']);
+                setMore(false);
+              }}
+            >
+              {buttons ? t.buttons.clear : t.buttons.add}
+            </Button>
+          )}
           {mine && charges && chat && (
             <ChargeSheet
               charge={chat.charge}
@@ -446,6 +544,24 @@ export function Thread({ id }: { id: string }) {
               onSend={charge}
             />
           )}
+          {mine &&
+            charges &&
+            chat?.services &&
+            (chat.services.open.length > 0 ||
+              chat.services.can.STUDY_CERTIFICATE ||
+              chat.services.can.GRADUATION) && (
+              <ServicesCard
+                services={chat.services}
+                canChat={chat.canReply}
+                onLink={(requestId, delivery) =>
+                  sheetAct(
+                    () => sendServiceLink(id, requestId, delivery),
+                    delivery === 'chat' ? t.charge.inChat : t.charge.emailed
+                  )
+                }
+                onRequest={(input) => sheetAct(() => requestService(id, input), t.services.created)}
+              />
+            )}
           {mine && (
             <Swap id={confirming ? 'confirm' : 'ask'}>
               {confirming ? (
@@ -475,7 +591,7 @@ export function Thread({ id }: { id: string }) {
           )}
           <WebLink path={`/mensajes/${id}`}>{copy.doOnWeb}</WebLink>
         </Stack>
-      </BottomSheet>
+      </Sheet>
     </Screen>
   );
 }

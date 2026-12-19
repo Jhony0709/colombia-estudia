@@ -63,6 +63,126 @@ export function QuoteBlock({
   );
 }
 
+/** Los botones de respuesta de un mensaje (22/11), como fichas bajo el texto. */
+export function ReplyButtons({ titles }: { titles: string[] }) {
+  const theme = useTheme();
+  return (
+    <View
+      accessibilityLabel={t.buttons.legend}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.size['space.2'] }}
+    >
+      {titles.map((title) => (
+        <View
+          key={title}
+          style={{
+            borderWidth: 1,
+            borderColor: theme.color['border.default'],
+            borderRadius: theme.size['radius.control'],
+            paddingHorizontal: theme.size['space.3'],
+            paddingVertical: theme.size['space.1'],
+            backgroundColor: theme.color['surface.raised'],
+          }}
+        >
+          <Text variant="caption" tone="accent">
+            {title}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Lo que WhatsApp no aceptaría de los botones (19/12): dos con el mismo título. */
+export function buttonsProblem(value: string[] | null): string | null {
+  const titles = (value ?? []).map((b) => b.trim().toLowerCase()).filter(Boolean);
+  return new Set(titles).size < titles.length ? t.buttons.repeated : null;
+}
+
+/** Hasta 3 botones de 20 caracteres para el próximo mensaje (22/11, como en la web). */
+export function ButtonsEditor({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (next: string[] | null) => void;
+}) {
+  const theme = useTheme();
+  const problem = buttonsProblem(value);
+  return (
+    <View
+      style={{
+        gap: theme.size['space.2'],
+        paddingHorizontal: theme.size['space.3'],
+        paddingTop: theme.size['space.2'],
+        borderTopWidth: 1,
+        borderTopColor: theme.color['border.default'],
+        backgroundColor: theme.color['surface.raised'],
+      }}
+    >
+      <Text variant="caption" tone="muted">
+        {t.buttons.legend}
+      </Text>
+      {value.map((title, i) => (
+        <View
+          key={i}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: theme.size['space.2'] }}
+        >
+          <TextInput
+            // El botón nuevo se escribe enseguida.
+            autoFocus={i === value.length - 1 && title === ''}
+            aria-label={t.buttons.label(i + 1)}
+            placeholder={t.buttons.label(i + 1)}
+            placeholderTextColor={theme.color['text.muted']}
+            value={title}
+            maxLength={20}
+            onChangeText={(text) => onChange(value.map((b, j) => (j === i ? text : b)))}
+            style={[
+              textStyle(theme),
+              {
+                flex: 1,
+                minHeight: theme.size['target.min'],
+                paddingHorizontal: theme.size['space.3'],
+                borderRadius: theme.size['radius.control'],
+                borderWidth: 1,
+                borderColor: theme.color['border.default'],
+                backgroundColor: theme.color['input.bg'],
+              },
+            ]}
+          />
+          <Text variant="caption" tone="muted" aria-hidden>
+            {`${title.length}/20`}
+          </Text>
+          <Button
+            variant="ghost"
+            aria-label={t.buttons.remove(i + 1)}
+            onPress={() => {
+              const next = value.filter((_, j) => j !== i);
+              onChange(next.length > 0 ? next : null);
+            }}
+            style={round(theme)}
+          >
+            <Icon icon={close} />
+          </Button>
+        </View>
+      ))}
+      {problem && (
+        <Text
+          variant="caption"
+          accessibilityLiveRegion="polite"
+          style={{ color: theme.color['state.danger.text'] }}
+        >
+          {problem}
+        </Text>
+      )}
+      {value.length < 3 && (
+        <Button variant="ghost" onPress={() => onChange([...value, ''])}>
+          {t.buttons.another}
+        </Button>
+      )}
+    </View>
+  );
+}
+
 /** Encima de la franja: a qué se responde, con la «×» para quitarlo. */
 export function QuoteBar({
   author,
@@ -163,6 +283,7 @@ export function Composer({
   onMore,
   onRecord,
   quick = null,
+  blocked = false,
 }: {
   value: string;
   onChange: (text: string) => void;
@@ -170,6 +291,8 @@ export function Composer({
   onMore: () => void;
   onRecord?: () => void;
   quick?: QuickReplies | null;
+  /** Hay algo que arreglar antes de enviar (botones repetidos). */
+  blocked?: boolean;
 }) {
   const theme = useTheme();
   const s = theme.size;
@@ -256,7 +379,7 @@ export function Composer({
           <Button
             variant="primary"
             aria-label={copy.send}
-            disabled={empty}
+            disabled={empty || blocked}
             onPress={submit}
             style={round(theme)}
           >

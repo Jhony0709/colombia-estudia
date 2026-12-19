@@ -9,9 +9,18 @@ import {
   closeConversation,
   getConversation,
   pulse,
+  createPersonFromChat,
+  enrollFromChat,
+  getChatFile,
+  linkByEmail,
+  previewEnrollment,
   replyToConversation,
+  requestService,
+  sendFollowUp,
   sendPaymentLink,
+  sendServiceLink,
   sendVoiceNote,
+  type ChatFile,
   takeConversation,
   type Conversation,
 } from '../src/messages/api';
@@ -27,6 +36,14 @@ jest.mock('../src/messages/api', () => ({
   replyToConversation: jest.fn(),
   sendVoiceNote: jest.fn(),
   sendPaymentLink: jest.fn(),
+  getChatFile: jest.fn(),
+  sendFollowUp: jest.fn(),
+  createPersonFromChat: jest.fn(),
+  linkByEmail: jest.fn(),
+  requestService: jest.fn(),
+  sendServiceLink: jest.fn(),
+  previewEnrollment: jest.fn(),
+  enrollFromChat: jest.fn(),
   closeConversation: jest.fn(),
   pulse: jest.fn(),
   mediaUrl: jest.fn(async () => 'https://storage.test/a.ogg'),
@@ -144,7 +161,7 @@ describe('Thread', () => {
     expect(screen.queryByRole('button', { name: copy.send })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(copy.reply), '  Cuesta 120.000  ');
     await fireEvent.press(screen.getByRole('button', { name: copy.send }));
-    expect(replyToConversation).toHaveBeenCalledWith('c-1', 'Cuesta 120.000', null);
+    expect(replyToConversation).toHaveBeenCalledWith('c-1', 'Cuesta 120.000', null, []);
   });
 
   it('shows what it sends at once, and clears the field', async () => {
@@ -170,7 +187,7 @@ describe('Thread', () => {
     expect(await screen.findByText(copy.chat.failed)).toBeTruthy();
     (replyToConversation as jest.Mock).mockResolvedValue(undefined);
     await fireEvent.press(screen.getByRole('button', { name: copy.retry }));
-    expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Hola de nuevo', null);
+    expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Hola de nuevo', null, []);
     expect(screen.queryByText(copy.chat.failed)).toBeNull();
   });
 
@@ -337,7 +354,7 @@ describe('Thread', () => {
       expect(screen.getByText(copy.chat.quote.replyingTo('Laura'))).toBeTruthy();
       await fireEvent.changeText(screen.getByLabelText(copy.reply), 'Claro');
       await fireEvent.press(screen.getByRole('button', { name: copy.send }));
-      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Claro', 'm-1');
+      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Claro', 'm-1', []);
       expect(screen.queryByText(copy.chat.quote.replyingTo('Laura'))).toBeNull();
     });
 
@@ -348,7 +365,7 @@ describe('Thread', () => {
       expect(screen.queryByText(copy.chat.quote.replyingTo('Laura'))).toBeNull();
       await fireEvent.changeText(screen.getByLabelText(copy.reply), 'Sin cita');
       await fireEvent.press(screen.getByRole('button', { name: copy.send }));
-      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Sin cita', null);
+      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Sin cita', null, []);
     });
 
     it('en un chat ajeno no se cita', async () => {
@@ -430,6 +447,314 @@ describe('Thread', () => {
       await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
       expect(screen.queryByText(copy.chat.charge.title)).toBeNull();
       expect(screen.queryByText(copy.chat.charge.quickTitle)).toBeNull();
+    });
+  });
+
+  describe('ficha y demás acciones (19/12)', () => {
+    const file = (over: Partial<ChatFile> = {}): ChatFile => ({
+      file: null,
+      wantsToContinue: null,
+      can: { createPerson: true, charge: true, enroll: true },
+      ...over,
+    });
+    const openFile = async () => {
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.file.open }));
+    };
+
+    it('la ficha de la persona enlazada: ruta, matrícula y cartera', async () => {
+      get.mockResolvedValue(
+        chat({
+          status: 'OPEN',
+          assignedToId: 'staff-1',
+          personName: 'Laura Gómez',
+          personCode: 'P-7',
+        })
+      );
+      (getChatFile as jest.Mock).mockResolvedValue(
+        file({
+          file: {
+            enrollment: {
+              id: 'e-1',
+              cohortId: 'c-9',
+              cohortCode: 'BACH-2026-2',
+              status: 'ACTIVE',
+              progress: { programName: 'Bachillerato', percent: 40 },
+            },
+            more: 1,
+            account: { status: 'OVERDUE', pending: 95000, overdue: 95000 },
+            route: { lastApprovedGrade: 9, startGrade: 10, components: 6 },
+          },
+        })
+      );
+      await openFile();
+      expect(await screen.findByText('BACH-2026-2')).toBeTruthy();
+      expect(screen.getByText(copy.chat.file.route(9, 10, 6))).toBeTruthy();
+      expect(screen.getByText(`Bachillerato · ${copy.chat.file.progress(40)}`)).toBeTruthy();
+      expect(screen.getByText(copy.chat.file.accountStatus.OVERDUE)).toBeTruthy();
+      expect(screen.getByText(copy.chat.file.more(1))).toBeTruthy();
+    });
+
+    it('sin enlazar: enlaza por correo', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+      (getChatFile as jest.Mock).mockResolvedValue(file());
+      (linkByEmail as jest.Mock).mockResolvedValue({});
+      await openFile();
+      expect(await screen.findByText(copy.chat.file.unlinked)).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.file.link.email), 'laura@x.co');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.file.link.submit }));
+      expect(linkByEmail).toHaveBeenCalledWith('c-1', 'laura@x.co');
+    });
+
+    it('crea la persona con lo que contó al bot', async () => {
+      get.mockResolvedValue({
+        ...chat({ status: 'OPEN', assignedToId: 'staff-1' }),
+        intake: {
+          kind: 'ENROLL',
+          complete: true,
+          fields: [{ label: 'Nombre', value: 'Laura Gómez' }],
+          consentAt: null,
+        },
+      });
+      (getChatFile as jest.Mock).mockResolvedValue(file());
+      (createPersonFromChat as jest.Mock).mockResolvedValue({ personCode: 'P-9' });
+      await openFile();
+      expect(await screen.findByText(copy.chat.intake.ENROLL)).toBeTruthy();
+      expect(screen.getByText('Laura Gómez')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.file.createPerson }));
+      expect(createPersonFromChat).toHaveBeenCalledWith('c-1');
+    });
+
+    it('quiere seguir: comprueba y matricula desde su componente', async () => {
+      get.mockResolvedValue(
+        chat({
+          status: 'OPEN',
+          assignedToId: 'staff-1',
+          personName: 'Laura Gómez',
+          personCode: 'P-7',
+        })
+      );
+      (getChatFile as jest.Mock).mockResolvedValue(
+        file({
+          wantsToContinue: {
+            requestId: 'r-1',
+            cohort: { id: 'c-9', code: 'BACH-2026-2', open: true },
+            module: { position: 5, isFirst: false },
+            handle: 'laura@x.co',
+            lastApprovedGrade: 9,
+            components: 6,
+          },
+        })
+      );
+      (previewEnrollment as jest.Mock).mockResolvedValue({
+        person: { name: 'Laura Gómez', hasBirthDate: true, isMinor: false, guardianName: null },
+        alreadyEnrolled: false,
+        activeElsewhere: [],
+        accessUntil: null,
+        warning: null,
+        blockers: [],
+      });
+      (enrollFromChat as jest.Mock).mockResolvedValue({});
+      await openFile();
+      await fireEvent.press(
+        await screen.findByRole('button', { name: copy.chat.continue.enroll(5) })
+      );
+      expect(previewEnrollment).toHaveBeenCalledWith('c-9', 'laura@x.co');
+      await fireEvent.press(
+        await screen.findByRole('button', {
+          name: `${copy.chat.continue.confirm} · ${copy.chat.continue.enroll(5)}`,
+        })
+      );
+      expect(enrollFromChat).toHaveBeenCalledWith('c-9', 'laura@x.co', 5);
+    });
+
+    it('lo que impide matricular se dice y no deja matricular', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1', personName: 'L' }));
+      (getChatFile as jest.Mock).mockResolvedValue(
+        file({
+          wantsToContinue: {
+            requestId: 'r-1',
+            cohort: { id: 'c-9', code: 'BACH', open: true },
+            module: { position: 1, isFirst: true },
+            handle: 'l@x.co',
+            lastApprovedGrade: 7,
+            components: 10,
+          },
+        })
+      );
+      (previewEnrollment as jest.Mock).mockResolvedValue({
+        person: { name: 'L', hasBirthDate: false, isMinor: false, guardianName: null },
+        alreadyEnrolled: false,
+        activeElsewhere: [],
+        accessUntil: null,
+        warning: null,
+        blockers: ['NO_BIRTH_DATE'],
+      });
+      await openFile();
+      await fireEvent.press(
+        await screen.findByRole('button', { name: copy.chat.continue.enroll(1) })
+      );
+      expect(await screen.findByText(copy.chat.continue.blockers.NO_BIRTH_DATE)).toBeTruthy();
+      expect(
+        screen.queryByRole('button', {
+          name: `${copy.chat.continue.confirm} · ${copy.chat.continue.enroll(1)}`,
+        })
+      ).toBeNull();
+    });
+
+    it('fuera de las 24 h, la plantilla para retomar', async () => {
+      get.mockResolvedValue({
+        ...chat({ status: 'OPEN', assignedToId: 'staff-1', canReply: false }),
+        canFollowUp: true,
+      });
+      (sendFollowUp as jest.Mock).mockResolvedValue({ sent: true });
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.followUp.action }));
+      expect(sendFollowUp).toHaveBeenCalledWith('c-1');
+    });
+
+    it('botones de respuesta desde «+»', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+      (replyToConversation as jest.Mock).mockResolvedValue(undefined);
+      await open();
+      await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.add }));
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(1)), 'Sí');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.another }));
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'No');
+      // Con botones no hay micrófono: el mensaje lleva texto.
+      expect(screen.queryByRole('button', { name: copy.chat.voice.record })).toBeNull();
+      await fireEvent.changeText(screen.getByLabelText(copy.reply), '¿Te matriculo?');
+      await fireEvent.press(screen.getByRole('button', { name: copy.send }));
+      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', '¿Te matriculo?', null, [
+        'Sí',
+        'No',
+      ]);
+      expect(screen.queryByLabelText(copy.chat.buttons.label(1))).toBeNull();
+    });
+
+    it('tocar su nombre arriba también abre la ficha', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+      (getChatFile as jest.Mock).mockResolvedValue(file());
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: /^Laura/ }));
+      expect(await screen.findByText(copy.chat.file.unlinked)).toBeTruthy();
+      expect(screen.getAllByRole('button', { name: copy.sheetClose }).length).toBeGreaterThan(0);
+    });
+
+    it('si su matrícula y su cartera no cargaron, lo dice en vez de «No tiene matrícula»', async () => {
+      get.mockResolvedValue(
+        chat({ status: 'OPEN', assignedToId: 'staff-1', personName: 'Laura Gómez' })
+      );
+      (getChatFile as jest.Mock).mockResolvedValue(file({ file: null }));
+      await openFile();
+      expect(await screen.findByText(copy.chat.file.fileFailed)).toBeTruthy();
+      expect(screen.queryByText(copy.chat.file.noEnrollment)).toBeNull();
+    });
+
+    it('sin el grado aprobado no dice «Aprobó —.º»; de la comprobación se vuelve', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1', personName: 'L' }));
+      (getChatFile as jest.Mock).mockResolvedValue(
+        file({
+          wantsToContinue: {
+            requestId: 'r-1',
+            cohort: { id: 'c-9', code: 'BACH', open: true },
+            module: { position: 1, isFirst: true },
+            handle: 'l@x.co',
+            lastApprovedGrade: null,
+            components: 10,
+          },
+        })
+      );
+      (previewEnrollment as jest.Mock).mockResolvedValue({
+        person: { name: 'L', hasBirthDate: true, isMinor: false, guardianName: null },
+        alreadyEnrolled: false,
+        activeElsewhere: [],
+        accessUntil: null,
+        warning: null,
+        blockers: [],
+      });
+      await openFile();
+      expect(
+        await screen.findByText('Entra por el componente 1 (10 componentes) en BACH.')
+      ).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.continue.enroll(1) }));
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.continue.back }));
+      expect(
+        await screen.findByRole('button', { name: copy.chat.continue.enroll(1) })
+      ).toBeTruthy();
+      expect(enrollFromChat).not.toHaveBeenCalled();
+    });
+
+    it('enviada la plantilla, el botón no vuelve: lo dice', async () => {
+      get.mockResolvedValue({
+        ...chat({ status: 'OPEN', assignedToId: 'staff-1', canReply: false }),
+        canFollowUp: true,
+      });
+      (sendFollowUp as jest.Mock).mockResolvedValue({ sent: true });
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.followUp.action }));
+      expect(await screen.findByText(copy.chat.followUp.sent)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: copy.chat.followUp.action })).toBeNull();
+    });
+
+    it('si ya se envió hoy (desde la web u otro teléfono), tampoco se ofrece', async () => {
+      get.mockResolvedValue({
+        ...chat({ status: 'OPEN', assignedToId: 'staff-1', canReply: false }),
+        canFollowUp: false,
+        followedUp: true,
+      });
+      await open();
+      expect(await screen.findByText(copy.chat.followUp.sent)).toBeTruthy();
+      expect(screen.queryByText(copy.noReply)).toBeNull();
+    });
+
+    it('dos botones iguales: lo dice y no deja enviar', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+      await open();
+      await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.add }));
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(1)), 'Sí');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.another }));
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'sí ');
+      await fireEvent.changeText(screen.getByLabelText(copy.reply), '¿Seguimos?');
+      expect(screen.getByText(copy.chat.buttons.repeated)).toBeTruthy();
+      expect(screen.getByRole('button', { name: copy.send })).toBeDisabled();
+      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'No');
+      expect(screen.queryByText(copy.chat.buttons.repeated)).toBeNull();
+      expect(screen.getByRole('button', { name: copy.send })).toBeEnabled();
+    });
+
+    it('trámites: link del certificado al chat y pedir el grado', async () => {
+      get.mockResolvedValue({
+        ...chat({ status: 'OPEN', assignedToId: 'staff-1' }),
+        services: {
+          open: [
+            {
+              id: 's-1',
+              code: 'CE-001',
+              kind: 'STUDY_CERTIFICATE',
+              status: 'AWAITING_PAYMENT',
+              pending: 30000,
+              payable: true,
+            },
+          ],
+          can: { STUDY_CERTIFICATE: true, GRADUATION: true },
+          hasEmail: false,
+        },
+      });
+      (sendServiceLink as jest.Mock).mockResolvedValue({});
+      (requestService as jest.Mock).mockResolvedValue({});
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
+      expect(screen.getByText(/^Certificado · CE-001 · falta/)).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.charge.toChat }));
+      expect(sendServiceLink).toHaveBeenCalledWith('c-1', 's-1', 'chat');
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.services.askGraduation }));
+      expect(requestService).toHaveBeenCalledWith('c-1', { kind: 'GRADUATION' });
     });
   });
 });

@@ -247,6 +247,8 @@ export interface ConversationDetail extends ConversationRow {
   canReply: boolean;
   /** Fuera de las 24 h hay plantilla configurada para retomar la conversación (22/11). */
   canFollowUp: boolean;
+  /** Ya se le envió la plantilla en las últimas 24 h (19/12): hasta que responda, no otra. */
+  followedUp: boolean;
   messages: Array<{
     id: string;
     inbound: boolean;
@@ -321,6 +323,8 @@ export async function getConversation({
       ? await quickChargeOfPerson({ institutionId, personId: row.person.id, now })
       : null;
   const services = row.person ? await servicesOf(institutionId, row.person.id) : null;
+  const retakable = !inWindow(row.lastInboundAt, now) && followUpTemplate(row.channel) !== null;
+  const followedUp = retakable && (await followUpSentSince(institutionId, row.id, now));
   return {
     id: row.id,
     contact: row.contact,
@@ -354,7 +358,8 @@ export async function getConversation({
     lastMessage: last ? { body: last.body, inbound: last.direction === 'INBOUND' } : null,
     channel: row.channel,
     canReply: inWindow(row.lastInboundAt, now),
-    canFollowUp: !inWindow(row.lastInboundAt, now) && followUpTemplate(row.channel) !== null,
+    canFollowUp: retakable && !followedUp,
+    followedUp,
     messages: messages.map((m) => ({
       id: m.id,
       inbound: m.direction === 'INBOUND',
@@ -391,6 +396,21 @@ const inWindow = (lastInboundAt: Date | null, now: Date) =>
 /** La plantilla para retomar un chat fuera de las 24 h; nula si no está configurada. */
 const followUpTemplate = (channel: MessagingChannel) =>
   CHANNEL_FEATURES[channel].templates ? process.env.WHATSAPP_TEMPLATE_FOLLOW_UP || null : null;
+
+/** La plantilla para retomar salió en las últimas 24 h: es una al día. */
+async function followUpSentSince(institutionId: string, conversationId: string, now: Date) {
+  const recent = await prisma.auditLog.findFirst({
+    where: {
+      institutionId,
+      entity: 'conversation',
+      entityId: conversationId,
+      action: 'follow_up_sent',
+      occurredAt: { gte: new Date(now.getTime() - SERVICE_WINDOW_MS) },
+    },
+    select: { id: true },
+  });
+  return recent !== null;
+}
 
 const buttonTitles = (value: unknown): string[] =>
   Array.isArray(value)
@@ -705,17 +725,7 @@ export async function sendFollowUp({
   }
   const template = followUpTemplate(conversation.channel);
   if (!template) throw new APIError('No hay plantilla para retomar chats', 'CONFLICT');
-  const recent = await prisma.auditLog.findFirst({
-    where: {
-      institutionId,
-      entity: 'conversation',
-      entityId: conversationId,
-      action: 'follow_up_sent',
-      occurredAt: { gte: new Date(now.getTime() - SERVICE_WINDOW_MS) },
-    },
-    select: { id: true },
-  });
-  if (recent)
+  if (await followUpSentSince(institutionId, conversationId, now))
     throw new APIError('Ya se le envió la plantilla hoy; espera su respuesta', 'CONFLICT');
 
   const name = conversation.person?.givenName ?? conversation.contactName ?? 'hola';

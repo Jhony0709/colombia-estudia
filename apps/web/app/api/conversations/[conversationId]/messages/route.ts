@@ -14,7 +14,14 @@ import { replyToConversation } from '@/features/messaging/server/conversations.s
 const schema = z.object({
   body: z.string().trim().min(1, 'Escribe un mensaje').max(4_000),
   replyToId: z.string().cuid().nullish(),
-  buttons: z.array(z.string().trim().max(20)).max(3).optional(),
+  buttons: z
+    .array(z.string().trim().min(1, 'Un botón está vacío').max(20))
+    .max(3)
+    // WhatsApp no acepta dos botones con el mismo título.
+    .refine((titles) => new Set(titles.map((b) => b.toLowerCase())).size === titles.length, {
+      message: 'Dos botones dicen lo mismo',
+    })
+    .optional(),
 });
 type Input = z.infer<typeof schema>;
 

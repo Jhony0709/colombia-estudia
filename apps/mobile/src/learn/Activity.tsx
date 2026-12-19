@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  BottomSheet,
-  Button,
-  Disclosure,
-  Message,
-  Segmented,
-  Stack,
-  Text,
-  TextArea,
-} from '@fluxus-ui/native';
+import { Button, Disclosure, Message, Segmented, Stack, Text, TextArea } from '@fluxus-ui/native';
 import { AttachmentGrid } from '@fluxus-ui/native/icon';
 import { ApiError } from '../api';
 import { copy } from '../copy';
@@ -27,6 +17,7 @@ import {
   type SubmissionView,
 } from './submit';
 import { choosePdf, choosePhotos, takePhoto } from './pick';
+import { Sheet } from '../ui/Sheet';
 
 const t = copy.learn.activity;
 type Accepts = 'TEXT' | 'FILE' | 'TEXT_OR_FILE';
@@ -92,7 +83,6 @@ export function Activity({
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const { bottom } = useSafeAreaInsets();
 
   // Qué se pide en pantalla: con elección, una cosa u otra; sin ella, lo que admite.
   const wantsText = accepts !== 'FILE' && (!choose || mode === 'write');
@@ -247,12 +237,7 @@ export function Activity({
               />
             </Stack>
           )}
-          <BottomSheet
-            open={adding}
-            onClose={() => setAdding(false)}
-            title={t.addTitle}
-            inset={bottom}
-          >
+          <Sheet open={adding} onClose={() => setAdding(false)} title={t.addTitle}>
             <Stack gap="2">
               <Button
                 variant="secondary"
@@ -286,7 +271,7 @@ export function Activity({
                 {t.choosePdf}
               </Button>
             </Stack>
-          </BottomSheet>
+          </Sheet>
           {error && <Message tone="danger">{error}</Message>}
           <View>
             <Button variant="primary" feedback disabled={missing !== null} onPress={submit}>

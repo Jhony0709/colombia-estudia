@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  BottomSheet,
   Button,
   Card,
   Disclosure,
@@ -20,6 +18,7 @@ import { copy } from '../copy';
 import { ago } from '../messages/time';
 import { openBrowser } from '../ui/browser';
 import { getSubmission, listSubmissions, reviewSubmission, type SubmissionDetail } from './api';
+import { Sheet } from '../ui/Sheet';
 
 const t = copy.submissions;
 
@@ -49,7 +48,6 @@ export function Review() {
   const { cohortId, id } = useLocalSearchParams<{ cohortId: string; id: string }>();
   const router = useRouter();
   const toast = useToast();
-  const { bottom } = useSafeAreaInsets();
   const [s, setS] = useState<SubmissionDetail | null>(null);
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -178,12 +176,7 @@ export function Review() {
         </Button>
       )}
       {error && <Message tone="danger">{error}</Message>}
-      <BottomSheet
-        open={returning}
-        onClose={() => setReturning(false)}
-        title={t.returnTitle}
-        inset={bottom}
-      >
+      <Sheet open={returning} onClose={() => setReturning(false)} title={t.returnTitle}>
         <Stack>
           <TextArea
             label={t.feedbackLabel}
@@ -199,7 +192,7 @@ export function Review() {
             {t.confirmReturn}
           </Button>
         </Stack>
-      </BottomSheet>
+      </Sheet>
     </Screen>
   );
 }

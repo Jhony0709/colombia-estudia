@@ -575,6 +575,48 @@ describe('sendFollowUp (22/11)', () => {
   });
 });
 
+describe('getConversation: la plantilla para retomar (19/12)', () => {
+  const OUT = new Date(NOW.getTime() - 30 * 60 * 60_000);
+  const detail = () =>
+    getConversation({ institutionId: 'inst-1', conversationId: 'conv-1', now: NOW });
+
+  beforeEach(() => {
+    process.env.WHATSAPP_TEMPLATE_FOLLOW_UP = 'retomar_chat';
+    prisma.conversation.findFirst.mockResolvedValue({
+      ...row({ contactName: 'Laura', lastMessageAt: NOW, intakeKind: null, person: null }),
+      lastInboundAt: OUT,
+      messages: [],
+    });
+  });
+  afterEach(() => {
+    delete process.env.WHATSAPP_TEMPLATE_FOLLOW_UP;
+  });
+
+  it('fuera de las 24 h y sin enviarla hoy, se puede', async () => {
+    prisma.auditLog.findFirst.mockResolvedValue(null);
+    expect(await detail()).toMatchObject({ canFollowUp: true, followedUp: false });
+    expect(prisma.auditLog.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ entityId: 'conv-1', action: 'follow_up_sent' }),
+      })
+    );
+  });
+
+  it('enviada en las últimas 24 h, no otra hasta que responda', async () => {
+    prisma.auditLog.findFirst.mockResolvedValue({ id: 'a-1' });
+    expect(await detail()).toMatchObject({ canFollowUp: false, followedUp: true });
+  });
+
+  it('dentro de las 24 h ni se pregunta', async () => {
+    prisma.conversation.findFirst.mockResolvedValue({
+      ...row({ contactName: 'Laura', lastMessageAt: NOW, intakeKind: null, person: null }),
+      messages: [],
+    });
+    expect(await detail()).toMatchObject({ canFollowUp: false, followedUp: false });
+    expect(prisma.auditLog.findFirst).not.toHaveBeenCalled();
+  });
+});
+
 // 27/11: el archivo se pide por la ruta estable; sin ruta en el bucket, el mensaje sigue de texto.
 describe('getConversation: archivos del chat', () => {
   const msg = (overrides: Record<string, unknown>) => ({

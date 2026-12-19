@@ -97,8 +97,23 @@ pantalla grande.
 | Solicitudes                | Lo que piden los estudiantes (como `/solicitudes`): «Abiertas» y «Cerradas»; quién, qué, desde cuándo y lo que hace falta para decidir. «Habilitar», «Dar otra oportunidad» y «Descartar», con confirmación                                                                                                                                                                                                                                                                                    | `GET /api/access-requests?status=`, `PATCH /api/access-requests/[id]`, `PUT /api/cohorts/enrollments/[id]/modules/[id]` |
 | Seguimiento (15/12)        | Pestaña para ADMIN y OPERATIONS, como `/seguimiento` de la web: `GET /api/follow-up` y `POST /api/follow-up/[enrollmentId]`. Una tarjeta por persona con sus programas (16/12), por tramo (3–6, 7–13, 14+ días) con «Correo» y «WhatsApp»; sin correo o sin plantilla, el botón no se puede pulsar y dice por qué; un `CONFLICT` dice el motivo del servidor. Tirar actualiza                                                                                                                  |
 
-Con «Hazlo en la web»: plantilla de seguimiento, crear persona y botones de respuesta; de las
-solicitudes, matricular (la hoja de matrícula), habilitar con fechas y la cartera.
+**La ficha y lo demás del chat (19/12):** «Ficha» arriba del chat abre lo que la web tiene al lado
+(`GET /api/conversations/[id]/file`): la persona (ruta, matrícula, cartera y su ficha en la web) o,
+sin enlazar, «Enlazar por correo»; «Quiere seguir con su bachillerato», que comprueba
+(`…/enrollments/preview`) y matricula desde su componente (`POST …/enrollments`, sin dejar otros
+abiertos: eso, en la web); y lo que contó al bot, con «Crear persona». En «+»: botones de
+respuesta (hasta 3, encima de la caja; sin nota de voz mientras estén) y los trámites (link del
+certificado o del grado, pedir el certificado o el grado). Fuera de las 24 h, «Enviar plantilla para
+retomar». Siguen en la web: el formato del texto y, de las solicitudes, matricular con la hoja
+completa, habilitar con fechas y la cartera.
+
+**Revisión de escenarios (19/12):** tocar el nombre arriba también abre la ficha (como en WhatsApp).
+Las hojas de la app (`src/ui/Sheet.tsx`) dejan lo de abajo sobre la raya de inicio y sobre el
+teclado, que en su ventana no empuja nada, y su asa se llama «Cerrar». Si la matrícula y la cartera
+no cargan, la ficha lo dice (no «No tiene matrícula»); de la comprobación de matrícula se vuelve sin
+matricular. Dos botones de respuesta con el mismo título no se envían (WhatsApp no los acepta).
+Enviada la plantilla para retomar, en su lugar queda «Plantilla enviada…» hasta que responda, también
+si salió desde la web (`followedUp`).
 
 **Citar y cobrar (18/12, Kris):** mantener pulsado un mensaje (o la acción «Responder» del lector)
 lo cita: una franja encima de la caja dice a quién se responde, con «×» para quitarlo, y el texto o

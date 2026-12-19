@@ -104,6 +104,7 @@ const chat = (overrides: Partial<ConversationDetail> = {}): ConversationDetail =
   channel: 'WHATSAPP',
   canReply: true,
   canFollowUp: false,
+  followedUp: false,
   messages: [],
   ...overrides,
 });
@@ -214,6 +215,13 @@ it('sin cuota pendiente, quien tomó el chat y cobra ve el cobro rápido; quien 
   const other = await render({ ...mine, assignedToId: 'staff-2' });
   expect(other).toContain('Toma el chat para enviarle el link.');
   expect(other).not.toContain('Cobro de 1');
+});
+
+it('fuera de las 24 h, con la plantilla ya enviada lo dice (19/12)', async () => {
+  const out = chat({ status: 'OPEN', assignedToId: 'staff-1', canReply: false, canFollowUp: true });
+  const sentText = 'Plantilla enviada. Cuando responda, puedes escribirle.';
+  expect(await render(out)).not.toContain(sentText);
+  expect(await render({ ...out, canFollowUp: false, followedUp: true })).toContain(sentText);
 });
 
 it('sin persona enlazada ofrece enlazar por correo; con persona, sus trámites a quien atiende', async () => {

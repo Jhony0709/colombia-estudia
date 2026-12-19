@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  BottomSheet,
   Button,
   ConfirmDialog,
   EmptyState,
@@ -33,6 +32,7 @@ import {
   type DocumentKind,
   type PersonDocument,
 } from './api';
+import { Sheet } from '../ui/Sheet';
 
 const t = copy.documents;
 const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1).replace('.', ',');
@@ -182,7 +182,7 @@ export function DocumentsScreen() {
         </Button>
       </Stack>
 
-      <BottomSheet open={adding} onClose={() => setAdding(false)} title={t.add} inset={bottom}>
+      <Sheet open={adding} onClose={() => setAdding(false)} title={t.add}>
         <Stack gap="2">
           <Button
             variant="secondary"
@@ -214,14 +214,9 @@ export function DocumentsScreen() {
             {t.choosePdf}
           </Button>
         </Stack>
-      </BottomSheet>
+      </Sheet>
 
-      <BottomSheet
-        open={chosen !== null}
-        onClose={() => setChosen(null)}
-        title={chosen?.name ?? ''}
-        inset={bottom}
-      >
+      <Sheet open={chosen !== null} onClose={() => setChosen(null)} title={chosen?.name ?? ''}>
         <Stack gap="2">
           <Button variant="secondary" onPress={() => (chosen ? open(chosen) : undefined)}>
             {t.open}
@@ -236,7 +231,7 @@ export function DocumentsScreen() {
             {t.delete}
           </Button>
         </Stack>
-      </BottomSheet>
+      </Sheet>
 
       <ConfirmDialog
         open={deleting !== null}

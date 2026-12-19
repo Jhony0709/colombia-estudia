@@ -10915,3 +10915,25 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
 - **Verificado**: web `tsc`, ESLint, depcruise y 2074 pruebas (falla solo `supabase-templates`);
   app `tsc`, ESLint y 275 pruebas. Sin probar en un teléfono. Solo JavaScript en la app: llega por
   `eas update` después del deploy de la web (las pantallas nuevas leen las rutas nuevas).
+
+## 2026-12-19 — fx127: el resto de acciones del chat en la app
+
+- **Ficha** (arriba del chat): la persona con su ruta, matrícula y cartera, o «Enlazar por correo»
+  si no está enlazada; «Quiere seguir con su bachillerato», que comprueba y matricula desde su
+  componente; y lo que contó al bot, con «Crear persona». Servidor:
+  `GET /api/conversations/[id]/file`.
+- **En «+»**: botones de respuesta (hasta 3, encima de la caja) y los trámites (link del
+  certificado o del grado al chat o al correo; pedir certificado o grado).
+- **Fuera de las 24 h**: «Enviar plantilla para retomar».
+- Siguen en la web: el formato del texto, matricular con la hoja completa (dejar otros componentes
+  abiertos), habilitar con fechas y la cartera.
+- **Verificado**: web `tsc`, ESLint, depcruise y 2079 pruebas (falla solo `supabase-templates`);
+  app `tsc`, ESLint y 283 pruebas. Sin probar en un teléfono. Llega con el deploy de la web y
+  después `eas update`.
+
+## fx128 — Revisión de UI/UX del chat del equipo en la app (19/12)
+
+- Hojas de la app en `apps/mobile/src/ui/Sheet.tsx`: lo de abajo sobre la raya de inicio y sobre el teclado (la ventana de la hoja no se empuja), asa «Cerrar». Ficha y «+» del chat no pasaban el área segura; en la ficha, «+», devolver una entrega y Documentos el teclado tapaba los campos.
+- Tocar el nombre arriba del chat abre la ficha. Matrícula y cartera que no cargan: lo dice (antes «No tiene matrícula»). Sin grado aprobado no dice «Aprobó —.º». De la comprobación de matrícula se vuelve.
+- Botones de respuesta: dos iguales no se envían (Meta exige títulos distintos); el servidor también lo rechaza (`POST …/messages`), y uno vacío.
+- Plantilla para retomar: `getConversation` da `followedUp` y `canFollowUp` falso si salió en 24 h; app y web dicen «Plantilla enviada…» en vez del botón.

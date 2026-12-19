@@ -406,6 +406,11 @@ export async function ConversationView({
                         {conversation.canFollowUp && (
                           <FollowUpAction conversationId={conversation.id} />
                         )}
+                        {conversation.followedUp && (
+                          <p className="type-caption text-text-muted m-0">
+                            {t('actions.followUpSent')}
+                          </p>
+                        )}
                         {/* Con la caja, cerrar va en su «+». */}
                         <CloseAction conversationId={conversation.id} />
                       </>
