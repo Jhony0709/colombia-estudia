@@ -10937,3 +10937,8 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
 - Tocar el nombre arriba del chat abre la ficha. Matrícula y cartera que no cargan: lo dice (antes «No tiene matrícula»). Sin grado aprobado no dice «Aprobó —.º». De la comprobación de matrícula se vuelve.
 - Botones de respuesta: dos iguales no se envían (Meta exige títulos distintos); el servidor también lo rechaza (`POST …/messages`), y uno vacío.
 - Plantilla para retomar: `getConversation` da `followedUp` y `canFollowUp` falso si salió en 24 h; app y web dicen «Plantilla enviada…» en vez del botón.
+
+## fx129 — Mensaje con botones en una sola hoja (19/12)
+
+- Antes: «+» activaba un editor encima de la caja, el micrófono desaparecía sin explicación y se enviaba desde la caja; no se veía cómo le llegaba. Ahora «+» → «Mensaje con botones» abre en la misma hoja el mensaje (lo escrito en la caja), hasta 3 botones con contador, «Así le llega por WhatsApp» y «Enviar con botones»; dice qué falta y «Volver sin enviar» deja lo escrito en la caja.
+- Los botones, en el chat y en la vista previa, se pintan como en WhatsApp: uno por fila bajo el mensaje.

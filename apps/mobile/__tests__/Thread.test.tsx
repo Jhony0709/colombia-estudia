@@ -613,27 +613,6 @@ describe('Thread', () => {
       expect(sendFollowUp).toHaveBeenCalledWith('c-1');
     });
 
-    it('botones de respuesta desde «+»', async () => {
-      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
-      (replyToConversation as jest.Mock).mockResolvedValue(undefined);
-      await open();
-      await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.add }));
-      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(1)), 'Sí');
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.another }));
-      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'No');
-      // Con botones no hay micrófono: el mensaje lleva texto.
-      expect(screen.queryByRole('button', { name: copy.chat.voice.record })).toBeNull();
-      await fireEvent.changeText(screen.getByLabelText(copy.reply), '¿Te matriculo?');
-      await fireEvent.press(screen.getByRole('button', { name: copy.send }));
-      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', '¿Te matriculo?', null, [
-        'Sí',
-        'No',
-      ]);
-      expect(screen.queryByLabelText(copy.chat.buttons.label(1))).toBeNull();
-    });
-
     it('tocar su nombre arriba también abre la ficha', async () => {
       get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
       (getChatFile as jest.Mock).mockResolvedValue(file());
@@ -710,21 +689,68 @@ describe('Thread', () => {
       expect(screen.queryByText(copy.noReply)).toBeNull();
     });
 
-    it('dos botones iguales: lo dice y no deja enviar', async () => {
-      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
-      await open();
-      await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.add }));
-      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(1)), 'Sí');
-      await fireEvent.press(screen.getByRole('button', { name: copy.chat.buttons.another }));
-      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'sí ');
-      await fireEvent.changeText(screen.getByLabelText(copy.reply), '¿Seguimos?');
-      expect(screen.getByText(copy.chat.buttons.repeated)).toBeTruthy();
-      expect(screen.getByRole('button', { name: copy.send })).toBeDisabled();
-      await fireEvent.changeText(screen.getByLabelText(copy.chat.buttons.label(2)), 'No');
-      expect(screen.queryByText(copy.chat.buttons.repeated)).toBeNull();
-      expect(screen.getByRole('button', { name: copy.send })).toBeEnabled();
+    describe('mensaje con botones', () => {
+      const b = copy.chat.buttons;
+      const compose = async () => {
+        get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+        (replyToConversation as jest.Mock).mockResolvedValue(undefined);
+        await open();
+        await fireEvent.changeText(await screen.findByLabelText(copy.reply), '');
+        await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
+        await fireEvent.press(screen.getByRole('button', { name: b.add }));
+      };
+
+      it('todo en una hoja: mensaje, botones y cómo le llega; al enviar, sale y se cierra', async () => {
+        await compose();
+        expect(screen.getByText(b.intro)).toBeTruthy();
+        expect(screen.getByText(b.preview)).toBeTruthy();
+        // Vacío no se envía, y dice qué falta.
+        expect(screen.getByRole('button', { name: b.send })).toBeDisabled();
+        expect(screen.getByText(b.needText)).toBeTruthy();
+        await fireEvent.changeText(screen.getByLabelText(b.text), '¿Te matriculo?');
+        expect(screen.getByText(b.needButton)).toBeTruthy();
+        await fireEvent.changeText(screen.getByLabelText(b.label(1)), 'Sí');
+        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'No');
+        // La vista previa: el mensaje y sus botones, como en WhatsApp.
+        expect(screen.getByLabelText(b.legend(['Sí', 'No']))).toBeTruthy();
+        await fireEvent.press(screen.getByRole('button', { name: b.send }));
+        expect(replyToConversation).toHaveBeenLastCalledWith('c-1', '¿Te matriculo?', null, [
+          'Sí',
+          'No',
+        ]);
+        expect(screen.queryByText(b.intro)).toBeNull();
+        // La caja queda como siempre: vacía y con el micrófono.
+        expect(screen.getByRole('button', { name: copy.chat.voice.record })).toBeTruthy();
+      });
+
+      it('lo escrito en la caja es el mensaje; volver lo deja ahí', async () => {
+        get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+        await open();
+        await fireEvent.changeText(await screen.findByLabelText(copy.reply), '¿Seguimos?');
+        await fireEvent.press(screen.getByRole('button', { name: copy.chat.more }));
+        await fireEvent.press(screen.getByRole('button', { name: b.add }));
+        expect(screen.getByLabelText(b.text).props.value).toBe('¿Seguimos?');
+        await fireEvent.press(screen.getByRole('button', { name: b.back }));
+        expect(screen.getByRole('button', { name: b.add })).toBeTruthy();
+        expect(screen.getByLabelText(copy.reply).props.value).toBe('¿Seguimos?');
+      });
+
+      it('dos botones iguales: lo dice y no deja enviar; hasta 3', async () => {
+        await compose();
+        await fireEvent.changeText(screen.getByLabelText(b.text), '¿Seguimos?');
+        await fireEvent.changeText(screen.getByLabelText(b.label(1)), 'Sí');
+        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'sí ');
+        expect(screen.getByText(b.repeated)).toBeTruthy();
+        expect(screen.getByRole('button', { name: b.send })).toBeDisabled();
+        await fireEvent.changeText(screen.getByLabelText(b.label(2)), 'No');
+        expect(screen.queryByText(b.repeated)).toBeNull();
+        expect(screen.getByRole('button', { name: b.send })).toBeEnabled();
+        await fireEvent.press(screen.getByRole('button', { name: b.another }));
+        expect(screen.getByLabelText(b.label(3))).toBeTruthy();
+        expect(screen.queryByRole('button', { name: b.another })).toBeNull();
+        await fireEvent.press(screen.getByRole('button', { name: b.remove(3) }));
+        expect(screen.queryByLabelText(b.label(3))).toBeNull();
+      });
     });
 
     it('trámites: link del certificado al chat y pedir el grado', async () => {

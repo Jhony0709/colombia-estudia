@@ -101,10 +101,10 @@ pantalla grande.
 (`GET /api/conversations/[id]/file`): la persona (ruta, matrícula, cartera y su ficha en la web) o,
 sin enlazar, «Enlazar por correo»; «Quiere seguir con su bachillerato», que comprueba
 (`…/enrollments/preview`) y matricula desde su componente (`POST …/enrollments`, sin dejar otros
-abiertos: eso, en la web); y lo que contó al bot, con «Crear persona». En «+»: botones de
-respuesta (hasta 3, encima de la caja; sin nota de voz mientras estén) y los trámites (link del
-certificado o del grado, pedir el certificado o el grado). Fuera de las 24 h, «Enviar plantilla para
-retomar». Siguen en la web: el formato del texto y, de las solicitudes, matricular con la hoja
+abiertos: eso, en la web); y lo que contó al bot, con «Crear persona». En «+»: «Mensaje con
+botones» (una hoja con el mensaje, que es lo escrito en la caja, hasta 3 botones y cómo le llega por
+WhatsApp; se envía desde ahí) y los trámites (link del certificado o del grado, pedir el
+certificado o el grado). Fuera de las 24 h, «Enviar plantilla para retomar». Siguen en la web: el formato del texto y, de las solicitudes, matricular con la hoja
 completa, habilitar con fechas y la cartera.
 
 **Revisión de escenarios (19/12):** tocar el nombre arriba también abre la ficha (como en WhatsApp).

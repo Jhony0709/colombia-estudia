@@ -186,13 +186,24 @@ export const copy = {
       sent: 'Plantilla enviada. Cuando responda, puedes escribirle.',
     },
     buttons: {
-      add: 'Añadir botones de respuesta',
-      legend: 'Botones de respuesta: hasta 3, de 20 caracteres. Su elección llega al chat.',
+      add: 'Mensaje con botones',
+      title: 'Mensaje con botones',
+      intro:
+        'Escribe una pregunta y hasta 3 respuestas para que elija. La persona toca una y su elección te llega a este chat.',
+      text: 'Mensaje',
+      textExample: '¿Te matriculo para el próximo ciclo?',
+      options: 'Botones',
       label: (n: number) => `Botón ${n}`,
+      examples: ['Ej.: Sí, matricúlame', 'Ej.: Todavía no', 'Ej.: Tengo una duda'],
       remove: (n: number) => `Quitar el botón ${n}`,
-      another: 'Otro botón',
-      clear: 'Quitar los botones',
+      another: 'Añadir otro botón',
+      preview: 'Así le llega por WhatsApp',
+      legend: (titles: string[]) => `Botones: ${titles.join(', ')}`,
       repeated: 'Dos botones dicen lo mismo: WhatsApp no lo acepta.',
+      needText: 'Falta el mensaje.',
+      needButton: 'Falta al menos un botón.',
+      send: 'Enviar con botones',
+      back: 'Volver sin enviar',
     },
     // Notas de voz (18/12): los de `messaging.actions.voice` de apps/web/messages/es-CO.json.
     voice: {
