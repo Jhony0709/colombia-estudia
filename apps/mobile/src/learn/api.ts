@@ -33,6 +33,8 @@ export interface RouteItem {
 export interface RouteModule {
   id: string;
   name: string;
+  /** Su portada (19/12), firmada por 10 minutos; nula si el equipo no la subió. */
+  coverUrl?: string | null;
   access: ModuleAccess;
   installment: { position: number; amount: number } | null;
   items: RouteItem[];

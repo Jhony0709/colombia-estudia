@@ -10942,3 +10942,14 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
 
 - Antes: «+» activaba un editor encima de la caja, el micrófono desaparecía sin explicación y se enviaba desde la caja; no se veía cómo le llegaba. Ahora «+» → «Mensaje con botones» abre en la misma hoja el mensaje (lo escrito en la caja), hasta 3 botones con contador, «Así le llega por WhatsApp» y «Enviar con botones»; dice qué falta y «Volver sin enviar» deja lo escrito en la caja.
 - Los botones, en el chat y en la vista previa, se pintan como en WhatsApp: uno por fila bajo el mensaje.
+
+## fx130 — Portadas de los componentes en la app y sus encargos (19/12)
+
+- En producción ningún componente tiene portada (`coverMediaId` nulo en los 11, visto en `/contenido/programas`). No es un fallo: no se han subido.
+- App: cada etapa de «Mi ruta» lleva la portada encima si existe (`coverUrl` de `GET /api/learn/cohort`), banda 2:1, decorativa, apagada si está bloqueada; si no carga, no deja hueco.
+- `packages/scripts/seed/contenido/imagenes/portadas/encargos.json`: las 11 portadas para `generar.mjs` (sin texto ni personas, todo al centro por los recortes). Se suben desde «Editar» de cada componente.
+
+## fx131 — Las 11 portadas, elegidas y ajustadas (19/12)
+
+- De las 22 variantes de `generar.mjs` (`portadas/base/`), sin texto ni números (revisadas a tamaño completo, también la regla y el dial de la radio). Elegidas: fundamentos-2, consolidacion-1, desarrollo-2, profundizacion-2, dominio-2, expansion-1, preparacion-2, proyeccion-1, transicion-1, bachillerato-1, gestion-emocional-1.
+- En 3:2 la banda de la app cortaba bombillo, ADN, canasta y búho. `portadas/final/<componente>.webp`: 1600×800 (2:1), el dibujo recortado de su fondo y centrado sobre el mismo fondo, con el borde difuminado. Cabe entero en la banda de la app (ahora 2:1) y en el 16:9 de «Cursos completados».

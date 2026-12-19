@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { Image } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Badge,
@@ -11,6 +12,7 @@ import {
   Swap,
   Text,
   Tile,
+  useTheme,
 } from '@fluxus-ui/native';
 import { Steps, StepsStage, type Step as RouteStep } from '@fluxus-ui/native/icon';
 import { copy } from '../copy';
@@ -76,6 +78,31 @@ function useOpen() {
   return (item: RouteItem): void => router.push(pathOf(item));
 }
 
+/** La portada del componente (19/12), como en la web: decorativa y apagada si está bloqueado. */
+function Cover({ uri, locked }: { uri: string; locked: boolean }) {
+  const theme = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <Image
+      testID="stage-cover"
+      source={{ uri }}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityIgnoresInvertColors
+      resizeMode="cover"
+      onError={() => setFailed(true)}
+      style={{
+        width: '100%',
+        aspectRatio: 2,
+        borderRadius: theme.size['radius.card'],
+        backgroundColor: theme.color['surface.sunken'],
+        opacity: locked ? 0.45 : 1,
+      }}
+    />
+  );
+}
+
 /**
  * Una etapa con su línea de pasos (Fluxus `StepsStage` y `Steps`). Solo la actual llega abierta:
  * cada paso anima tres vistas y una ruta entera pasaría del presupuesto (Fluxus SPEC §15.15).
@@ -88,6 +115,7 @@ function Stage({ module, current }: { module: RouteModule; current: string | nul
   const done = module.items.filter((i) => i.status === 'COMPLETED').length;
   return (
     <Stack gap="2">
+      {module.coverUrl && <Cover uri={module.coverUrl} locked={why !== null} />}
       <StepsStage
         title={module.name}
         progress={module.items.length > 0 ? t.stageProgress(done, module.items.length) : undefined}

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import {
@@ -132,6 +132,38 @@ describe('Route', () => {
     // Llega con el relevo de `Swap`, después de la cabecera.
     await fireEvent.press(await screen.findByRole('button', { name: /Seguir con “Fracciones”/ }));
     expect(router.push).toHaveBeenCalledWith('/aprender/tema/a-1');
+  });
+
+  it('muestra la portada de cada componente que la tiene, apagada si está bloqueado (19/12)', async () => {
+    const [first, second] = outline().modules;
+    outlineOf.mockResolvedValue(
+      outline({
+        modules: [
+          { ...first!, coverUrl: 'https://storage.test/fundamentos.webp' },
+          { ...second!, coverUrl: 'https://storage.test/consolidacion.webp' },
+        ],
+      })
+    );
+    await open();
+    await screen.findByText('Bachillerato');
+    const covers = await screen.findAllByTestId('stage-cover', { includeHiddenElements: true });
+    expect(covers.map((c) => c.props.source.uri)).toEqual([
+      'https://storage.test/fundamentos.webp',
+      'https://storage.test/consolidacion.webp',
+    ]);
+    const opacity = (i: number) => StyleSheet.flatten(covers[i]!.props.style).opacity;
+    expect([opacity(0), opacity(1)]).toEqual([1, 0.45]);
+    // Decorativa: el lector de pantalla no la encuentra.
+    expect(covers[0]!.props.accessible).toBe(false);
+    // Si no carga, no deja un hueco.
+    await fireEvent(covers[0]!, 'error');
+    expect(screen.getAllByTestId('stage-cover', { includeHiddenElements: true })).toHaveLength(1);
+  });
+
+  it('sin portada, nada en su lugar', async () => {
+    await open();
+    await screen.findByText('Bachillerato');
+    expect(screen.queryByTestId('stage-cover', { includeHiddenElements: true })).toBeNull();
   });
 
   it('says why a step waits, with what the server says', async () => {
