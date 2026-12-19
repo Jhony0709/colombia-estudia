@@ -22,7 +22,7 @@ describe('follow', () => {
   });
 
   it.each([
-    ['/aprender/examen/x-1', 'https://albafuturoeducativo.com/aprender/examen/x-1'],
+    ['/aprender/biblioteca', 'https://albafuturoeducativo.com/aprender/biblioteca'],
     // La pestaña Calendario está oculta (1/12): su aviso se abre en la web.
     ['/aprender/calendario', 'https://albafuturoeducativo.com/aprender/calendario'],
     ['/aprender/tema/a-1?pago=1', 'https://albafuturoeducativo.com/aprender/tema/a-1?pago=1'],

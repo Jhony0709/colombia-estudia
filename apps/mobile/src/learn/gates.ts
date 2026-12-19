@@ -1,5 +1,6 @@
 import { copy } from '../copy';
 import type { CohortGate } from './api';
+import type { LessonGate } from './lessonApi';
 import { longDate } from './format';
 
 const t = copy.learn;
@@ -19,5 +20,20 @@ export function gateText(gate: CohortGate): { title: string; body: string } {
       };
     default:
       return t.gate[gate.kind];
+  }
+}
+
+/** El texto de un `gate` de tema o de examen (`LessonGate`): lo que dice la pantalla en vez del contenido. */
+export function lessonGateText(gate: LessonGate): { title: string; body?: string } {
+  const l = copy.learn.lesson;
+  switch (gate.kind) {
+    case 'COHORT':
+      return gateText(gate.cohort);
+    case 'NOT_ASSIGNED':
+      return { title: l.gate.NOT_ASSIGNED };
+    case 'BLOCKED':
+      return { title: l.gate.BLOCKED, body: t.blockedBy(gate.blockedBy) };
+    default:
+      return l.gate[gate.kind];
   }
 }

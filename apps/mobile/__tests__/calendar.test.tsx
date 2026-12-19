@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { openBrowserAsync } from 'expo-web-browser';
+import { router } from 'expo-router';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import { agenda } from '../src/calendar/agenda';
@@ -76,7 +77,7 @@ describe('CalendarScreen', () => {
     expect(screen.getAllByRole('button', { name: t.join })).toHaveLength(1);
   });
 
-  it('opens a quiz on the web, and says when it is done', async () => {
+  it('opens a quiz in the app (18/12), and says when it is done', async () => {
     calendar.mockResolvedValue([
       item({
         id: 'q',
@@ -88,9 +89,7 @@ describe('CalendarScreen', () => {
     ]);
     await open();
     await fireEvent.press(await screen.findByText('Cuestionario 1'));
-    expect(openBrowserAsync).toHaveBeenCalledWith(
-      'https://albafuturoeducativo.com/aprender/examen/x-1'
-    );
+    expect(router.push).toHaveBeenCalledWith('/examen/x-1');
     expect(screen.getByText(t.done)).toBeTruthy();
   });
 

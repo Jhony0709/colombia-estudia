@@ -6,6 +6,9 @@ import { openWeb } from './ui/WebLink';
 const IN_APP: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/aprender\/?$/, () => '/aprender'],
   [/^\/aprender\/tema\/([^/?#]+)$/, (m) => `/aprender/tema/${m[1]}`],
+  // Los exámenes (18/12): encima de las pestañas, en `/examen`.
+  [/^\/aprender\/examen\/([^/?#]+)\/intento\/([^/?#]+)$/, (m) => `/examen/intento/${m[2]}`],
+  [/^\/aprender\/examen\/([^/?#]+)$/, (m) => `/examen/${m[1]}`],
   [/^\/aprender\/notificaciones\/?$/, () => '/aprender/notificaciones'],
   // Mi cuenta de la web es la pestaña Pagos de la app (30/11).
   [/^\/aprender\/mi-cuenta\/?$/, () => '/aprender/pagos'],

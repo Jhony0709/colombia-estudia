@@ -22,12 +22,30 @@ export interface ChatMessage {
   authorName: string | null;
   fromBot: boolean;
   media: { type: string; name: string | null; url: string } | null;
+  /** El mensaje que cita (22/11), recortado. */
+  replyTo: { body: string; inbound: boolean } | null;
   at: string;
+}
+
+/** La próxima cuota de la persona enlazada (`nextChargeOf`), con Bold configurado. */
+export interface ChatCharge {
+  position: number;
+  amount: number;
+  dueOn: string;
+  hasEmail: boolean;
+}
+
+/** «Cobro rápido» (14/12): sin cuota pendiente, los componentes siguientes con su precio. */
+export interface ChatQuickCharge {
+  stages: { name: string; amount: number }[];
+  hasEmail: boolean;
 }
 
 export interface Conversation extends ConversationRow {
   assignedToId: string | null;
   canReply: boolean;
+  charge: ChatCharge | null;
+  quick: ChatQuickCharge | null;
   messages: ChatMessage[];
 }
 
@@ -43,17 +61,29 @@ export const getConversation = (id: string) => request<Conversation>(`/api/conve
 export const takeConversation = (id: string) =>
   request<unknown>(`/api/conversations/${id}/take`, { method: 'POST' });
 
-export const replyToConversation = (id: string, body: string) =>
-  request<unknown>(`/api/conversations/${id}/messages`, { method: 'POST', body: { body } });
+/** Con `replyToId`, cita ese mensaje: WhatsApp lo muestra encima (22/11). */
+export const replyToConversation = (id: string, body: string, replyToId: string | null = null) =>
+  request<unknown>(`/api/conversations/${id}/messages`, {
+    method: 'POST',
+    body: replyToId ? { body, replyToId } : { body },
+  });
 
 /** Nota de voz (18/12): los bytes del `.m4a` que dejó la grabadora. */
-export async function sendVoiceNote(id: string, uri: string) {
+export async function sendVoiceNote(id: string, uri: string, replyToId: string | null = null) {
   const data = await readFileBytes(uri);
-  return request<unknown>(`/api/conversations/${id}/messages/audio`, {
+  const query = replyToId ? `?replyToId=${encodeURIComponent(replyToId)}` : '';
+  return request<unknown>(`/api/conversations/${id}/messages/audio${query}`, {
     method: 'POST',
     bytes: { data, type: 'audio/mp4' },
   });
 }
+
+/** El link de Bold: de la próxima cuota, o con `components` por los siguientes (cobro rápido). */
+export const sendPaymentLink = (id: string, delivery: 'chat' | 'email', components?: number) =>
+  request<unknown>(`/api/conversations/${id}/payment-link`, {
+    method: 'POST',
+    body: components ? { delivery, components } : { delivery },
+  });
 
 /** Las respuestas rápidas (15/12): las del equipo (`/atajo`) y las sugeridas del bot. */
 export interface QuickReplies {

@@ -20,6 +20,7 @@ export interface RouteItem {
   kind: 'LESSON' | 'ASSESSMENT';
   assignmentId: string;
   title: string;
+  moduleId?: string;
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
   requiresSubmission?: boolean;
   form?: 'VIDEO' | 'MARKDOWN' | 'SUBMISSION' | 'ASSESSMENT';
@@ -50,6 +51,8 @@ export interface CohortOutline {
   cohort: CohortSummary | null;
   modules: RouteModule[];
   resume: RouteItem | null;
+  /** Lo siguiente de la ruta; `unavailableReason: 'LOCKED'` es un componente por habilitar. */
+  upcoming?: RouteItem | null;
   progress: { completed: number; total: number };
   partnerFunded: boolean;
   awaitingPlan: boolean;
@@ -73,10 +76,52 @@ export async function unreadNotifications(): Promise<number> {
   return (await request<{ unread: number }>('/api/notifications?limit=1')).unread;
 }
 
-/** Un examen se hace en la web; la actividad, desde el 29/11, en el tema (reference/03-ui/movil.md, M2). */
-export const onWeb = (item: RouteItem) => item.kind === 'ASSESSMENT';
-
-export const webPathOf = (item: RouteItem) =>
+/** En la app, el tema y (18/12) el examen. */
+export const pathOf = (item: RouteItem) =>
   item.kind === 'ASSESSMENT'
-    ? `/aprender/examen/${item.assignmentId}`
+    ? `/examen/${item.assignmentId}`
     : `/aprender/tema/${item.assignmentId}`;
+
+// «Tu bachillerato» (17/12 en la web, 18/12 en la app): features/learn/server/continue.service.ts.
+export interface BachilleratoOffer {
+  lastApprovedGrade: number | null;
+  isMinor: boolean;
+  components: { id: string; name: string; position: number }[];
+  route: { startGrade: number; components: number; fromComponent: number } | null;
+}
+
+export async function getOffer(): Promise<BachilleratoOffer | null> {
+  return (await request<{ offer: BachilleratoOffer | null }>('/api/learn/continue')).offer;
+}
+
+/** Solo guarda el grado, para ver la ruta. */
+export const saveGrade = (lastApprovedGrade: number) =>
+  request<unknown>('/api/learn/continue', { method: 'PUT', body: { lastApprovedGrade } });
+
+/** Deja la solicitud para el tutor y trae el WhatsApp con el mensaje ya escrito. */
+export const askTutor = (lastApprovedGrade: number) =>
+  request<{ whatsapp: string | null }>('/api/learn/continue', {
+    method: 'POST',
+    body: { lastApprovedGrade },
+  });
+
+/** Pedir que habiliten un componente (6/10): cuándo lo pidió, si sigue abierta. */
+export async function unlockRequestedAt(
+  enrollmentId: string,
+  moduleId: string
+): Promise<string | null> {
+  return (
+    await request<{ requestedAt: string | null }>(
+      `/api/learn/enrollments/${enrollmentId}/modules/${moduleId}/request`
+    )
+  ).requestedAt;
+}
+
+export async function requestUnlock(enrollmentId: string, moduleId: string): Promise<string> {
+  return (
+    await request<{ requestedAt: string }>(
+      `/api/learn/enrollments/${enrollmentId}/modules/${moduleId}/request`,
+      { method: 'POST' }
+    )
+  ).requestedAt;
+}

@@ -2356,3 +2356,13 @@ bachillerato ve solo los componentes de su ruta según su último grado aprobado
 siguiente se puede pagar en línea (un adulto queda matriculado y el componente se abre al pagar) o
 pedir a un tutor por WhatsApp; los demás se abren en orden. Un menor solo habla con un tutor: los
 programas de pago piden acudiente. Sigue sin haber catálogo de otros programas.
+
+## 2026-12-18 — En la app no se paga
+
+**Decisión (Claude, para validar por Jhonny):** la app no muestra botones de pago (ni «Pagar y
+seguir» ni «Pagar para desbloquear»). El estudiante pide la habilitación o habla con un tutor, y el
+cobro sigue por el link que manda el tutor (WhatsApp o correo) o desde la web.
+
+**Por qué:** Apple y Google exigen su propio sistema de cobro para contenido digital que se usa en
+la app (inferencia, sin revisar con ellos ni con un abogado). Un botón a Bold podría hacer que
+rechacen la versión.

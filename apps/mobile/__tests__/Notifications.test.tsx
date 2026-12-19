@@ -59,14 +59,14 @@ describe('Notifications', () => {
 
   it('opens on the web what the app does not have, without marking it again', async () => {
     list.mockResolvedValue({
-      items: [notice({ href: '/aprender/examen/x-1', readAt: 'x' })],
+      items: [notice({ href: '/aprender/biblioteca', readAt: 'x' })],
       unread: 0,
     });
     await open();
     await fireEvent.press(await screen.findByText('Tu actividad fue revisada'));
     expect(markRead).not.toHaveBeenCalled();
     expect(openBrowserAsync).toHaveBeenCalledWith(
-      'https://albafuturoeducativo.com/aprender/examen/x-1'
+      'https://albafuturoeducativo.com/aprender/biblioteca'
     );
   });
 

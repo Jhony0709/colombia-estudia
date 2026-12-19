@@ -10897,3 +10897,21 @@ de Fluxus. Al integrarlo se decide si la pestaña «Tutor» de la barra de abajo
   problema sin que nadie lo hubiera visto.
 - Solo JavaScript: llega con `eas update`, sin build nueva.
 - **Verificado**: `tsc`, ESLint y 249 pruebas de la app. Falta probarlo en el teléfono.
+
+## 2026-12-18 — fx126: la app alcanza a la web en lo que Kris usa
+
+- **Equipo, chat**: citar (mantener pulsado un mensaje; texto y nota de voz salen con `replyToId`;
+  lo citado se ve encima) y cobrar desde «+»: «Link de pago» de la próxima cuota o «Cobro rápido»
+  por los componentes siguientes, al chat o al correo (`ChargeSheet.tsx`; ADMIN y OPERATIONS).
+- **Estudiante, Mi ruta**: el componente bloqueado que sigue se pide desde una tarjeta («Pedir que
+  lo habiliten», o «Ver mis pagos» si lo abre una cuota) y «Tu bachillerato»: grado, ruta bloqueada
+  y «Hablar con un tutor» (WhatsApp con el mensaje). Sin pagos en la app (ver PRODUCT_DECISIONS).
+- **Exámenes en la app** (M3): `/examen/[id]` y `/examen/intento/[id]` encima de las pestañas.
+  Previa, intento con una pregunta por vista, índice, reloj, guardado automático y entrega con lo
+  que falta; resultado según la política, revisión, reintento y otra oportunidad por WhatsApp. Los
+  avisos y el calendario que apuntan a un examen ya lo abren en la app.
+- **Servidor**: `GET /api/learn/continue`, `GET …/modules/[moduleId]/request`,
+  `GET /api/learn/assessments/[id]` y `GET /api/learn/attempts/[id]`, de quien pregunta.
+- **Verificado**: web `tsc`, ESLint, depcruise y 2074 pruebas (falla solo `supabase-templates`);
+  app `tsc`, ESLint y 275 pruebas. Sin probar en un teléfono. Solo JavaScript en la app: llega por
+  `eas update` después del deploy de la web (las pantallas nuevas leen las rutas nuevas).

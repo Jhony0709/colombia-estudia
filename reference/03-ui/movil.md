@@ -97,9 +97,16 @@ pantalla grande.
 | Solicitudes                | Lo que piden los estudiantes (como `/solicitudes`): «Abiertas» y «Cerradas»; quién, qué, desde cuándo y lo que hace falta para decidir. «Habilitar», «Dar otra oportunidad» y «Descartar», con confirmación                                                                                                                                                                                                                                                                                    | `GET /api/access-requests?status=`, `PATCH /api/access-requests/[id]`, `PUT /api/cohorts/enrollments/[id]/modules/[id]` |
 | Seguimiento (15/12)        | Pestaña para ADMIN y OPERATIONS, como `/seguimiento` de la web: `GET /api/follow-up` y `POST /api/follow-up/[enrollmentId]`. Una tarjeta por persona con sus programas (16/12), por tramo (3–6, 7–13, 14+ días) con «Correo» y «WhatsApp»; sin correo o sin plantilla, el botón no se puede pulsar y dice por qué; un `CONFLICT` dice el motivo del servidor. Tirar actualiza                                                                                                                  |
 
-Con «Hazlo en la web»: plantilla de seguimiento, crear persona, link de pago, botones de
-respuesta y citar un mensaje; de las solicitudes, matricular (la hoja de matrícula), habilitar
-con fechas y la cartera. **Fuera de M1:** notificaciones push y que el «Abrir chat» del
+Con «Hazlo en la web»: plantilla de seguimiento, crear persona y botones de respuesta; de las
+solicitudes, matricular (la hoja de matrícula), habilitar con fechas y la cartera.
+
+**Citar y cobrar (18/12, Kris):** mantener pulsado un mensaje (o la acción «Responder» del lector)
+lo cita: una franja encima de la caja dice a quién se responde, con «×» para quitarlo, y el texto o
+la nota de voz salen con `replyToId`; lo citado se ve encima del mensaje que lo cita. Con
+`billing.manage` (ADMIN y OPERATIONS), «+» tiene «Link de pago» de la próxima cuota o, sin
+ninguna, «Cobro rápido» por los componentes siguientes (`charge` y `quick` de
+`GET /api/conversations/[id]`, `POST …/payment-link`): «Dejar en el chat» o «Enviar al correo»,
+cada uno con el motivo si no se puede; el resultado, en un aviso (`ChargeSheet.tsx`). **Fuera de M1:** notificaciones push y que el «Abrir chat» del
 aviso por WhatsApp abra la app (M4).
 
 ### M1b — Equipo: Entregas (29/11)
@@ -174,7 +181,7 @@ abrir, lo dice un aviso (`Toast`) desde un solo sitio.
   la transcripción abierta y leída hasta el final. Se manda cada 20 s si algo cambió, al
   instante al encenderse una bandera o al cruzar el video el 90 %, y al salir o pasar a segundo
   plano; lo que no llegó se manda en el siguiente envío. `justCompleted` → «Tema completado».
-- Un examen: «Hazlo en la web». Un tema con actividad la tiene debajo del contenido (29/11, abajo).
+- Un examen se abre en la app (18/12, abajo). Un tema con actividad la tiene debajo del contenido (29/11, abajo).
 - Anterior y siguiente: los de `navigation`; uno bloqueado dice por qué.
 
 **La actividad** (29/11; `src/learn/Activity.tsx`). Decisión: `PRODUCT_DECISIONS.md`, «Entregas:
@@ -194,8 +201,25 @@ validar antes de subir, y revisarlas y hacerlas desde la app».
   completado» y el siguiente tema.
 - **No se guarda** el borrador al cerrar la app (no hay almacenamiento local aprobado); en la web, sí.
 
-**Fuera de M2:** exámenes (M3); publicar en las tiendas (M4); registro, catálogo, pedir habilitación, opinión, pedir certificado, reportar un problema y
-biblioteca.
+**Pedir que lo habiliten y «Tu bachillerato» (18/12, Kris):** en Mi ruta, sin nada que retomar y con
+el siguiente componente bloqueado (`upcoming.unavailableReason = 'LOCKED'`), una tarjeta lo pide
+(`GET` y `POST …/modules/[moduleId]/request`) o, si lo abre una cuota, lleva a Pagos. Debajo, «Tu
+bachillerato» (`GET /api/learn/continue`): sin grado, el selector; con grado, la ruta bloqueada y
+«Hablar con un tutor» (`POST`, abre WhatsApp con el mensaje). **En la app no se paga**: las
+tiendas exigen su sistema de cobro para contenido digital (inferencia, sin revisar con Apple ni
+Google); el cobro sigue por el link del tutor o la web.
+
+**Exámenes (M3, 18/12):** `/examen/[id]` y `/examen/intento/[id]`, encima de las pestañas como el
+modo tarea de la web (`app/(examen)`). La previa (`GET /api/learn/assessments/[id]`): qué esperar,
+intentos, historial, empezar o continuar y, sin intentos y sin aprobar, «Pedir otra oportunidad» con
+WhatsApp. El intento (`GET /api/learn/attempts/[id]`): una pregunta por vista con índice, avance,
+reloj con la hora del servidor (avisa a los 5 y al último minuto), respuestas que se guardan solas
+(`useAutosave`: una a la vez, el texto a los 800 ms, reintento al volver y cada 15 s; un 410 recarga)
+y «Revisar y entregar», que dice lo que falta. El resultado según la política, con la revisión
+pregunta por pregunta si la deja ver, y qué sigue. El HTML de preguntas y opciones va en texto.
+
+**Fuera de M2:** publicar en las tiendas (M4); registro, catálogo, opinión, pedir certificado,
+reportar un problema y biblioteca.
 
 ### Marca y movimiento (30/11)
 

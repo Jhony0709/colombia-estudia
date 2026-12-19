@@ -4,6 +4,8 @@
  * operación (`requestUnlock`). Con `{ pay: true }` (1/12) devuelve además el link de Bold para
  * pagarlo (`componentCheckout`). SSOT: reference/02-api/endpoints.md (Aprender).
  *
+ * GET (18/12, la app): `{ requestedAt }`, si ya lo pidió y sigue sin resolver.
+ *
  * Sin capacidad: es la persona sobre su propia matrícula. El servicio la busca con el
  * `personId` de la sesión, así que una matrícula ajena es `NOT_FOUND`.
  */
@@ -12,8 +14,20 @@ import { apiHandler } from '@/lib/http/api-handler';
 import { getRequestContext } from '@/lib/authz/request-context';
 import { APIError } from '@/lib/core/errors';
 import { routeParam } from '@/lib/http/admin-input';
-import { requestUnlock } from '@/features/requests/server/requests.service';
+import { listMyPendingRequests, requestUnlock } from '@/features/requests/server/requests.service';
 import { componentCheckout } from '@/features/billing/server/component-charge.service';
+
+export const GET = apiHandler()(async (_req, routeCtx) => {
+  const ctx = await getRequestContext();
+  if (!ctx.person) throw new APIError('Authentication required', 'UNAUTHENTICATED');
+  const enrollmentId = await routeParam(routeCtx.params, 'enrollmentId');
+  const moduleId = await routeParam(routeCtx.params, 'moduleId');
+  const pending = await listMyPendingRequests({
+    institutionId: ctx.institution.id,
+    personId: ctx.person.id,
+  });
+  return { requestedAt: pending.unlock[`${enrollmentId}:${moduleId}`] ?? null };
+});
 
 export const POST = apiHandler()(async (req, routeCtx) => {
   const ctx = await getRequestContext();

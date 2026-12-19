@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { DeviceEventEmitter, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ThemeProvider } from '@fluxus-ui/native';
+import { ThemeProvider, ToastProvider } from '@fluxus-ui/native';
 import { ApiError } from '../src/api';
 import { copy } from '../src/copy';
 import {
@@ -10,6 +10,7 @@ import {
   getConversation,
   pulse,
   replyToConversation,
+  sendPaymentLink,
   sendVoiceNote,
   takeConversation,
   type Conversation,
@@ -25,6 +26,7 @@ jest.mock('../src/messages/api', () => ({
   takeConversation: jest.fn(),
   replyToConversation: jest.fn(),
   sendVoiceNote: jest.fn(),
+  sendPaymentLink: jest.fn(),
   closeConversation: jest.fn(),
   pulse: jest.fn(),
   mediaUrl: jest.fn(async () => 'https://storage.test/a.ogg'),
@@ -55,6 +57,8 @@ const chat = (over: Partial<Conversation> = {}): Conversation => ({
   assignedToName: null,
   assignedToId: null,
   canReply: true,
+  charge: null,
+  quick: null,
   lastMessageAt: new Date().toISOString(),
   lastMessage: null,
   messages: [
@@ -65,6 +69,7 @@ const chat = (over: Partial<Conversation> = {}): Conversation => ({
       authorName: null,
       fromBot: false,
       media: null,
+      replyTo: null,
       at: new Date().toISOString(),
     },
     {
@@ -74,6 +79,7 @@ const chat = (over: Partial<Conversation> = {}): Conversation => ({
       authorName: null,
       fromBot: false,
       media: { type: 'audio', name: null, url: '/api/conversations/c-1/messages/m-2/media' },
+      replyTo: null,
       at: new Date().toISOString(),
     },
   ],
@@ -91,7 +97,9 @@ async function open() {
       }}
     >
       <ThemeProvider theme={theme} mode="light">
-        <Thread id="c-1" />
+        <ToastProvider>
+          <Thread id="c-1" />
+        </ToastProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -136,7 +144,7 @@ describe('Thread', () => {
     expect(screen.queryByRole('button', { name: copy.send })).toBeNull();
     await fireEvent.changeText(screen.getByLabelText(copy.reply), '  Cuesta 120.000  ');
     await fireEvent.press(screen.getByRole('button', { name: copy.send }));
-    expect(replyToConversation).toHaveBeenCalledWith('c-1', 'Cuesta 120.000');
+    expect(replyToConversation).toHaveBeenCalledWith('c-1', 'Cuesta 120.000', null);
   });
 
   it('shows what it sends at once, and clears the field', async () => {
@@ -162,7 +170,7 @@ describe('Thread', () => {
     expect(await screen.findByText(copy.chat.failed)).toBeTruthy();
     (replyToConversation as jest.Mock).mockResolvedValue(undefined);
     await fireEvent.press(screen.getByRole('button', { name: copy.retry }));
-    expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Hola de nuevo');
+    expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Hola de nuevo', null);
     expect(screen.queryByText(copy.chat.failed)).toBeNull();
   });
 
@@ -277,7 +285,7 @@ describe('Thread', () => {
       expect(screen.queryByLabelText(copy.reply)).toBeNull();
 
       await fireEvent.press(screen.getByRole('button', { name: copy.chat.voice.send }));
-      expect(sendVoiceNote).toHaveBeenCalledWith('c-1', 'file:///cache/nota.m4a');
+      expect(sendVoiceNote).toHaveBeenCalledWith('c-1', 'file:///cache/nota.m4a', null);
       expect(recorder.isRecording).toBe(false);
       expect(screen.getByText(copy.chat.voice.note)).toBeTruthy();
       expect(screen.getByText(copy.chat.sending)).toBeTruthy();
@@ -303,7 +311,7 @@ describe('Thread', () => {
       expect(await screen.findByText(copy.chat.failed)).toBeTruthy();
       (sendVoiceNote as jest.Mock).mockResolvedValue(undefined);
       await fireEvent.press(screen.getByRole('button', { name: copy.retry }));
-      expect(sendVoiceNote).toHaveBeenLastCalledWith('c-1', 'file:///cache/nota.m4a');
+      expect(sendVoiceNote).toHaveBeenLastCalledWith('c-1', 'file:///cache/nota.m4a', null);
       expect(replyToConversation).not.toHaveBeenCalled();
     });
 
@@ -317,6 +325,111 @@ describe('Thread', () => {
       const sendButton = screen.getByRole('button', { name: copy.chat.voice.send });
       expect(sendButton.props.accessibilityState.disabled).toBe(true);
       expect(recorder.isRecording).toBe(false);
+    });
+  });
+
+  describe('citar (18/12)', () => {
+    beforeEach(() => get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' })));
+
+    it('mantener pulsado un mensaje lo cita y la respuesta sale con su id', async () => {
+      await open();
+      await fireEvent(await screen.findByText('Hola'), 'longPress');
+      expect(screen.getByText(copy.chat.quote.replyingTo('Laura'))).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText(copy.reply), 'Claro');
+      await fireEvent.press(screen.getByRole('button', { name: copy.send }));
+      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Claro', 'm-1');
+      expect(screen.queryByText(copy.chat.quote.replyingTo('Laura'))).toBeNull();
+    });
+
+    it('la «×» quita la cita', async () => {
+      await open();
+      await fireEvent(await screen.findByText('Hola'), 'longPress');
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.quote.cancel }));
+      expect(screen.queryByText(copy.chat.quote.replyingTo('Laura'))).toBeNull();
+      await fireEvent.changeText(screen.getByLabelText(copy.reply), 'Sin cita');
+      await fireEvent.press(screen.getByRole('button', { name: copy.send }));
+      expect(replyToConversation).toHaveBeenLastCalledWith('c-1', 'Sin cita', null);
+    });
+
+    it('en un chat ajeno no se cita', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-2' }));
+      await open();
+      await fireEvent(await screen.findByText('Hola'), 'longPress');
+      expect(screen.queryByText(copy.chat.quote.replyingTo('Laura'))).toBeNull();
+    });
+
+    it('lo citado se ve encima del mensaje que lo cita', async () => {
+      const base = chat({ status: 'OPEN', assignedToId: 'staff-1' });
+      get.mockResolvedValue({
+        ...base,
+        messages: [
+          ...base.messages,
+          {
+            id: 'm-3',
+            inbound: false,
+            body: 'Te respondo',
+            authorName: 'Marta Gil',
+            fromBot: false,
+            media: null,
+            replyTo: { body: '¿Cuánto cuesta?', inbound: true },
+            at: new Date().toISOString(),
+          },
+        ],
+      });
+      await open();
+      expect(await screen.findByText('¿Cuánto cuesta?')).toBeTruthy();
+    });
+  });
+
+  describe('cobrar desde «+» (18/12)', () => {
+    const withCharge = () =>
+      chat({
+        status: 'OPEN',
+        assignedToId: 'staff-1',
+        charge: { position: 2, amount: 95000, dueOn: '2026-12-20', hasEmail: false },
+      });
+
+    it('deja el link de la próxima cuota en el chat', async () => {
+      get.mockResolvedValue(withCharge());
+      (sendPaymentLink as jest.Mock).mockResolvedValue({ sent: true });
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
+      expect(screen.getByText(copy.chat.charge.title)).toBeTruthy();
+      const email = screen.getByRole('button', { name: copy.chat.charge.byEmail });
+      expect(email.props.accessibilityState.disabled).toBe(true);
+      expect(screen.getByText(copy.chat.charge.noEmail)).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.charge.toChat }));
+      expect(sendPaymentLink).toHaveBeenCalledWith('c-1', 'chat', undefined);
+    });
+
+    it('cobro rápido: elige cuántos componentes y suma su precio', async () => {
+      get.mockResolvedValue(
+        chat({
+          status: 'OPEN',
+          assignedToId: 'staff-1',
+          quick: {
+            stages: [
+              { name: 'Fundamentos', amount: 95000 },
+              { name: 'Ciencias', amount: 95000 },
+            ],
+            hasEmail: true,
+          },
+        })
+      );
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
+      expect(screen.getByText(copy.chat.charge.quickTitle)).toBeTruthy();
+      expect(screen.getByText(/por «Fundamentos»\.$/)).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: copy.chat.charge.byEmail }));
+      expect(sendPaymentLink).toHaveBeenCalledWith('c-1', 'email', 1);
+    });
+
+    it('sin cuota ni cobro rápido no aparece', async () => {
+      get.mockResolvedValue(chat({ status: 'OPEN', assignedToId: 'staff-1' }));
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: copy.chat.more }));
+      expect(screen.queryByText(copy.chat.charge.title)).toBeNull();
+      expect(screen.queryByText(copy.chat.charge.quickTitle)).toBeNull();
     });
   });
 });

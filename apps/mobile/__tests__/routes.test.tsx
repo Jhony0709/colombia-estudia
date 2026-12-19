@@ -43,4 +43,24 @@ describe('routes', () => {
     await act(() => router.back());
     expect(app.getByText('entregas')).toBeTruthy();
   });
+
+  it('opens an exam and its attempt above the tabs (18/12)', async () => {
+    const app = await renderRouter(
+      {
+        _layout: () => <Stack />,
+        'aprender/_layout': () => <Stack />,
+        'aprender/(ruta)/_layout': () => <Stack />,
+        'aprender/(ruta)/index': () => <Text>ruta</Text>,
+        '(examen)/_layout': () => <Stack />,
+        '(examen)/examen/[id]': () => <Text>examen</Text>,
+        '(examen)/examen/intento/[id]': () => <Text>intento</Text>,
+      },
+      { initialUrl: '/aprender' }
+    );
+    await act(() => router.push('/examen/x-1'));
+    expect(app.getByText('examen')).toBeTruthy();
+    expect(app.getSegments()).toEqual(['(examen)', 'examen', '[id]']);
+    await act(() => router.push('/examen/intento/t-1'));
+    expect(app.getSegments()).toEqual(['(examen)', 'examen', 'intento', '[id]']);
+  });
 });

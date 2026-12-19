@@ -1,13 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { openBrowserAsync } from 'expo-web-browser';
+import { Linking } from 'react-native';
 import { ThemeProvider } from '@fluxus-ui/native';
 import { copy } from '../src/copy';
 import {
+  askTutor,
+  getOffer,
   getOutline,
   listEnrollments,
-  onWeb,
+  requestUnlock,
+  saveGrade,
+  unlockRequestedAt,
   unreadNotifications,
+  type BachilleratoOffer,
   type CohortOutline,
   type RouteItem,
 } from '../src/learn/api';
@@ -19,6 +24,11 @@ jest.mock('../src/learn/api', () => ({
   listEnrollments: jest.fn(),
   getOutline: jest.fn(),
   unreadNotifications: jest.fn(),
+  getOffer: jest.fn(),
+  saveGrade: jest.fn(),
+  askTutor: jest.fn(),
+  unlockRequestedAt: jest.fn(),
+  requestUnlock: jest.fn(),
 }));
 jest.mock('../src/SessionProvider', () => ({
   useSession: () => ({
@@ -103,6 +113,8 @@ beforeEach(() => {
   enrollments.mockResolvedValue([{ enrollmentId: 'e-1', cohort }]);
   outlineOf.mockResolvedValue(outline());
   (unreadNotifications as jest.Mock).mockResolvedValue(0);
+  (getOffer as jest.Mock).mockResolvedValue(null);
+  (unlockRequestedAt as jest.Mock).mockResolvedValue(null);
 });
 afterEach(() => jest.clearAllMocks());
 
@@ -130,18 +142,11 @@ describe('Route', () => {
     expect(screen.getByRole('button', { name: /^Decimales, bloqueado/ })).toBeDisabled();
   });
 
-  it('sends an exam to the web', async () => {
+  it('opens an exam in the app (18/12)', async () => {
     await open();
-    expect(await screen.findByText(`${t.form.ASSESSMENT}. ${t.onWeb}`)).toBeTruthy();
+    expect(await screen.findByText(t.form.ASSESSMENT)).toBeTruthy();
     await fireEvent.press(screen.getByText('Examen 1'));
-    expect(openBrowserAsync).toHaveBeenCalledWith(
-      'https://albafuturoeducativo.com/aprender/examen/x-1'
-    );
-  });
-
-  it('keeps a lesson with an activity in the app; only an exam goes to the web (29/11)', () => {
-    expect(onWeb(item({ requiresSubmission: true, form: 'SUBMISSION' }))).toBe(false);
-    expect(onWeb(item({ kind: 'ASSESSMENT' }))).toBe(true);
+    expect(router.push).toHaveBeenCalledWith('/examen/x-1');
   });
 
   it('says a stage opens with its installment', async () => {
@@ -228,5 +233,102 @@ describe('Route', () => {
     expect(router.push).toHaveBeenCalledWith('/aprender/notificaciones');
     // Las constancias pasaron a Perfil.
     expect(screen.queryByRole('button', { name: t.certificates })).toBeNull();
+  });
+
+  describe('pedir que lo habiliten (18/12)', () => {
+    const lockedNext = (installment: { position: number; amount: number } | null) =>
+      outline({
+        resume: null,
+        upcoming: item({
+          assignmentId: 'b-1',
+          title: 'Ciencias 1',
+          moduleId: 'm-3',
+          enabled: false,
+          unavailableReason: 'LOCKED',
+        }),
+        modules: [
+          ...outline().modules,
+          { id: 'm-3', name: 'Ciencias', access: { state: 'LOCKED' }, installment, items: [] },
+        ],
+      });
+
+    it('pide el componente bloqueado que sigue', async () => {
+      outlineOf.mockResolvedValue(lockedNext(null));
+      (requestUnlock as jest.Mock).mockResolvedValue('2026-12-18T15:00:00.000Z');
+      await open();
+      expect(await screen.findByText(t.unlock.title('Ciencias'))).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: t.unlock.cta }));
+      expect(requestUnlock).toHaveBeenCalledWith('e-1', 'm-3');
+      expect(await screen.findByText(t.unlock.done('Ciencias'))).toBeTruthy();
+    });
+
+    it('si ya lo pidió, lo dice en vez de pedirlo otra vez', async () => {
+      outlineOf.mockResolvedValue(lockedNext(null));
+      (unlockRequestedAt as jest.Mock).mockResolvedValue('2026-12-17T15:00:00.000Z');
+      await open();
+      expect(await screen.findByText(t.unlock.requestedOn('17 de diciembre de 2026'))).toBeTruthy();
+      expect(screen.queryByRole('button', { name: t.unlock.cta })).toBeNull();
+      expect(unlockRequestedAt).toHaveBeenCalledWith('e-1', 'm-3');
+    });
+
+    it('si lo abre una cuota, lleva a Pagos', async () => {
+      outlineOf.mockResolvedValue(lockedNext({ position: 3, amount: 95000 }));
+      await open();
+      await fireEvent.press(await screen.findByRole('button', { name: t.unlock.seePayments }));
+      expect(router.push).toHaveBeenCalledWith('/aprender/pagos');
+      expect(screen.queryByRole('button', { name: t.unlock.cta })).toBeNull();
+    });
+  });
+
+  describe('Tu bachillerato (18/12)', () => {
+    const offer = (over: Partial<BachilleratoOffer> = {}): BachilleratoOffer => ({
+      lastApprovedGrade: 9,
+      isMinor: false,
+      components: [
+        { id: 'k-5', name: 'Ciclo V', position: 5 },
+        { id: 'k-6', name: 'Ciclo VI', position: 6 },
+      ],
+      route: { startGrade: 10, components: 6, fromComponent: 5 },
+      ...over,
+    });
+
+    it('muestra su ruta bloqueada y abre WhatsApp con el tutor', async () => {
+      (getOffer as jest.Mock).mockResolvedValue(offer());
+      (askTutor as jest.Mock).mockResolvedValue({ whatsapp: 'https://wa.me/573001112233?text=x' });
+      const open$ = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      await open();
+      expect(await screen.findByText(t.offer.route(9, 10, 6))).toBeTruthy();
+      expect(screen.getByText('Ciclo V')).toBeTruthy();
+      expect(
+        screen.getByText(`${t.offer.component(6)} · ${t.offer.afterPrevious(5)}`)
+      ).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: t.offer.tutor }));
+      expect(askTutor).toHaveBeenCalledWith(9);
+      expect(open$).toHaveBeenCalledWith('https://wa.me/573001112233?text=x');
+      expect(await screen.findByText(t.offer.sent)).toBeTruthy();
+    });
+
+    it('sin grado, lo pide primero', async () => {
+      (getOffer as jest.Mock)
+        .mockResolvedValueOnce(offer({ lastApprovedGrade: null, route: null, components: [] }))
+        .mockResolvedValue(offer());
+      await open();
+      expect(await screen.findByText(t.offer.noGrade)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: t.offer.tutor })).toBeNull();
+    });
+
+    it('un menor no habla con el tutor desde aquí: lo hace su acudiente', async () => {
+      (getOffer as jest.Mock).mockResolvedValue(offer({ isMinor: true }));
+      await open();
+      expect(await screen.findByText(t.offer.minor)).toBeTruthy();
+      expect(screen.queryByRole('button', { name: t.offer.tutor })).toBeNull();
+    });
+
+    it('nada si no aplica', async () => {
+      await open();
+      await screen.findByText('Bachillerato');
+      expect(screen.queryByText(t.offer.title)).toBeNull();
+      expect(saveGrade).not.toHaveBeenCalled();
+    });
   });
 });

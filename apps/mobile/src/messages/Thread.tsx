@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomSheet,
   Bubble,
   Button,
+  feel,
   Message,
   Row,
   Skeleton,
@@ -13,11 +14,13 @@ import {
   Swap,
   Text,
   useTheme,
+  useToast,
 } from '@fluxus-ui/native';
 import { Screen } from '@fluxus-ui/native/screen';
 import { ApiError } from '../api';
 import { copy } from '../copy';
 import { setOpenChat } from '../push/push';
+import { canCharge } from '../roles';
 import { useSession } from '../SessionProvider';
 import { WebLink } from '../ui/WebLink';
 import {
@@ -26,13 +29,15 @@ import {
   getQuickReplies,
   nameOf,
   replyToConversation,
+  sendPaymentLink,
   sendVoiceNote,
   takeConversation,
   type ChatMessage,
   type Conversation,
   type QuickReplies,
 } from './api';
-import { ChatBar, Composer, MoreButton } from './Composer';
+import { ChargeSheet } from './ChargeSheet';
+import { ChatBar, Composer, MoreButton, QuoteBar, QuoteBlock } from './Composer';
 import { MediaMessage } from './MediaMessage';
 import { VoiceBar } from './VoiceBar';
 import { clock } from './time';
@@ -52,9 +57,39 @@ interface Pending {
   failed: boolean;
   /** La nota de voz grabada (18/12): el archivo en el teléfono. */
   voice?: string;
+  /** Lo que cita (18/12). */
+  quote?: Quote | null;
 }
 
-function ChatBubble({ message }: { message: ChatMessage }) {
+/** El mensaje al que se responde: su id para el servidor y lo que se ve encima. */
+interface Quote {
+  id: string;
+  author: string;
+  body: string;
+}
+
+/** Quién escribió un mensaje, como se cita: la persona, el bot o quien atiende. */
+const authorOf = (message: ChatMessage, them: string) =>
+  message.inbound ? them : message.fromBot ? copy.bot : (message.authorName ?? copy.you);
+
+/** El texto que se cita: el del mensaje, o qué archivo es. */
+const quotedText = (message: ChatMessage) =>
+  message.media && /^\[\w+\]$/.test(message.body)
+    ? message.media.type === 'audio'
+      ? t.voice.note
+      : copy.photo
+    : message.body;
+
+function ChatBubble({
+  message,
+  them,
+  onQuote,
+}: {
+  message: ChatMessage;
+  them: string;
+  /** Con él, mantener pulsado cita el mensaje (18/12). */
+  onQuote?: (message: ChatMessage) => void;
+}) {
   const who = message.inbound
     ? null
     : message.fromBot
@@ -62,15 +97,37 @@ function ChatBubble({ message }: { message: ChatMessage }) {
       : (message.authorName ?? copy.you);
   // El texto `[audio]` es el marcador del archivo: con el archivo a la vista no se repite.
   const body = message.media && /^\[\w+\]$/.test(message.body) ? '' : message.body;
-  return (
+  const bubble = (
     <Bubble
       side={message.inbound ? 'start' : 'end'}
       author={who ?? undefined}
       meta={clock(message.at)}
     >
+      {message.replyTo && (
+        <QuoteBlock
+          author={message.replyTo.inbound ? them : t.quote.team}
+          body={message.replyTo.body}
+        />
+      )}
       {message.media && <MediaMessage media={message.media} />}
       {body !== '' && <Text>{body}</Text>}
     </Bubble>
+  );
+  if (!onQuote) return bubble;
+  // Como en WhatsApp: mantener pulsado responde; el lector de pantalla lo tiene como acción.
+  return (
+    <Pressable
+      onLongPress={() => {
+        void feel('selection');
+        onQuote(message);
+      }}
+      delayLongPress={350}
+      accessibilityHint={t.quote.hint}
+      accessibilityActions={[{ name: 'reply', label: t.quote.action }]}
+      onAccessibilityAction={(e) => e.nativeEvent.actionName === 'reply' && onQuote(message)}
+    >
+      {bubble}
+    </Pressable>
   );
 }
 
@@ -93,7 +150,10 @@ export function Thread({ id }: { id: string }) {
   const [more, setMore] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const toast = useToast();
   const me = state.kind === 'in' ? state.me.person.id : null;
+  const charges = state.kind === 'in' && canCharge(state.me);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const atEnd = useRef(true);
   const shown = useRef(false);
@@ -155,7 +215,10 @@ export function Thread({ id }: { id: string }) {
   async function deliver(item: Pending) {
     setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: false } : p)));
     try {
-      await (item.voice ? sendVoiceNote(id, item.voice) : replyToConversation(id, item.body));
+      const replyToId = item.quote?.id ?? null;
+      await (item.voice
+        ? sendVoiceNote(id, item.voice, replyToId)
+        : replyToConversation(id, item.body, replyToId));
     } catch (error) {
       setPending((list) => list.map((p) => (p.key === item.key ? { ...p, failed: true } : p)));
       if (error instanceof ApiError && error.status === 409) setProblem(error.message);
@@ -172,7 +235,8 @@ export function Thread({ id }: { id: string }) {
     setDraft('');
     setProblem(null);
     atEnd.current = true;
-    const item = { key: `local-${Date.now()}`, body, failed: false };
+    const item = { key: `local-${Date.now()}`, body, failed: false, quote };
+    setQuote(null);
     setPending((list) => [...list, item]);
     void deliver(item);
   }
@@ -181,13 +245,44 @@ export function Thread({ id }: { id: string }) {
     setRecording(false);
     setProblem(null);
     atEnd.current = true;
-    const item = { key: `local-${Date.now()}`, body: t.voice.note, failed: false, voice: uri };
+    const item = {
+      key: `local-${Date.now()}`,
+      body: t.voice.note,
+      failed: false,
+      voice: uri,
+      quote,
+    };
+    setQuote(null);
     setPending((list) => [...list, item]);
     void deliver(item);
   }
 
+  /** El link de Bold (18/12): al chat queda como un mensaje; al correo, lo dice un aviso. */
+  async function charge(delivery: 'chat' | 'email', components?: number) {
+    try {
+      await act(() => sendPaymentLink(id, delivery, components));
+    } catch (error) {
+      // La hoja tapa el aviso del chat: el motivo sale encima.
+      toast({
+        title:
+          error instanceof ApiError && error.status < 500 && error.status > 0
+            ? error.message
+            : copy.actionFailed,
+        tone: 'danger',
+      });
+      return;
+    }
+    setMore(false);
+    toast({ title: delivery === 'chat' ? t.charge.inChat : t.charge.emailed, tone: 'success' });
+  }
+
   const mine = chat?.status === 'OPEN' && chat.assignedToId === me;
   const takenByOther = chat?.status === 'OPEN' && !mine;
+  const them = chat ? nameOf(chat) : '';
+  const canQuote = Boolean(mine && chat?.canReply);
+  const quoteBar = quote && canQuote && (
+    <QuoteBar author={quote.author} body={quote.body} onCancel={() => setQuote(null)} />
+  );
   const openMore = () => {
     setConfirming(false);
     setMore(true);
@@ -262,7 +357,16 @@ export function Thread({ id }: { id: string }) {
             </Stack>
           )}
           {chat?.messages.map((message) => (
-            <ChatBubble key={message.id} message={message} />
+            <ChatBubble
+              key={message.id}
+              message={message}
+              them={them}
+              onQuote={
+                canQuote
+                  ? (m) => setQuote({ id: m.id, author: authorOf(m, them), body: quotedText(m) })
+                  : undefined
+              }
+            />
           ))}
           {pending.map((item) => (
             <View key={item.key} style={{ gap: theme.size['space.1'] }}>
@@ -272,6 +376,7 @@ export function Thread({ id }: { id: string }) {
                 meta={item.failed ? t.failed : t.sending}
                 status={item.failed ? 'failed' : 'sending'}
               >
+                {item.quote && <QuoteBlock author={item.quote.author} body={item.quote.body} />}
                 <Text>{item.body}</Text>
               </Bubble>
               {item.failed && (
@@ -287,6 +392,7 @@ export function Thread({ id }: { id: string }) {
           ))}
           {problem && <Message tone="danger">{problem}</Message>}
         </ScrollView>
+        {quoteBar}
         {chat && mine && chat.canReply && recording && (
           <VoiceBar onSend={sendVoice} onClose={() => setRecording(false)} />
         )}
@@ -332,6 +438,14 @@ export function Thread({ id }: { id: string }) {
       </KeyboardAvoidingView>
       <BottomSheet open={more} onClose={() => setMore(false)} title={t.more}>
         <Stack gap="3">
+          {mine && charges && chat && (
+            <ChargeSheet
+              charge={chat.charge}
+              quick={chat.quick}
+              canChat={chat.canReply}
+              onSend={charge}
+            />
+          )}
           {mine && (
             <Swap id={confirming ? 'confirm' : 'ask'}>
               {confirming ? (

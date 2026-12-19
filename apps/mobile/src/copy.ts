@@ -67,6 +67,33 @@ export const copy = {
     closeQuestion: '¿Cerrar este chat?',
     confirmClose: 'Sí, cerrar',
     readOnly: 'Solo lectura',
+    // Citar (18/12): los de `messaging.actions` de apps/web/messages/es-CO.json.
+    quote: {
+      action: 'Responder',
+      hint: 'Mantén pulsado para responder citando',
+      replyingTo: (name: string) => `Respondiendo a ${name}`,
+      cancel: 'Quitar la cita',
+      team: 'Equipo',
+    },
+    // Cobrar (18/12): los de `messaging.view.charge`, `quick` y `actions.link*`.
+    charge: {
+      title: 'Link de pago',
+      next: (position: number, amount: string, date: string) =>
+        `Cuota ${position} · ${amount} · vence el ${date}`,
+      hint: 'Por Bold. El link vence en 24 horas.',
+      quickTitle: 'Cobro rápido',
+      quickHint:
+        'No tiene cuotas pendientes. Un solo link por los componentes que elijas; al pagarse se abren solos.',
+      quickCount: 'Cuántos componentes',
+      quickOption: (count: number) => (count === 1 ? 'El siguiente' : `Los ${count} siguientes`),
+      quickTotal: (amount: string, names: string) => `${amount} por ${names}.`,
+      toChat: 'Dejar en el chat',
+      byEmail: 'Enviar al correo',
+      inChat: 'Link de pago enviado al chat.',
+      emailed: 'Bold le envió el link a su correo.',
+      noWindow: 'Pasaron más de 24 horas desde su último mensaje: no se le puede escribir.',
+      noEmail: 'No tiene correo registrado.',
+    },
     // Notas de voz (18/12): los de `messaging.actions.voice` de apps/web/messages/es-CO.json.
     voice: {
       record: 'Grabar nota de voz',
@@ -481,6 +508,50 @@ export const copy = {
     closed: 'Ya cerró.',
     lockedModule: 'La etapa todavía no está habilitada.',
     onWeb: 'Hazlo en la web',
+    // «Tu bachillerato» (18/12): los de `learn.offer` y `learn.keepLearning.continue` de la web.
+    // En la app no se paga: el siguiente se abre hablando con un tutor.
+    offer: {
+      title: 'Tu bachillerato',
+      description: 'Los componentes de tu ruta. Para abrir el siguiente, habla con un tutor.',
+      noGrade: 'Dinos el último grado que aprobaste y te mostramos tus componentes.',
+      gradeLabel: '¿Cuál fue el último grado que aprobaste?',
+      gradePlaceholder: 'Elige uno',
+      grades: {
+        5: '5.º o menos',
+        6: '6.º',
+        7: '7.º',
+        8: '8.º',
+        9: '9.º',
+        10: '10.º (o empecé 11.º sin terminarlo)',
+      } as Record<number, string>,
+      save: 'Ver mi ruta',
+      route: (grade: number, start: number, count: number) =>
+        `Aprobaste ${grade}.º: empiezas en ${start}.º y tu bachillerato son ${count} componentes.`,
+      minor: 'Como eres menor de edad, tu acudiente hace la matrícula con un tutor.',
+      component: (position: number) => `Componente ${position}`,
+      locked: 'Bloqueado',
+      next: 'El siguiente',
+      afterPrevious: (position: number) => `Se abre después del componente ${position}.`,
+      tutor: 'Hablar con un tutor',
+      tutorHint: 'Te abrimos WhatsApp con el mensaje listo y un tutor te arma tu plan.',
+      sent: 'Listo: envía el mensaje en WhatsApp y un tutor te responde.',
+      noWhatsapp: 'Listo: le avisamos a un tutor y te escribe.',
+      change: 'Cambiar mi grado',
+      error: 'No se pudo enviar. Inténtalo de nuevo.',
+    },
+    // Pedir que lo habiliten (6/10 en la web): `learn.unlockRequest`.
+    unlock: {
+      title: (module: string) => `Sigue: ${module}`,
+      body: 'Este componente todavía no está habilitado. Pídelo y un tutor lo revisa.',
+      cta: 'Pedir que lo habiliten',
+      done: (module: string) =>
+        `Listo: pediste habilitar ${module}. Te avisamos cuando esté listo.`,
+      requestedOn: (date: string) => `Lo pediste el ${date}. Te avisamos cuando esté habilitado.`,
+      installment: (position: number, amount: string) =>
+        `Se abre al pagar la cuota ${position} (${amount}). Puedes ver el detalle en Pagos.`,
+      seePayments: 'Ver mis pagos',
+      error: 'No pudimos enviar tu solicitud. Inténtalo de nuevo.',
+    },
     more: 'Más',
     notifications: 'Notificaciones',
     unread: (count: number) => `${count} sin leer`,
@@ -599,6 +670,145 @@ export const copy = {
       completed: 'Tema completado. Ya puedes seguir con el siguiente.',
       transcript: 'Transcripción',
       transcriptNamed: (title: string) => `Transcripción: ${title}`,
+    },
+    // Los exámenes (18/12): `learn.assessment` y `learn.attempt` de apps/web/messages/es-CO.json.
+    exam: {
+      back: 'Volver',
+      kind: { DIAGNOSTIC: 'Examen diagnóstico', SUBJECT: 'Examen parcial', FINAL: 'Examen final' },
+      countsFor: (subject: string) => `Cuenta para la nota de ${subject}`,
+      whatToExpect: 'Qué esperar',
+      questions: 'Preguntas',
+      questionsValue: (count: number, points: number) =>
+        `${count === 1 ? '1 pregunta' : `${count} preguntas`} · ${points} puntos`,
+      time: 'Tiempo',
+      timeValue: (minutes: number) => `${minutes} minutos desde que empieces`,
+      timeUnlimited: 'Sin límite de tiempo',
+      timeExempt: 'Sin límite de tiempo (ajuste razonable)',
+      attempts: 'Intentos',
+      attemptsValue: (left: number, allowed: number) =>
+        left === 1 ? `Te queda 1 de ${allowed}: es el último` : `Te quedan ${left} de ${allowed}`,
+      attemptsPreview: 'Sin límite en la vista de estudiante',
+      dueAt: 'Fecha límite',
+      pass: 'Para aprobar',
+      passValue: (percent: number) => `${percent} % o más`,
+      review: 'Al terminar verás',
+      reviewPolicy: {
+        NONE: 'Solo que la entregaste',
+        SCORE_ONLY: 'Tu nota',
+        FULL_AFTER_GRADED: 'Tu nota y cada pregunta',
+        FULL_AFTER_DUE: 'Tu nota; cada pregunta después de la fecha límite',
+        FULL_AFTER_LAST_ATTEMPT: 'Tu nota; cada pregunta cuando apruebes o uses tu último intento',
+      },
+      noPause:
+        'El tiempo corre desde que empieces y no se puede pausar. Si cierras la app, sigue corriendo.',
+      autosave: 'Cada respuesta se guarda sola. Si se va la conexión, se guarda al volver.',
+      start: 'Empezar',
+      continue: 'Continuar el intento',
+      startError: 'No se pudo empezar el intento. Inténtalo de nuevo.',
+      cannotStart: {
+        NO_ATTEMPTS_LEFT: 'Ya usaste todos tus intentos.',
+        PAST_DUE: 'La fecha límite de este examen ya pasó.',
+        IN_PROGRESS: 'Tienes un intento abierto.',
+      },
+      inProgress:
+        'Tienes un intento en curso: tus respuestas están guardadas y puedes seguir donde lo dejaste.',
+      anotherChance: {
+        body: 'Usaste todos tus intentos sin aprobar. Para seguir con la etapa, un tutor tiene que habilitarte otra oportunidad. Mientras tanto, repasa los temas.',
+        ask: 'Pedir otra oportunidad',
+        requested:
+          'Listo, pediste otra oportunidad. Escríbenos por WhatsApp para que un tutor la revise.',
+        requestedOn: (date: string) =>
+          `Pediste otra oportunidad el ${date}. Te avisamos cuando un tutor la habilite.`,
+        whatsapp: 'Escribir por WhatsApp',
+        error: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
+        message: (name: string, title: string, code: string) =>
+          `Hola, soy ${name}. Perdí el examen «${title}» y quiero pedir otra oportunidad. Código: ${code}`,
+      },
+      historyTitle: 'Tus intentos',
+      attemptNumber: (n: number) => `Intento ${n}`,
+      status: {
+        IN_PROGRESS: 'En curso',
+        SUBMITTED: 'Entregado',
+        EXPIRED: 'Vencido sin respuestas',
+        GRADED: 'Calificado',
+      },
+      score: (value: number, max: number, percent: number) => `${value} de ${max} (${percent} %)`,
+      // El intento.
+      exit: 'Salir',
+      exitHint: 'Tus respuestas quedan guardadas y puedes seguir después.',
+      progress: (answered: number, total: number) => `${answered} de ${total} respondidas`,
+      questionOf: (n: number, total: number) => `Pregunta ${n} de ${total}`,
+      points: (count: number) => (count === 1 ? '1 punto' : `${count} puntos`),
+      true: 'Verdadero',
+      false: 'Falso',
+      answerLabel: 'Tu respuesta',
+      indexLabel: 'Ir a una pregunta',
+      indexItem: (n: number, answered: boolean) =>
+        `Pregunta ${n}, ${answered ? 'respondida' : 'sin responder'}`,
+      previous: 'Anterior',
+      next: 'Siguiente',
+      reviewAndSubmit: 'Revisar y entregar',
+      save: {
+        idle: 'Las respuestas se guardan solas',
+        saving: 'Guardando…',
+        saved: 'Guardado',
+        offline: 'Sin conexión: se guardará al reconectar',
+        error: 'No se pudo guardar; se reintentará',
+      },
+      timer: (minutes: number, seconds: number) =>
+        `Quedan ${minutes} minutos y ${seconds} segundos`,
+      milestone: (minutes: number) =>
+        minutes === 1 ? 'Queda 1 minuto.' : `Quedan ${minutes} minutos.`,
+      confirmTitle: '¿Entregar el intento?',
+      confirmAllAnswered: 'Respondiste todas las preguntas.',
+      confirmUnanswered: (count: number, list: string) =>
+        count === 1
+          ? `Te falta 1 pregunta por responder: la ${list}.`
+          : `Te faltan ${count} preguntas por responder: ${list}.`,
+      confirmFinal: 'Después de entregar no podrás cambiar nada.',
+      confirmBack: 'Seguir respondiendo',
+      confirmSubmit: 'Entregar ahora',
+      submitPendingError: 'Hay respuestas sin guardar. Revisa tu conexión e inténtalo de nuevo.',
+      submitError: 'No se pudo entregar. Inténtalo de nuevo.',
+      submitted: 'Intento entregado.',
+      expiredAnnounce: 'Se acabó el tiempo. Tu intento se entregó con lo que habías respondido.',
+      result: {
+        submitted: 'Intento entregado',
+        expired: 'Se acabó el tiempo',
+        expiredBody:
+          'No había ninguna respuesta guardada cuando venció el plazo, así que este intento no se calificó.',
+        passed: 'Aprobado',
+        notPassed: 'No aprobado',
+        hidden: 'Tu institución decidió no mostrar la nota de este cuestionario.',
+        passedTitle: 'Aprobaste',
+        retryTitle: 'Esta vez no alcanzó, y está bien',
+        blockedTitle: 'Usaste todos tus intentos',
+        passedOtherTitle: 'Aprobaste en otro intento',
+      },
+      closing: {
+        body: 'Terminaste este cuestionario. Cada etapa completada es un paso hacia una meta mayor, y el siguiente paso no tiene que ser enorme: lo importante es seguir avanzando.',
+        next: 'Seguir con el siguiente paso',
+        nextTitle: (title: string) => `Sigue: ${title}`,
+        toRoute: 'Ir a mi ruta',
+        retryBody:
+          'Equivocarse también es aprender. Repasa con calma lo que no salió y vuelve a intentarlo cuando quieras.',
+        lastAttempt: 'Te queda un intento: es el último.',
+        attemptsLeft: (count: number) =>
+          count === 1 ? 'Te queda 1 intento.' : `Te quedan ${count} intentos.`,
+        retry: 'Intentar de nuevo',
+        activeAttempt: 'Tienes otro intento en curso: tus respuestas siguen guardadas.',
+        continueAttempt: 'Continuar el intento',
+        pendingBody:
+          'Tu intento quedó entregado. Cuando tenga su nota, lo verás aquí y en tu ruta.',
+        blockedBody:
+          'No alcanzaste el puntaje para aprobar y ya no te quedan intentos. Para seguir con la etapa, pide otra oportunidad: un tutor la habilita.',
+        anotherChance: 'Pedir otra oportunidad',
+      },
+      reviewTitle: 'Revisión',
+      correct: 'Correcta',
+      incorrect: 'Incorrecta',
+      awarded: (points: number) => `${points} obtenidos`,
+      noAnswer: 'Sin responder',
     },
   },
 } as const;

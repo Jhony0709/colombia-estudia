@@ -20,8 +20,7 @@ import { copy } from '../copy';
 import { usePrefs } from '../prefs';
 import { openBrowser } from '../ui/browser';
 import { Celebration } from '../ui/brandMotion';
-import { openWeb } from '../ui/WebLink';
-import { gateText } from './gates';
+import { lessonGateText } from './gates';
 import {
   getLesson,
   requiredReadingSeconds,
@@ -40,18 +39,7 @@ const MARGIN = 40;
 const TONE = { NOT_STARTED: 'neutral', IN_PROGRESS: 'info', COMPLETED: 'success' } as const;
 
 function gateOf(view: LessonView): { title: string; body?: string } | null {
-  const gate = view.gate;
-  if (!gate) return null;
-  switch (gate.kind) {
-    case 'COHORT':
-      return gateText(gate.cohort);
-    case 'NOT_ASSIGNED':
-      return { title: t.gate.NOT_ASSIGNED };
-    case 'BLOCKED':
-      return { title: t.gate.BLOCKED, body: copy.learn.blockedBy(gate.blockedBy) };
-    default:
-      return t.gate[gate.kind];
-  }
+  return view.gate ? lessonGateText(view.gate) : null;
 }
 
 function Step({
@@ -190,7 +178,7 @@ export function Lesson({ id }: { id: string }) {
   const go = (to: Neighbour): void | Promise<unknown> =>
     to.kind === 'LESSON'
       ? router.replace(`/aprender/tema/${to.assignmentId}`)
-      : openWeb(`/aprender/examen/${to.assignmentId}`);
+      : router.push(`/examen/${to.assignmentId}`);
 
   const lesson = view?.lesson;
   const gate = view ? gateOf(view) : null;

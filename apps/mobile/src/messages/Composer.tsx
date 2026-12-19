@@ -1,6 +1,6 @@
 import { useRef, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { mic, plus, send } from '@fluxus-ui/icons';
+import { close, mic, plus, send } from '@fluxus-ui/icons';
 import { Button, Text, textStyle, useTheme } from '@fluxus-ui/native';
 import { Icon } from '@fluxus-ui/native/icon';
 import { copy } from '../copy';
@@ -27,6 +27,72 @@ export function ChatBar({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+    </View>
+  );
+}
+
+/** Lo citado, con una raya de color a la izquierda, como en WhatsApp (22/11 en la web). */
+export function QuoteBlock({
+  author,
+  body,
+  lines = 2,
+}: {
+  author: string;
+  body: string;
+  lines?: number;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        borderLeftWidth: 4,
+        borderLeftColor: theme.color['accent.default'],
+        backgroundColor: theme.color['surface.sunken'],
+        borderRadius: theme.size['radius.control'],
+        paddingHorizontal: theme.size['space.2'],
+        paddingVertical: theme.size['space.1'],
+      }}
+    >
+      <Text variant="caption" weight="medium" numberOfLines={1}>
+        {author}
+      </Text>
+      <Text variant="caption" tone="muted" numberOfLines={lines}>
+        {body}
+      </Text>
+    </View>
+  );
+}
+
+/** Encima de la franja: a qué se responde, con la «×» para quitarlo. */
+export function QuoteBar({
+  author,
+  body,
+  onCancel,
+}: {
+  author: string;
+  body: string;
+  onCancel: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.size['space.2'],
+        paddingHorizontal: theme.size['space.3'],
+        paddingTop: theme.size['space.2'],
+        borderTopWidth: 1,
+        borderTopColor: theme.color['border.default'],
+        backgroundColor: theme.color['surface.raised'],
+      }}
+    >
+      <View style={{ flex: 1 }}>
+        <QuoteBlock author={t.quote.replyingTo(author)} body={body} lines={1} />
+      </View>
+      <Button variant="ghost" aria-label={t.quote.cancel} onPress={onCancel} style={round(theme)}>
+        <Icon icon={close} />
+      </Button>
     </View>
   );
 }

@@ -8,6 +8,9 @@ const has = (me: Me, ...roles: string[]) => me.roles.some((role) => roles.includ
 /** Chat y solicitudes: los tutores. */
 export const canMessage = (me: Me) => has(me, 'ADMIN', 'OPERATIONS');
 
+/** Cobrar desde el chat: `billing.manage` (packages/domain/src/capabilities.ts). */
+export const canCharge = (me: Me) => has(me, 'ADMIN', 'OPERATIONS');
+
 /** Revisar entregas: quien califica (`assessment.grade`, 29/11). */
 export const canGrade = (me: Me) => has(me, 'ADMIN', 'INSTRUCTOR');
 

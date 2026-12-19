@@ -18,20 +18,22 @@ import { setUnread, useUnread } from '../notifications/unread';
 import { PushCard } from '../push/PushCard';
 import { useSession } from '../SessionProvider';
 import { Bell, BrandHeader, BrandProgress, BrandScreen } from '../ui/brand';
-import { openWeb } from '../ui/WebLink';
 import {
+  getOffer,
   getOutline,
   listEnrollments,
-  onWeb,
+  pathOf,
   unreadNotifications,
-  webPathOf,
+  type BachilleratoOffer,
   type CohortOutline,
   type MyEnrollment,
   type RouteItem,
   type RouteModule,
 } from './api';
+import { Bachillerato } from './Bachillerato';
 import { longDate, money } from './format';
 import { gateText } from './gates';
+import { UnlockNext } from './UnlockNext';
 
 const t = copy.learn;
 
@@ -61,9 +63,7 @@ function itemDescription(item: RouteItem): string {
         : item.unavailableReason === 'CLOSED'
           ? t.closed
           : t.lockedModule
-    : onWeb(item)
-      ? t.onWeb
-      : null;
+    : null;
   return [what, why].filter(Boolean).join('. ');
 }
 
@@ -73,8 +73,7 @@ const stateOf = (item: RouteItem): RouteStep['state'] =>
 
 function useOpen() {
   const router = useRouter();
-  return (item: RouteItem): void | Promise<unknown> =>
-    onWeb(item) ? openWeb(webPathOf(item)) : router.push(`/aprender/tema/${item.assignmentId}`);
+  return (item: RouteItem): void => router.push(pathOf(item));
 }
 
 /**
@@ -131,6 +130,11 @@ function Outline({ outline }: { outline: CohortOutline }) {
     return <EmptyState title={title}>{body}</EmptyState>;
   }
   const { cohort, resume } = outline;
+  // El componente bloqueado que sigue (18/12): se pide desde aquí, como en la web.
+  const locked =
+    outline.upcoming?.unavailableReason === 'LOCKED'
+      ? (outline.modules.find((m) => m.id === outline.upcoming?.moduleId) ?? null)
+      : null;
   // El programa y el avance van en la cabecera de marca (30/11).
   return (
     <Stack gap="4">
@@ -140,9 +144,12 @@ function Outline({ outline }: { outline: CohortOutline }) {
           size="lg"
           title={t.resume(resume.title)}
           description={itemDescription(resume) || undefined}
-          action={onWeb(resume) ? t.onWeb : t.resumeAction}
+          action={t.resumeAction}
           onPress={() => open(resume)}
         />
+      )}
+      {!resume && outline.enrollmentId && locked && (
+        <UnlockNext enrollmentId={outline.enrollmentId} module={locked} />
       )}
       {outline.partnerFunded && <Message tone="info">{t.partnerFunded}</Message>}
       {outline.awaitingPlan && (
@@ -163,6 +170,7 @@ export function Route() {
   // La matrícula elegida no es estado: cambiarla no debe volver a disparar la carga del foco.
   const picked = useRef<string | null>(null);
   const [outline, setOutline] = useState<CohortOutline | null>(null);
+  const [offer, setOffer] = useState<BachilleratoOffer | null>(null);
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async (enrollmentId: string | null = picked.current) => {
@@ -177,6 +185,7 @@ export function Route() {
     }
     // Lo que no sea el contenido no detiene la pantalla.
     unreadNotifications().then(setUnread, () => undefined);
+    getOffer().then(setOffer, () => undefined);
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -249,6 +258,7 @@ export function Route() {
           </Stack>
         )}
       </Swap>
+      {offer && <Bachillerato offer={offer} onChanged={() => getOffer().then(setOffer)} />}
       <PushCard body={copy.push.student} />
     </BrandScreen>
   );
