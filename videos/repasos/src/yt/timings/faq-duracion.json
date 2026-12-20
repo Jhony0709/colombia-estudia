@@ -1,8 +1,10 @@
 {
   "id": "faq-duracion",
   "tema": "yt-faq-duracion",
-  "titulo": "¿Cuánto dura? | Bachillerato por ciclos en ALBA",
-  "descripcion": "¿Cuánto dura el bachillerato por ciclos en ALBA? Depende del último grado que aprobaste.\n\nTu asesor te dice tu ruta según el último grado que aprobaste. Hay grados en julio y en diciembre.",
+  "titulo": "¿Cuánto dura el bachillerato por ciclos?",
+  "short": "¿Cuánto dura?",
+  "pagina": "/preguntas-frecuentes",
+  "descripcion": "¿Cuánto dura el bachillerato por ciclos en ALBA? Depende del último grado que aprobaste.\n\nTu asesor te dice tu ruta según el último grado que aprobaste. Hay grados en julio y en octubre.",
   "etiquetas": [
     "cuánto dura el bachillerato por ciclos",
     "bachillerato por ciclos",
@@ -18,8 +20,8 @@
   "escenas": [
     {
       "id": "s0",
-      "texto": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
-      "voz": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en diciembre.",
+      "texto": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en octubre.",
+      "voz": "¿Cuánto dura? Depende del último grado que aprobaste. Tu asesor te dice tu ruta, y hay grados en julio y en octubre.",
       "capitulo": "Pregunta",
       "fases": [
         {
@@ -30,77 +32,77 @@
             "puntos": [
               "Depende de tu último grado",
               "Tu asesor te dice tu ruta",
-              "Grados en julio y diciembre"
+              "Grados en julio y octubre"
             ]
           }
         }
       ],
       "audio": "voz/yt-faq-duracion/JcWDFG8DiES2OzGhZJUJ/s0.mp3",
       "lead": 8,
-      "voiceFrames": 198,
-      "frames": 218,
+      "voiceFrames": 201,
+      "frames": 221,
       "chunksH": [
         {
           "text": "¿Cuánto dura?",
           "from": 0,
-          "to": 25,
+          "to": 26,
           "ws": [2, 14]
         },
         {
           "text": "Depende del último grado que aprobaste.",
-          "from": 29,
-          "to": 88,
-          "ws": [29, 42, 48, 57, 65, 68]
+          "from": 36,
+          "to": 93,
+          "ws": [36, 49, 54, 63, 70, 73]
         },
         {
           "text": "Tu asesor te dice tu ruta, y",
-          "from": 91,
-          "to": 136,
-          "ws": [91, 95, 106, 110, 116, 121, 135]
+          "from": 95,
+          "to": 141,
+          "ws": [95, 99, 110, 114, 121, 126, 139]
         },
         {
-          "text": "hay grados en julio y en diciembre.",
-          "from": 136,
-          "to": 194,
-          "ws": [139, 142, 152, 155, 165, 166, 169]
+          "text": "hay grados en julio y en octubre.",
+          "from": 141,
+          "to": 196,
+          "ws": [142, 146, 156, 159, 169, 170, 173]
         }
       ],
       "chunksV": [
         {
           "text": "¿Cuánto dura?",
           "from": 0,
-          "to": 25,
+          "to": 26,
           "ws": [2, 14]
         },
         {
           "text": "Depende del último",
-          "from": 29,
-          "to": 57,
-          "ws": [29, 42, 48]
+          "from": 36,
+          "to": 63,
+          "ws": [36, 49, 54]
         },
         {
           "text": "grado que aprobaste.",
-          "from": 57,
-          "to": 88,
-          "ws": [57, 65, 68]
+          "from": 63,
+          "to": 93,
+          "ws": [63, 70, 73]
         },
         {
           "text": "Tu asesor te dice tu",
-          "from": 91,
-          "to": 124,
-          "ws": [91, 95, 106, 110, 116]
+          "from": 95,
+          "to": 129,
+          "ws": [95, 99, 110, 114, 121]
         },
         {
           "text": "ruta, y hay grados en",
-          "from": 124,
-          "to": 159,
-          "ws": [121, 135, 139, 142, 152]
+          "from": 129,
+          "to": 164,
+          "ws": [126, 139, 142, 146, 156]
         },
         {
-          "text": "julio y en diciembre.",
-          "from": 159,
-          "to": 194,
-          "ws": [155, 165, 166, 169]
+          "text": "julio y en octubre.",
+          "from": 164,
+          "to": 196,
+          "ws": [159, 169, 170, 173]
         }
       ],
       "words": [
@@ -114,83 +116,83 @@
         },
         {
           "w": "depende",
-          "f": 29
+          "f": 36
         },
         {
           "w": "del",
-          "f": 42
+          "f": 49
         },
         {
           "w": "último",
-          "f": 48
+          "f": 54
         },
         {
           "w": "grado",
-          "f": 57
+          "f": 63
         },
         {
           "w": "que",
-          "f": 65
+          "f": 70
         },
         {
           "w": "aprobaste",
-          "f": 68
+          "f": 73
         },
         {
           "w": "tu",
-          "f": 91
-        },
-        {
-          "w": "asesor",
           "f": 95
         },
         {
-          "w": "te",
-          "f": 106
+          "w": "asesor",
+          "f": 99
         },
         {
-          "w": "dice",
+          "w": "te",
           "f": 110
         },
         {
-          "w": "tu",
-          "f": 116
+          "w": "dice",
+          "f": 114
         },
         {
-          "w": "ruta",
+          "w": "tu",
           "f": 121
         },
         {
-          "w": "y",
-          "f": 135
+          "w": "ruta",
+          "f": 126
         },
         {
-          "w": "hay",
+          "w": "y",
           "f": 139
         },
         {
-          "w": "grados",
+          "w": "hay",
           "f": 142
         },
         {
+          "w": "grados",
+          "f": 146
+        },
+        {
           "w": "en",
-          "f": 152
+          "f": 156
         },
         {
           "w": "julio",
-          "f": 155
+          "f": 159
         },
         {
           "w": "y",
-          "f": 165
+          "f": 169
         },
         {
           "w": "en",
-          "f": 166
+          "f": 170
         },
         {
-          "w": "diciembre",
-          "f": 169
+          "w": "octubre",
+          "f": 173
         }
       ]
     },
