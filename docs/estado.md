@@ -10971,3 +10971,10 @@ Lo que se quería (Jhonny): crear, editar y guardar plantillas para responder, c
 - `links.ts`: `/solicitudes?seccion=tramites` (aviso de trámites al equipo) abre Solicitudes en la app; antes iba a la web.
 - Huella de la build (`@expo/fingerprint`): la misma en `27b14f6` (la build de TestFlight) y en HEAD, `0986f34b…`: lo de fx125 a fx133 llega por `eas update` a esa build.
 - Verificado: app `tsc`, ESLint, 301 pruebas.
+
+## 2026-12-20 — «Así funciona ALBA» en la portada
+
+- Voz grabada (`public/voz/yt-asi-funciona/`, s0–s5) y render con voz: 42,5 s horizontal y 37,5 s Short, −14,9 y −14,4 LUFS. La primera pasada salió muda porque faltaba `ELEVENLABS_API_KEY` y el render por id no se detiene ante un borrador.
+- Subido a YouTube como `JbsAkJlqIec` (público; título, descripción con capítulos y `utm_source=youtube`). Subtítulos manuales del `.vtt` subidos y publicados desde Chrome (Español).
+- `features/marketing/videos.ts`: `SITE_VIDEOS.explain = 'JbsAkJlqIec'`, subido el 2026-12-20: aparece «Explícame en 1 minuto» en el hero.
+- Por confirmar con Kris: «24/7, todos los días, a cualquier hora» (`ADVISOR_HOURS`).

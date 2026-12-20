@@ -9,7 +9,7 @@ export const SITE_VIDEOS = {
   finish: 'HrBIrqiTiWY' as string | null,
   study: 'V-jEUTykAas' as string | null,
   // «Así funciona ALBA» (17/12, Kris): el «Explícame» del hero; guion en `explica/asi-funciona.json`.
-  explain: null as string | null,
+  explain: 'JbsAkJlqIec' as string | null,
 };
 /** La miniatura de cada uno, servida desde el sitio (9/12): la misma que en YouTube. */
 export const posterOf = (key: SiteVideoKey) => `/landing/videos/${key}.webp`;
@@ -20,8 +20,7 @@ export const VIDEOS_UPLOADED: Record<SiteVideoKey, string> = {
   payment: '2026-12-08',
   finish: '2026-12-12',
   study: '2026-12-08',
-  // Poner la fecha real de subida junto con el ID.
-  explain: '2026-12-17',
+  explain: '2026-12-20',
 };
 export const VERTICAL_VIDEOS = false;
 
